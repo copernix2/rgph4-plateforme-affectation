@@ -53,20 +53,21 @@ public class Amorcage implements ApplicationRunner {
         districts.save(District.builder().code("9901").nom("District démo").regionCode("99").build());
         String[][] cs = {{"9901", "Commune démo A", "URBAIN"}, {"9902", "Commune démo B", "RURAL"}};
         for (String[] c : cs) communes.save(Commune.builder().code(c[0]).nom(c[1]).districtCode("9901").milieu(c[2]).build());
-        Equipe e1 = equipes.save(Equipe.builder().code("EQ-D01").nom("Équipe démo 1").regionCode("99").build());
-        Equipe e2 = equipes.save(Equipe.builder().code("EQ-D02").nom("Équipe démo 2").regionCode("99").build());
+        Equipe e1 = equipes.save(Equipe.builder().code("EQ-D01").nom("Équipe démo 1").regionCode("99").districtCode("9901").build());
+        Equipe e2 = equipes.save(Equipe.builder().code("EQ-D02").nom("Équipe démo 2").regionCode("99").districtCode("9901").build());
         String h = encodeur.encode(demoMdp);
-        utilisateurs.save(Utilisateur.builder().login("central.demo").nom("Central").prenom("Démo").role(Role.CENTRAL).motDePasse(h).build());
-        utilisateurs.save(Utilisateur.builder().login("superviseur.demo").nom("Superviseur").prenom("Démo").role(Role.SUPERVISEUR).regionCode("99").motDePasse(h).build());
-        utilisateurs.save(Utilisateur.builder().login("lecteur.demo").nom("Lecteur").prenom("Démo").role(Role.LECTEUR).motDePasse(h).build());
+        utilisateurs.save(Utilisateur.builder().login("national.demo").nom("Superviseur national").prenom("Démo").role(Role.SUPERVISEUR_NATIONAL).motDePasse(h).build());
+        utilisateurs.save(Utilisateur.builder().login("regional.demo").nom("Superviseur régional").prenom("Démo").role(Role.SUPERVISEUR_REGIONAL).regionCode("99").motDePasse(h).build());
+        utilisateurs.save(Utilisateur.builder().login("departemental.demo").nom("Superviseur départemental").prenom("Démo").role(Role.SUPERVISEUR_DEPARTEMENTAL).regionCode("99").districtCode("9901").motDePasse(h).build());
+        utilisateurs.save(Utilisateur.builder().login("controleur.demo").nom("Contrôleur").prenom("Démo").role(Role.CONTROLEUR).regionCode("99").districtCode("9901").motDePasse(h).build());
         int n = 0;
         for (Equipe e : new Equipe[]{e1, e2}) {
             n++;
             utilisateurs.save(Utilisateur.builder().login("chef" + n + ".demo").nom("Chef " + n).prenom("Démo").role(Role.CHEF_EQUIPE)
-                    .equipeId(e.getId()).regionCode("99").motDePasse(h).build());
+                    .equipeId(e.getId()).regionCode("99").districtCode("9901").motDePasse(h).build());
             for (int a = 1; a <= 3; a++) {
                 utilisateurs.save(Utilisateur.builder().login("agent" + n + a + ".demo").nom("Agent " + n + "." + a).prenom("Démo")
-                        .role(Role.AGENT).equipeId(e.getId()).regionCode("99").motDePasse(h).build());
+                        .role(Role.AGENT).equipeId(e.getId()).regionCode("99").districtCode("9901").motDePasse(h).build());
             }
         }
         for (String c : new String[]{"9901", "9902"}) {

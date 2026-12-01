@@ -9,4 +9,5 @@ public interface EquipeRepository extends JpaRepository<Equipe, Long> {
     Optional<Equipe> findByCode(String code);
     List<Equipe> findByRegionCodeOrderByCode(String regionCode);
     List<Equipe> findAllByOrderByCode();
+    List<Equipe> findByDistrictCodeOrderByCode(String districtCode);
 }

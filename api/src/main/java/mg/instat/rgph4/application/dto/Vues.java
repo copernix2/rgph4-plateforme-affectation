@@ -10,12 +10,12 @@ public final class Vues {
     private Vues() {}
 
     public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
-                                 Role role, Long equipeId, String equipeCode, String regionCode, boolean actif,
+                                 Role role, Long equipeId, String equipeCode, String regionCode, String districtCode, boolean actif,
                                  Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion) {}
 
     public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
 
-    public record EquipeVue(Long id, String code, String nom, String regionCode, boolean actif,
+    public record EquipeVue(Long id, String code, String nom, String regionCode, String districtCode, boolean actif,
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 
     public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode,
@@ -53,6 +53,33 @@ public final class Vues {
 
     public record AvancementAgent(Long agentId, String login, String nom, int nbIlots, int ilotsTermines,
                                   Long structures, Long menages, Instant derniereSynchro) implements java.io.Serializable {}
+
+    public record CarteVue(Long id, String nomFichier, int version, long tailleOctets, StatutPaquet statut, Instant publieLe, Integer zoneTamponM) {
+        public static CarteVue de(PaquetCarte p) {
+            return p == null ? null : new CarteVue(p.getId(), p.getNomFichier(), p.getVersion(), p.getTailleOctets(), p.getStatut(), p.getPublieLe(), p.getZoneTamponM());
+        }
+    }
+
+    public record EquipeAffectee(Long id, String code, String nom, String chef, int nbAgents, List<String> preZd) {}
+
+    /** Une ligne du détail de commune : la pré-ZD, sa carte, les données arrivées dans CSWeb. */
+    public record DetailPreZd(String code, String numero, StatutPreZd statut, Long equipeId, String equipeCode,
+                              int nbIlots, int ilotsAffectes, int ilotsTermines, int nbAgents, Integer menagesEstimes,
+                              CarteVue raster, boolean donneesRecues, Long structures, Long menages, Instant derniereMaj,
+                              Instant derniereSynchro, boolean retard, String alerte) {}
+
+    public record DetailCommune(String code, String nom, String milieu, String districtCode, String districtNom,
+                                String regionCode, String regionNom, List<EquipeAffectee> equipes, CarteVue vecteur,
+                                int nbPreZd, int preZdAffectees, int preZdAvecCarte, int preZdAvecDonnees, int preZdValidees,
+                                int preZdEnRetard, Integer menagesEstimes, Long menagesListes, Long structuresListees,
+                                boolean sourceBreakout, boolean sourceSynchro, List<DetailPreZd> preZd) {}
+
+    /** Avancement d'une région (districtCode null) ou d'un district. */
+    public record AvancementTerritoire(String regionCode, String regionNom, String districtCode, String districtNom,
+                                       String superviseur, int nbEquipes, int nbCommunes, int communesAffectees,
+                                       int nbPreZd, int preZdAffectees, int preZdAvecCarte, int preZdAvecDonnees,
+                                       int preZdValidees, Integer tablettesSansSynchro, int nbTablettes,
+                                       double tauxAvancement) implements java.io.Serializable {}
 
     public record Synthese(int nbEquipes, int nbCommunes, int nbCommunesAffectees, int nbPreZd, int preZdAffectees,
                            int preZdValidees, int decoupagesEnAttente, int nbIlots, int ilotsTermines,

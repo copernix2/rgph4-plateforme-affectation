@@ -30,11 +30,11 @@ public class ControleurPaquets {
     private final ServiceJournal journal;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL','SUPERVISEUR','LECTEUR','CHEF_EQUIPE')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
     public List<Vues.PaquetVue> lister(@RequestParam(required = false) String commune) { return service.lister(commune); }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.PaquetVue envoyer(@RequestParam("fichier") MultipartFile fichier,
                                   @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM,
                                   @RequestParam(value = "commentaire", required = false) String commentaire) throws IOException {
@@ -42,15 +42,15 @@ public class ControleurPaquets {
     }
 
     @PostMapping("/{id}/publier")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.PaquetVue publier(@PathVariable Long id) { return service.publier(id); }
 
     @PostMapping("/{id}/retirer")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.PaquetVue retirer(@PathVariable Long id) { return service.retirer(id); }
 
     @GetMapping("/{id}/fichier")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public ResponseEntity<FileSystemResource> telecharger(@PathVariable Long id) {
         PaquetCarte p = service.lire(id);
         journal.tracer("PAQUET_TELECHARGE", "PAQUET", id, Map.of("fichier", p.getNomFichier()));

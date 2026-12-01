@@ -21,7 +21,7 @@ const VECTEUR = /^([0-9A-Za-z]{2,8})_v([0-9]{2})_vect\.mbtiles$/;
 
 export default function PagePaquets() {
   const { a } = useAuth();
-  const gerer = a("ADMIN", "CENTRAL");
+  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["paquets"], queryFn: api.paquets });
   const champ = useRef<HTMLInputElement>(null);

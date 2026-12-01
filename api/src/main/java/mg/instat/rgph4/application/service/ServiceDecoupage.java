@@ -82,7 +82,7 @@ public class ServiceDecoupage {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.DecoupageVue valider(Long id) {
         Decoupage d = enAttente(id);
-        PreZd p = preZds.findById(d.getPreZdCode()).orElseThrow();
+        PreZd p = perimetre.preZdVisible(d.getPreZdCode());
         d.setStatut(StatutDecoupage.VALIDE);
         d.setDecidePar(Courant.utilisateur().login());
         d.setDecideLe(Instant.now());
@@ -96,7 +96,7 @@ public class ServiceDecoupage {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.DecoupageVue rejeter(Long id, String motif) {
         Decoupage d = enAttente(id);
-        PreZd p = preZds.findById(d.getPreZdCode()).orElseThrow();
+        PreZd p = perimetre.preZdVisible(d.getPreZdCode());
         d.setStatut(StatutDecoupage.REJETE);
         d.setMotifRejet(motif);
         d.setDecidePar(Courant.utilisateur().login());

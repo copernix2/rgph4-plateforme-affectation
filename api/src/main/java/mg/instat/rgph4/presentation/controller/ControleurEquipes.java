@@ -31,11 +31,11 @@ public class ControleurEquipes {
     public Vues.EquipeVue lire(@PathVariable Long id) { return service.lire(id); }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.EquipeVue creer(@Valid @RequestBody Requetes.Equipe r) { return service.creer(r); }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.EquipeVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.Equipe r) { return service.modifier(id, r); }
 
     /** Manifeste tel que l'application CSPro du chef le lit dans CSWeb. */
@@ -46,7 +46,7 @@ public class ControleurEquipes {
     }
 
     @PostMapping("/{id}/manifeste/publier")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Map<String, Object> republier(@PathVariable Long id) {
         manifeste.publierPourEquipes(List.of(id));
         return manifeste.construire(id);

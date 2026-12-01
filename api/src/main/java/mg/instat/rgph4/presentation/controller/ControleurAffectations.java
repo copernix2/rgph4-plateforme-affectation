@@ -25,14 +25,14 @@ public class ControleurAffectations {
     private final ServiceReferentiel referentiel;
 
     @PostMapping("/affectations/communes")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public ResponseEntity<Void> affecterCommune(@Valid @RequestBody Requetes.AffecterCommune r) {
         service.affecterCommune(r);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/affectations/communes/{commune}/equipes/{equipeId}")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public ResponseEntity<Void> retirerCommune(@PathVariable String commune, @PathVariable Long equipeId) {
         service.retirerCommune(commune, equipeId);
         return ResponseEntity.noContent().build();
@@ -50,7 +50,7 @@ public class ControleurAffectations {
     }
 
     @PostMapping("/affectations/pre-zd")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public List<Vues.PreZdVue> affecterPreZd(@Valid @RequestBody Requetes.AffecterPreZd r) { return service.affecterPreZd(r); }
 
     @GetMapping("/pre-zd/{code}/ilots")

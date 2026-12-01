@@ -1,4 +1,10 @@
-export type Role = "ADMIN" | "CENTRAL" | "SUPERVISEUR" | "CHEF_EQUIPE" | "AGENT" | "LECTEUR";
+export type Role = "ADMIN" | "SUPERVISEUR_NATIONAL" | "SUPERVISEUR_REGIONAL" | "SUPERVISEUR_DEPARTEMENTAL" | "CONTROLEUR" | "CHEF_EQUIPE" | "AGENT";
+/** Profils qui voient le pays entier. */
+export const ROLES_NATIONAUX: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL"];
+/** Profils de supervision (web). */
+export const ROLES_SUPERVISION: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL"];
+/** Profils de tablette (compte CSWeb). */
+export const ROLES_TABLETTE: Role[] = ["CONTROLEUR", "CHEF_EQUIPE", "AGENT"];
 export type StatutPreZd = "A_AFFECTER" | "AFFECTEE" | "EN_COURS" | "DECOUPAGE_SOUMIS" | "VALIDEE";
 export type StatutIlot = "A_FAIRE" | "EN_COURS" | "TERMINE";
 export type StatutPaquet = "BROUILLON" | "PUBLIE" | "RETIRE";
@@ -6,14 +12,14 @@ export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 
 export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
-  role: Role; equipeId?: number; equipeCode?: string; regionCode?: string; actif: boolean;
+  role: Role; equipeId?: number; equipeCode?: string; regionCode?: string; districtCode?: string; actif: boolean;
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
 }
 export interface Jetons { jetonAcces: string; jetonRafraichissement: string; expireDans: number; utilisateur: Utilisateur }
 export interface Region { code: string; nom: string }
 export interface District { code: string; nom: string; regionCode: string }
 export interface Equipe {
-  id: number; code: string; nom: string; regionCode?: string; actif: boolean; chef?: string;
+  id: number; code: string; nom: string; regionCode?: string; districtCode?: string; actif: boolean; chef?: string;
   nbAgents: number; communes: string[]; nbPreZd: number;
 }
 export interface Commune {
@@ -62,9 +68,27 @@ export interface EntreeJournal {
 export interface Page<T> { content: T[]; totalElements: number; totalPages: number; number: number }
 
 export const LIBELLES_ROLE: Record<Role, string> = {
-  ADMIN: "Administrateur", CENTRAL: "Cellule centrale", SUPERVISEUR: "Superviseur régional",
-  CHEF_EQUIPE: "Chef d'équipe", AGENT: "Agent cartographe", LECTEUR: "Lecteur",
+  ADMIN: "Administrateur", SUPERVISEUR_NATIONAL: "Superviseur national", SUPERVISEUR_REGIONAL: "Superviseur régional",
+  SUPERVISEUR_DEPARTEMENTAL: "Superviseur départemental", CONTROLEUR: "Contrôleur", CHEF_EQUIPE: "Chef d'équipe", AGENT: "Agent cartographe",
 };
+export interface Carte { id: number; nomFichier: string; version: number; tailleOctets: number; statut: StatutPaquet; publieLe?: string; zoneTamponM?: number }
+export interface EquipeAffectee { id: number; code: string; nom: string; chef?: string; nbAgents: number; preZd: string[] }
+export interface DetailPreZd {
+  code: string; numero: string; statut: StatutPreZd; equipeId?: number; equipeCode?: string; nbIlots: number; ilotsAffectes: number;
+  ilotsTermines: number; nbAgents: number; menagesEstimes?: number; raster?: Carte; donneesRecues: boolean; structures?: number;
+  menages?: number; derniereMaj?: string; derniereSynchro?: string; retard: boolean; alerte?: string;
+}
+export interface DetailCommune {
+  code: string; nom: string; milieu?: string; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
+  equipes: EquipeAffectee[]; vecteur?: Carte; nbPreZd: number; preZdAffectees: number; preZdAvecCarte: number; preZdAvecDonnees: number;
+  preZdValidees: number; preZdEnRetard: number; menagesEstimes?: number; menagesListes?: number; structuresListees?: number;
+  sourceBreakout: boolean; sourceSynchro: boolean; preZd: DetailPreZd[];
+}
+export interface AvancementTerritoire {
+  regionCode: string; regionNom: string; districtCode?: string; districtNom?: string; superviseur?: string; nbEquipes: number;
+  nbCommunes: number; communesAffectees: number; nbPreZd: number; preZdAffectees: number; preZdAvecCarte: number; preZdAvecDonnees: number;
+  preZdValidees: number; tablettesSansSynchro?: number; nbTablettes: number; tauxAvancement: number;
+}
 export const LIBELLES_PREZD: Record<StatutPreZd, string> = {
   A_AFFECTER: "À affecter", AFFECTEE: "Affectée", EN_COURS: "En cours",
   DECOUPAGE_SOUMIS: "Découpage soumis", VALIDEE: "Validée",

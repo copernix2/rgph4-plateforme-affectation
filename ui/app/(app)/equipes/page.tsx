@@ -23,25 +23,26 @@ export default function PageEquipes() {
   const q = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const [ouvert, setOuvert] = useState(false);
-  const [f, setF] = useState({ code: "", nom: "", regionCode: "" });
+  const [f, setF] = useState({ code: "", nom: "", regionCode: "", districtCode: "" });
+  const districts = useQuery({ queryKey: ["districts", f.regionCode], queryFn: () => api.districts(f.regionCode || undefined), enabled: !!f.regionCode });
   const creer = useMutation({
-    mutationFn: () => api.creerEquipe({ code: f.code.trim().toUpperCase(), nom: f.nom.trim(), regionCode: f.regionCode || undefined }),
-    onSuccess: (e) => { toast.success(`Équipe ${e.code} créée`); setOuvert(false); setF({ code: "", nom: "", regionCode: "" }); qc.invalidateQueries({ queryKey: ["equipes"] }); },
+    mutationFn: () => api.creerEquipe({ code: f.code.trim().toUpperCase(), nom: f.nom.trim(), regionCode: f.regionCode || undefined, districtCode: f.districtCode || undefined }),
+    onSuccess: (e) => { toast.success(`Équipe ${e.code} créée`); setOuvert(false); setF({ code: "", nom: "", regionCode: "", districtCode: "" }); qc.invalidateQueries({ queryKey: ["equipes"] }); },
     onError: (e) => toast.error(messageErreur(e)),
   });
   return (
     <>
       <EnTete titre="Équipes" description="Chaque équipe a un chef et des agents cartographes. Les communes et les pré-ZD sont affectées à l'équipe."
-        actions={a("ADMIN", "CENTRAL") && <Button onClick={() => setOuvert(true)}><Plus className="size-4" />Créer une équipe</Button>} />
+        actions={a("ADMIN", "SUPERVISEUR_NATIONAL") && <Button onClick={() => setOuvert(true)}><Plus className="size-4" />Créer une équipe</Button>} />
       <Card><CardContent>
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune équipe. Créez la première équipe pour commencer les affectations.</Vide> : (
           <div className="overflow-x-auto"><Table>
-            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Nom</TableHead><TableHead>Région</TableHead><TableHead>Chef</TableHead>
+            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Nom</TableHead><TableHead>Région / district</TableHead><TableHead>Chef</TableHead>
               <TableHead className="text-right">Agents</TableHead><TableHead>Communes</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>État</TableHead></TableRow></TableHeader>
             <TableBody>{q.data.map((e) => (
               <TableRow key={e.id}>
                 <TableCell className="font-medium"><Link className="hover:underline underline-offset-4" href={`/equipes/${e.id}`}>{e.code}</Link></TableCell>
-                <TableCell>{e.nom}</TableCell><TableCell>{e.regionCode ?? "—"}</TableCell>
+                <TableCell>{e.nom}</TableCell><TableCell>{e.districtCode ? `${e.regionCode} / ${e.districtCode}` : e.regionCode ?? "—"}</TableCell>
                 <TableCell>{e.chef ?? <span className="text-destructive">Sans chef</span>}</TableCell>
                 <TableCell className="text-right tabular-nums">{e.nbAgents}</TableCell>
                 <TableCell>{e.communes.join(", ") || "—"}</TableCell>
@@ -60,9 +61,13 @@ export default function PageEquipes() {
               <p className="text-xs text-muted-foreground">Exemple : EQ-01. Lettres, chiffres, tiret ; 2 à 20 caractères.</p></div>
             <div className="space-y-2"><Label htmlFor="nom">Nom</Label><Input id="nom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} required /></div>
             <div className="space-y-2"><Label htmlFor="region">Région</Label>
-              <Choix id="region" className="w-full" value={f.regionCode} onChange={(v) => setF({ ...f, regionCode: v })}>
+              <Choix id="region" className="w-full" value={f.regionCode} onChange={(v) => setF({ ...f, regionCode: v, districtCode: "" })}>
                 <option value="">Choisir…</option>{regions.data?.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}
               </Choix></div>
+            {f.regionCode && <div className="space-y-2"><Label htmlFor="district">District</Label>
+              <Choix id="district" className="w-full" value={f.districtCode} onChange={(v) => setF({ ...f, districtCode: v })}>
+                <option value="">Choisir…</option>{districts.data?.map((d) => <option key={d.code} value={d.code}>{d.nom}</option>)}
+              </Choix></div>}
           </form>
           <DialogFooter><Button variant="outline" onClick={() => setOuvert(false)}>Annuler</Button>
             <Button type="submit" form="f-equipe" disabled={creer.isPending}>{creer.isPending ? "Création…" : "Créer l'équipe"}</Button></DialogFooter>

@@ -52,11 +52,11 @@ La plateforme ne remplace pas CSWeb : **CSWeb Community reste le serveur de sync
 
 | Étape | Qui | Objet | Règle |
 |---|---|---|---|
-| 1 | Central | Commune → équipe(s) | Une commune peut recevoir plusieurs équipes. |
-| 2 | Central | Pré-ZD → équipe | Une pré-ZD a **une seule** équipe, qui doit être affectée à la commune de la pré-ZD. Jamais d'affectation directe à un agent. |
+| 1 | Niveau national | Commune → équipe | Toute la commune (toutes les pré-ZD libres) **ou une partie** (un ensemble de pré-ZD choisies). Une commune peut recevoir plusieurs équipes. |
+| 2 | Niveau national | Pré-ZD → équipe | Une pré-ZD a **une seule** équipe, qui doit être affectée à la commune de la pré-ZD. Jamais d'affectation directe à un agent. |
 | 3 | Chef d'équipe | Lot d'îlots → agent | Uniquement les îlots des pré-ZD de son équipe, et à un agent de son équipe. |
-| 4 | Chef d'équipe | Découpage pré-ZD → ZD | En fin de processus. Soumis au central. |
-| 5 | Central | Validation du découpage | Valide (pré-ZD `VALIDEE`) ou rejette avec motif (retour `EN_COURS`). |
+| 4 | Chef d'équipe | Découpage pré-ZD → ZD | En fin de processus. Soumis à la validation. |
+| 5 | Superviseur national ou contrôleur | Validation du découpage | Valide (pré-ZD `VALIDEE`) ou rejette avec motif (retour `EN_COURS`). |
 
 Statuts d'une pré-ZD : `A_AFFECTER` → `AFFECTEE` → `EN_COURS` → `DECOUPAGE_SOUMIS` → `VALIDEE`.
 
@@ -64,12 +64,27 @@ Statuts d'une pré-ZD : `A_AFFECTER` → `AFFECTEE` → `EN_COURS` → `DECOUPAG
 
 | Rôle | Périmètre | Droits principaux |
 |---|---|---|
+Profils de la **plateforme web** :
+
+| Rôle | Périmètre | Droits principaux |
+|---|---|---|
 | `ADMIN` | National | Tout, dont comptes et journal |
-| `CENTRAL` | National | Référentiel, équipes, affectations 1-2, paquets de cartes, validation 5, journal |
-| `SUPERVISEUR` | Sa région | Lecture des équipes et du reporting de la région |
+| `SUPERVISEUR_NATIONAL` | National | Référentiel, équipes, comptes, affectations 1-2, paquets de cartes, validation 5, journal, tableau de bord national |
+| `SUPERVISEUR_REGIONAL` | Sa région | Tableau de bord et détail des communes de la région, récupération des données CSWeb |
+| `SUPERVISEUR_DEPARTEMENTAL` | Son district | Tableau de bord et détail des communes du district, récupération des données CSWeb |
+
+Profils **mobiles** (comptes tablette créés dans CSWeb, accès web limité) :
+
+| Rôle | Périmètre | Droits principaux |
+|---|---|---|
+| `CONTROLEUR` | Son district | Validation 5 des découpages des équipes du district |
 | `CHEF_EQUIPE` | Son équipe | Affectation 3, soumission 4, lecture de son équipe |
-| `AGENT` | Ses îlots | Compte tablette (CSWeb). Pas d'accès web d'administration |
-| `LECTEUR` | National | Reporting en lecture seule (direction INSTAT, UNFPA) |
+| `AGENT` | Ses îlots | Ses îlots. Pas d'accès web d'administration |
+
+La vue **Détail d'une commune** (`/communes/{code}`) montre, pré-ZD par pré-ZD : l'équipe et ses agents,
+la carte raster publiée (version), l'arrivée des données dans CSWeb (vue de breakout), la dernière
+synchronisation et le retard (> 48 h). Le bouton « Récupérer les données CSWeb » exporte ces données en CSV
+pour le labo SIG.
 
 ## 5. Modèle de données (PostgreSQL, schéma `public`)
 
@@ -129,9 +144,9 @@ du manifeste (elle reste téléchargeable pour l'historique).
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat
   auto-signé généré au premier démarrage pour les tests.
 - Comptes nominatifs uniquement, BCrypt, jeton d'accès court (30 min) et jeton de rafraichissement révocable.
-- Contrôle des droits à chaque requête : rôle **et** périmètre (équipe, région).
+- Contrôle des droits à chaque requête : rôle **et** périmètre (équipe, district, région).
 - Journal non modifiable de toutes les actions d'écriture et des connexions (réussies ou non), consultable
-  par ADMIN et CENTRAL.
+  par ADMIN et SUPERVISEUR_NATIONAL.
 - Côté tablettes (application CSPro, hors plateforme) : login et mot de passe dans l'application, données en
   `.csdbe` chiffré, MDM, appairage Bluetooth limité au chef d'équipe.
 - Secrets dans `.env` (jamais dans le dépôt), base et Redis non exposés hors du réseau Docker.

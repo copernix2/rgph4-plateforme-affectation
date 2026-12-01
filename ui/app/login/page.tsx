@@ -2,7 +2,6 @@
 
 import { Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Map } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -54,12 +53,10 @@ function Formulaire() {
 
 export default function PageConnexion() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
+    <main className="flex min-h-svh items-center justify-center bg-primary/90 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-            <Map className="size-5" aria-hidden />
-          </div>
+          <img src="/logo_instat.png" alt="INSTAT Madagascar" className="mx-auto mb-3 h-16 w-auto" />
           <CardTitle>RGPH-4 Madagascar</CardTitle>
           <CardDescription>Affectation et suivi de la cartographie censitaire</CardDescription>
         </CardHeader>

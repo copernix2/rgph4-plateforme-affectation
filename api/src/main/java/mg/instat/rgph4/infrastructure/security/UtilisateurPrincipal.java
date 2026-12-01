@@ -11,11 +11,11 @@ import java.util.List;
 
 /** Utilisateur connecté : rôle et périmètre (équipe, région) servent au contrôle d'accès. */
 public record UtilisateurPrincipal(Long id, String login, String motDePasse, Role role,
-                                   Long equipeId, String regionCode, boolean actif) implements UserDetails {
+                                   Long equipeId, String regionCode, String districtCode, boolean actif) implements UserDetails {
 
     public static UtilisateurPrincipal de(Utilisateur u) {
         return new UtilisateurPrincipal(u.getId(), u.getLogin(), u.getMotDePasse(), u.getRole(),
-                u.getEquipeId(), u.getRegionCode(), u.isActif());
+                u.getEquipeId(), u.getRegionCode(), u.getDistrictCode(), u.isActif());
     }
 
     @Override public Collection<? extends GrantedAuthority> getAuthorities() {
@@ -25,5 +25,8 @@ public record UtilisateurPrincipal(Long id, String login, String motDePasse, Rol
     @Override public String getUsername() { return login; }
     @Override public boolean isEnabled() { return actif; }
 
-    public boolean estNational() { return role == Role.ADMIN || role == Role.CENTRAL || role == Role.LECTEUR; }
+    /** Voit tout le pays. */
+    public boolean estNational() { return role == Role.ADMIN || role == Role.SUPERVISEUR_NATIONAL; }
+    /** Profil de tablette : contrôleur, chef d'équipe, agent cartographe. */
+    public boolean estTablette() { return role == Role.CONTROLEUR || role == Role.CHEF_EQUIPE || role == Role.AGENT; }
 }

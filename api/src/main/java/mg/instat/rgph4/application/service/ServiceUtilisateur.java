@@ -32,11 +32,12 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServiceUtilisateur {
 
-    private static final Set<Role> ROLES_TABLETTE = EnumSet.of(Role.CHEF_EQUIPE, Role.AGENT);
+    private static final Set<Role> ROLES_TABLETTE = EnumSet.of(Role.CONTROLEUR, Role.CHEF_EQUIPE, Role.AGENT);
 
     private final UtilisateurRepository utilisateurs;
     private final EquipeRepository equipes;
     private final RegionRepository regions;
+    private final mg.instat.rgph4.domain.repository.DistrictRepository districts;
     private final JetonRafraichissementRepository jetons;
     private final PasswordEncoder encodeur;
     private final ClientCsweb csweb;
@@ -66,9 +67,10 @@ public class ServiceUtilisateur {
         verifierDroitSurRole(r.role());
         String login = r.login().toLowerCase();
         if (utilisateurs.existsByLoginIgnoreCase(login)) throw ErreurMetier.conflit("Le login " + login + " existe déjà");
-        verifierRattachement(r.role(), r.equipeId(), r.regionCode(), null);
+        verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), null);
         Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(r.telephone())
-                .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode()))
+                .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
+                .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
                 .motDePasse(encodeur.encode(r.motDePasse())).build();
         utilisateurs.save(u);
         synchroniserCsweb(u, r.motDePasse());
@@ -81,10 +83,11 @@ public class ServiceUtilisateur {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
         verifierDroitSurRole(u.getRole());
         verifierDroitSurRole(r.role());
-        verifierRattachement(r.role(), r.equipeId(), r.regionCode(), u.getId());
+        verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), u.getId());
         boolean etaitActif = u.isActif();
         u.setNom(r.nom()); u.setPrenom(r.prenom()); u.setTelephone(r.telephone()); u.setEmail(r.email());
-        u.setRole(r.role()); u.setEquipeId(r.equipeId()); u.setRegionCode(regionDe(r.role(), r.equipeId(), r.regionCode()));
+        u.setRole(r.role()); u.setEquipeId(r.equipeId()); u.setRegionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()));
+        u.setDistrictCode(districtDe(r.role(), r.equipeId(), r.districtCode()));
         if (r.actif() != null) u.setActif(r.actif());
         if (u.getId().equals(Courant.utilisateur().id()) && !u.isActif()) throw ErreurMetier.invalide("Vous ne pouvez pas désactiver votre propre compte");
         if (!u.isActif()) jetons.revoquerTous(u.getId());
@@ -137,16 +140,16 @@ public class ServiceUtilisateur {
         }
     }
 
-    /** ADMIN gère tous les comptes ; CENTRAL gère tous les comptes sauf ADMIN et CENTRAL. */
+    /** ADMIN gère tous les comptes ; le superviseur national gère tous les comptes sauf ADMIN et superviseur national. */
     private void verifierDroitSurRole(Role cible) {
         Role moi = Courant.utilisateur().role();
         if (moi == Role.ADMIN) return;
-        if (moi == Role.CENTRAL && cible != Role.ADMIN && cible != Role.CENTRAL) return;
+        if (moi == Role.SUPERVISEUR_NATIONAL && cible != Role.ADMIN && cible != Role.SUPERVISEUR_NATIONAL) return;
         throw ErreurMetier.interdit("Votre rôle ne permet pas de gérer un compte " + cible);
     }
 
-    private void verifierRattachement(Role role, Long equipeId, String regionCode, Long idExistant) {
-        if (ROLES_TABLETTE.contains(role)) {
+    private void verifierRattachement(Role role, Long equipeId, String regionCode, String districtCode, Long idExistant) {
+        if (role == Role.CHEF_EQUIPE || role == Role.AGENT) {
             if (equipeId == null) throw ErreurMetier.invalide("Un chef d'équipe ou un agent doit être rattaché à une équipe");
             equipes.findById(equipeId).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
             if (role == Role.CHEF_EQUIPE) {
@@ -157,14 +160,24 @@ public class ServiceUtilisateur {
         } else if (equipeId != null) {
             throw ErreurMetier.invalide("Seuls les chefs d'équipe et les agents sont rattachés à une équipe");
         }
-        if (role == Role.SUPERVISEUR) {
-            if (regionCode == null || !regions.existsById(regionCode)) throw ErreurMetier.invalide("Un superviseur doit avoir une région valide");
+        if (role == Role.SUPERVISEUR_REGIONAL) {
+            if (regionCode == null || !regions.existsById(regionCode)) throw ErreurMetier.invalide("Un superviseur régional doit avoir une région valide");
+        }
+        if (role == Role.SUPERVISEUR_DEPARTEMENTAL || role == Role.CONTROLEUR) {
+            if (districtCode == null || !districts.existsById(districtCode)) throw ErreurMetier.invalide("Un superviseur départemental ou un contrôleur doit avoir un district valide");
         }
     }
 
-    private String regionDe(Role role, Long equipeId, String regionCode) {
+    private String regionDe(Role role, Long equipeId, String regionCode, String districtCode) {
         if (equipeId != null) return equipes.findById(equipeId).map(Equipe::getRegionCode).orElse(null);
-        return role == Role.SUPERVISEUR ? regionCode : null;
+        if (role == Role.SUPERVISEUR_REGIONAL) return regionCode;
+        if (districtCode != null) return districts.findById(districtCode).map(mg.instat.rgph4.domain.entity.District::getRegionCode).orElse(null);
+        return null;
+    }
+
+    private String districtDe(Role role, Long equipeId, String districtCode) {
+        if (equipeId != null) return equipes.findById(equipeId).map(Equipe::getDistrictCode).orElse(null);
+        return role == Role.SUPERVISEUR_DEPARTEMENTAL || role == Role.CONTROLEUR ? districtCode : null;
     }
 
     private Map<Long, String> codesEquipes() {
@@ -175,7 +188,7 @@ public class ServiceUtilisateur {
 
     private Vues.UtilisateurVue vue(Utilisateur u, Map<Long, String> codes) {
         return new Vues.UtilisateurVue(u.getId(), u.getLogin(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(),
-                u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getRegionCode(),
+                u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getRegionCode(), u.getDistrictCode(),
                 u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion());
     }
 

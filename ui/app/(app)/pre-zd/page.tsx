@@ -15,7 +15,7 @@ import { LIBELLES_PREZD, type StatutPreZd } from "@/lib/types";
 
 export default function PagePreZd() {
   const { a } = useAuth();
-  const peutAffecter = a("ADMIN", "CENTRAL");
+  const peutAffecter = a("ADMIN", "SUPERVISEUR_NATIONAL");
   const qc = useQueryClient();
   const [commune, setCommune] = useState("");
   const [statut, setStatut] = useState("");

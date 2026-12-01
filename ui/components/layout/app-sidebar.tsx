@@ -8,30 +8,32 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_ROLE, type Role } from "@/lib/types";
+import { LIBELLES_ROLE, ROLES_NATIONAUX, ROLES_SUPERVISION, type Role } from "@/lib/types";
 
 type Lien = { href: string; titre: string; icone: React.ComponentType<{ className?: string }>; roles: Role[] };
 
-const NATIONAL: Role[] = ["ADMIN", "CENTRAL", "LECTEUR", "SUPERVISEUR"];
+const NATIONAL: Role[] = ROLES_SUPERVISION;
+const CENTRAL: Role[] = ROLES_NATIONAUX;
 const GROUPES: { titre: string; liens: Lien[] }[] = [
   { titre: "Suivi", liens: [
     { href: "/tableau-de-bord", titre: "Tableau de bord", icone: BarChart3, roles: NATIONAL },
-    { href: "/equipes", titre: "Équipes", icone: Users, roles: [...NATIONAL] },
+    { href: "/communes", titre: "Communes", icone: Map, roles: [...NATIONAL, "CONTROLEUR"] },
+    { href: "/equipes", titre: "Équipes", icone: Users, roles: [...NATIONAL, "CONTROLEUR"] },
   ] },
   { titre: "Affectation", liens: [
-    { href: "/communes", titre: "Communes → équipes", icone: MapPinned, roles: ["ADMIN", "CENTRAL"] },
-    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, roles: ["ADMIN", "CENTRAL", "SUPERVISEUR", "LECTEUR"] },
+    { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, roles: CENTRAL },
+    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, roles: [...NATIONAL, "CONTROLEUR"] },
     { href: "/mon-equipe", titre: "Mon équipe", icone: Users, roles: ["CHEF_EQUIPE"] },
     { href: "/mes-ilots", titre: "Mes îlots", icone: ListChecks, roles: ["AGENT"] },
   ] },
   { titre: "Cartes et ZD", liens: [
-    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: ["ADMIN", "CENTRAL", "SUPERVISEUR", "LECTEUR"] },
-    { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, roles: ["ADMIN", "CENTRAL", "SUPERVISEUR", "CHEF_EQUIPE"] },
+    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: [...NATIONAL, "CONTROLEUR"] },
+    { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, roles: [...NATIONAL, "CONTROLEUR", "CHEF_EQUIPE"] },
   ] },
   { titre: "Administration", liens: [
-    { href: "/utilisateurs", titre: "Comptes", icone: UserCog, roles: ["ADMIN", "CENTRAL"] },
-    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: ["ADMIN", "CENTRAL"] },
-    { href: "/journal", titre: "Journal", icone: ScrollText, roles: ["ADMIN", "CENTRAL"] },
+    { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
+    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: CENTRAL },
+    { href: "/journal", titre: "Journal", icone: ScrollText, roles: CENTRAL },
   ] },
 ];
 
@@ -42,11 +44,11 @@ export function AppSidebar() {
   return (
     <Sidebar>
       <SidebarHeader>
-        <div className="flex items-center gap-2 px-2 py-1.5">
-          <div className="flex size-8 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground"><Map className="size-4" aria-hidden /></div>
+        <div className="flex items-center gap-2 px-1 py-1.5">
+          <div className="flex shrink-0 items-center rounded-md bg-white px-1.5 py-1"><img src="/logo_instat.png" alt="INSTAT Madagascar" className="h-7 w-auto" /></div>
           <div className="leading-tight">
             <div className="text-sm font-semibold">RGPH-4</div>
-            <div className="text-xs text-muted-foreground">Cartographie censitaire</div>
+            <div className="text-xs text-sidebar-foreground/70">Cartographie censitaire</div>
           </div>
         </div>
       </SidebarHeader>
@@ -75,7 +77,7 @@ export function AppSidebar() {
       <SidebarFooter>
         <div className="px-2 text-xs">
           <div className="font-medium">{utilisateur.prenom} {utilisateur.nom}</div>
-          <div className="text-muted-foreground">{LIBELLES_ROLE[utilisateur.role]}{utilisateur.equipeCode ? ` · ${utilisateur.equipeCode}` : ""}</div>
+          <div className="text-sidebar-foreground/70">{LIBELLES_ROLE[utilisateur.role]}{utilisateur.equipeCode ? ` · ${utilisateur.equipeCode}` : utilisateur.districtCode ? ` · district ${utilisateur.districtCode}` : utilisateur.regionCode ? ` · région ${utilisateur.regionCode}` : ""}</div>
         </div>
         <SidebarMenu>
           <SidebarMenuItem>

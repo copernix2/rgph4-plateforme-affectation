@@ -35,7 +35,7 @@ public class ControleurReferentiel {
     }
 
     @PostMapping(value = "/import/{type}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Map<String, Integer> importer(@PathVariable String type, @RequestParam("fichier") MultipartFile f) throws IOException {
         return switch (type) {
             case "communes" -> service.importerCommunes(f.getInputStream());

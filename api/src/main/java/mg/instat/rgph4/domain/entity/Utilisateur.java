@@ -16,6 +16,7 @@ public class Utilisateur {
     @Enumerated(EnumType.STRING) @Column(nullable = false) private Role role;
     @Column(name = "equipe_id") private Long equipeId;
     @Column(name = "region_code") private String regionCode;
+    @Column(name = "district_code") private String districtCode;
     @Column(name = "mot_de_passe", nullable = false) private String motDePasse;
     @Builder.Default @Column(nullable = false) private boolean actif = true;
     @Column(name = "csweb_synchro_le") private Instant cswebSynchroLe;

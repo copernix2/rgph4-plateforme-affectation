@@ -11,6 +11,7 @@ public class Equipe {
     @Column(nullable = false, unique = true) private String code;
     @Column(nullable = false) private String nom;
     @Column(name = "region_code") private String regionCode;
+    @Column(name = "district_code") private String districtCode;
     @Builder.Default @Column(nullable = false) private boolean actif = true;
     @Builder.Default @Column(name = "cree_le", nullable = false) private Instant creeLe = Instant.now();
 }

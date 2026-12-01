@@ -27,6 +27,7 @@ CREATE TABLE equipes (
     code        varchar(20)  NOT NULL UNIQUE,
     nom         varchar(120) NOT NULL,
     region_code varchar(4)   REFERENCES regions(code),
+    district_code varchar(6) REFERENCES districts(code),
     actif       boolean      NOT NULL DEFAULT true,
     cree_le     timestamptz  NOT NULL DEFAULT now()
 );
@@ -38,10 +39,11 @@ CREATE TABLE utilisateurs (
     prenom             varchar(120),
     telephone          varchar(32),
     email              varchar(160),
-    role               varchar(20)  NOT NULL
-        CHECK (role IN ('ADMIN','CENTRAL','SUPERVISEUR','CHEF_EQUIPE','AGENT','LECTEUR')),
+    role               varchar(30)  NOT NULL
+        CHECK (role IN ('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE','AGENT')),
     equipe_id          bigint       REFERENCES equipes(id),
     region_code        varchar(4)   REFERENCES regions(code),
+    district_code      varchar(6)   REFERENCES districts(code),
     mot_de_passe       varchar(100) NOT NULL,
     actif              boolean      NOT NULL DEFAULT true,
     csweb_synchro_le   timestamptz,
@@ -153,7 +155,7 @@ CREATE TABLE journal (
     id                bigserial    PRIMARY KEY,
     horodatage        timestamptz  NOT NULL DEFAULT now(),
     utilisateur       varchar(64),
-    role              varchar(20),
+    role              varchar(30),
     action            varchar(60)  NOT NULL,
     objet_type        varchar(40),
     objet_id          varchar(80),

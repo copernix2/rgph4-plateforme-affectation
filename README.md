@@ -32,8 +32,8 @@ cp .env.example .env      # renseigner les mots de passe, APP_DEMO=true pour le 
 docker compose up -d --build
 ```
 
-Puis `https://localhost` (certificat auto-signé). Avec `APP_DEMO=true`, comptes fictifs `central.demo`,
-`superviseur.demo`, `chef1.demo`, `agent11.demo`… (mot de passe `APP_DEMO_MOT_DE_PASSE`, `Demo2026!` par défaut).
+Puis `https://localhost` (certificat auto-signé). Avec `APP_DEMO=true`, comptes fictifs `national.demo`,
+`regional.demo`, `departemental.demo`, `controleur.demo`, `chef1.demo`, `agent11.demo`… (mot de passe `APP_DEMO_MOT_DE_PASSE`, `Demo2026!` par défaut).
 
 Mise en service sur le serveur avec CSWeb Community : voir [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
 

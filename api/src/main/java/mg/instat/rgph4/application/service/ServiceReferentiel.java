@@ -41,6 +41,7 @@ public class ServiceReferentiel {
     private final AffectationCommuneRepository affectations;
     private final EquipeRepository equipes;
     private final ServiceJournal journal;
+    private final ServicePerimetre perimetre;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
 
@@ -54,6 +55,8 @@ public class ServiceReferentiel {
     public List<Vues.CommuneVue> communes(String region, String district) {
         List<Commune> liste = district != null ? communes.findByDistrictCodeOrderByNom(district)
                 : region != null ? communes.findByRegion(region) : communes.findAll(org.springframework.data.domain.Sort.by("nom"));
+        Optional<Set<String>> visibles = perimetre.communesVisibles();
+        if (visibles.isPresent()) liste = liste.stream().filter(c -> visibles.get().contains(c.getCode())).toList();
         Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
         Map<Long, String> codesEq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
         Map<String, List<String>> eqParCommune = affectations.findAll().stream().collect(Collectors.groupingBy(

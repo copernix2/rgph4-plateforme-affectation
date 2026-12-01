@@ -44,10 +44,20 @@ public class ServiceAffectation {
         if (!communes.existsById(r.communeCode())) throw ErreurMetier.introuvable("Commune inconnue : " + r.communeCode());
         Equipe e = equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
         if (!e.isActif()) throw ErreurMetier.invalide("L'équipe " + e.getCode() + " est désactivée");
-        if (affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) return;
-        affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
-                .affectePar(Courant.utilisateur().login()).build());
-        journal.tracer("COMMUNE_AFFECTEE", "COMMUNE", r.communeCode(), Map.of("equipe", e.getCode()));
+        if (!affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) {
+            affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
+                    .affectePar(Courant.utilisateur().login()).build());
+            journal.tracer("COMMUNE_AFFECTEE", "COMMUNE", r.communeCode(), Map.of("equipe", e.getCode()));
+        }
+        // toute la commune : toutes les pré-ZD encore libres ; une partie : les pré-ZD choisies
+        List<String> codes = r.preZdCodes() != null && !r.preZdCodes().isEmpty() ? r.preZdCodes()
+                : Boolean.TRUE.equals(r.toutesLesPreZd()) ? preZds.findByCommuneCodeOrderByCode(r.communeCode()).stream()
+                        .filter(p -> p.getEquipeId() == null).map(PreZd::getCode).toList() : List.of();
+        for (String c : codes) {
+            PreZd p = preZds.findById(c).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + c));
+            if (!r.communeCode().equals(p.getCommuneCode())) throw ErreurMetier.invalide("La pré-ZD " + c + " n'est pas dans la commune " + r.communeCode());
+        }
+        if (!codes.isEmpty()) affecterPreZd(new Requetes.AffecterPreZd(codes, r.equipeId()));
     }
 
     @Transactional
@@ -74,8 +84,11 @@ public class ServiceAffectation {
         } else if (u.estNational()) {
             liste = commune != null ? preZds.findByCommuneCodeOrderByCode(commune) : preZds.findAllByOrderByCode();
         } else {
+            // territoire (région, district, communes de l'équipe) : pré-ZD affectées ou non
+            Set<String> cv = perimetre.communesVisibles().orElse(Set.of());
             Set<Long> visibles = perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());
-            liste = preZds.findAllByOrderByCode().stream().filter(p -> p.getEquipeId() != null && visibles.contains(p.getEquipeId())).toList();
+            liste = preZds.findAllByOrderByCode().stream()
+                    .filter(p -> cv.contains(p.getCommuneCode()) || (p.getEquipeId() != null && visibles.contains(p.getEquipeId()))).toList();
         }
         return liste.stream()
                 .filter(p -> commune == null || commune.equals(p.getCommuneCode()))

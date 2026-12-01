@@ -20,19 +20,19 @@ public class ControleurUtilisateurs {
     private final ServiceUtilisateur service;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL','SUPERVISEUR','CHEF_EQUIPE')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
     public List<Vues.UtilisateurVue> lister(@RequestParam(required = false) Long equipeId) { return service.lister(equipeId); }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.UtilisateurVue creer(@Valid @RequestBody Requetes.CreerUtilisateur r) { return service.creer(r); }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.UtilisateurVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.ModifierUtilisateur r) { return service.modifier(id, r); }
 
     @PostMapping("/{id}/mot-de-passe")
-    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Vues.UtilisateurVue reinitialiser(@PathVariable Long id, @Valid @RequestBody Requetes.ReinitialiserMotDePasse r) {
         return service.reinitialiserMotDePasse(id, r.motDePasse());
     }

@@ -12,10 +12,14 @@ export const api = {
 
   synthese: () => g<T.Synthese>("/api/reporting/synthese"),
   avancementEquipes: () => g<T.AvancementEquipe[]>("/api/reporting/equipes"),
+  avancementTerritoires: () => g<T.AvancementTerritoire[]>("/api/reporting/territoires"),
+  detailCommune: (code: string) => g<T.DetailCommune>(`/api/communes/${code}/detail`),
+  urlDonneesCommune: (code: string) => `/api/communes/${code}/donnees.csv`,
+  districts: (region?: string) => g<T.District[]>("/api/referentiel/districts", { region }),
   avancementAgents: (id: number) => g<T.AvancementAgent[]>(`/api/reporting/equipes/${id}/agents`),
 
   regions: () => g<T.Region[]>("/api/referentiel/regions"),
-  communes: (params?: { region?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
+  communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
   importer: (type: string, fichier: File) => {
     const f = new FormData();
     f.append("fichier", fichier);
@@ -25,12 +29,13 @@ export const api = {
 
   equipes: () => g<T.Equipe[]>("/api/equipes"),
   equipe: (id: number) => g<T.Equipe>(`/api/equipes/${id}`),
-  creerEquipe: (b: { code: string; nom: string; regionCode?: string }) => p<T.Equipe>("/api/equipes", b),
-  modifierEquipe: (id: number, b: { code: string; nom: string; regionCode?: string; actif?: boolean }) =>
+  creerEquipe: (b: { code: string; nom: string; regionCode?: string; districtCode?: string }) => p<T.Equipe>("/api/equipes", b),
+  modifierEquipe: (id: number, b: { code: string; nom: string; regionCode?: string; districtCode?: string; actif?: boolean }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   manifeste: (id: number) => g<Record<string, unknown>>(`/api/equipes/${id}/manifeste`),
 
-  affecterCommune: (communeCode: string, equipeId: number) => p<void>("/api/affectations/communes", { communeCode, equipeId }),
+  affecterCommune: (communeCode: string, equipeId: number, toutesLesPreZd?: boolean, preZdCodes?: string[]) =>
+    p<void>("/api/affectations/communes", { communeCode, equipeId, toutesLesPreZd, preZdCodes }),
   retirerCommune: (communeCode: string, equipeId: number) =>
     apiClient.delete(`/api/affectations/communes/${communeCode}/equipes/${equipeId}`),
 

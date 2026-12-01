@@ -18,6 +18,7 @@ public class ServiceEquipe {
 
     private final EquipeRepository equipes;
     private final RegionRepository regions;
+    private final mg.instat.rgph4.domain.repository.DistrictRepository districts;
     private final UtilisateurRepository utilisateurs;
     private final AffectationCommuneRepository affectations;
     private final PreZdRepository preZds;
@@ -37,7 +38,8 @@ public class ServiceEquipe {
     public Vues.EquipeVue creer(Requetes.Equipe r) {
         if (equipes.findByCode(r.code()).isPresent()) throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà");
         verifierRegion(r.regionCode());
-        Equipe e = equipes.save(Equipe.builder().code(r.code()).nom(r.nom()).regionCode(r.regionCode())
+        verifierDistrict(r.districtCode());
+        Equipe e = equipes.save(Equipe.builder().code(r.code()).nom(r.nom()).regionCode(regionDe(r)).districtCode(r.districtCode())
                 .actif(r.actif() == null || r.actif()).build());
         journal.tracer("EQUIPE_CREEE", "EQUIPE", e.getId(), Map.of("code", e.getCode()));
         return vue(e);
@@ -50,9 +52,10 @@ public class ServiceEquipe {
         equipes.findByCode(r.code()).filter(x -> !x.getId().equals(id))
                 .ifPresent(x -> { throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà"); });
         verifierRegion(r.regionCode());
-        e.setCode(r.code()); e.setNom(r.nom()); e.setRegionCode(r.regionCode());
+        verifierDistrict(r.districtCode());
+        e.setCode(r.code()); e.setNom(r.nom()); e.setRegionCode(regionDe(r)); e.setDistrictCode(r.districtCode());
         if (r.actif() != null) e.setActif(r.actif());
-        utilisateurs.findByEquipeIdOrderByNom(id).forEach(u -> u.setRegionCode(r.regionCode()));
+        utilisateurs.findByEquipeIdOrderByNom(id).forEach(u -> { u.setRegionCode(e.getRegionCode()); u.setDistrictCode(e.getDistrictCode()); });
         journal.tracer("EQUIPE_MODIFIEE", "EQUIPE", id, Map.of("code", e.getCode(), "actif", e.isActif()));
         return vue(e);
     }
@@ -61,13 +64,23 @@ public class ServiceEquipe {
         if (code != null && !regions.existsById(code)) throw ErreurMetier.invalide("Région inconnue : " + code);
     }
 
+    private void verifierDistrict(String code) {
+        if (code != null && !districts.existsById(code)) throw ErreurMetier.invalide("District inconnu : " + code);
+    }
+
+    /** La région vient du district quand il est donné. */
+    private String regionDe(Requetes.Equipe r) {
+        if (r.districtCode() != null) return districts.findById(r.districtCode()).map(mg.instat.rgph4.domain.entity.District::getRegionCode).orElse(r.regionCode());
+        return r.regionCode();
+    }
+
     private Vues.EquipeVue vue(Equipe e) {
         List<Utilisateur> membres = utilisateurs.findByEquipeIdOrderByNom(e.getId());
         String chef = membres.stream().filter(u -> u.getRole() == Role.CHEF_EQUIPE && u.isActif())
                 .map(Utilisateur::nomComplet).findFirst().orElse(null);
         int agents = (int) membres.stream().filter(u -> u.getRole() == Role.AGENT && u.isActif()).count();
         List<String> communes = affectations.findByEquipeId(e.getId()).stream().map(AffectationCommune::getCommuneCode).sorted().toList();
-        return new Vues.EquipeVue(e.getId(), e.getCode(), e.getNom(), e.getRegionCode(), e.isActif(), chef, agents,
+        return new Vues.EquipeVue(e.getId(), e.getCode(), e.getNom(), e.getRegionCode(), e.getDistrictCode(), e.isActif(), chef, agents,
                 communes, preZds.findByEquipeIdOrderByCode(e.getId()).size());
     }
 }

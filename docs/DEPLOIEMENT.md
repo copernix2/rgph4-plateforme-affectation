@@ -58,7 +58,7 @@ Vérification : `docker compose ps` (tous `healthy`/`running`), puis `https://DO
 
 ## 3. Chargement du référentiel
 
-Menu **Référentiel** (ADMIN ou CENTRAL), dans cet ordre :
+Menu **Référentiel** (ADMIN ou SUPERVISEUR_NATIONAL), dans cet ordre :
 
 | Fichier | Colonnes (CSV, séparateur `;` ou `,`, en-tête obligatoire) |
 |---|---|

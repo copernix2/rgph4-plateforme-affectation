@@ -58,5 +58,6 @@ export function useAuth() {
 export function accueil(role: Role): string {
   if (role === "CHEF_EQUIPE") return "/mon-equipe";
   if (role === "AGENT") return "/mes-ilots";
+  if (role === "CONTROLEUR") return "/decoupages";
   return "/tableau-de-bord";
 }
