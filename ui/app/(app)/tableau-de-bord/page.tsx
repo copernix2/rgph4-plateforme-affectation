@@ -37,6 +37,7 @@ export default function TableauDeBord() {
   const an = useQuery({ queryKey: ["anomalies"], queryFn: api.anomalies, refetchInterval: 120_000 });
   const [region, setRegion] = useState("");
   const [district, setDistrict] = useState("");
+  const [phase, setPhase] = useState("1");
   const regions = (t.data ?? []).filter((l) => !l.districtCode);
   const districts = (t.data ?? []).filter((l) => l.districtCode && (!region || l.regionCode === region));
   const lignes = (t.data ?? []).filter((l) => (!region || l.regionCode === region) && (!district || l.districtCode === district || (!l.districtCode && !district)));
@@ -55,7 +56,7 @@ export default function TableauDeBord() {
   const breakout = !!cal.data?.sourceBreakout;
   const rythmeConnu = !!cal.data?.sourceJour && total.rythme > 0;
   const finProjetee = rythmeConnu && total.menagesEstimes > total.menagesListes ? new Date(Date.now() + 86_400_000 * Math.ceil((total.menagesEstimes - total.menagesListes) / total.rythme)) : null;
-  const equipes = (eq.data ?? []).filter((e) => (!region || e.regionCode === region) && (!district || e.districtCode === district));
+  const equipes = (eq.data ?? []).filter((e) => (!region || e.regionCode === region) && (!district || e.districtCode === district) && (!phase || String(e.phase) === phase));
   const anomalies = (an.data ?? []).filter((a) => (!region || a.regionCode === region) && (!district || a.districtCode === district));
   const titre = utilisateur?.role === "SUPERVISEUR_DEPARTEMENTAL" ? "Tableau de bord du district" : utilisateur?.role === "SUPERVISEUR_REGIONAL" ? "Tableau de bord régional" : "Tableau de bord national";
   const jour = cal.data?.jourN;
@@ -65,6 +66,7 @@ export default function TableauDeBord() {
     <>
       <EnTete titre={titre} description="Avancement de la cartographie par région, district et équipe. Les chiffres se mettent à jour toutes les deux minutes."
         actions={<>
+          <Choix value={phase} onChange={setPhase} aria-label="Phase"><option value="1">Équipes terrain</option><option value="0">Équipes formation</option><option value="">Toutes les phases</option></Choix>
           {regions.length > 1 && <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); }} aria-label="Filtrer par région"><option value="">Toutes les régions</option>{regions.map((r) => <option key={r.regionCode} value={r.regionCode}>{r.regionNom}</option>)}</Choix>}
           {districts.length > 1 && <Choix value={district} onChange={setDistrict} aria-label="Filtrer par district"><option value="">Tous les districts</option>{districts.map((d) => <option key={d.districtCode} value={d.districtCode!}>{d.districtNom}</option>)}</Choix>}
         </>} />

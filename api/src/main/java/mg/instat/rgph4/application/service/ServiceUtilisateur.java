@@ -71,6 +71,7 @@ public class ServiceUtilisateur {
         Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(r.telephone())
                 .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
                 .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
+                .phase(r.equipeId() == null ? null : equipes.findById(r.equipeId()).map(Equipe::getPhase).orElse(null))
                 .motDePasse(encodeur.encode(r.motDePasse())).build();
         utilisateurs.save(u);
         synchroniserCsweb(u, r.motDePasse());
@@ -188,7 +189,7 @@ public class ServiceUtilisateur {
 
     private Vues.UtilisateurVue vue(Utilisateur u, Map<Long, String> codes) {
         return new Vues.UtilisateurVue(u.getId(), u.getLogin(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(),
-                u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getRegionCode(), u.getDistrictCode(),
+                u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getPhase(), u.getRegionCode(), u.getDistrictCode(),
                 u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion());
     }
 

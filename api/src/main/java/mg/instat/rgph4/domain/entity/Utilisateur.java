@@ -15,6 +15,7 @@ public class Utilisateur {
     private String email;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private Role role;
     @Column(name = "equipe_id") private Long equipeId;
+    private Integer phase;
     @Column(name = "region_code") private String regionCode;
     @Column(name = "district_code") private String districtCode;
     @Column(name = "mot_de_passe", nullable = false) private String motDePasse;

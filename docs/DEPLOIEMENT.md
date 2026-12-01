@@ -69,11 +69,11 @@ Menu **Référentiel** (ADMIN ou SUPERVISEUR_NATIONAL), dans cet ordre :
 
 Chaque import a un bouton **Télécharger le modèle** (en-tête + ligne d'exemple).
 
-Puis importer les équipes, chefs et agents (menu **Import équipes et agents**, CSV
-`equipe_code;equipe_nom;district_code;role;numero;nom;prenom;telephone;email`, role = CHEF ou AGENT) : les équipes
-manquantes sont créées, les logins `ZXXXYY` et les mots de passe de tablette sont générés, créés dans CSWeb et rendus
-une seule fois dans le compte rendu (à exporter). `APP_TEST_PHASE` fixe le chiffre Z (1 par défaut). Les menus
-**Équipes** et **Comptes et profils** restent disponibles pour les créations manuelles.
+Puis importer les agents (menu **Import équipes et agents**, CSV `equipe;zone;role;nom;prenom;telephone;email`,
+equipe = numéro 1…N, zone = code de région ou de district, role = CHEF ou AGENT) en choisissant la phase (formation
+ou terrain) : les équipes sont créées automatiquement (001…N), les logins `ZXXXYY` et les mots de passe de tablette
+sont générés, créés dans CSWeb et rendus une seule fois dans le compte rendu (à exporter). Les menus **Équipes** et
+**Comptes et profils** restent disponibles pour les créations manuelles.
 
 Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mbtiles`), la limite (`lim_*.geojson`)
 et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`,
@@ -117,7 +117,7 @@ FROM rgph4_listing.level_1 l GROUP BY 1, 2;
 GRANT SELECT ON v_avancement_jour TO lecture_rgph4;
 ```
 
-Dans `.env` : `APP_TEST_DEBUT` (date de début du test, pour le jour N du tableau de bord), `APP_TEST_DUREE_JOURS`, `APP_TEST_PHASE` (chiffre Z des logins ZXXXYY),
+Dans `.env` : `APP_TEST_DEBUT` (date de début du test, pour le jour N du tableau de bord), `APP_TEST_DUREE_JOURS`,
 et les seuils des contrôles `APP_ZD_MENAGES_MIN` / `APP_ZD_MENAGES_MAX` (taille d'une ZD) et `APP_JOURS_SANS_DONNEES`.
 
 **Métadonnées CSWeb (MySQL)** : `GRANT SELECT ON csweb.cspro_sync_history TO 'lecture_rgph4'@'%';`

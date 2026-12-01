@@ -36,10 +36,11 @@ public class ServiceEquipe {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.EquipeVue creer(Requetes.Equipe r) {
-        if (equipes.findByCode(r.code()).isPresent()) throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà");
+        int phase = r.phase() == null ? 1 : r.phase();
+        if (equipes.findByPhaseAndCode(phase, r.code()).isPresent()) throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà pour cette phase");
         verifierRegion(r.regionCode());
         verifierDistrict(r.districtCode());
-        Equipe e = equipes.save(Equipe.builder().code(r.code()).nom(r.nom()).regionCode(regionDe(r)).districtCode(r.districtCode())
+        Equipe e = equipes.save(Equipe.builder().code(r.code()).phase(phase).nom(r.nom()).regionCode(regionDe(r)).districtCode(r.districtCode())
                 .actif(r.actif() == null || r.actif()).build());
         journal.tracer("EQUIPE_CREEE", "EQUIPE", e.getId(), Map.of("code", e.getCode()));
         return vue(e);
@@ -49,7 +50,7 @@ public class ServiceEquipe {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.EquipeVue modifier(Long id, Requetes.Equipe r) {
         Equipe e = equipes.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
-        equipes.findByCode(r.code()).filter(x -> !x.getId().equals(id))
+        equipes.findByPhaseAndCode(e.getPhase(), r.code()).filter(x -> !x.getId().equals(id))
                 .ifPresent(x -> { throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà"); });
         verifierRegion(r.regionCode());
         verifierDistrict(r.districtCode());
@@ -80,7 +81,7 @@ public class ServiceEquipe {
                 .map(Utilisateur::nomComplet).findFirst().orElse(null);
         int agents = (int) membres.stream().filter(u -> u.getRole() == Role.AGENT && u.isActif()).count();
         List<String> communes = affectations.findByEquipeId(e.getId()).stream().map(AffectationCommune::getCommuneCode).sorted().toList();
-        return new Vues.EquipeVue(e.getId(), e.getCode(), e.getNom(), e.getRegionCode(), e.getDistrictCode(), e.isActif(), chef, agents,
+        return new Vues.EquipeVue(e.getId(), e.getCode(), e.getPhase(), e.getNom(), e.getRegionCode(), e.getDistrictCode(), e.isActif(), chef, agents,
                 communes, preZds.findByEquipeIdOrderByCode(e.getId()).size());
     }
 }

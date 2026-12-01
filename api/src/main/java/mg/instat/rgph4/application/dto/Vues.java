@@ -10,12 +10,12 @@ public final class Vues {
     private Vues() {}
 
     public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
-                                 Role role, Long equipeId, String equipeCode, String regionCode, String districtCode, boolean actif,
+                                 Role role, Long equipeId, String equipeCode, Integer phase, String regionCode, String districtCode, boolean actif,
                                  Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion) {}
 
     public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
 
-    public record EquipeVue(Long id, String code, String nom, String regionCode, String districtCode, boolean actif,
+    public record EquipeVue(Long id, String code, int phase, String nom, String regionCode, String districtCode, boolean actif,
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 
     public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode, String regionNom,
@@ -36,7 +36,7 @@ public final class Vues {
     public record FichierDepose(String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5, String remplace) {}
 
     /** Une ligne du compte rendu d'import des chefs et agents. Le mot de passe en clair n'apparaît qu'ici, une seule fois. */
-    public record CompteImporte(int ligne, String statut, String equipeCode, Role role, String login, String motDePasse, String nom, String prenom,
+    public record CompteImporte(int ligne, String statut, String equipeCode, String zone, Role role, String login, String motDePasse, String nom, String prenom,
                                 String telephone, String message) {}
 
     public record ResultatImportComptes(int equipesCreees, int comptesCrees, int comptesExistants, int erreurs, List<CompteImporte> comptes) {}
@@ -61,7 +61,7 @@ public final class Vues {
                                String soumisPar, Instant soumisLe, String decidePar, Instant decideLe,
                                String commentaire, String motifRejet, List<ZdVue> zds) {}
 
-    public record AvancementEquipe(Long equipeId, String equipeCode, String equipeNom, String regionCode, String districtCode, String chef,
+    public record AvancementEquipe(Long equipeId, String equipeCode, int phase, String equipeNom, String regionCode, String districtCode, String chef,
                                    int nbAgents, int nbCommunes, int nbPreZd, int preZdEnCours, int preZdSoumises,
                                    int preZdValidees, int nbIlots, int ilotsAffectes, int ilotsTermines,
                                    double tauxAvancement, Long structuresCollectees, Long menagesCollectes,

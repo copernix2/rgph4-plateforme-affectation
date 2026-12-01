@@ -65,7 +65,7 @@ public class ServiceReporting {
             }
             Instant derniere = membres.stream().map(u -> synchros.get(u.getLogin().toLowerCase())).filter(Objects::nonNull)
                     .max(Comparator.naturalOrder()).orElse(null);
-            res.add(new Vues.AvancementEquipe(e.getId(), e.getCode(), e.getNom(), e.getRegionCode(), e.getDistrictCode(),
+            res.add(new Vues.AvancementEquipe(e.getId(), e.getCode(), e.getPhase(), e.getNom(), e.getRegionCode(), e.getDistrictCode(),
                     membres.stream().filter(u -> u.getRole() == Role.CHEF_EQUIPE && u.isActif()).map(Utilisateur::nomComplet).findFirst().orElse(null),
                     (int) membres.stream().filter(u -> u.getRole() == Role.AGENT && u.isActif()).count(),
                     affectations.findByEquipeId(e.getId()).size(), pz.size(),

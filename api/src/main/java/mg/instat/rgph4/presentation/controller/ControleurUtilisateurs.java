@@ -6,6 +6,7 @@ import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.application.service.ServiceImportComptes;
+import mg.instat.rgph4.domain.entity.Phase;
 import mg.instat.rgph4.application.service.ServiceUtilisateur;
 import org.springframework.http.MediaType;
 import org.springframework.web.multipart.MultipartFile;
@@ -28,11 +29,15 @@ public class ControleurUtilisateurs {
     /** Import CSV des chefs et agents : équipes créées au besoin, logins ZXXXYY et mots de passe tablette générés. */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
-    public Vues.ResultatImportComptes importer(@RequestParam("fichier") MultipartFile f) throws IOException { return importComptes.importer(f.getInputStream()); }
+    public Vues.ResultatImportComptes importer(@RequestParam("fichier") MultipartFile f, @RequestParam("phase") Phase phase) throws IOException {
+        return importComptes.importer(f.getInputStream(), phase);
+    }
 
-    @GetMapping("/import/phase")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
-    public Map<String, Object> phase() { return Map.of("phase", importComptes.phase(), "format", "ZXXXYY", "chef", "00"); }
+    /** Phases disponibles pour le chiffre Z des logins. */
+    @GetMapping("/import/phases")
+    public List<Map<String, Object>> phases() {
+        return java.util.Arrays.stream(Phase.values()).map(p -> Map.<String, Object>of("code", p.name(), "chiffre", p.chiffre, "libelle", p.libelle)).toList();
+    }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")

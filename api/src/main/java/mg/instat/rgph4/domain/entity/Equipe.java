@@ -8,7 +8,9 @@ import java.time.Instant;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Equipe {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
-    @Column(nullable = false, unique = true) private String code;
+    @Column(nullable = false) private String code;
+    /** 0 = formation, 1 = terrain : le code d'équipe est unique par phase. */
+    @Builder.Default @Column(nullable = false) private int phase = 1;
     @Column(nullable = false) private String nom;
     @Column(name = "region_code") private String regionCode;
     @Column(name = "district_code") private String districtCode;

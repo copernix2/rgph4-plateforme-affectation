@@ -136,13 +136,15 @@ limite présente ou non, nombre d'îlots avec leur GeoJSON, avec un code couleur
 
 ### Comptes de tablette : login ZXXXYY (convention du 01/12/2026)
 
-L'import CSV **Import équipes et agents** (`equipe_code;equipe_nom;district_code;role;numero;nom;prenom;telephone;email`)
-crée les équipes manquantes puis les comptes : login numérique à 6 positions `Z` (phase, `APP_TEST_PHASE`, 1 pour le
-test) + `XXX` (chiffres du code d'équipe, sur 3 positions) + `YY` (`00` pour le chef, `01`… pour les agents, attribué
-dans l'ordre si `numero` est vide) ; mot de passe de 6 chiffres tiré au hasard, créé dans CSWeb et affiché une seule
-fois dans le compte rendu (exportable). Règle domaine `IdentifiantsTablette`. L'import est rejouable (comptes existants
-reconnus par login ou, sans numéro, par nom et prénom dans l'équipe). Chaque import propose son modèle
-(`GET /api/referentiel/modeles/{type}`).
+L'import CSV **Import des agents** (`equipe;zone;role;nom;prenom;telephone;email`) ne contient que les agents : les
+équipes sont créées automatiquement, numérotées de 1 à N (code `001`…), nommées par la plateforme et rattachées à une
+**zone** (code de région ou de district ; une équipe n'est pas forcément liée à une région). La **phase** est choisie à
+l'import : `0` formation, `1` terrain (domaine `Phase`) ; équipes et comptes de formation sont distincts de ceux du
+terrain (code d'équipe unique par phase, colonne `phase` sur `equipes` et `utilisateurs`). Login numérique à 6 positions
+`Z` (phase) + `XXX` (numéro d'équipe sur 3 positions) + `YY` (`00` pour le chef, `01`… pour les agents dans l'ordre du
+fichier) ; mot de passe de 6 chiffres tiré au hasard, créé dans CSWeb et affiché une seule fois dans le compte rendu
+(exportable). Règle domaine `IdentifiantsTablette`. L'import est rejouable (comptes reconnus par login ou par nom et
+prénom dans l'équipe). Chaque import propose son modèle (`GET /api/referentiel/modeles/{type}`).
 
 ## 6. Intégration avec CSWeb Community
 

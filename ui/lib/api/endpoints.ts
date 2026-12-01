@@ -24,12 +24,12 @@ export const api = {
   regions: () => g<T.Region[]>("/api/referentiel/regions"),
   communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
   urlModele: (type: string) => `/api/referentiel/modeles/${type}`,
-  importerComptes: (fichier: File) => {
+  importerComptes: (fichier: File, phase: T.Phase) => {
     const f = new FormData();
-    f.append("fichier", fichier);
+    f.append("fichier", fichier); f.append("phase", phase);
     return apiClient.post<T.ResultatImportComptes>("/api/utilisateurs/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
   },
-  phaseImport: () => g<{ phase: number; format: string; chef: string }>("/api/utilisateurs/import/phase"),
+  phases: () => g<{ code: T.Phase; chiffre: number; libelle: string }[]>("/api/utilisateurs/import/phases"),
   importer: (type: string, fichier: File) => {
     const f = new FormData();
     f.append("fichier", fichier);
@@ -39,7 +39,7 @@ export const api = {
 
   equipes: () => g<T.Equipe[]>("/api/equipes"),
   equipe: (id: number) => g<T.Equipe>(`/api/equipes/${id}`),
-  creerEquipe: (b: { code: string; nom: string; regionCode?: string; districtCode?: string }) => p<T.Equipe>("/api/equipes", b),
+  creerEquipe: (b: { code: string; nom: string; regionCode?: string; districtCode?: string; phase?: number }) => p<T.Equipe>("/api/equipes", b),
   modifierEquipe: (id: number, b: { code: string; nom: string; regionCode?: string; districtCode?: string; actif?: boolean }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   manifeste: (id: number) => g<Record<string, unknown>>(`/api/equipes/${id}/manifeste`),

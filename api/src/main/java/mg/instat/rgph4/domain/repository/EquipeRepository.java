@@ -7,6 +7,8 @@ import java.util.Optional;
 
 public interface EquipeRepository extends JpaRepository<Equipe, Long> {
     Optional<Equipe> findByCode(String code);
+    Optional<Equipe> findByPhaseAndCode(int phase, String code);
+    List<Equipe> findByPhaseOrderByCode(int phase);
     List<Equipe> findByRegionCodeOrderByCode(String regionCode);
     List<Equipe> findAllByOrderByCode();
     List<Equipe> findByDistrictCodeOrderByCode(String districtCode);

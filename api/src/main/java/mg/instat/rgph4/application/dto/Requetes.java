@@ -27,7 +27,7 @@ public final class Requetes {
     public record ReinitialiserMotDePasse(@NotBlank @Size(min = 8, max = 72) String motDePasse) {}
 
     public record Equipe(@NotBlank @Pattern(regexp = "[A-Z0-9_-]{2,20}") String code, @NotBlank String nom,
-                         String regionCode, String districtCode, Boolean actif) {}
+                         String regionCode, String districtCode, Boolean actif, @Min(0) @Max(9) Integer phase) {}
 
     /** toutesLesPreZd : affecte aussi toutes les pré-ZD libres de la commune ; sinon preZdCodes = la partie confiée. */
     public record AffecterCommune(@NotBlank String communeCode, @NotNull Long equipeId, Boolean toutesLesPreZd, List<String> preZdCodes) {}

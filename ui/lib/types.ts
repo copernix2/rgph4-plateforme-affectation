@@ -12,14 +12,16 @@ export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 
 export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
-  role: Role; equipeId?: number; equipeCode?: string; regionCode?: string; districtCode?: string; actif: boolean;
+  role: Role; equipeId?: number; equipeCode?: string; phase?: number; regionCode?: string; districtCode?: string; actif: boolean;
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
 }
 export interface Jetons { jetonAcces: string; jetonRafraichissement: string; expireDans: number; utilisateur: Utilisateur }
 export interface Region { code: string; nom: string }
 export interface District { code: string; nom: string; regionCode: string }
+export type Phase = "FORMATION" | "TERRAIN";
+export const LIBELLES_PHASE: Record<number, string> = { 0: "Formation", 1: "Terrain" };
 export interface Equipe {
-  id: number; code: string; nom: string; regionCode?: string; districtCode?: string; actif: boolean; chef?: string;
+  id: number; code: string; phase: number; nom: string; regionCode?: string; districtCode?: string; actif: boolean; chef?: string;
   nbAgents: number; communes: string[]; nbPreZd: number;
 }
 export type SituationCommune = "NON_AFFECTEE" | "PARTIELLE" | "COMPLETE";
@@ -37,7 +39,7 @@ export interface PreZd {
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT";
 export interface FichierDepose { nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string }
 export interface CompteImporte {
-  ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; equipeCode?: string; role?: Role; login?: string; motDePasse?: string;
+  ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; equipeCode?: string; zone?: string; role?: Role; login?: string; motDePasse?: string;
   nom?: string; prenom?: string; telephone?: string; message?: string;
 }
 export interface ResultatImportComptes { equipesCreees: number; comptesCrees: number; comptesExistants: number; erreurs: number; comptes: CompteImporte[] }
@@ -57,7 +59,7 @@ export interface Decoupage {
   motifRejet?: string; zds: Zd[];
 }
 export interface AvancementEquipe {
-  equipeId: number; equipeCode: string; equipeNom: string; regionCode?: string; districtCode?: string; chef?: string; nbAgents: number;
+  equipeId: number; equipeCode: string; phase: number; equipeNom: string; regionCode?: string; districtCode?: string; chef?: string; nbAgents: number;
   nbCommunes: number; nbPreZd: number; preZdEnCours: number; preZdSoumises: number; preZdValidees: number;
   nbIlots: number; ilotsAffectes: number; ilotsTermines: number; tauxAvancement: number;
   structuresCollectees?: number; menagesCollectes?: number; derniereSynchro?: string;

@@ -171,8 +171,9 @@ public class ServiceReferentiel {
             case "communes" -> "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu\n11;Analamanga;1101;Antananarivo Renivohitra;110101;Antananarivo I;Urbain\n";
             case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
-            case "equipes-agents", "comptes" -> "equipe_code;equipe_nom;district_code;role;numero;nom;prenom;telephone;email\n"
-                    + "001;Équipe 1 Antsirabe;1901;CHEF;00;RAKOTO;Jean;0340000001;\n001;Équipe 1 Antsirabe;1901;AGENT;01;RABE;Marie;0340000002;\n001;Équipe 1 Antsirabe;1901;AGENT;;RANDRIA;Paul;0340000003;\n";
+            case "equipes-agents", "agents", "comptes" -> "equipe;zone;role;nom;prenom;telephone;email\n"
+                    + "1;1901;CHEF;RAKOTO;Jean;0340000001;\n1;;AGENT;RABE;Marie;0340000002;\n1;;AGENT;RANDRIA;Paul;0340000003;\n"
+                    + "2;19;CHEF;RASOA;Lala;0340000004;\n2;;AGENT;RAZAFY;Hery;0340000005;\n";
             case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";
             case "geometries-prezd", "limite-prezd" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101_001\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.52,-18.90],[47.52,-18.92],[47.50,-18.92],[47.50,-18.90]]]}}]}\n";
             case "limite-ilot" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"110101_001\",\"ilot\":\"01\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.51,-18.90],[47.51,-18.91],[47.50,-18.91],[47.50,-18.90]]]}}]}\n";
@@ -180,7 +181,10 @@ public class ServiceReferentiel {
         };
     }
 
-    static List<String[]> lireCsv(InputStream in, int colonnesMin) throws IOException {
+    static List<String[]> lireCsv(InputStream in, int colonnesMin) throws IOException { return lireCsv(in, colonnesMin, true); }
+
+    /** Lit un CSV (en-tête obligatoire) ; premiereObligatoire = false accepte une première colonne vide. */
+    static List<String[]> lireCsv(InputStream in, int colonnesMin, boolean premiereObligatoire) throws IOException {
         List<String[]> lignes = new ArrayList<>();
         try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
             String entete = r.readLine();
@@ -192,7 +196,7 @@ public class ServiceReferentiel {
                 n++;
                 if (l.isBlank()) continue;
                 String[] c = Arrays.stream(l.split(sep, -1)).map(s -> s.trim().replaceAll("^\"|\"$", "")).toArray(String[]::new);
-                if (c.length < colonnesMin || c[0].isEmpty()) throw ErreurMetier.invalide("Ligne " + n + " incomplète");
+                if (c.length < colonnesMin || (premiereObligatoire && c[0].isEmpty())) throw ErreurMetier.invalide("Ligne " + n + " incomplète");
                 lignes.add(c);
             }
         }
