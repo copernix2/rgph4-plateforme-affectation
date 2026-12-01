@@ -13,3 +13,4 @@ deploy/donnees/
 *.mbtiles
 .idea/
 .vscode/
+*.tsbuildinfo
