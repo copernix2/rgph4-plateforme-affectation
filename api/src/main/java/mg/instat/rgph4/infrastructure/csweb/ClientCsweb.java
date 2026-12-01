@@ -1,0 +1,115 @@
+package mg.instat.rgph4.infrastructure.csweb;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import lombok.extern.slf4j.Slf4j;
+import mg.instat.rgph4.application.service.ErreurMetier;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
+
+import java.io.IOException;
+import java.nio.file.*;
+import java.security.MessageDigest;
+import java.time.Instant;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Appels à CSWeb Community : jeton OAuth du compte de service, comptes des tablettes, fichiers (cartes et manifestes). */
+@Slf4j
+@Component
+public class ClientCsweb {
+
+    private final CswebProperties props;
+    private final RestClient http;
+    private String jeton;
+    private Instant jetonExpire = Instant.EPOCH;
+
+    public ClientCsweb(CswebProperties props) {
+        this.props = props;
+        // HTTP/1.1 et corps bufferisé (Content-Length) : Apache/PHP de CSWeb ne gère ni l'upgrade h2c ni toujours le chunked
+        var client = java.net.http.HttpClient.newBuilder().version(java.net.http.HttpClient.Version.HTTP_1_1)
+                .connectTimeout(java.time.Duration.ofSeconds(10)).build();
+        var fabrique = new org.springframework.http.client.JdkClientHttpRequestFactory(client);
+        fabrique.setReadTimeout(java.time.Duration.ofMinutes(5));
+        this.http = RestClient.builder().baseUrl(props.urlApi() == null ? "http://csweb-app/api" : props.urlApi())
+                .requestFactory(new org.springframework.http.client.BufferingClientHttpRequestFactory(fabrique)).build();
+    }
+
+    public boolean actif() { return props.actif(); }
+
+    private synchronized String jeton() {
+        if (jeton != null && Instant.now().isBefore(jetonExpire)) return jeton;
+        Map<String, String> corps = Map.of("client_id", props.clientId(), "client_secret", props.clientSecret(),
+                "grant_type", "password", "username", props.compteService(), "password", props.motDePasseService());
+        JsonNode rep = http.post().uri("/token").contentType(MediaType.APPLICATION_JSON).body(corps)
+                .retrieve().body(JsonNode.class);
+        if (rep == null || !rep.hasNonNull("access_token")) throw new IllegalStateException("CSWeb n'a pas renvoyé de jeton");
+        jeton = rep.get("access_token").asText();
+        jetonExpire = Instant.now().plusSeconds(Math.max(60, rep.path("expires_in").asLong(3600) - 60));
+        return jeton;
+    }
+
+    /** Crée ou met à jour le compte de tablette. motDePasse peut être null pour une mise à jour sans changement. */
+    public void enregistrerCompte(String login, String prenom, String nom, String email, String telephone, String motDePasse) {
+        Map<String, Object> u = new LinkedHashMap<>();
+        u.put("username", login);
+        u.put("firstName", prenom == null || prenom.isBlank() ? "-" : prenom);
+        u.put("lastName", nom);
+        u.put("email", email == null ? "" : email);
+        u.put("phone", telephone == null ? "" : telephone);
+        u.put("role", props.roleTablette());
+        if (motDePasse != null) u.put("password", motDePasse);
+        try {
+            http.put().uri("/users/{login}", login).header("Authorization", "Bearer " + jeton())
+                    .contentType(MediaType.APPLICATION_JSON).body(u).retrieve().toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound e) {
+            if (motDePasse == null) throw ErreurMetier.invalide("Compte absent de CSWeb : fixez un mot de passe pour le créer");
+            http.post().uri("/users").header("Authorization", "Bearer " + jeton())
+                    .contentType(MediaType.APPLICATION_JSON).body(u).retrieve().toBodilessEntity();
+        }
+    }
+
+    /** CSWeb n'a pas d'état « désactivé » : le compte de tablette est supprimé ; il est recréé à la réactivation. */
+    public void supprimerCompte(String login) {
+        try {
+            http.delete().uri("/users/{login}", login).header("Authorization", "Bearer " + jeton()).retrieve().toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound ignore) {
+            // déjà absent
+        }
+    }
+
+    /** Dépose un fichier dans l'arborescence CSWeb (chemin relatif à la racine des fichiers CSWeb). */
+    public void deposerFichier(String cheminRelatif, Path source) {
+        try {
+            if ("api".equalsIgnoreCase(props.modeFichiers())) {
+                byte[] contenu = Files.readAllBytes(source);
+                String md5 = HexFormat.of().formatHex(MessageDigest.getInstance("MD5").digest(contenu));
+                http.put().uri("/files/" + cheminRelatif + "/content").header("Authorization", "Bearer " + jeton())
+                        .header("Content-MD5", md5).contentType(MediaType.APPLICATION_OCTET_STREAM)
+                        .body(contenu).retrieve().toBodilessEntity();
+            } else {
+                Path cible = Paths.get(props.dossierFichiers()).resolve(cheminRelatif).normalize();
+                if (!cible.startsWith(Paths.get(props.dossierFichiers()).normalize())) throw new IllegalArgumentException("Chemin hors racine");
+                Files.createDirectories(cible.getParent());
+                Path tmp = cible.resolveSibling(cible.getFileName() + ".part");
+                Files.copy(source, tmp, StandardCopyOption.REPLACE_EXISTING);
+                try {
+                    // lisible par Apache (www-data) dans le conteneur CSWeb
+                    Files.setPosixFilePermissions(tmp, java.nio.file.attribute.PosixFilePermissions.fromString("rw-r--r--"));
+                } catch (UnsupportedOperationException ignore) {
+                    // système de fichiers non POSIX
+                }
+                Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            }
+        } catch (IOException | RestClientException | java.security.NoSuchAlgorithmException e) {
+            log.error("Dépôt CSWeb impossible pour {} : {}", cheminRelatif, e.getMessage());
+            throw new ErreurMetier(HttpStatus.BAD_GATEWAY, "Dépôt dans CSWeb impossible : " + e.getMessage());
+        }
+    }
+
+    public String racine() { return props.racine() == null ? "RGPH4" : props.racine(); }
+}

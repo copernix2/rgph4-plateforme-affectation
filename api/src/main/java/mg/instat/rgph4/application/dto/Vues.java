@@ -1,0 +1,60 @@
+package mg.instat.rgph4.application.dto;
+
+import mg.instat.rgph4.domain.entity.*;
+
+import java.time.Instant;
+import java.util.List;
+
+/** Réponses de l'API. */
+public final class Vues {
+    private Vues() {}
+
+    public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
+                                 Role role, Long equipeId, String equipeCode, String regionCode, boolean actif,
+                                 Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion) {}
+
+    public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
+
+    public record EquipeVue(Long id, String code, String nom, String regionCode, boolean actif,
+                            String chef, int nbAgents, List<String> communes, int nbPreZd) {}
+
+    public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode,
+                             String milieu, List<String> equipes, long nbPreZd) {}
+
+    public record PreZdVue(String code, String communeCode, String communeNom, String numero, Integer populationEstimee,
+                           Integer menagesEstimes, Long equipeId, String equipeCode, StatutPreZd statut,
+                           int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, Integer versionRaster) {}
+
+    public record IlotVue(Long id, String preZdCode, String numero, Long agentId, String agentLogin, String agentNom,
+                          StatutIlot statut, Integer structuresAttendues, Instant affecteLe) {}
+
+    public record PaquetVue(Long id, TypePaquet type, String communeCode, String preZdCode, int version, String nomFichier,
+                            long tailleOctets, String md5, String sha256, Integer zoneTamponM, StatutPaquet statut,
+                            String cheminCsweb, String commentaire, String creePar, Instant creeLe,
+                            String publiePar, Instant publieLe) {
+        public static PaquetVue de(PaquetCarte p) {
+            return new PaquetVue(p.getId(), p.getType(), p.getCommuneCode(), p.getPreZdCode(), p.getVersion(),
+                    p.getNomFichier(), p.getTailleOctets(), p.getMd5(), p.getSha256(), p.getZoneTamponM(), p.getStatut(),
+                    p.getCheminCsweb(), p.getCommentaire(), p.getCreePar(), p.getCreeLe(), p.getPubliePar(), p.getPublieLe());
+        }
+    }
+
+    public record ZdVue(String numero, List<String> ilots, Integer menages, Integer population) {}
+
+    public record DecoupageVue(Long id, String preZdCode, String equipeCode, int version, StatutDecoupage statut,
+                               String soumisPar, Instant soumisLe, String decidePar, Instant decideLe,
+                               String commentaire, String motifRejet, List<ZdVue> zds) {}
+
+    public record AvancementEquipe(Long equipeId, String equipeCode, String equipeNom, String regionCode, String chef,
+                                   int nbAgents, int nbCommunes, int nbPreZd, int preZdEnCours, int preZdSoumises,
+                                   int preZdValidees, int nbIlots, int ilotsAffectes, int ilotsTermines,
+                                   double tauxAvancement, Long structuresCollectees, Long menagesCollectes,
+                                   Instant derniereSynchro) implements java.io.Serializable {}
+
+    public record AvancementAgent(Long agentId, String login, String nom, int nbIlots, int ilotsTermines,
+                                  Long structures, Long menages, Instant derniereSynchro) implements java.io.Serializable {}
+
+    public record Synthese(int nbEquipes, int nbCommunes, int nbCommunesAffectees, int nbPreZd, int preZdAffectees,
+                           int preZdValidees, int decoupagesEnAttente, int nbIlots, int ilotsTermines,
+                           int paquetsPublies, double tauxAvancement, boolean sourceBreakout) implements java.io.Serializable {}
+}

@@ -1,0 +1,186 @@
+package mg.instat.rgph4.application.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.domain.entity.*;
+import mg.instat.rgph4.domain.repository.*;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * Référentiel géographique : régions, districts, communes, pré-ZD, îlots, importés depuis le labo SIG (CSV et GeoJSON).
+ * Formats CSV (séparateur ; ou ,, ligne d'en-tête obligatoire) :
+ *  - communes : region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu
+ *  - pre_zd   : pre_zd_code;population_estimee;menages_estimes     (pre_zd_code = COMMUNE_PPP)
+ *  - ilots    : pre_zd_code;ilot_numero;structures_attendues
+ */
+@Service
+@RequiredArgsConstructor
+public class ServiceReferentiel {
+
+    public static final Pattern CODE_PREZD = Pattern.compile("^([0-9A-Za-z]{2,8})_([0-9]{3})$");
+
+    private final RegionRepository regions;
+    private final DistrictRepository districts;
+    private final CommuneRepository communes;
+    private final PreZdRepository preZds;
+    private final IlotRepository ilots;
+    private final AffectationCommuneRepository affectations;
+    private final EquipeRepository equipes;
+    private final ServiceJournal journal;
+    private final JdbcTemplate jdbc;
+    private final ObjectMapper json;
+
+    public List<Region> regions() { return regions.findAll(org.springframework.data.domain.Sort.by("nom")); }
+
+    public List<District> districts(String region) {
+        return region == null ? districts.findAll(org.springframework.data.domain.Sort.by("nom")) : districts.findByRegionCodeOrderByNom(region);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Vues.CommuneVue> communes(String region, String district) {
+        List<Commune> liste = district != null ? communes.findByDistrictCodeOrderByNom(district)
+                : region != null ? communes.findByRegion(region) : communes.findAll(org.springframework.data.domain.Sort.by("nom"));
+        Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
+        Map<Long, String> codesEq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
+        Map<String, List<String>> eqParCommune = affectations.findAll().stream().collect(Collectors.groupingBy(
+                AffectationCommune::getCommuneCode, Collectors.mapping(a -> codesEq.get(a.getEquipeId()), Collectors.toList())));
+        Map<String, Long> nbPreZd = preZds.findAll().stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
+        return liste.stream().map(c -> {
+            District d = ds.get(c.getDistrictCode());
+            return new Vues.CommuneVue(c.getCode(), c.getNom(), c.getDistrictCode(), d == null ? null : d.getNom(),
+                    d == null ? null : d.getRegionCode(), c.getMilieu(),
+                    eqParCommune.getOrDefault(c.getCode(), List.of()).stream().sorted().toList(), nbPreZd.getOrDefault(c.getCode(), 0L));
+        }).toList();
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Map<String, Integer> importerCommunes(InputStream csv) throws IOException {
+        int nr = 0, nd = 0, nc = 0;
+        for (String[] l : lireCsv(csv, 6)) {
+            if (!regions.existsById(l[0])) nr++;
+            regions.save(Region.builder().code(l[0]).nom(l[1]).build());
+            if (!districts.existsById(l[2])) nd++;
+            districts.save(District.builder().code(l[2]).nom(l[3]).regionCode(l[0]).build());
+            if (!communes.existsById(l[4])) nc++;
+            communes.save(Commune.builder().code(l[4]).nom(l[5]).districtCode(l[2]).milieu(l.length > 6 ? vide(l[6]) : null).build());
+        }
+        Map<String, Integer> res = Map.of("regions", nr, "districts", nd, "communes", nc);
+        journal.tracer("IMPORT_COMMUNES", "REFERENTIEL", null, new HashMap<>(res));
+        return res;
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Map<String, Integer> importerPreZd(InputStream csv) throws IOException {
+        int crees = 0, majs = 0, ligne = 1;
+        for (String[] l : lireCsv(csv, 1)) {
+            ligne++;
+            var m = CODE_PREZD.matcher(l[0]);
+            if (!m.matches()) throw ErreurMetier.invalide("Ligne " + ligne + " : code pré-ZD invalide « " + l[0] + " » (attendu COMMUNE_PPP)");
+            String commune = m.group(1);
+            if (!communes.existsById(commune)) throw ErreurMetier.invalide("Ligne " + ligne + " : commune inconnue " + commune);
+            PreZd p = preZds.findById(l[0]).orElse(null);
+            if (p == null) {
+                p = PreZd.builder().code(l[0]).communeCode(commune).numero(m.group(2)).build();
+                crees++;
+            } else majs++;
+            p.setPopulationEstimee(l.length > 1 ? entier(l[1]) : null);
+            p.setMenagesEstimes(l.length > 2 ? entier(l[2]) : null);
+            preZds.save(p);
+        }
+        Map<String, Integer> res = Map.of("creees", crees, "misesAJour", majs);
+        journal.tracer("IMPORT_PREZD", "REFERENTIEL", null, new HashMap<>(res));
+        return res;
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Map<String, Integer> importerIlots(InputStream csv) throws IOException {
+        int crees = 0, ligne = 1;
+        for (String[] l : lireCsv(csv, 2)) {
+            ligne++;
+            if (!preZds.existsById(l[0])) throw ErreurMetier.invalide("Ligne " + ligne + " : pré-ZD inconnue " + l[0]);
+            Ilot i = ilots.findByPreZdCodeAndNumero(l[0], l[1]).orElse(null);
+            if (i == null) { i = Ilot.builder().preZdCode(l[0]).numero(l[1]).build(); crees++; }
+            i.setStructuresAttendues(l.length > 2 ? entier(l[2]) : null);
+            ilots.save(i);
+        }
+        journal.tracer("IMPORT_ILOTS", "REFERENTIEL", null, Map.of("crees", crees));
+        return Map.of("crees", crees);
+    }
+
+    /** Géométries en GeoJSON (FeatureCollection, WGS84) ; chaque entité porte la propriété « code ». */
+    @Transactional
+    public Map<String, Integer> importerGeometries(String niveau, InputStream geojson) throws IOException {
+        String table = switch (niveau) {
+            case "commune" -> "communes";
+            case "prezd" -> "pre_zd";
+            default -> throw ErreurMetier.invalide("Niveau inconnu : commune ou prezd");
+        };
+        JsonNode racine = json.readTree(geojson);
+        int maj = 0, ignores = 0;
+        for (JsonNode f : racine.path("features")) {
+            String code = f.path("properties").path("code").asText(null);
+            JsonNode g = f.get("geometry");
+            if (code == null || g == null || g.isNull()) { ignores++; continue; }
+            int n = jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)) WHERE code = ?",
+                    json.writeValueAsString(g), code);
+            if (n == 0) ignores++; else maj += n;
+        }
+        journal.tracer("IMPORT_GEOMETRIES", "REFERENTIEL", niveau, Map.of("misesAJour", maj, "ignorees", ignores));
+        return Map.of("misesAJour", maj, "ignorees", ignores);
+    }
+
+    /** Pré-ZD en GeoJSON pour la carte de l'interface. */
+    public String preZdGeoJson(Collection<String> codes) {
+        if (codes.isEmpty()) return "{\"type\":\"FeatureCollection\",\"features\":[]}";
+        String marques = String.join(",", Collections.nCopies(codes.size(), "?"));
+        return jdbc.queryForObject("""
+                SELECT json_build_object('type','FeatureCollection','features', coalesce(json_agg(json_build_object(
+                  'type','Feature','geometry', ST_AsGeoJSON(p.geom, 6)::json,
+                  'properties', json_build_object('code', p.code, 'statut', p.statut, 'equipe', e.code))), '[]'::json))::text
+                FROM pre_zd p LEFT JOIN equipes e ON e.id = p.equipe_id
+                WHERE p.geom IS NOT NULL AND p.code IN (""" + marques + ")", String.class, codes.toArray());
+    }
+
+    static List<String[]> lireCsv(InputStream in, int colonnesMin) throws IOException {
+        List<String[]> lignes = new ArrayList<>();
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(in, StandardCharsets.UTF_8))) {
+            String entete = r.readLine();
+            if (entete == null) throw ErreurMetier.invalide("Fichier vide");
+            String sep = entete.contains(";") ? ";" : ",";
+            String l;
+            int n = 1;
+            while ((l = r.readLine()) != null) {
+                n++;
+                if (l.isBlank()) continue;
+                String[] c = Arrays.stream(l.split(sep, -1)).map(s -> s.trim().replaceAll("^\"|\"$", "")).toArray(String[]::new);
+                if (c.length < colonnesMin || c[0].isEmpty()) throw ErreurMetier.invalide("Ligne " + n + " incomplète");
+                lignes.add(c);
+            }
+        }
+        return lignes;
+    }
+
+    private static Integer entier(String s) {
+        if (s == null || s.isBlank()) return null;
+        try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { throw ErreurMetier.invalide("Nombre invalide : " + s); }
+    }
+
+    private static String vide(String s) { return s == null || s.isBlank() ? null : s; }
+}

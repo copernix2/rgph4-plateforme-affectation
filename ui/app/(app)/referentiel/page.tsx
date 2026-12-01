@@ -1,0 +1,47 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { EnTete } from "@/components/commun/commun";
+import { api } from "@/lib/api/endpoints";
+import { messageErreur } from "@/lib/api/client";
+
+const IMPORTS = [
+  { type: "communes", titre: "Communes", format: "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu", accept: ".csv" },
+  { type: "pre-zd", titre: "Pré-ZD", format: "pre_zd_code;population_estimee;menages_estimes   (code COMMUNE_PPP, ex. 1101_007)", accept: ".csv" },
+  { type: "ilots", titre: "Îlots", format: "pre_zd_code;ilot_numero;structures_attendues", accept: ".csv" },
+  { type: "geometries-communes", titre: "Limites des communes", format: "GeoJSON WGS84, propriété « code » sur chaque entité", accept: ".geojson,.json" },
+  { type: "geometries-prezd", titre: "Limites des pré-ZD", format: "GeoJSON WGS84, propriété « code » sur chaque entité", accept: ".geojson,.json" },
+];
+
+function Import({ type, titre, format, accept }: (typeof IMPORTS)[number]) {
+  const qc = useQueryClient();
+  const [f, setF] = useState<File | null>(null);
+  const m = useMutation({
+    mutationFn: () => api.importer(type, f!),
+    onSuccess: (r) => { toast.success(`${titre} : ${Object.entries(r).map(([k, v]) => `${v} ${k}`).join(", ")}`); qc.invalidateQueries(); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">{titre}</CardTitle><CardDescription className="font-mono text-xs">{format}</CardDescription></CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-2">
+        <Input type="file" accept={accept} className="w-80" aria-label={`Fichier ${titre}`} onChange={(e) => setF(e.target.files?.[0] ?? null)} />
+        <Button disabled={!f || m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Import…" : `Importer ${titre.toLowerCase()}`}</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+export default function PageReferentiel() {
+  return (
+    <>
+      <EnTete titre="Référentiel géographique" description="Fichiers produits par le labo SIG. Importez dans l'ordre : communes, pré-ZD, îlots, puis les limites. Un import peut être rejoué : les lignes existantes sont mises à jour." />
+      <div className="grid gap-4 lg:grid-cols-2">{IMPORTS.map((i) => <Import key={i.type} {...i} />)}</div>
+    </>
+  );
+}

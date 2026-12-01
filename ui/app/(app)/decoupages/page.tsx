@@ -1,0 +1,65 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Chargement, Choix, EnTete, Erreur, Statut, Vide, dateHeure, nombre } from "@/components/commun/commun";
+import { api } from "@/lib/api/endpoints";
+import { messageErreur } from "@/lib/api/client";
+import { useAuth } from "@/lib/auth";
+import type { Decoupage } from "@/lib/types";
+
+export default function PageDecoupages() {
+  const { a } = useAuth();
+  const decider = a("ADMIN", "CENTRAL");
+  const qc = useQueryClient();
+  const [statut, setStatut] = useState("SOUMIS");
+  const q = useQuery({ queryKey: ["decoupages", { statut }], queryFn: () => api.decoupages({ statut: statut || undefined }) });
+  const [rejet, setRejet] = useState<Decoupage | null>(null);
+  const [motif, setMotif] = useState("");
+  const maj = () => { qc.invalidateQueries({ queryKey: ["decoupages"] }); qc.invalidateQueries({ queryKey: ["synthese"] }); };
+  const valider = useMutation({ mutationFn: (id: number) => api.validerDecoupage(id),
+    onSuccess: (d) => { toast.success(`Découpage de ${d.preZdCode} validé`); maj(); }, onError: (e) => toast.error(messageErreur(e)) });
+  const rejeter = useMutation({ mutationFn: () => api.rejeterDecoupage(rejet!.id, motif),
+    onSuccess: (d) => { toast.success(`Découpage de ${d.preZdCode} renvoyé au chef d'équipe`); setRejet(null); setMotif(""); maj(); }, onError: (e) => toast.error(messageErreur(e)) });
+  return (
+    <>
+      <EnTete titre="Découpages en ZD" description="Le chef d'équipe soumet le découpage final de chaque pré-ZD ; la cellule centrale le valide ou le renvoie avec un motif."
+        actions={<Choix value={statut} onChange={setStatut} aria-label="Statut"><option value="SOUMIS">En attente</option><option value="VALIDE">Validés</option><option value="REJETE">Rejetés</option><option value="">Tous</option></Choix>} />
+      {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucun découpage pour ce filtre.</Vide> : q.data.map((d) => (
+        <Card key={d.id}>
+          <CardHeader><div className="flex flex-wrap items-center justify-between gap-2">
+            <div><CardTitle className="text-base">Pré-ZD {d.preZdCode} · version {d.version}</CardTitle>
+              <CardDescription>Équipe {d.equipeCode} · soumis par {d.soumisPar} le {dateHeure(d.soumisLe)}{d.decidePar && ` · décidé par ${d.decidePar} le ${dateHeure(d.decideLe)}`}</CardDescription></div>
+            <div className="flex items-center gap-2"><Statut valeur={d.statut} />
+              {decider && d.statut === "SOUMIS" && <>
+                <Button size="sm" disabled={valider.isPending} onClick={() => valider.mutate(d.id)}>Valider</Button>
+                <Button size="sm" variant="outline" onClick={() => setRejet(d)}>Rejeter</Button></>}
+            </div></div></CardHeader>
+          <CardContent className="space-y-2">
+            {d.commentaire && <p className="text-sm"><span className="text-muted-foreground">Commentaire du chef : </span>{d.commentaire}</p>}
+            {d.motifRejet && <p className="text-sm text-destructive">Motif du rejet : {d.motifRejet}</p>}
+            <Table><TableHeader><TableRow><TableHead>ZD</TableHead><TableHead>Îlots</TableHead><TableHead className="text-right">Ménages</TableHead><TableHead className="text-right">Population</TableHead></TableRow></TableHeader>
+              <TableBody>{d.zds.map((z) => <TableRow key={z.numero}><TableCell className="font-medium">{z.numero}</TableCell><TableCell>{z.ilots.join(", ")}</TableCell>
+                <TableCell className="text-right tabular-nums">{nombre(z.menages)}</TableCell><TableCell className="text-right tabular-nums">{nombre(z.population)}</TableCell></TableRow>)}</TableBody></Table>
+          </CardContent>
+        </Card>
+      ))}
+      <Dialog open={!!rejet} onOpenChange={(o) => !o && setRejet(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Rejeter le découpage de {rejet?.preZdCode}</DialogTitle>
+            <DialogDescription>Le chef d&apos;équipe verra ce motif et pourra soumettre une nouvelle version.</DialogDescription></DialogHeader>
+          <div className="space-y-2"><Label htmlFor="motif">Motif</Label><Textarea id="motif" value={motif} onChange={(e) => setMotif(e.target.value)} /></div>
+          <DialogFooter><Button variant="outline" onClick={() => setRejet(null)}>Annuler</Button>
+            <Button variant="destructive" disabled={!motif.trim() || rejeter.isPending} onClick={() => rejeter.mutate()}>Rejeter le découpage</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

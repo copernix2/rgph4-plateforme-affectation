@@ -1,0 +1,45 @@
+# RGPH-4 Madagascar : plateforme d'affectation et de reporting
+
+Outil web de l'INSTAT pour la cartographie censitaire numérique du RGPH-4 :
+
+- **affectation hiérarchique** : communes et pré-ZD aux équipes (central, superviseurs), lots d'îlots aux agents
+  (chef d'équipe), découpage final en ZD par le chef puis validation centrale ;
+- **paquets de cartes versionnés** : raster par pré-ZD avec zone tampon (`CCCC_PPP_vNN.mbtiles`) et mosaïque
+  vectorielle par commune (`CCCC_vNN_vect.mbtiles`), contrôlés (MD5, SHA-256, version croissante) puis publiés ;
+- **reporting** par équipe et par agent, alimenté par le breakout CSWeb ;
+- **sécurité** : HTTPS, comptes nominatifs et rôles, journal en ajout seul.
+
+Les tablettes se synchronisent avec **CSWeb Community** : la plateforme y crée les comptes des chefs et des agents,
+y dépose les cartes et un manifeste par équipe que l'application CSPro lit avec `syncfile`.
+
+## Pile
+
+Même pile que Nujum : API Java 21 / Spring Boot 3.5 (Spring Security + JWT, Flyway, PostgreSQL 16 + PostGIS, Redis),
+interface Next.js 16 / React 19 / Tailwind 4 / shadcn/ui, Nginx en frontal, le tout en conteneurs Docker.
+
+```
+api/      API Spring Boot (domain / application / infrastructure / presentation)
+ui/       interface Next.js
+deploy/   docker compose, Nginx, variables d'environnement
+docs/     ARCHITECTURE.md (cadrage), DEPLOIEMENT.md (mise en service)
+```
+
+## Démarrage rapide (démonstration)
+
+```bash
+cd deploy
+cp .env.example .env      # renseigner les mots de passe, APP_DEMO=true pour le jeu fictif
+docker compose up -d --build
+```
+
+Puis `https://localhost` (certificat auto-signé). Avec `APP_DEMO=true`, comptes fictifs `central.demo`,
+`superviseur.demo`, `chef1.demo`, `agent11.demo`… (mot de passe `APP_DEMO_MOT_DE_PASSE`, `Demo2026!` par défaut).
+
+Mise en service sur le serveur avec CSWeb Community : voir [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md).
+
+## Développement
+
+```bash
+cd api && ./mvnw spring-boot:run       # nécessite PostgreSQL/PostGIS et Redis (variables de application.properties)
+cd ui  && pnpm install && pnpm dev     # NEXT_PUBLIC_API_URL=http://localhost:8080
+```

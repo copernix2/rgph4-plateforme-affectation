@@ -1,0 +1,70 @@
+import { apiClient } from "./client";
+import type * as T from "@/lib/types";
+
+const g = async <R,>(url: string, params?: object) => (await apiClient.get<R>(url, { params })).data;
+const p = async <R,>(url: string, body?: unknown) => (await apiClient.post<R>(url, body)).data;
+
+export const api = {
+  login: (login: string, motDePasse: string) => p<T.Jetons>("/api/auth/login", { login, motDePasse }),
+  logout: (jetonRafraichissement: string | null) => p<void>("/api/auth/logout", { jetonRafraichissement }),
+  moi: () => g<T.Utilisateur>("/api/auth/me"),
+  changerMotDePasse: (ancien: string, nouveau: string) => p<void>("/api/auth/mot-de-passe", { ancien, nouveau }),
+
+  synthese: () => g<T.Synthese>("/api/reporting/synthese"),
+  avancementEquipes: () => g<T.AvancementEquipe[]>("/api/reporting/equipes"),
+  avancementAgents: (id: number) => g<T.AvancementAgent[]>(`/api/reporting/equipes/${id}/agents`),
+
+  regions: () => g<T.Region[]>("/api/referentiel/regions"),
+  communes: (params?: { region?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
+  importer: (type: string, fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<Record<string, number>>(`/api/referentiel/import/${type}`, f,
+      { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
+
+  equipes: () => g<T.Equipe[]>("/api/equipes"),
+  equipe: (id: number) => g<T.Equipe>(`/api/equipes/${id}`),
+  creerEquipe: (b: { code: string; nom: string; regionCode?: string }) => p<T.Equipe>("/api/equipes", b),
+  modifierEquipe: (id: number, b: { code: string; nom: string; regionCode?: string; actif?: boolean }) =>
+    apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
+  manifeste: (id: number) => g<Record<string, unknown>>(`/api/equipes/${id}/manifeste`),
+
+  affecterCommune: (communeCode: string, equipeId: number) => p<void>("/api/affectations/communes", { communeCode, equipeId }),
+  retirerCommune: (communeCode: string, equipeId: number) =>
+    apiClient.delete(`/api/affectations/communes/${communeCode}/equipes/${equipeId}`),
+
+  preZd: (params?: { commune?: string; equipeId?: number; statut?: string }) => g<T.PreZd[]>("/api/pre-zd", params),
+  affecterPreZd: (preZdCodes: string[], equipeId: number | null) => p<T.PreZd[]>("/api/affectations/pre-zd", { preZdCodes, equipeId }),
+  ilots: (code: string) => g<T.Ilot[]>(`/api/pre-zd/${code}/ilots`),
+  creerIlots: (code: string, numeros: string[]) => p<T.Ilot[]>(`/api/pre-zd/${code}/ilots`, { numeros }),
+  affecterIlots: (ilotIds: number[], agentId: number | null) => p<T.Ilot[]>("/api/affectations/ilots", { ilotIds, agentId }),
+  statutIlot: (id: number, statut: T.StatutIlot) => apiClient.patch<T.Ilot>(`/api/ilots/${id}/statut`, { statut }).then((r) => r.data),
+  mesIlots: () => g<T.Ilot[]>("/api/mes-ilots"),
+
+  paquets: () => g<T.Paquet[]>("/api/paquets"),
+  envoyerPaquet: (fichier: File, zoneTamponM?: number, commentaire?: string, progression?: (pct: number) => void) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    if (zoneTamponM !== undefined) f.append("zoneTamponM", String(zoneTamponM));
+    if (commentaire) f.append("commentaire", commentaire);
+    return apiClient.post<T.Paquet>("/api/paquets", f, {
+      headers: { "Content-Type": "multipart/form-data" }, timeout: 0,
+      onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
+    }).then((r) => r.data);
+  },
+  publierPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/publier`),
+  retirerPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/retirer`),
+
+  decoupages: (params?: { statut?: string; preZd?: string }) => g<T.Decoupage[]>("/api/decoupages", params),
+  soumettreDecoupage: (b: { preZdCode: string; zds: T.Zd[]; commentaire?: string }) => p<T.Decoupage>("/api/decoupages", b),
+  validerDecoupage: (id: number) => p<T.Decoupage>(`/api/decoupages/${id}/valider`),
+  rejeterDecoupage: (id: number, motif: string) => p<T.Decoupage>(`/api/decoupages/${id}/rejeter`, { motif }),
+
+  utilisateurs: (equipeId?: number) => g<T.Utilisateur[]>("/api/utilisateurs", { equipeId }),
+  creerUtilisateur: (b: Record<string, unknown>) => p<T.Utilisateur>("/api/utilisateurs", b),
+  modifierUtilisateur: (id: number, b: Record<string, unknown>) => apiClient.put<T.Utilisateur>(`/api/utilisateurs/${id}`, b).then((r) => r.data),
+  reinitialiserMotDePasse: (id: number, motDePasse: string) => p<T.Utilisateur>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse }),
+
+  journal: (page: number, utilisateur?: string) => g<T.Page<T.EntreeJournal>>("/api/journal", { page, taille: 50, utilisateur }),
+};

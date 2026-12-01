@@ -1,0 +1,62 @@
+package mg.instat.rgph4.presentation.controller;
+
+import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.RequiredArgsConstructor;
+import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.application.service.ServiceJournal;
+import mg.instat.rgph4.application.service.ServicePaquet;
+import mg.instat.rgph4.domain.entity.PaquetCarte;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.nio.file.Paths;
+import java.util.List;
+import java.util.Map;
+
+@Tag(name = "Paquets de cartes")
+@RestController
+@RequestMapping("/api/paquets")
+@RequiredArgsConstructor
+public class ControleurPaquets {
+
+    private final ServicePaquet service;
+    private final ServiceJournal journal;
+
+    @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL','SUPERVISEUR','LECTEUR','CHEF_EQUIPE')")
+    public List<Vues.PaquetVue> lister(@RequestParam(required = false) String commune) { return service.lister(commune); }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    public Vues.PaquetVue envoyer(@RequestParam("fichier") MultipartFile fichier,
+                                  @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM,
+                                  @RequestParam(value = "commentaire", required = false) String commentaire) throws IOException {
+        return service.envoyer(fichier, zoneTamponM, commentaire);
+    }
+
+    @PostMapping("/{id}/publier")
+    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    public Vues.PaquetVue publier(@PathVariable Long id) { return service.publier(id); }
+
+    @PostMapping("/{id}/retirer")
+    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    public Vues.PaquetVue retirer(@PathVariable Long id) { return service.retirer(id); }
+
+    @GetMapping("/{id}/fichier")
+    @PreAuthorize("hasAnyRole('ADMIN','CENTRAL')")
+    public ResponseEntity<FileSystemResource> telecharger(@PathVariable Long id) {
+        PaquetCarte p = service.lire(id);
+        journal.tracer("PAQUET_TELECHARGE", "PAQUET", id, Map.of("fichier", p.getNomFichier()));
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename(p.getNomFichier()).build().toString())
+                .contentType(MediaType.APPLICATION_OCTET_STREAM)
+                .body(new FileSystemResource(Paths.get(p.getCheminStockage())));
+    }
+}

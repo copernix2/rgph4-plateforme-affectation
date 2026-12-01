@@ -1,0 +1,217 @@
+package mg.instat.rgph4.application.service;
+
+import lombok.RequiredArgsConstructor;
+import mg.instat.rgph4.application.dto.Requetes;
+import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.domain.entity.*;
+import mg.instat.rgph4.domain.repository.*;
+import mg.instat.rgph4.infrastructure.security.Courant;
+import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Chaîne d'affectation retenue :
+ * 1. le central affecte les communes aux équipes ;
+ * 2. le central affecte chaque pré-ZD à UNE équipe déjà affectée à sa commune (jamais à un agent) ;
+ * 3. le chef d'équipe confie des lots d'îlots de ses pré-ZD aux agents de son équipe.
+ */
+@Service
+@RequiredArgsConstructor
+public class ServiceAffectation {
+
+    private final AffectationCommuneRepository affectations;
+    private final CommuneRepository communes;
+    private final EquipeRepository equipes;
+    private final PreZdRepository preZds;
+    private final IlotRepository ilots;
+    private final UtilisateurRepository utilisateurs;
+    private final PaquetCarteRepository paquets;
+    private final ServicePerimetre perimetre;
+    private final ServiceJournal journal;
+    private final ServiceManifeste manifeste;
+
+    // ---------- 1. Commune -> équipe ----------
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public void affecterCommune(Requetes.AffecterCommune r) {
+        if (!communes.existsById(r.communeCode())) throw ErreurMetier.introuvable("Commune inconnue : " + r.communeCode());
+        Equipe e = equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
+        if (!e.isActif()) throw ErreurMetier.invalide("L'équipe " + e.getCode() + " est désactivée");
+        if (affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) return;
+        affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
+                .affectePar(Courant.utilisateur().login()).build());
+        journal.tracer("COMMUNE_AFFECTEE", "COMMUNE", r.communeCode(), Map.of("equipe", e.getCode()));
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public void retirerCommune(String communeCode, Long equipeId) {
+        AffectationCommune a = affectations.findByCommuneCodeAndEquipeId(communeCode, equipeId)
+                .orElseThrow(() -> ErreurMetier.introuvable("Affectation introuvable"));
+        if (preZds.countByCommuneCodeAndEquipeId(communeCode, equipeId) > 0) {
+            throw ErreurMetier.conflit("L'équipe a encore des pré-ZD dans cette commune : retirez-les d'abord");
+        }
+        affectations.delete(a);
+        journal.tracer("COMMUNE_RETIREE", "COMMUNE", communeCode, Map.of("equipeId", equipeId));
+    }
+
+    // ---------- 2. Pré-ZD -> équipe ----------
+
+    @Transactional(readOnly = true)
+    public List<Vues.PreZdVue> listerPreZd(String commune, Long equipeId, StatutPreZd statut) {
+        UtilisateurPrincipal u = Courant.utilisateur();
+        List<PreZd> liste;
+        if (equipeId != null) {
+            perimetre.equipeVisible(equipeId);
+            liste = preZds.findByEquipeIdOrderByCode(equipeId);
+        } else if (u.estNational()) {
+            liste = commune != null ? preZds.findByCommuneCodeOrderByCode(commune) : preZds.findAllByOrderByCode();
+        } else {
+            Set<Long> visibles = perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());
+            liste = preZds.findAllByOrderByCode().stream().filter(p -> p.getEquipeId() != null && visibles.contains(p.getEquipeId())).toList();
+        }
+        return liste.stream()
+                .filter(p -> commune == null || commune.equals(p.getCommuneCode()))
+                .filter(p -> statut == null || statut == p.getStatut())
+                .collect(vuesPreZd());
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public List<Vues.PreZdVue> affecterPreZd(Requetes.AffecterPreZd r) {
+        Equipe e = r.equipeId() == null ? null : equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
+        Set<Long> touchees = new HashSet<>();
+        List<PreZd> modifiees = new ArrayList<>();
+        for (String code : r.preZdCodes()) {
+            PreZd p = preZds.findById(code).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + code));
+            if (p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS || p.getStatut() == StatutPreZd.VALIDEE) {
+                throw ErreurMetier.conflit("La pré-ZD " + code + " a déjà un découpage soumis ou validé");
+            }
+            if (e != null && !affectations.existsByCommuneCodeAndEquipeId(p.getCommuneCode(), e.getId())) {
+                throw ErreurMetier.invalide("L'équipe " + e.getCode() + " n'est pas affectée à la commune " + p.getCommuneCode()
+                        + " : affectez d'abord la commune");
+            }
+            if (Objects.equals(p.getEquipeId(), r.equipeId())) continue;
+            if (p.getEquipeId() != null) touchees.add(p.getEquipeId());
+            // changement d'équipe : les lots d'îlots de l'ancienne équipe sont annulés
+            ilots.findByPreZdCodeOrderByNumero(code).forEach(i -> { i.setAgentId(null); i.setAffecteLe(null); i.setAffectePar(null); });
+            p.setEquipeId(r.equipeId());
+            p.setStatut(e == null ? StatutPreZd.A_AFFECTER : StatutPreZd.AFFECTEE);
+            p.setAffectePar(Courant.utilisateur().login());
+            p.setAffecteLe(Instant.now());
+            modifiees.add(p);
+            journal.tracer(e == null ? "PREZD_DESAFFECTEE" : "PREZD_AFFECTEE", "PRE_ZD", code,
+                    e == null ? Map.of() : Map.of("equipe", e.getCode()));
+        }
+        if (e != null) touchees.add(e.getId());
+        manifeste.publierPourEquipes(touchees);
+        return modifiees.stream().collect(vuesPreZd());
+    }
+
+    // ---------- 3. Lot d'îlots -> agent (chef d'équipe) ----------
+
+    @Transactional(readOnly = true)
+    public List<Vues.IlotVue> listerIlots(String preZdCode) {
+        perimetre.preZdVisible(preZdCode);
+        return vuesIlots(ilots.findByPreZdCodeOrderByNumero(preZdCode));
+    }
+
+    @Transactional(readOnly = true)
+    public List<Vues.IlotVue> mesIlots() {
+        return vuesIlots(ilots.findByAgentId(Courant.utilisateur().id()));
+    }
+
+    @Transactional
+    public List<Vues.IlotVue> creerIlots(String preZdCode, Requetes.CreerIlots r) {
+        PreZd p = perimetre.preZdDuChef(preZdCode);
+        List<Ilot> crees = new ArrayList<>();
+        for (String n : r.numeros()) {
+            if (ilots.findByPreZdCodeAndNumero(p.getCode(), n).isPresent()) throw ErreurMetier.conflit("L'îlot " + n + " existe déjà");
+            crees.add(ilots.save(Ilot.builder().preZdCode(p.getCode()).numero(n).build()));
+        }
+        journal.tracer("ILOTS_CREES", "PRE_ZD", preZdCode, Map.of("numeros", r.numeros()));
+        return vuesIlots(crees);
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public List<Vues.IlotVue> affecterIlots(Requetes.AffecterIlots r) {
+        UtilisateurPrincipal chef = Courant.utilisateur();
+        if (chef.role() != Role.CHEF_EQUIPE) throw ErreurMetier.interdit("Seul le chef d'équipe confie les lots d'îlots aux agents");
+        Utilisateur agent = null;
+        if (r.agentId() != null) {
+            agent = utilisateurs.findById(r.agentId()).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable"));
+            if (agent.getRole() != Role.AGENT || !agent.isActif() || !Objects.equals(agent.getEquipeId(), chef.equipeId())) {
+                throw ErreurMetier.invalide("Le destinataire doit être un agent actif de votre équipe");
+            }
+        }
+        List<Ilot> liste = ilots.findAllById(r.ilotIds());
+        if (liste.size() != r.ilotIds().size()) throw ErreurMetier.introuvable("Îlot introuvable");
+        Set<String> preZdTouchees = new TreeSet<>();
+        for (Ilot i : liste) {
+            PreZd p = perimetre.preZdDuChef(i.getPreZdCode());
+            if (p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS || p.getStatut() == StatutPreZd.VALIDEE) {
+                throw ErreurMetier.conflit("La pré-ZD " + p.getCode() + " est close (découpage soumis ou validé)");
+            }
+            i.setAgentId(agent == null ? null : agent.getId());
+            i.setAffectePar(chef.login());
+            i.setAffecteLe(agent == null ? null : Instant.now());
+            if (agent != null && p.getStatut() == StatutPreZd.AFFECTEE) p.setStatut(StatutPreZd.EN_COURS);
+            preZdTouchees.add(p.getCode());
+        }
+        journal.tracer(agent == null ? "ILOTS_RETIRES" : "ILOTS_AFFECTES", "ILOT", null, Map.of(
+                "ilots", liste.stream().map(i -> i.getPreZdCode() + "/" + i.getNumero()).toList(),
+                "agent", agent == null ? "-" : agent.getLogin()));
+        manifeste.publierPourEquipes(Set.of(chef.equipeId()));
+        return vuesIlots(liste);
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Vues.IlotVue changerStatutIlot(Long id, StatutIlot statut) {
+        Ilot i = ilots.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Îlot introuvable"));
+        perimetre.preZdDuChef(i.getPreZdCode());
+        i.setStatut(statut);
+        journal.tracer("ILOT_STATUT", "ILOT", id, Map.of("statut", statut.name()));
+        return vuesIlots(List.of(i)).get(0);
+    }
+
+    // ---------- vues ----------
+
+    private java.util.stream.Collector<PreZd, ?, List<Vues.PreZdVue>> vuesPreZd() {
+        return Collectors.collectingAndThen(Collectors.toList(), liste -> {
+            Map<Long, String> codesEq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
+            Map<String, String> nomsCommunes = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, Commune::getNom));
+            Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(liste.stream().map(PreZd::getCode).toList()).stream()
+                    .collect(Collectors.groupingBy(Ilot::getPreZdCode));
+            Map<String, Integer> versions = new HashMap<>();
+            paquets.findAll().stream().filter(x -> x.getStatut() == StatutPaquet.PUBLIE && x.getPreZdCode() != null)
+                    .forEach(x -> versions.merge(x.getPreZdCode(), x.getVersion(), Math::max));
+            return liste.stream().map(p -> {
+                List<Ilot> is = parPreZd.getOrDefault(p.getCode(), List.of());
+                return new Vues.PreZdVue(p.getCode(), p.getCommuneCode(), nomsCommunes.get(p.getCommuneCode()), p.getNumero(),
+                        p.getPopulationEstimee(), p.getMenagesEstimes(), p.getEquipeId(),
+                        p.getEquipeId() == null ? null : codesEq.get(p.getEquipeId()), p.getStatut(), is.size(),
+                        (int) is.stream().filter(i -> i.getAgentId() != null).count(),
+                        (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(), versions.get(p.getCode()));
+            }).toList();
+        });
+    }
+
+    private List<Vues.IlotVue> vuesIlots(List<Ilot> liste) {
+        Set<Long> ids = liste.stream().map(Ilot::getAgentId).filter(Objects::nonNull).collect(Collectors.toSet());
+        Map<Long, Utilisateur> agents = utilisateurs.findAllById(ids).stream().collect(Collectors.toMap(Utilisateur::getId, u -> u));
+        return liste.stream().map(i -> {
+            Utilisateur a = i.getAgentId() == null ? null : agents.get(i.getAgentId());
+            return new Vues.IlotVue(i.getId(), i.getPreZdCode(), i.getNumero(), i.getAgentId(), a == null ? null : a.getLogin(),
+                    a == null ? null : a.nomComplet(), i.getStatut(), i.getStructuresAttendues(), i.getAffecteLe());
+        }).toList();
+    }
+}

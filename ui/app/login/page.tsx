@@ -1,0 +1,73 @@
+"use client";
+
+import { Suspense, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Map } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { accueil, useAuth } from "@/lib/auth";
+import { messageErreur } from "@/lib/api/client";
+
+function Formulaire() {
+  const { connecter } = useAuth();
+  const router = useRouter();
+  const expire = useSearchParams().get("expire");
+  const [login, setLogin] = useState("");
+  const [mdp, setMdp] = useState("");
+  const [erreur, setErreur] = useState<string | null>(null);
+  const [envoi, setEnvoi] = useState(false);
+
+  async function soumettre(e: React.FormEvent) {
+    e.preventDefault();
+    setErreur(null);
+    setEnvoi(true);
+    try {
+      const u = await connecter(login.trim(), mdp);
+      router.replace(accueil(u.role));
+    } catch (err) {
+      setErreur(messageErreur(err));
+      setEnvoi(false);
+    }
+  }
+
+  return (
+    <form onSubmit={soumettre} className="space-y-4">
+      {expire && !erreur && (
+        <Alert><AlertDescription>Votre session a expiré. Reconnectez-vous pour continuer.</AlertDescription></Alert>
+      )}
+      {erreur && <Alert variant="destructive"><AlertDescription>{erreur}</AlertDescription></Alert>}
+      <div className="space-y-2">
+        <Label htmlFor="login">Identifiant</Label>
+        <Input id="login" autoComplete="username" autoFocus value={login} onChange={(e) => { setLogin(e.target.value); setErreur(null); }} required />
+      </div>
+      <div className="space-y-2">
+        <Label htmlFor="mdp">Mot de passe</Label>
+        <Input id="mdp" type="password" autoComplete="current-password" value={mdp} onChange={(e) => { setMdp(e.target.value); setErreur(null); }} required />
+      </div>
+      <Button type="submit" className="w-full" disabled={envoi}>{envoi ? "Connexion…" : "Se connecter"}</Button>
+    </form>
+  );
+}
+
+export default function PageConnexion() {
+  return (
+    <main className="flex min-h-svh items-center justify-center bg-muted/40 p-4">
+      <Card className="w-full max-w-sm">
+        <CardHeader className="text-center">
+          <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
+            <Map className="size-5" aria-hidden />
+          </div>
+          <CardTitle>RGPH-4 Madagascar</CardTitle>
+          <CardDescription>Affectation et suivi de la cartographie censitaire</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Suspense><Formulaire /></Suspense>
+          <p className="mt-6 text-center text-xs text-muted-foreground">Accès réservé aux comptes nominatifs de l&apos;INSTAT. Toutes les actions sont journalisées.</p>
+        </CardContent>
+      </Card>
+    </main>
+  );
+}
