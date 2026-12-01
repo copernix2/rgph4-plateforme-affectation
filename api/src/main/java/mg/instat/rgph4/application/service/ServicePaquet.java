@@ -114,7 +114,7 @@ public class ServicePaquet {
     public Vues.PaquetVue publier(Long id) {
         PaquetCarte p = paquets.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Paquet introuvable"));
         if (p.getStatut() == StatutPaquet.PUBLIE) return Vues.PaquetVue.de(p);
-        String chemin = csweb.racine() + "/cartes/" + p.getCommuneCode() + "/" + p.getNomFichier();
+        String chemin = cheminCsweb(p, csweb.racine());
         if (csweb.actif()) csweb.deposerFichier(chemin, Paths.get(p.getCheminStockage()));
         List<PaquetCarte> anciens = p.getType() == TypePaquet.RASTER_PREZD
                 ? paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(p.getType(), p.getCommuneCode(), p.getPreZdCode(), StatutPaquet.PUBLIE)
@@ -140,6 +140,13 @@ public class ServicePaquet {
         journal.tracer("PAQUET_RETIRE", "PAQUET", id, Map.of("fichier", p.getNomFichier()));
         manifeste.publierPourEquipes(manifeste.equipesDeLaCommune(p.getCommuneCode()));
         return Vues.PaquetVue.de(p);
+    }
+
+    /** Chemin CSWeb d'un paquet : convention map/ et lim/ pour les fichiers de pré-ZD, RGPH4/cartes/ pour la mosaïque de commune. */
+    public static String cheminCsweb(PaquetCarte p, String racine) {
+        if (p.getCheminCsweb() != null) return p.getCheminCsweb();
+        if (p.getType() == TypePaquet.VECTEUR_COMMUNE) return racine + "/cartes/" + p.getCommuneCode() + "/" + p.getNomFichier();
+        return mg.instat.rgph4.domain.service.NommageCsweb.chemin(p.getType(), p.getPreZdCode(), p.getIlotNumero());
     }
 
     public PaquetCarte lire(Long id) {

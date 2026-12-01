@@ -67,8 +67,17 @@ Menu **Référentiel** (ADMIN ou SUPERVISEUR_NATIONAL), dans cet ordre :
 | Îlots | `pre_zd_code;numero[;structures_attendues]` |
 | Géométries | GeoJSON (propriété `code`), communes puis pré-ZD |
 
-Puis créer les équipes (menu **Équipes**) et les comptes (menu **Utilisateurs**). Les comptes CHEF_EQUIPE et AGENT
-sont créés automatiquement dans CSWeb avec le même identifiant et mot de passe (colonne « CSWeb » : erreur éventuelle).
+Chaque import a un bouton **Télécharger le modèle** (en-tête + ligne d'exemple).
+
+Puis importer les équipes, chefs et agents (menu **Import équipes et agents**, CSV
+`equipe_code;equipe_nom;district_code;role;numero;nom;prenom;telephone;email`, role = CHEF ou AGENT) : les équipes
+manquantes sont créées, les logins `ZXXXYY` et les mots de passe de tablette sont générés, créés dans CSWeb et rendus
+une seule fois dans le compte rendu (à exporter). `APP_TEST_PHASE` fixe le chiffre Z (1 par défaut). Les menus
+**Équipes** et **Comptes et profils** restent disponibles pour les créations manuelles.
+
+Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mbtiles`), la limite (`lim_*.geojson`)
+et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`,
+`files/lim/lim_xxxxxxx.geojson` et `files/lim/ilot_xxxxxxx_zzzz.geojson` (`xxxxxxx` = code de la pré-ZD sans tiret bas).
 
 ## 4. Reporting à partir des données collectées (facultatif)
 
@@ -108,7 +117,7 @@ FROM rgph4_listing.level_1 l GROUP BY 1, 2;
 GRANT SELECT ON v_avancement_jour TO lecture_rgph4;
 ```
 
-Dans `.env` : `APP_TEST_DEBUT` (date de début du test, pour le jour N du tableau de bord), `APP_TEST_DUREE_JOURS`,
+Dans `.env` : `APP_TEST_DEBUT` (date de début du test, pour le jour N du tableau de bord), `APP_TEST_DUREE_JOURS`, `APP_TEST_PHASE` (chiffre Z des logins ZXXXYY),
 et les seuils des contrôles `APP_ZD_MENAGES_MIN` / `APP_ZD_MENAGES_MAX` (taille d'une ZD) et `APP_JOURS_SANS_DONNEES`.
 
 **Métadonnées CSWeb (MySQL)** : `GRANT SELECT ON csweb.cspro_sync_history TO 'lecture_rgph4'@'%';`
@@ -128,9 +137,13 @@ ou publication de carte :
                   "vecteur": { "fichier": "0101_v01_vect.mbtiles", "version": 1, "taille": 123456, "md5": "...",
                                "chemin": "RGPH4/cartes/0101/0101_v01_vect.mbtiles" } } ],
   "pre_zd": [ { "code": "0101_001", "commune": "0101", "statut": "EN_COURS",
-                "raster": { "fichier": "0101_001_v02.mbtiles", "version": 2, "taille": 98765, "md5": "...",
-                            "chemin": "RGPH4/cartes/0101/0101_001_v02.mbtiles" },
-                "ilots": [ { "numero": "001", "agent": "agent.0101a", "statut": "A_FAIRE" } ] } ] }
+                "raster": { "fichier": "map_0101001_v02.mbtiles", "version": 2, "taille": 98765, "md5": "...",
+                            "chemin": "map/map_0101001.mbtiles" },
+                "limite": { "fichier": "lim_0101001_v01.geojson", "version": 1, "taille": 2345, "md5": "...",
+                            "chemin": "lim/lim_0101001.geojson" },
+                "ilots": [ { "numero": "001", "agent": "100101", "statut": "A_FAIRE",
+                             "limite": { "fichier": "ilot_0101001_001_v01.geojson", "version": 1, "taille": 1234, "md5": "...",
+                                         "chemin": "lim/ilot_0101001_001.geojson" } } ] } ] }
 ```
 
 L'application télécharge le manifeste (`syncfile(GET, ...)`), compare les md5 avec les fichiers présents sur la

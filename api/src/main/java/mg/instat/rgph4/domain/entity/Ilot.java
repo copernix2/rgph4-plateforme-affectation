@@ -1,6 +1,7 @@
 package mg.instat.rgph4.domain.entity;
 
 import jakarta.persistence.*;
+import org.hibernate.annotations.Formula;
 import lombok.*;
 import java.time.Instant;
 
@@ -15,4 +16,6 @@ public class Ilot {
     @Column(name = "structures_attendues") private Integer structuresAttendues;
     @Column(name = "affecte_par") private String affectePar;
     @Column(name = "affecte_le") private Instant affecteLe;
+    /** Vrai quand la limite GeoJSON de l'îlot a été importée (colonne geom alimentée par SQL). */
+    @Formula("(geom is not null)") private Boolean avecGeometrie;
 }

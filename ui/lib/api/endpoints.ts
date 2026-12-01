@@ -23,6 +23,13 @@ export const api = {
 
   regions: () => g<T.Region[]>("/api/referentiel/regions"),
   communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
+  urlModele: (type: string) => `/api/referentiel/modeles/${type}`,
+  importerComptes: (fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportComptes>("/api/utilisateurs/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
+  phaseImport: () => g<{ phase: number; format: string; chef: string }>("/api/utilisateurs/import/phase"),
   importer: (type: string, fichier: File) => {
     const f = new FormData();
     f.append("fichier", fichier);
@@ -57,6 +64,16 @@ export const api = {
     if (zoneTamponM !== undefined) f.append("zoneTamponM", String(zoneTamponM));
     if (commentaire) f.append("commentaire", commentaire);
     return apiClient.post<T.Paquet>("/api/paquets", f, {
+      headers: { "Content-Type": "multipart/form-data" }, timeout: 0,
+      onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
+    }).then((r) => r.data);
+  },
+  historiquePreZd: (code: string) => g<T.Paquet[]>(`/api/paquets/pre-zd/${code}`),
+  deposerFichiersPreZd: (code: string, fichiers: File[], zoneTamponM?: number, progression?: (pct: number) => void) => {
+    const f = new FormData();
+    fichiers.forEach((x) => f.append("fichiers", x));
+    if (zoneTamponM !== undefined) f.append("zoneTamponM", String(zoneTamponM));
+    return apiClient.post<T.FichierDepose[]>(`/api/paquets/pre-zd/${code}`, f, {
       headers: { "Content-Type": "multipart/form-data" }, timeout: 0,
       onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
     }).then((r) => r.data);

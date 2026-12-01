@@ -15,6 +15,13 @@ public interface PaquetCarteRepository extends JpaRepository<PaquetCarte, Long> 
     List<PaquetCarte> findByTypeAndCommuneCodeAndPreZdCodeAndStatut(TypePaquet type, String commune, String preZd, StatutPaquet statut);
     List<PaquetCarte> findByTypeAndCommuneCodeAndStatut(TypePaquet type, String commune, StatutPaquet statut);
     List<PaquetCarte> findByStatutAndCommuneCodeIn(StatutPaquet statut, Collection<String> communes);
+    List<PaquetCarte> findByStatutAndPreZdCodeIn(StatutPaquet statut, Collection<String> preZds);
+    List<PaquetCarte> findByPreZdCodeOrderByCreeLeDesc(String preZdCode);
+    List<PaquetCarte> findByTypeAndPreZdCodeAndIlotNumeroAndStatut(TypePaquet type, String preZd, String ilot, StatutPaquet statut);
+
+    @Query("select coalesce(max(p.version), 0) from PaquetCarte p where p.type = :type and p.preZdCode = :preZd "
+            + "and ((:ilot is null and p.ilotNumero is null) or p.ilotNumero = :ilot)")
+    int derniereVersionPreZd(TypePaquet type, String preZd, String ilot);
 
     @Query("select coalesce(max(p.version), 0) from PaquetCarte p where p.type = :type and p.communeCode = :commune "
             + "and ((:preZd is null and p.preZdCode is null) or p.preZdCode = :preZd)")

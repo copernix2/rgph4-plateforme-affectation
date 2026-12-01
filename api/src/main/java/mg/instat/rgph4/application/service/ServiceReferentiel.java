@@ -61,12 +61,16 @@ public class ServiceReferentiel {
         Map<Long, String> codesEq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
         Map<String, List<String>> eqParCommune = affectations.findAll().stream().collect(Collectors.groupingBy(
                 AffectationCommune::getCommuneCode, Collectors.mapping(a -> codesEq.get(a.getEquipeId()), Collectors.toList())));
-        Map<String, Long> nbPreZd = preZds.findAll().stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
+        Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
+        List<PreZd> toutes = preZds.findAll();
+        Map<String, Long> nbPreZd = toutes.stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
+        Map<String, Long> affectees = toutes.stream().filter(p -> p.getEquipeId() != null).collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
         return liste.stream().map(c -> {
             District d = ds.get(c.getDistrictCode());
             return new Vues.CommuneVue(c.getCode(), c.getNom(), c.getDistrictCode(), d == null ? null : d.getNom(),
-                    d == null ? null : d.getRegionCode(), c.getMilieu(),
-                    eqParCommune.getOrDefault(c.getCode(), List.of()).stream().sorted().toList(), nbPreZd.getOrDefault(c.getCode(), 0L));
+                    d == null ? null : d.getRegionCode(), d == null ? null : rs.get(d.getRegionCode()), c.getMilieu(),
+                    eqParCommune.getOrDefault(c.getCode(), List.of()).stream().sorted().toList(), nbPreZd.getOrDefault(c.getCode(), 0L),
+                    affectees.getOrDefault(c.getCode(), 0L));
         }).toList();
     }
 
@@ -159,6 +163,21 @@ public class ServiceReferentiel {
                   'properties', json_build_object('code', p.code, 'statut', p.statut, 'equipe', e.code))), '[]'::json))::text
                 FROM pre_zd p LEFT JOIN equipes e ON e.id = p.equipe_id
                 WHERE p.geom IS NOT NULL AND p.code IN (""" + marques + ")", String.class, codes.toArray());
+    }
+
+    /** Modèle de fichier (en-tête + exemple) proposé au téléchargement sur chaque import. */
+    public static String modele(String type) {
+        return switch (type) {
+            case "communes" -> "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu\n11;Analamanga;1101;Antananarivo Renivohitra;110101;Antananarivo I;Urbain\n";
+            case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
+            case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
+            case "equipes-agents", "comptes" -> "equipe_code;equipe_nom;district_code;role;numero;nom;prenom;telephone;email\n"
+                    + "001;Équipe 1 Antsirabe;1901;CHEF;00;RAKOTO;Jean;0340000001;\n001;Équipe 1 Antsirabe;1901;AGENT;01;RABE;Marie;0340000002;\n001;Équipe 1 Antsirabe;1901;AGENT;;RANDRIA;Paul;0340000003;\n";
+            case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";
+            case "geometries-prezd", "limite-prezd" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101_001\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.52,-18.90],[47.52,-18.92],[47.50,-18.92],[47.50,-18.90]]]}}]}\n";
+            case "limite-ilot" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"110101_001\",\"ilot\":\"01\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.51,-18.90],[47.51,-18.91],[47.50,-18.91],[47.50,-18.90]]]}}]}\n";
+            default -> throw ErreurMetier.invalide("Modèle inconnu : " + type);
+        };
     }
 
     static List<String[]> lireCsv(InputStream in, int colonnesMin) throws IOException {

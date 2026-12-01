@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { messageErreur } from "@/lib/api/client";
+import { apiClient, messageErreur } from "@/lib/api/client";
 import { LIBELLES_ILOT, LIBELLES_PREZD, type StatutIlot, type StatutPreZd } from "@/lib/types";
 
 export function EnTete({ titre, description, actions }: { titre: string; description?: string; actions?: React.ReactNode }) {
@@ -79,3 +79,29 @@ export function BoutonExport({ nomFichier, colonnes, lignes, disabled }: { nomFi
 }
 
 export const dateCourte = (s?: string) => (s ? new Date(s).toLocaleDateString("fr-FR", { dateStyle: "medium" }) : "—");
+
+/** Télécharge un fichier servi par l'API (jeton inclus) et l'enregistre sous son nom. */
+export async function telechargerDepuisApi(url: string, nomParDefaut: string) {
+  const r = await apiClient.get(url, { responseType: "blob" });
+  const dispo = String(r.headers["content-disposition"] ?? "");
+  const nom = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/.exec(dispo)?.[1] ?? nomParDefaut;
+  const href = URL.createObjectURL(r.data as Blob);
+  const a = document.createElement("a"); a.href = href; a.download = decodeURIComponent(nom); a.click(); URL.revokeObjectURL(href);
+}
+
+/** Bouton « Télécharger le modèle » placé à côté de chaque import. */
+export function BoutonModele({ type, libelle = "Télécharger le modèle" }: { type: string; libelle?: string }) {
+  return <Button type="button" variant="outline" size="sm" onClick={() => telechargerDepuisApi(`/api/referentiel/modeles/${type}`, `modele_${type}.csv`)} title="Fichier d'exemple avec l'en-tête attendu">
+    <Download className="size-4" />{libelle}</Button>;
+}
+
+/** Tuile d'indicateur (infobox). */
+export function Tuile({ titre, valeur, detail, ton, onClick, actif }: { titre: string; valeur: string | number; detail?: string; ton?: string; onClick?: () => void; actif?: boolean }) {
+  const corps = <><span className="text-xs text-muted-foreground">{titre}</span>
+    <span className="text-2xl font-semibold tabular-nums" style={ton ? { color: ton } : undefined}>{valeur}</span>{detail && <span className="text-xs text-muted-foreground">{detail}</span>}</>;
+  if (onClick) return <button type="button" onClick={onClick} className={`flex flex-col gap-0.5 px-4 py-3 text-left hover:bg-muted/50 ${actif ? "bg-primary/5 ring-1 ring-inset ring-primary" : ""}`}>{corps}</button>;
+  return <div className="flex flex-col gap-0.5 px-4 py-3">{corps}</div>;
+}
+
+/** Couleurs des états (reprises sur toutes les pages). */
+export const TONS = { ok: "#1E5E42", alerte: "#B4541A", critique: "#9B2C2C", neutre: "#5B6B7D", info: "#1F4E79" };

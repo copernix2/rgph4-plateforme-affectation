@@ -1,15 +1,16 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Chargement, Choix, EnTete, Erreur, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, Choix, EnTete, Erreur, Tuile, TONS, Vide } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
+import { useAuth } from "@/lib/auth";
+import { cibleCommune, SituationCommune } from "@/components/commun/communes";
 
 export default function PageCommunes() {
   return <Suspense fallback={<Chargement />}><Communes /></Suspense>;
@@ -17,40 +18,56 @@ export default function PageCommunes() {
 
 function Communes() {
   const params = useSearchParams();
+  const router = useRouter();
+  const { a } = useAuth();
+  const central = a("ADMIN", "SUPERVISEUR_NATIONAL");
   const communes = useQuery({ queryKey: ["communes"], queryFn: () => api.communes() });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const [filtre, setFiltre] = useState("");
   const [region, setRegion] = useState("");
   const [district, setDistrict] = useState(params.get("district") ?? "");
+  const [situation, setSituation] = useState(params.get("situation") ?? "");
   const districts = useQuery({ queryKey: ["districts", region], queryFn: () => api.districts(region || undefined) });
   // Régions et districts limités à ceux qui ont des communes dans le périmètre
   const codesRegions = new Set((communes.data ?? []).map((c) => c.regionCode));
   const codesDistricts = new Set((communes.data ?? []).map((c) => c.districtCode));
   const choixRegions = (regions.data ?? []).filter((r) => codesRegions.has(r.code));
   const choixDistricts = (districts.data ?? []).filter((d) => codesDistricts.has(d.code));
-  const liste = (communes.data ?? []).filter((c) => (!region || c.regionCode === region) && (!district || c.districtCode === district)
-    && (!filtre || `${c.code} ${c.nom} ${c.districtNom}`.toLowerCase().includes(filtre.toLowerCase())));
+  const toutes = communes.data ?? [];
+  const liste = toutes.filter((c) => (!region || c.regionCode === region) && (!district || c.districtCode === district) && (!situation || c.situation === situation)
+    && (!filtre || `${c.code} ${c.nom} ${c.districtNom} ${c.regionNom} ${c.equipes.join(" ")}`.toLowerCase().includes(filtre.toLowerCase())));
+  const nb = (s: string) => toutes.filter((c) => c.situation === s).length;
+  const bascule = (s: string) => setSituation(situation === s ? "" : s);
   return (
     <>
-      <EnTete titre="Communes" description="Ouvrez une commune pour voir, pré-ZD par pré-ZD, l'équipe, la carte publiée et les données arrivées dans CSWeb."
-        actions={<BoutonExport nomFichier="communes" disabled={!communes.data} colonnes={["Code", "Commune", "District", "Région", "Milieu", "Pré-ZD", "Équipes"]}
-          lignes={() => liste.map((c) => [c.code, c.nom, c.districtNom, c.regionCode, c.milieu, c.nbPreZd, c.equipes.join(" ")])} />} />
+      <EnTete titre="Communes" description="Cliquez sur une commune : si elle est affectée (même en partie) vous voyez sa situation ; sinon l'écran d'affectation s'ouvre."
+        actions={<BoutonExport nomFichier="communes" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Milieu", "Pré-ZD", "Pré-ZD affectées", "Situation", "Équipes"]}
+          lignes={() => liste.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.milieu, c.nbPreZd, c.preZdAffectees, c.situation, c.equipes.join(" ")])} />} />
+      {communes.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-4">
+        <Tuile titre="Communes du périmètre" valeur={toutes.length} onClick={() => setSituation("")} actif={!situation} />
+        <Tuile titre="Affectées en entier" valeur={nb("COMPLETE")} ton={TONS.ok} onClick={() => bascule("COMPLETE")} actif={situation === "COMPLETE"} />
+        <Tuile titre="Partiellement affectées" valeur={nb("PARTIELLE")} ton={nb("PARTIELLE") ? TONS.alerte : undefined} detail="une partie des pré-ZD reste à confier" onClick={() => bascule("PARTIELLE")} actif={situation === "PARTIELLE"} />
+        <Tuile titre="Non affectées" valeur={nb("NON_AFFECTEE")} ton={nb("NON_AFFECTEE") ? TONS.critique : undefined} onClick={() => bascule("NON_AFFECTEE")} actif={situation === "NON_AFFECTEE"} />
+      </CardContent></Card>}
       <Card><CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
           {choixRegions.length > 1 && <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); }} aria-label="Filtrer par région"><option value="">Toutes les régions</option>{choixRegions.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix>}
           {choixDistricts.length > 1 && <Choix value={district} onChange={setDistrict} aria-label="Filtrer par district"><option value="">Tous les districts</option>{choixDistricts.map((d) => <option key={d.code} value={d.code}>{d.nom}</option>)}</Choix>}
-          <Input placeholder="Code, commune ou district" value={filtre} onChange={(e) => setFiltre(e.target.value)} className="max-w-sm" aria-label="Filtrer les communes" />
+          <Choix value={situation} onChange={setSituation} aria-label="Filtrer par situation"><option value="">Toutes les situations</option><option value="NON_AFFECTEE">Non affectées</option><option value="PARTIELLE">Partiellement affectées</option><option value="COMPLETE">Affectées en entier</option></Choix>
+          <Input placeholder="Code, commune, district, région, équipe" value={filtre} onChange={(e) => setFiltre(e.target.value)} className="max-w-sm" aria-label="Filtrer les communes" />
         </div>
-        {communes.error ? <Erreur erreur={communes.error} /> : !communes.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune commune dans votre périmètre.</Vide> : (
+        {communes.error ? <Erreur erreur={communes.error} /> : !communes.data ? <Chargement /> : liste.length === 0 ? <Vide>{toutes.length === 0 ? "Aucune commune dans votre périmètre." : "Aucune commune pour ces filtres."}</Vide> : (
           <div className="overflow-x-auto"><Table>
-            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>District</TableHead><TableHead>Milieu</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Équipes</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead>Milieu</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Équipes</TableHead></TableRow></TableHeader>
             <TableBody>{liste.map((c) => (
-              <TableRow key={c.code}>
-                <TableCell className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/communes/${c.code}`}>{c.code}</Link></TableCell>
-                <TableCell><Link className="underline-offset-4 hover:underline" href={`/communes/${c.code}`}>{c.nom}</Link></TableCell>
-                <TableCell>{c.districtNom}</TableCell><TableCell>{c.milieu ?? "—"}</TableCell>
+              <TableRow key={c.code} className="cursor-pointer" tabIndex={0} role="link" aria-label={`Ouvrir ${c.nom}`}
+                onClick={() => router.push(cibleCommune(c, central))} onKeyDown={(e) => { if (e.key === "Enter") router.push(cibleCommune(c, central)); }}>
+                <TableCell className="font-medium text-primary">{c.code}</TableCell>
+                <TableCell className="font-medium">{c.nom}</TableCell>
+                <TableCell>{c.regionNom ?? c.regionCode ?? "—"}</TableCell><TableCell>{c.districtNom ?? c.districtCode}</TableCell><TableCell>{c.milieu ?? "—"}</TableCell>
                 <TableCell className="text-right tabular-nums">{c.nbPreZd}</TableCell>
-                <TableCell>{c.equipes.length === 0 ? <Badge variant="outline">non affectée</Badge> : c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>
+                <TableCell><SituationCommune c={c} /></TableCell>
+                <TableCell>{c.equipes.length === 0 ? <span className="text-muted-foreground">—</span> : c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>
               </TableRow>))}
             </TableBody></Table></div>)}
       </CardContent></Card>

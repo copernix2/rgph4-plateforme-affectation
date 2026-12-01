@@ -1,0 +1,170 @@
+package mg.instat.rgph4.application.service;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import lombok.RequiredArgsConstructor;
+import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.domain.entity.*;
+import mg.instat.rgph4.domain.repository.IlotRepository;
+import mg.instat.rgph4.domain.repository.PaquetCarteRepository;
+import mg.instat.rgph4.domain.repository.PreZdRepository;
+import mg.instat.rgph4.domain.service.NommageCsweb;
+import mg.instat.rgph4.infrastructure.config.StockageProperties;
+import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
+import mg.instat.rgph4.infrastructure.security.Courant;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.*;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.time.Instant;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Dépôt des fichiers d'une pré-ZD depuis l'écran « Paquets de cartes » : la carte (.mbtiles), la limite de la pré-ZD (.geojson)
+ * et les limites d'îlots (ilot_*_zzzz.geojson). Chaque dépôt remplace la version en vigueur dans CSWeb
+ * (voir {@link NommageCsweb}) ; toutes les versions restent conservées côté plateforme avec leur empreinte.
+ */
+@Service
+@RequiredArgsConstructor
+public class ServiceFichiersPreZd {
+
+    private static final Pattern NOM_ILOT = Pattern.compile("^ilot[_-].*?[_-]([0-9A-Za-z]{1,6})\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
+    private static final byte[] ENTETE_SQLITE = "SQLite format 3\0".getBytes(StandardCharsets.US_ASCII);
+
+    private final PaquetCarteRepository paquets;
+    private final PreZdRepository preZds;
+    private final IlotRepository ilots;
+    private final StockageProperties stockage;
+    private final ClientCsweb csweb;
+    private final ServiceManifeste manifeste;
+    private final ServiceJournal journal;
+    private final ServicePerimetre perimetre;
+    private final JdbcTemplate jdbc;
+    private final ObjectMapper json;
+
+    /** Historique des fichiers d'une pré-ZD (toutes versions). */
+    @Transactional(readOnly = true)
+    public List<Vues.PaquetVue> historique(String codePreZd) {
+        perimetre.preZdVisible(codePreZd);
+        return paquets.findByPreZdCodeOrderByCreeLeDesc(codePreZd).stream().map(Vues.PaquetVue::de).toList();
+    }
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public List<Vues.FichierDepose> deposer(String codePreZd, List<MultipartFile> fichiers, Integer zoneTamponM) throws IOException {
+        PreZd p = preZds.findById(codePreZd).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD inconnue : " + codePreZd));
+        if (fichiers == null || fichiers.isEmpty()) throw ErreurMetier.invalide("Aucun fichier reçu");
+        List<Vues.FichierDepose> res = new ArrayList<>();
+        for (MultipartFile f : fichiers) res.add(deposerUn(p, f, zoneTamponM));
+        if (p.getEquipeId() != null) manifeste.publierPourEquipes(Set.of(p.getEquipeId()));
+        return res;
+    }
+
+    private Vues.FichierDepose deposerUn(PreZd p, MultipartFile f, Integer zoneTamponM) throws IOException {
+        String nomOrigine = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
+        String minuscule = nomOrigine.toLowerCase(Locale.ROOT);
+        TypePaquet type;
+        String ilot = null;
+        if (minuscule.endsWith(".mbtiles")) type = TypePaquet.RASTER_PREZD;
+        else if (minuscule.endsWith(".geojson") || minuscule.endsWith(".json")) {
+            Matcher m = NOM_ILOT.matcher(nomOrigine);
+            if (m.matches()) { type = TypePaquet.LIMITE_ILOT; ilot = numeroIlot(p, m.group(1)); }
+            else type = TypePaquet.LIMITE_PREZD;
+        } else throw ErreurMetier.invalide("Fichier « " + nomOrigine + " » : attendu .mbtiles (carte), lim_*.geojson (limite) ou ilot_*_zzzz.geojson (îlot)");
+
+        int version = paquets.derniereVersionPreZd(type, p.getCode(), ilot) + 1;
+        String nomCsweb = NommageCsweb.nomFichier(type, p.getCode(), ilot);
+        String nomInterne = nomCsweb.replaceFirst("\\.(mbtiles|geojson)$", String.format("_v%02d.$1", version));
+        Path dossier = Paths.get(stockage.dossier()).resolve(p.getCommuneCode()).resolve(NommageCsweb.codeCsweb(p.getCode()));
+        Files.createDirectories(dossier);
+        Path tmp = Files.createTempFile(dossier, "envoi", ".part");
+        MessageDigest md5, sha;
+        try { md5 = MessageDigest.getInstance("MD5"); sha = MessageDigest.getInstance("SHA-256"); }
+        catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
+        long taille;
+        byte[] entete = new byte[16];
+        try (InputStream in = new DigestInputStream(new DigestInputStream(f.getInputStream(), md5), sha); OutputStream out = Files.newOutputStream(tmp)) {
+            int lu = in.readNBytes(entete, 0, 16);
+            out.write(entete, 0, lu);
+            taille = lu + in.transferTo(out);
+        }
+        try {
+            if (type == TypePaquet.RASTER_PREZD) {
+                if (!Arrays.equals(entete, ENTETE_SQLITE)) throw ErreurMetier.invalide("« " + nomOrigine + " » n'est pas un MBTiles valide (base SQLite attendue)");
+            } else {
+                if (taille > 50_000_000L) throw ErreurMetier.invalide("« " + nomOrigine + " » dépasse 50 Mo pour un GeoJSON");
+                enregistrerGeometrie(type, p, ilot, Files.readString(tmp, StandardCharsets.UTF_8), nomOrigine);
+            }
+        } catch (RuntimeException e) {
+            Files.deleteIfExists(tmp);
+            throw e;
+        }
+        Path cible = dossier.resolve(nomInterne);
+        Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+
+        String chemin = NommageCsweb.chemin(type, p.getCode(), ilot);
+        if (csweb.actif()) csweb.deposerFichier(chemin, cible);
+        List<PaquetCarte> anciens = type == TypePaquet.LIMITE_ILOT
+                ? paquets.findByTypeAndPreZdCodeAndIlotNumeroAndStatut(type, p.getCode(), ilot, StatutPaquet.PUBLIE)
+                : paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(type, p.getCommuneCode(), p.getCode(), StatutPaquet.PUBLIE);
+        anciens.forEach(a -> a.setStatut(StatutPaquet.RETIRE));
+        String moi = Courant.utilisateur().login();
+        PaquetCarte n = paquets.save(PaquetCarte.builder().type(type).communeCode(p.getCommuneCode()).preZdCode(p.getCode()).ilotNumero(ilot)
+                .version(version).nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest()))
+                .sha256(HexFormat.of().formatHex(sha.digest())).zoneTamponM(type == TypePaquet.RASTER_PREZD ? zoneTamponM : null)
+                .statut(StatutPaquet.PUBLIE).cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire("Déposé sous le nom " + nomOrigine)
+                .creePar(moi).publiePar(moi).publieLe(Instant.now()).build());
+        journal.tracer("FICHIER_PREZD_DEPOSE", "PAQUET", n.getId(), Map.of("preZd", p.getCode(), "type", type.name(), "csweb", chemin,
+                "origine", nomOrigine, "md5", n.getMd5(), "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
+        return new Vues.FichierDepose(nomOrigine, type, ilot, chemin, version, taille, n.getMd5(),
+                anciens.isEmpty() ? null : anciens.get(0).getNomFichier());
+    }
+
+    /** Numéro d'îlot tel qu'il existe dans la plateforme (correspondance exacte, puis numérique) ; créé s'il n'existe pas. */
+    private String numeroIlot(PreZd p, String zzzz) {
+        if (ilots.findByPreZdCodeAndNumero(p.getCode(), zzzz).isPresent()) return zzzz;
+        for (Ilot i : ilots.findByPreZdCodeOrderByNumero(p.getCode())) {
+            if (i.getNumero().matches("[0-9]+") && zzzz.matches("[0-9]+") && Integer.parseInt(i.getNumero()) == Integer.parseInt(zzzz)) return i.getNumero();
+        }
+        ilots.save(Ilot.builder().preZdCode(p.getCode()).numero(zzzz).build());
+        journal.tracer("ILOTS_CREES", "PRE_ZD", p.getCode(), Map.of("numeros", List.of(zzzz), "origine", "geojson"));
+        return zzzz;
+    }
+
+    /** Lit un GeoJSON (Feature, FeatureCollection ou géométrie) et met à jour la géométrie de la pré-ZD ou de l'îlot. */
+    private void enregistrerGeometrie(TypePaquet type, PreZd p, String ilot, String contenu, String nomOrigine) {
+        JsonNode racine;
+        try { racine = json.readTree(contenu); } catch (IOException e) { throw ErreurMetier.invalide("« " + nomOrigine + " » n'est pas un GeoJSON lisible"); }
+        List<String> geoms = new ArrayList<>();
+        String t = racine.path("type").asText("");
+        if ("FeatureCollection".equals(t)) racine.path("features").forEach(f -> { if (f.hasNonNull("geometry")) geoms.add(f.get("geometry").toString()); });
+        else if ("Feature".equals(t)) { if (racine.hasNonNull("geometry")) geoms.add(racine.get("geometry").toString()); }
+        else if (racine.has("coordinates")) geoms.add(racine.toString());
+        if (geoms.isEmpty()) throw ErreurMetier.invalide("« " + nomOrigine + " » ne contient aucune géométrie");
+        String union = "ST_Multi(ST_CollectionExtract(ST_Union(ARRAY[" + String.join(",", Collections.nCopies(geoms.size(), "ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)")) + "]), 3))";
+        List<Object> args = new ArrayList<>(geoms);
+        try {
+            if (type == TypePaquet.LIMITE_PREZD) {
+                args.add(p.getCode());
+                jdbc.update("UPDATE pre_zd SET geom = " + union + " WHERE code = ?", args.toArray());
+            } else {
+                args.add(p.getCode()); args.add(ilot);
+                jdbc.update("UPDATE ilots SET geom = " + union + " WHERE pre_zd_code = ? AND numero = ?", args.toArray());
+            }
+        } catch (org.springframework.dao.DataAccessException e) {
+            throw ErreurMetier.invalide("« " + nomOrigine + " » : géométrie invalide (" + e.getMostSpecificCause().getMessage() + ")");
+        }
+    }
+}

@@ -18,12 +18,28 @@ public final class Vues {
     public record EquipeVue(Long id, String code, String nom, String regionCode, String districtCode, boolean actif,
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 
-    public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode,
-                             String milieu, List<String> equipes, long nbPreZd) {}
+    public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode, String regionNom,
+                             String milieu, List<String> equipes, long nbPreZd, long preZdAffectees) {
+        /** NON_AFFECTEE, PARTIELLE ou COMPLETE : décide de l'écran ouvert au clic sur la commune. */
+        @com.fasterxml.jackson.annotation.JsonProperty("situation")
+        public String situation() { return preZdAffectees == 0 && equipes.isEmpty() ? "NON_AFFECTEE" : preZdAffectees < nbPreZd ? "PARTIELLE" : "COMPLETE"; }
+    }
 
-    public record PreZdVue(String code, String communeCode, String communeNom, String numero, Integer populationEstimee,
+    /** Pré-ZD avec son territoire et l'état de ses fichiers dans CSWeb (carte, limite, limites d'îlots). */
+    public record PreZdVue(String code, String codeCsweb, String communeCode, String communeNom, String districtCode, String districtNom,
+                           String regionCode, String regionNom, String numero, Integer populationEstimee,
                            Integer menagesEstimes, Long equipeId, String equipeCode, StatutPreZd statut,
-                           int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, Integer versionRaster) {}
+                           int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, int nbIlotsAvecGeojson, Integer versionRaster,
+                           CarteVue carte, CarteVue limite) {}
+
+    /** Résultat d'un dépôt de fichiers pour une pré-ZD. */
+    public record FichierDepose(String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5, String remplace) {}
+
+    /** Une ligne du compte rendu d'import des chefs et agents. Le mot de passe en clair n'apparaît qu'ici, une seule fois. */
+    public record CompteImporte(int ligne, String statut, String equipeCode, Role role, String login, String motDePasse, String nom, String prenom,
+                                String telephone, String message) {}
+
+    public record ResultatImportComptes(int equipesCreees, int comptesCrees, int comptesExistants, int erreurs, List<CompteImporte> comptes) {}
 
     public record IlotVue(Long id, String preZdCode, String numero, Long agentId, String agentLogin, String agentNom,
                           StatutIlot statut, Integer structuresAttendues, Instant affecteLe) {}

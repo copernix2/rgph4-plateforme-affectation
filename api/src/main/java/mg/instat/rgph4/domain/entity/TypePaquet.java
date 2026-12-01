@@ -1,5 +1,15 @@
 package mg.instat.rgph4.domain.entity;
 
+/** Fichiers cartographiques déposés dans CSWeb pour les tablettes. */
 public enum TypePaquet {
-    RASTER_PREZD, VECTEUR_COMMUNE
+    /** Carte raster de la pré-ZD (zone tampon incluse) : map/map_<code>.mbtiles */
+    RASTER_PREZD,
+    /** Mosaïque vectorielle de la commune (historique) */
+    VECTEUR_COMMUNE,
+    /** Limite de la pré-ZD : lim/lim_<code>.geojson */
+    LIMITE_PREZD,
+    /** Limite d'un îlot : lim/ilot_<code>_<ilot>.geojson */
+    LIMITE_ILOT;
+
+    public boolean geojson() { return this == LIMITE_PREZD || this == LIMITE_ILOT; }
 }

@@ -1,104 +1,153 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Chargement, EnTete, Erreur, Statut, Vide, dateHeure, taille } from "@/components/commun/commun";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, Tuile, TONS, Vide, dateHeure, taille } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import type { Paquet } from "@/lib/types";
+import type { PreZd, TypePaquet } from "@/lib/types";
 
-const RASTER = /^([0-9A-Za-z]{2,8})_([0-9]{3})_v([0-9]{2})\.mbtiles$/;
-const VECTEUR = /^([0-9A-Za-z]{2,8})_v([0-9]{2})_vect\.mbtiles$/;
+const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)" };
+
+/** État des fichiers d'une pré-ZD pour la tablette : complet, incomplet, critique (affectée sans carte). */
+function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; ton: string; texte: string } {
+  const ilotsOk = p.nbIlots > 0 && p.nbIlotsAvecGeojson >= p.nbIlots;
+  if (p.carte && p.limite && ilotsOk) return { code: "complet", ton: TONS.ok, texte: "complet" };
+  if (!p.carte && p.equipeId) return { code: "critique", ton: TONS.critique, texte: "affectée sans carte" };
+  if (!p.carte && !p.limite && p.nbIlotsAvecGeojson === 0) return { code: "vide", ton: TONS.neutre, texte: "aucun fichier" };
+  return { code: "incomplet", ton: TONS.alerte, texte: "incomplet" };
+}
 
 export default function PagePaquets() {
   const { a } = useAuth();
   const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["paquets"], queryFn: api.paquets });
-  const champ = useRef<HTMLInputElement>(null);
-  const [fichier, setFichier] = useState<File | null>(null);
-  const [tampon, setTampon] = useState("200");
-  const [commentaire, setCommentaire] = useState("");
-  const [pct, setPct] = useState(0);
-  const [aRetirer, setARetirer] = useState<Paquet | null>(null);
-  const estRaster = fichier ? RASTER.test(fichier.name) : false;
-  const nomValide = fichier ? estRaster || VECTEUR.test(fichier.name) : true;
-  const maj = () => qc.invalidateQueries({ queryKey: ["paquets"] });
-
-  const envoyer = useMutation({
-    mutationFn: () => api.envoyerPaquet(fichier!, estRaster ? Number(tampon) : undefined, commentaire || undefined, setPct),
-    onSuccess: (p) => { toast.success(`${p.nomFichier} enregistré (brouillon). Publiez-le pour l'envoyer aux équipes.`); setFichier(null); setCommentaire(""); setPct(0); if (champ.current) champ.current.value = ""; maj(); },
-    onError: (e) => { toast.error(messageErreur(e)); setPct(0); },
-  });
-  const publier = useMutation({
-    mutationFn: (id: number) => api.publierPaquet(id),
-    onSuccess: (p) => { toast.success(`${p.nomFichier} publié dans CSWeb ; manifestes des équipes mis à jour`); maj(); },
-    onError: (e) => toast.error(messageErreur(e)),
-  });
-  const retirer = useMutation({
-    mutationFn: (id: number) => api.retirerPaquet(id),
-    onSuccess: (p) => { toast.success(`${p.nomFichier} retiré des manifestes`); setARetirer(null); maj(); },
-    onError: (e) => toast.error(messageErreur(e)),
-  });
+  const q = useQuery({ queryKey: ["pre-zd", "toutes"], queryFn: () => api.preZd() });
+  const [region, setRegion] = useState(""); const [district, setDistrict] = useState(""); const [commune, setCommune] = useState(""); const [fEtat, setFEtat] = useState(""); const [texte, setTexte] = useState("");
+  const [cible, setCible] = useState<PreZd | null>(null);
+  const [histo, setHisto] = useState<PreZd | null>(null);
+  const toutes = useMemo(() => q.data ?? [], [q.data]);
+  const regions = useMemo(() => [...new Map(toutes.filter((p) => p.regionCode).map((p) => [p.regionCode!, p.regionNom ?? p.regionCode!])).entries()].sort((x, y) => x[1].localeCompare(y[1])), [toutes]);
+  const districts = useMemo(() => [...new Map(toutes.filter((p) => p.districtCode && (!region || p.regionCode === region)).map((p) => [p.districtCode!, p.districtNom ?? p.districtCode!])).entries()].sort((x, y) => x[1].localeCompare(y[1])), [toutes, region]);
+  const communes = useMemo(() => [...new Map(toutes.filter((p) => (!region || p.regionCode === region) && (!district || p.districtCode === district)).map((p) => [p.communeCode, p.communeNom ?? p.communeCode])).entries()].sort((x, y) => x[1].localeCompare(y[1])), [toutes, region, district]);
+  const liste = toutes.filter((p) => (!region || p.regionCode === region) && (!district || p.districtCode === district) && (!commune || p.communeCode === commune)
+    && (!fEtat || etat(p).code === fEtat) && (!texte || `${p.code} ${p.codeCsweb} ${p.communeNom} ${p.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase())));
+  const n = (c: string) => toutes.filter((p) => etat(p).code === c).length;
+  const bascule = (c: string) => setFEtat(fEtat === c ? "" : c);
 
   return (
     <>
-      <EnTete titre="Paquets de cartes" description="Raster par pré-ZD avec zone tampon (COMMUNE_PPP_vNN.mbtiles) et mosaïque vectorielle de la commune (COMMUNE_vNN_vect.mbtiles). Toutes les versions sont conservées ; une seule est publiée à la fois." />
-      {gerer && (
-        <Card><CardHeader><CardTitle className="text-base">Envoyer un paquet</CardTitle>
-          <CardDescription>Le nom du fichier détermine la commune, la pré-ZD et la version. La version doit être supérieure à la précédente.</CardDescription></CardHeader>
-          <CardContent>
-            <form className="flex flex-wrap items-end gap-3" onSubmit={(e) => { e.preventDefault(); envoyer.mutate(); }}>
-              <div className="space-y-1"><Label htmlFor="fichier">Fichier MBTiles</Label>
-                <Input id="fichier" ref={champ} type="file" accept=".mbtiles" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} className="w-80" /></div>
-              {estRaster && <div className="space-y-1"><Label htmlFor="tampon">Zone tampon (m)</Label><Input id="tampon" className="w-28" inputMode="numeric" value={tampon} onChange={(e) => setTampon(e.target.value.replace(/\D/g, ""))} /></div>}
-              <div className="space-y-1"><Label htmlFor="commentaire">Commentaire</Label><Input id="commentaire" className="w-64" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} /></div>
-              <Button type="submit" disabled={!fichier || !nomValide || envoyer.isPending || (estRaster && !tampon)}>
-                <Upload className="size-4" />{envoyer.isPending ? `Envoi ${pct} %` : "Envoyer"}</Button>
-            </form>
-            {fichier && !nomValide && <p className="mt-2 text-sm text-destructive">Nom non conforme. Renommez le fichier, par exemple 1101_007_v02.mbtiles ou 1101_v03_vect.mbtiles.</p>}
-          </CardContent></Card>
-      )}
-      <Card><CardContent>
-        {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucun paquet envoyé.</Vide> : (
+      <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD et l'état de leurs fichiers dans CSWeb : la carte files/map/map_xxxxxxx.mbtiles, la limite files/lim/lim_xxxxxxx.geojson et les limites d'îlots files/lim/ilot_xxxxxxx_zzzz.geojson. Un dépôt remplace le fichier en vigueur ; les versions précédentes restent conservées."
+        actions={<><BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
+          <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Îlots avec GeoJSON", "Îlots", "État"]}
+            lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.limite ? `lim_${p.codeCsweb}.geojson v${p.limite.version}` : "", p.nbIlotsAvecGeojson, p.nbIlots, etat(p).texte])} /></>} />
+      {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
+        <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => setFEtat("")} actif={!fEtat} />
+        <Tuile titre="Fichiers complets" valeur={n("complet")} ton={TONS.ok} detail="carte, limite et tous les îlots" onClick={() => bascule("complet")} actif={fEtat === "complet"} />
+        <Tuile titre="Incomplets" valeur={n("incomplet")} ton={n("incomplet") ? TONS.alerte : undefined} onClick={() => bascule("incomplet")} actif={fEtat === "incomplet"} />
+        <Tuile titre="Affectées sans carte" valeur={n("critique")} ton={n("critique") ? TONS.critique : undefined} detail="la tablette n'aura pas de fond de carte" onClick={() => bascule("critique")} actif={fEtat === "critique"} />
+        <Tuile titre="Sans aucun fichier" valeur={n("vide")} onClick={() => bascule("vide")} actif={fEtat === "vide"} />
+      </CardContent></Card>}
+      <Card><CardContent className="space-y-4">
+        <div className="flex flex-wrap items-center gap-2">
+          <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); setCommune(""); }} aria-label="Région"><option value="">Toutes les régions</option>{regions.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
+          <Choix value={district} onChange={(v) => { setDistrict(v); setCommune(""); }} aria-label="District"><option value="">Tous les districts</option>{districts.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
+          <Choix value={commune} onChange={setCommune} aria-label="Commune"><option value="">Toutes les communes</option>{communes.map(([c, nom]) => <option key={c} value={c}>{c} · {nom}</option>)}</Choix>
+          <Choix value={fEtat} onChange={setFEtat} aria-label="État des fichiers"><option value="">Tous les états</option><option value="critique">Affectées sans carte</option><option value="incomplet">Incomplets</option><option value="complet">Complets</option><option value="vide">Sans aucun fichier</option></Choix>
+          <Input placeholder="Pré-ZD, code CSWeb, commune, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Filtrer" />
+        </div>
+        {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune pré-ZD pour ces filtres.</Vide> : (
           <div className="overflow-x-auto"><Table>
-            <TableHeader><TableRow><TableHead>Fichier</TableHead><TableHead>Type</TableHead><TableHead className="text-right">Taille</TableHead><TableHead>Tampon</TableHead>
-              <TableHead>MD5</TableHead><TableHead>Statut</TableHead><TableHead>Envoyé</TableHead><TableHead>Publié</TableHead>{gerer && <TableHead />}</TableRow></TableHeader>
-            <TableBody>{q.data.map((p) => (
-              <TableRow key={p.id}>
-                <TableCell className="font-medium">{p.nomFichier}</TableCell>
-                <TableCell>{p.type === "RASTER_PREZD" ? `Raster ${p.preZdCode}` : `Vecteur ${p.communeCode}`}</TableCell>
-                <TableCell className="text-right tabular-nums">{taille(p.tailleOctets)}</TableCell>
-                <TableCell>{p.zoneTamponM ? `${p.zoneTamponM} m` : "—"}</TableCell>
-                <TableCell className="font-mono text-xs" title={`SHA-256 ${p.sha256}`}>{p.md5.slice(0, 10)}…</TableCell>
-                <TableCell><Statut valeur={p.statut} /></TableCell>
-                <TableCell>{dateHeure(p.creeLe)}<div className="text-xs text-muted-foreground">{p.creePar}</div></TableCell>
-                <TableCell>{dateHeure(p.publieLe)}{p.publiePar && <div className="text-xs text-muted-foreground">{p.publiePar}</div>}</TableCell>
-                {gerer && <TableCell className="text-right whitespace-nowrap">
-                  {p.statut !== "PUBLIE" && <Button size="sm" disabled={publier.isPending} onClick={() => publier.mutate(p.id)}>Publier</Button>}
-                  {p.statut === "PUBLIE" && <Button size="sm" variant="outline" onClick={() => setARetirer(p)}>Retirer</Button>}
-                </TableCell>}
-              </TableRow>))}
+            <TableHeader><TableRow><TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead>Équipe</TableHead>
+              <TableHead>Carte (map)</TableHead><TableHead>Limite (lim)</TableHead><TableHead>Îlots (ilot)</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
+            <TableBody>{liste.map((p) => { const e = etat(p); return (
+              <TableRow key={p.code} style={{ boxShadow: `inset 3px 0 0 ${e.ton}` }}>
+                <TableCell className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">{p.codeCsweb}</div></TableCell>
+                <TableCell><div>{p.regionNom ?? p.regionCode ?? "—"}</div><div className="text-xs text-muted-foreground">{p.districtNom ?? p.districtCode}</div></TableCell>
+                <TableCell><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
+                <TableCell>{p.equipeCode ?? <span className="text-muted-foreground">non affectée</span>}</TableCell>
+                <TableCell>{p.carte ? <Cellule ok texte={`map_${p.codeCsweb}.mbtiles`} detail={`v${String(p.carte.version).padStart(2, "0")} · ${taille(p.carte.tailleOctets)}${p.carte.zoneTamponM ? ` · tampon ${p.carte.zoneTamponM} m` : ""}`} /> : <Cellule ok={false} texte="absente" ton={p.equipeId ? TONS.critique : TONS.alerte} />}</TableCell>
+                <TableCell>{p.limite ? <Cellule ok texte={`lim_${p.codeCsweb}.geojson`} detail={`v${String(p.limite.version).padStart(2, "0")} · ${dateHeure(p.limite.publieLe)}`} /> : <Cellule ok={false} texte="absente" ton={TONS.alerte} />}</TableCell>
+                <TableCell>{p.nbIlots === 0 ? <Cellule ok={false} texte="aucun îlot" ton={TONS.alerte} /> : <Cellule ok={p.nbIlotsAvecGeojson >= p.nbIlots} texte={`${p.nbIlotsAvecGeojson} / ${p.nbIlots} avec GeoJSON`} detail={`ilot_${p.codeCsweb}_zzzz.geojson`} ton={p.nbIlotsAvecGeojson >= p.nbIlots ? undefined : TONS.alerte} />}</TableCell>
+                <TableCell><Badge variant={e.code === "complet" ? "default" : "outline"} style={e.code === "complet" ? { background: e.ton } : { color: e.ton, borderColor: e.ton }}>{e.texte}</Badge></TableCell>
+                <TableCell className="text-right whitespace-nowrap">
+                  {gerer && <Button size="sm" variant={p.carte ? "outline" : "default"} onClick={() => setCible(p)}><Upload className="size-4" />{p.carte || p.limite ? "Remplacer / ajouter" : "Déposer"}</Button>}
+                  <Button size="sm" variant="ghost" onClick={() => setHisto(p)}>Historique</Button>
+                </TableCell>
+              </TableRow>); })}
             </TableBody></Table></div>
         )}
       </CardContent></Card>
-      <AlertDialog open={!!aRetirer} onOpenChange={(o) => !o && setARetirer(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader><AlertDialogTitle>Retirer {aRetirer?.nomFichier} ?</AlertDialogTitle>
-            <AlertDialogDescription>Les équipes ne recevront plus cette carte à leur prochaine synchronisation. Le fichier reste conservé et peut être republié.</AlertDialogDescription></AlertDialogHeader>
-          <AlertDialogFooter><AlertDialogCancel>Garder publié</AlertDialogCancel>
-            <AlertDialogAction onClick={() => aRetirer && retirer.mutate(aRetirer.id)}>Retirer {aRetirer?.nomFichier}</AlertDialogAction></AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      {cible && <DialogueDepot p={cible} onClose={() => setCible(null)} onDone={() => { setCible(null); qc.invalidateQueries({ queryKey: ["pre-zd"] }); qc.invalidateQueries({ queryKey: ["paquets"] }); }} />}
+      {histo && <DialogueHistorique p={histo} onClose={() => setHisto(null)} />}
     </>
+  );
+}
+
+function Cellule({ ok, texte, detail, ton }: { ok: boolean; texte: string; detail?: string; ton?: string }) {
+  return <div className="text-sm" style={!ok ? { color: ton ?? TONS.alerte } : undefined}><div className={ok ? "font-mono text-xs" : "font-medium"}>{texte}</div>{detail && <div className="text-xs text-muted-foreground">{detail}</div>}</div>;
+}
+
+/** Dépôt (ou remplacement) des fichiers d'une pré-ZD : plusieurs fichiers à la fois, publiés aussitôt dans CSWeb. */
+function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; onDone: () => void }) {
+  const champ = useRef<HTMLInputElement>(null);
+  const [fichiers, setFichiers] = useState<File[]>([]);
+  const [tampon, setTampon] = useState(String(p.carte?.zoneTamponM ?? 200));
+  const [pct, setPct] = useState(0);
+  const aCarte = fichiers.some((f) => f.name.toLowerCase().endsWith(".mbtiles"));
+  const nature = (f: File) => f.name.toLowerCase().endsWith(".mbtiles") ? `→ map/map_${p.codeCsweb}.mbtiles` : /^ilot[_-].*[_-]([0-9A-Za-z]{1,6})\.(geo)?json$/i.test(f.name) ? `→ lim/ilot_${p.codeCsweb}_${/[_-]([0-9A-Za-z]{1,6})\.(geo)?json$/i.exec(f.name)![1]}.geojson` : /\.(geo)?json$/i.test(f.name) ? `→ lim/lim_${p.codeCsweb}.geojson` : "format non pris en charge";
+  const valides = fichiers.every((f) => /\.(mbtiles|geojson|json)$/i.test(f.name));
+  const envoyer = useMutation({
+    mutationFn: () => api.deposerFichiersPreZd(p.code, fichiers, aCarte ? Number(tampon) : undefined, setPct),
+    onSuccess: (r) => { toast.success(`${r.length} fichier(s) publié(s) dans CSWeb pour ${p.code} : ${r.map((x) => x.cheminCsweb).join(", ")}`); onDone(); },
+    onError: (e) => { toast.error(messageErreur(e)); setPct(0); },
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader><DialogTitle>Fichiers de la pré-ZD {p.code}</DialogTitle>
+          <DialogDescription>Déposez la carte (.mbtiles), la limite (lim_*.geojson) et les limites d&apos;îlots (ilot_*_zzzz.geojson). Le nom final dans CSWeb est attribué par la plateforme ; chaque fichier remplace celui en vigueur.</DialogDescription></DialogHeader>
+        <div className="space-y-3">
+          <div className="space-y-1"><Label htmlFor="fichiers">Fichiers</Label>
+            <Input id="fichiers" ref={champ} type="file" multiple accept=".mbtiles,.geojson,.json" onChange={(e) => setFichiers(Array.from(e.target.files ?? []))} /></div>
+          {fichiers.length > 0 && <ul className="space-y-1 text-xs">{fichiers.map((f) => <li key={f.name} className="flex justify-between gap-2"><span className="truncate">{f.name} <span className="text-muted-foreground">({taille(f.size)})</span></span><span className="font-mono text-muted-foreground">{nature(f)}</span></li>)}</ul>}
+          {aCarte && <div className="space-y-1"><Label htmlFor="tampon">Zone tampon de la carte (m)</Label><Input id="tampon" className="w-28" inputMode="numeric" value={tampon} onChange={(e) => setTampon(e.target.value.replace(/\D/g, ""))} /></div>}
+          <div className="text-xs text-muted-foreground">Actuellement : carte {p.carte ? `v${p.carte.version}` : "absente"} · limite {p.limite ? `v${p.limite.version}` : "absente"} · {p.nbIlotsAvecGeojson} / {p.nbIlots} îlots avec GeoJSON.</div>
+        </div>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Annuler</Button>
+          <Button disabled={fichiers.length === 0 || !valides || envoyer.isPending || (aCarte && !tampon)} onClick={() => envoyer.mutate()}><Upload className="size-4" />{envoyer.isPending ? `Envoi ${pct} %` : `Publier ${fichiers.length} fichier(s)`}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DialogueHistorique({ p, onClose }: { p: PreZd; onClose: () => void }) {
+  const q = useQuery({ queryKey: ["historique", p.code], queryFn: () => api.historiquePreZd(p.code) });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-3xl">
+        <DialogHeader><DialogTitle>Historique des fichiers · {p.code}</DialogTitle><DialogDescription>Toutes les versions déposées, avec leur empreinte MD5 (celle que la tablette vérifie).</DialogDescription></DialogHeader>
+        {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucun fichier déposé pour cette pré-ZD.</Vide> : (
+          <div className="max-h-[60vh] overflow-auto"><Table>
+            <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Chemin CSWeb</TableHead><TableHead>Version</TableHead><TableHead className="text-right">Taille</TableHead><TableHead>MD5</TableHead><TableHead>Statut</TableHead><TableHead>Déposé</TableHead></TableRow></TableHeader>
+            <TableBody>{q.data.map((x) => (
+              <TableRow key={x.id}><TableCell>{LIBELLE_TYPE[x.type]}{x.ilotNumero ? ` ${x.ilotNumero}` : ""}</TableCell><TableCell className="font-mono text-xs">{x.cheminCsweb ?? x.nomFichier}</TableCell>
+                <TableCell>v{String(x.version).padStart(2, "0")}</TableCell><TableCell className="text-right tabular-nums">{taille(x.tailleOctets)}</TableCell>
+                <TableCell className="font-mono text-xs" title={x.md5}>{x.md5.slice(0, 10)}…</TableCell><TableCell><Statut valeur={x.statut} /></TableCell>
+                <TableCell>{dateHeure(x.creeLe)}<div className="text-xs text-muted-foreground">{x.creePar}{x.commentaire ? ` · ${x.commentaire}` : ""}</div></TableCell></TableRow>))}
+            </TableBody></Table></div>)}
+      </DialogContent>
+    </Dialog>
   );
 }

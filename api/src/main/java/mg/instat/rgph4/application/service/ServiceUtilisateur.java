@@ -118,7 +118,7 @@ public class ServiceUtilisateur {
         if (u.isActif()) synchroniserCsweb(u, motDePasse);
     }
 
-    private void synchroniserCsweb(Utilisateur u, String motDePasse) {
+    void synchroniserCsweb(Utilisateur u, String motDePasse) {
         if (!ROLES_TABLETTE.contains(u.getRole()) || !csweb.actif()) return;
         try {
             csweb.enregistrerCompte(u.getLogin(), u.getPrenom(), u.getNom(), u.getEmail(), u.getTelephone(), motDePasse);

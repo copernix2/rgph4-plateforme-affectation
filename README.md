@@ -4,8 +4,10 @@ Outil web de l'INSTAT pour la cartographie censitaire numérique du RGPH-4 :
 
 - **affectation hiérarchique** : communes et pré-ZD aux équipes (central, superviseurs), lots d'îlots aux agents
   (chef d'équipe), découpage final en ZD par le chef puis validation centrale ;
-- **paquets de cartes versionnés** : raster par pré-ZD avec zone tampon (`CCCC_PPP_vNN.mbtiles`) et mosaïque
-  vectorielle par commune (`CCCC_vNN_vect.mbtiles`), contrôlés (MD5, SHA-256, version croissante) puis publiés ;
+- **fichiers de cartes par pré-ZD** : carte raster avec zone tampon, limite GeoJSON et limites d'îlots, déposés
+  depuis l'écran Paquets et publiés dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`, `files/lim/lim_xxxxxxx.geojson`
+  et `files/lim/ilot_xxxxxxx_zzzz.geojson`, versionnés et contrôlés (MD5, SHA-256) ;
+- **import des équipes, chefs et agents** avec logins tablette `ZXXXYY` et mots de passe générés, créés dans CSWeb ;
 - **reporting** par équipe et par agent, alimenté par le breakout CSWeb ;
 - **sécurité** : HTTPS, comptes nominatifs et rôles, journal en ajout seul.
 

@@ -11,6 +11,7 @@ public class PaquetCarte {
     @Enumerated(EnumType.STRING) @Column(nullable = false) private TypePaquet type;
     @Column(name = "commune_code", nullable = false) private String communeCode;
     @Column(name = "pre_zd_code") private String preZdCode;
+    @Column(name = "ilot_numero") private String ilotNumero;
     @Column(nullable = false) private Integer version;
     @Column(name = "nom_fichier", nullable = false, unique = true) private String nomFichier;
     @Column(name = "taille_octets", nullable = false) private Long tailleOctets;

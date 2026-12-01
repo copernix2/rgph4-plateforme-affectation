@@ -34,6 +34,17 @@ public class ControleurReferentiel {
         return service.communes(region, district);
     }
 
+    /** Modèle CSV / GeoJSON à télécharger avant chaque import (en-tête et une ligne d'exemple). */
+    @GetMapping("/modeles/{type}")
+    public org.springframework.http.ResponseEntity<byte[]> modele(@PathVariable String type) {
+        boolean geo = type.startsWith("geometries") || type.startsWith("limite");
+        String nom = "modele_" + type.replace('-', '_') + (geo ? ".geojson" : ".csv");
+        byte[] corps = ((geo ? "" : "\ufeff") + ServiceReferentiel.modele(type)).getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        return org.springframework.http.ResponseEntity.ok()
+                .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, org.springframework.http.ContentDisposition.attachment().filename(nom).build().toString())
+                .contentType(geo ? MediaType.APPLICATION_JSON : MediaType.parseMediaType("text/csv;charset=UTF-8")).body(corps);
+    }
+
     @PostMapping(value = "/import/{type}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Map<String, Integer> importer(@PathVariable String type, @RequestParam("fichier") MultipartFile f) throws IOException {

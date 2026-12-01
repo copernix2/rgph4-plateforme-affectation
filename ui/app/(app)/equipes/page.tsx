@@ -33,7 +33,7 @@ export default function PageEquipes() {
   return (
     <>
       <EnTete titre="Équipes" description="Chaque équipe a un chef et des agents cartographes. Les communes et les pré-ZD sont affectées à l'équipe."
-        actions={a("ADMIN", "SUPERVISEUR_NATIONAL") && <Button onClick={() => setOuvert(true)}><Plus className="size-4" />Créer une équipe</Button>} />
+        actions={a("ADMIN", "SUPERVISEUR_NATIONAL") && <><Button asChild variant="outline"><Link href="/equipes/import">Importer équipes et agents</Link></Button><Button onClick={() => setOuvert(true)}><Plus className="size-4" />Créer une équipe</Button></>} />
       <Card><CardContent>
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune équipe. Créez la première équipe pour commencer les affectations.</Vide> : (
           <div className="overflow-x-auto"><Table>

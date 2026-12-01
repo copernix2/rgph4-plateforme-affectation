@@ -22,21 +22,31 @@ export interface Equipe {
   id: number; code: string; nom: string; regionCode?: string; districtCode?: string; actif: boolean; chef?: string;
   nbAgents: number; communes: string[]; nbPreZd: number;
 }
+export type SituationCommune = "NON_AFFECTEE" | "PARTIELLE" | "COMPLETE";
 export interface Commune {
-  code: string; nom: string; districtCode: string; districtNom?: string; regionCode?: string;
-  milieu?: string; equipes: string[]; nbPreZd: number;
+  code: string; nom: string; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
+  milieu?: string; equipes: string[]; nbPreZd: number; preZdAffectees: number; situation: SituationCommune;
 }
 export interface PreZd {
-  code: string; communeCode: string; communeNom?: string; numero: string; populationEstimee?: number;
+  code: string; codeCsweb: string; communeCode: string; communeNom?: string; districtCode?: string; districtNom?: string;
+  regionCode?: string; regionNom?: string; numero: string; populationEstimee?: number;
   menagesEstimes?: number; equipeId?: number; equipeCode?: string; statut: StatutPreZd;
-  nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; versionRaster?: number;
+  nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
+  carte?: Carte; limite?: Carte;
 }
+export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT";
+export interface FichierDepose { nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string }
+export interface CompteImporte {
+  ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; equipeCode?: string; role?: Role; login?: string; motDePasse?: string;
+  nom?: string; prenom?: string; telephone?: string; message?: string;
+}
+export interface ResultatImportComptes { equipesCreees: number; comptesCrees: number; comptesExistants: number; erreurs: number; comptes: CompteImporte[] }
 export interface Ilot {
   id: number; preZdCode: string; numero: string; agentId?: number; agentLogin?: string; agentNom?: string;
   statut: StatutIlot; structuresAttendues?: number; affecteLe?: string;
 }
 export interface Paquet {
-  id: number; type: "RASTER_PREZD" | "VECTEUR_COMMUNE"; communeCode: string; preZdCode?: string; version: number;
+  id: number; type: TypePaquet; communeCode: string; preZdCode?: string; ilotNumero?: string; version: number;
   nomFichier: string; tailleOctets: number; md5: string; sha256: string; zoneTamponM?: number; statut: StatutPaquet;
   cheminCsweb?: string; commentaire?: string; creePar: string; creeLe: string; publiePar?: string; publieLe?: string;
 }

@@ -3,7 +3,7 @@
 import { use, useMemo } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Download } from "lucide-react";
+import { Download, MapPinned } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -66,6 +66,7 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
   const d = useQuery({ queryKey: ["commune", code], queryFn: () => api.detailCommune(code), refetchInterval: 120_000 });
   const geo = useQuery({ queryKey: ["geojson", code], queryFn: async () => (await apiClient.get<{ features: Feature[] }>("/api/pre-zd/geojson", { params: { commune: code } })).data });
   const peutRecuperer = a("SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
+  const central = a("ADMIN", "SUPERVISEUR_NATIONAL");
 
   async function recuperer() {
     const r = await apiClient.get(api.urlDonneesCommune(code), { responseType: "blob" });
@@ -80,10 +81,13 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
     <>
       <nav className="text-xs text-muted-foreground" aria-label="Fil d'Ariane"><Link href="/communes" className="hover:underline">Communes</Link> › {c.regionNom} › {c.districtNom} › {c.nom}</nav>
       <EnTete titre={`${c.nom}`} description={`Code ${c.code} · ${c.milieu?.toLowerCase() ?? "milieu non renseigné"} · ${c.nbPreZd} pré-ZD · ${nombre(c.menagesEstimes)} ménages estimés`}
-        actions={peutRecuperer && <Button onClick={recuperer} disabled={!c.sourceBreakout} title={c.sourceBreakout ? "Exporter les données de listing reçues dans CSWeb (CSV)" : "Base de breakout CSWeb non branchée"}><Download className="size-4" />Récupérer les données CSWeb</Button>} />
+        actions={<>
+          {central && c.preZdAffectees < c.nbPreZd && <Button asChild variant={c.preZdAffectees === 0 ? "default" : "outline"}><Link href={`/affectation?commune=${c.code}`}><MapPinned className="size-4" />{c.preZdAffectees === 0 ? "Affecter la commune" : `Poursuivre l'affectation (${c.nbPreZd - c.preZdAffectees} pré-ZD restantes)`}</Link></Button>}
+          {peutRecuperer && <Button onClick={recuperer} disabled={!c.sourceBreakout} title={c.sourceBreakout ? "Exporter les données de listing reçues dans CSWeb (CSV)" : "Base de breakout CSWeb non branchée"}><Download className="size-4" />Récupérer les données CSWeb</Button>}</>} />
       <div className="flex flex-wrap gap-1">
         {c.equipes.map((e) => <Badge key={e.id} variant="secondary"><Link href={`/equipes/${e.id}`}>{e.code}</Link>&nbsp;· {e.chef ?? "sans chef"} · {e.nbAgents} agents · pré-ZD {e.preZd.length ? e.preZd.join(", ") : "—"}</Badge>)}
-        {c.nbPreZd - c.preZdAffectees > 0 && <Badge variant="outline">{c.nbPreZd - c.preZdAffectees} pré-ZD non affectées</Badge>}
+        {c.nbPreZd - c.preZdAffectees > 0 ? <Badge variant="outline" className="border-orange-300 text-orange-800">{c.preZdAffectees === 0 ? "Commune non affectée" : `Affectation partielle : ${c.nbPreZd - c.preZdAffectees} pré-ZD non affectées`}</Badge>
+          : <Badge className="bg-[#1E5E42]">Commune entièrement affectée</Badge>}
       </div>
       <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
         <Tuile titre="Pré-ZD affectées" valeur={`${c.preZdAffectees} / ${c.nbPreZd}`} />

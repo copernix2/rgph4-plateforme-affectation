@@ -3,6 +3,7 @@ package mg.instat.rgph4.presentation.controller;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.application.service.ServiceFichiersPreZd;
 import mg.instat.rgph4.application.service.ServiceJournal;
 import mg.instat.rgph4.application.service.ServicePaquet;
 import mg.instat.rgph4.domain.entity.PaquetCarte;
@@ -27,7 +28,20 @@ import java.util.Map;
 public class ControleurPaquets {
 
     private final ServicePaquet service;
+    private final ServiceFichiersPreZd fichiers;
     private final ServiceJournal journal;
+
+    /** Dépose (ou remplace) la carte, la limite et les limites d'îlots d'une pré-ZD ; publication immédiate dans CSWeb. */
+    @PostMapping(value = "/pre-zd/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    public List<Vues.FichierDepose> deposer(@PathVariable String code, @RequestParam("fichiers") List<MultipartFile> f,
+                                            @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM) throws IOException {
+        return fichiers.deposer(code, f, zoneTamponM);
+    }
+
+    @GetMapping("/pre-zd/{code}")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
+    public List<Vues.PaquetVue> historique(@PathVariable String code) { return fichiers.historique(code); }
 
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")

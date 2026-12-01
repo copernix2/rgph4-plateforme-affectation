@@ -64,12 +64,16 @@ public class ServiceManifeste {
             m.put("statut", p.getStatut().name());
             m.put("raster", publies.stream().filter(x -> x.getType() == TypePaquet.RASTER_PREZD && p.getCode().equals(x.getPreZdCode()))
                     .findFirst().map(x -> paquet(x, racine)).orElse(null));
+            m.put("limite", publies.stream().filter(x -> x.getType() == TypePaquet.LIMITE_PREZD && p.getCode().equals(x.getPreZdCode()))
+                    .findFirst().map(x -> paquet(x, racine)).orElse(null));
             m.put("ilots", ilots.findByPreZdCodeOrderByNumero(p.getCode()).stream().map(i -> {
                 Map<String, Object> mi = new LinkedHashMap<>();
                 mi.put("numero", i.getNumero());
                 Utilisateur a = i.getAgentId() == null ? null : membres.get(i.getAgentId());
                 mi.put("agent", a == null ? null : a.getLogin());
                 mi.put("statut", i.getStatut().name());
+                mi.put("limite", publies.stream().filter(x -> x.getType() == TypePaquet.LIMITE_ILOT && p.getCode().equals(x.getPreZdCode()) && i.getNumero().equals(x.getIlotNumero()))
+                        .findFirst().map(x -> paquet(x, racine)).orElse(null));
                 return mi;
             }).toList());
             lp.add(m);
@@ -116,7 +120,7 @@ public class ServiceManifeste {
         m.put("version", p.getVersion());
         m.put("taille", p.getTailleOctets());
         m.put("md5", p.getMd5());
-        m.put("chemin", p.getCheminCsweb() != null ? p.getCheminCsweb() : racine + "/cartes/" + p.getCommuneCode() + "/" + p.getNomFichier());
+        m.put("chemin", ServicePaquet.cheminCsweb(p, racine));
         return m;
     }
 }

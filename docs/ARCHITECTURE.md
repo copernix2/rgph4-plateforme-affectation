@@ -117,16 +117,32 @@ zd(id PK, decoupage_id FK, numero, ilots text[], menages, population)
 journal(id PK, horodatage, utilisateur, role, action, objet_type, objet_id, details jsonb, ip, agent_utilisateur)
 ```
 
-### Nommage des paquets de cartes (contrôlé à l'envoi)
+### Fichiers d'une pré-ZD dans CSWeb (convention du 01/12/2026)
 
-| Type | Motif | Exemple |
+Sur l'écran **Paquets de cartes**, chaque pré-ZD a un bouton « Déposer / Remplacer » qui accepte en une fois la carte,
+la limite et les limites d'îlots. La plateforme attribue le nom final dans CSWeb et publie aussitôt ; la version
+précédente est retirée mais conservée (historique, MD5, SHA-256). `xxxxxxx` = code de la pré-ZD sans tiret bas
+(`1101_007` → `1101007`), `zzzz` = numéro d'îlot (règle domaine `NommageCsweb`).
+
+| Fichier déposé | Type | Chemin CSWeb (relatif à `files/`) |
 |---|---|---|
-| Raster pré-ZD avec zone tampon | `CCCC_PPP_vNN.mbtiles` | `1101_007_v02.mbtiles` |
-| Mosaïque vectorielle de la commune | `CCCC_vNN_vect.mbtiles` | `1101_v03_vect.mbtiles` |
+| n'importe quel `.mbtiles` (base SQLite vérifiée) | carte raster de la pré-ZD, zone tampon demandée | `map/map_xxxxxxx.mbtiles` |
+| `lim_*.geojson` (ou tout `.geojson` sans préfixe `ilot_`) | limite de la pré-ZD (géométrie stockée dans `pre_zd.geom`) | `lim/lim_xxxxxxx.geojson` |
+| `ilot_*_zzzz.geojson` | limite d'un îlot (créé s'il n'existe pas ; géométrie dans `ilots.geom`) | `lim/ilot_xxxxxxx_zzzz.geojson` |
 
-Règles : la commune et la pré-ZD doivent exister ; la version doit être strictement supérieure à la dernière
-version enregistrée ; MD5 et SHA-256 calculés à l'envoi ; publier une version retire la précédente
-du manifeste (elle reste téléchargeable pour l'historique).
+La mosaïque vectorielle de la commune (`CCCC_vNN_vect.mbtiles`, `RGPH4/cartes/{CCCC}/`) reste disponible par l'API
+historique `POST /api/paquets`. Les écrans Pré-ZD et Paquets font ressortir, par pré-ZD : carte présente ou non,
+limite présente ou non, nombre d'îlots avec leur GeoJSON, avec un code couleur (critique = affectée sans carte).
+
+### Comptes de tablette : login ZXXXYY (convention du 01/12/2026)
+
+L'import CSV **Import équipes et agents** (`equipe_code;equipe_nom;district_code;role;numero;nom;prenom;telephone;email`)
+crée les équipes manquantes puis les comptes : login numérique à 6 positions `Z` (phase, `APP_TEST_PHASE`, 1 pour le
+test) + `XXX` (chiffres du code d'équipe, sur 3 positions) + `YY` (`00` pour le chef, `01`… pour les agents, attribué
+dans l'ordre si `numero` est vide) ; mot de passe de 6 chiffres tiré au hasard, créé dans CSWeb et affiché une seule
+fois dans le compte rendu (exportable). Règle domaine `IdentifiantsTablette`. L'import est rejouable (comptes existants
+reconnus par login ou, sans numéro, par nom et prénom dans l'équipe). Chaque import propose son modèle
+(`GET /api/referentiel/modeles/{type}`).
 
 ## 6. Intégration avec CSWeb Community
 
@@ -134,10 +150,11 @@ du manifeste (elle reste téléchargeable pour l'historique).
    l'API obtient un jeton OAuth (`POST /api/token`, compte de service CSWeb) puis crée ou met à jour le compte
    (`POST /api/users`, `PUT /api/users/{login}`). Le chef et l'agent se connectent à l'application CSPro avec
    le même identifiant et le même mot de passe. Le mot de passe en clair n'est jamais stocké par la plateforme.
-2. **Cartes et manifestes.** À la publication, le paquet est copié dans l'arborescence des fichiers CSWeb :
-   `RGPH4/cartes/{CCCC}/{fichier}.mbtiles`. Pour chaque équipe concernée, la plateforme régénère
-   `RGPH4/equipes/{CODE_EQUIPE}/manifest.json` : pré-ZD de l'équipe, îlots et agents, paquets en vigueur
-   (nom, version, taille, MD5). L'application CSPro du chef lit le manifeste avec `syncfile`, ne télécharge que
+2. **Cartes et manifestes.** Au dépôt, le fichier est copié dans l'arborescence des fichiers CSWeb :
+   `map/map_xxxxxxx.mbtiles`, `lim/lim_xxxxxxx.geojson`, `lim/ilot_xxxxxxx_zzzz.geojson` (mosaïque de commune :
+   `RGPH4/cartes/{CCCC}/`). Pour chaque équipe concernée, la plateforme régénère
+   `RGPH4/equipes/{CODE_EQUIPE}/manifest.json` : pré-ZD de l'équipe, îlots et agents, carte et limites en vigueur
+   (nom, version, taille, MD5, chemin). L'application CSPro du chef lit le manifeste avec `syncfile`, ne télécharge que
    les paquets dont la version a changé, vérifie le MD5, puis relaie aux agents en Bluetooth.
    Deux modes d'écriture : `volume` (volume Docker `csweb_files` partagé, conseillé pour les gros fichiers)
    ou `api` (`PUT /api/files/{chemin}/content` avec `Content-MD5`).

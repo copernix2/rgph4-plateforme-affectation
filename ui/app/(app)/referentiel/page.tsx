@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { EnTete } from "@/components/commun/commun";
+import { BoutonModele, EnTete } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 
@@ -32,6 +33,7 @@ function Import({ type, titre, format, accept }: (typeof IMPORTS)[number]) {
       <CardContent className="flex flex-wrap items-center gap-2">
         <Input type="file" accept={accept} className="w-80" aria-label={`Fichier ${titre}`} onChange={(e) => setF(e.target.files?.[0] ?? null)} />
         <Button disabled={!f || m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Import…" : `Importer ${titre.toLowerCase()}`}</Button>
+        <BoutonModele type={type} />
       </CardContent>
     </Card>
   );
@@ -40,7 +42,8 @@ function Import({ type, titre, format, accept }: (typeof IMPORTS)[number]) {
 export default function PageReferentiel() {
   return (
     <>
-      <EnTete titre="Référentiel géographique" description="Fichiers produits par le labo SIG. Importez dans l'ordre : communes, pré-ZD, îlots, puis les limites. Un import peut être rejoué : les lignes existantes sont mises à jour." />
+      <EnTete titre="Référentiel géographique" description="Fichiers produits par le labo SIG. Importez dans l'ordre : communes, pré-ZD, îlots, puis les limites. Un import peut être rejoué : les lignes existantes sont mises à jour. Chaque import a son modèle à télécharger."
+        actions={<Button asChild variant="outline"><Link href="/equipes/import">Import des équipes, chefs et agents →</Link></Button>} />
       <div className="grid gap-4 lg:grid-cols-2">{IMPORTS.map((i) => <Import key={i.type} {...i} />)}</div>
     </>
   );

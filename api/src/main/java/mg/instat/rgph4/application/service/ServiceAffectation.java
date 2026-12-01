@@ -32,6 +32,8 @@ public class ServiceAffectation {
     private final IlotRepository ilots;
     private final UtilisateurRepository utilisateurs;
     private final PaquetCarteRepository paquets;
+    private final DistrictRepository districts;
+    private final RegionRepository regions;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
     private final ServiceManifeste manifeste;
@@ -201,19 +203,31 @@ public class ServiceAffectation {
     private java.util.stream.Collector<PreZd, ?, List<Vues.PreZdVue>> vuesPreZd() {
         return Collectors.collectingAndThen(Collectors.toList(), liste -> {
             Map<Long, String> codesEq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
-            Map<String, String> nomsCommunes = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, Commune::getNom));
-            Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(liste.stream().map(PreZd::getCode).toList()).stream()
-                    .collect(Collectors.groupingBy(Ilot::getPreZdCode));
-            Map<String, Integer> versions = new HashMap<>();
-            paquets.findAll().stream().filter(x -> x.getStatut() == StatutPaquet.PUBLIE && x.getPreZdCode() != null)
-                    .forEach(x -> versions.merge(x.getPreZdCode(), x.getVersion(), Math::max));
+            Map<String, Commune> cs = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, c -> c));
+            Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
+            Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
+            List<String> codes = liste.stream().map(PreZd::getCode).toList();
+            Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(codes).stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
+            List<PaquetCarte> publies = codes.isEmpty() ? List.of() : paquets.findByStatutAndPreZdCodeIn(StatutPaquet.PUBLIE, codes);
+            Map<String, PaquetCarte> cartes = new HashMap<>(), limites = new HashMap<>();
+            for (PaquetCarte x : publies) {
+                if (x.getType() == TypePaquet.RASTER_PREZD) cartes.merge(x.getPreZdCode(), x, (a, b) -> a.getVersion() >= b.getVersion() ? a : b);
+                if (x.getType() == TypePaquet.LIMITE_PREZD) limites.merge(x.getPreZdCode(), x, (a, b) -> a.getVersion() >= b.getVersion() ? a : b);
+            }
             return liste.stream().map(p -> {
                 List<Ilot> is = parPreZd.getOrDefault(p.getCode(), List.of());
-                return new Vues.PreZdVue(p.getCode(), p.getCommuneCode(), nomsCommunes.get(p.getCommuneCode()), p.getNumero(),
+                Commune c = cs.get(p.getCommuneCode());
+                District d = c == null ? null : ds.get(c.getDistrictCode());
+                PaquetCarte carte = cartes.get(p.getCode());
+                return new Vues.PreZdVue(p.getCode(), mg.instat.rgph4.domain.service.NommageCsweb.codeCsweb(p.getCode()), p.getCommuneCode(),
+                        c == null ? null : c.getNom(), d == null ? null : d.getCode(), d == null ? null : d.getNom(),
+                        d == null ? null : d.getRegionCode(), d == null ? null : rs.get(d.getRegionCode()), p.getNumero(),
                         p.getPopulationEstimee(), p.getMenagesEstimes(), p.getEquipeId(),
                         p.getEquipeId() == null ? null : codesEq.get(p.getEquipeId()), p.getStatut(), is.size(),
                         (int) is.stream().filter(i -> i.getAgentId() != null).count(),
-                        (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(), versions.get(p.getCode()));
+                        (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
+                        (int) is.stream().filter(i -> Boolean.TRUE.equals(i.getAvecGeometrie())).count(),
+                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())));
             }).toList();
         });
     }

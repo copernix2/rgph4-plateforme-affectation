@@ -33,6 +33,7 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
   ] },
   { titre: "Administration", liens: [
     { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
+    { href: "/equipes/import", titre: "Import équipes et agents", icone: KeyRound, roles: CENTRAL },
     { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: CENTRAL },
     { href: "/journal", titre: "Journal", icone: ScrollText, roles: CENTRAL },
   ] },
@@ -64,7 +65,7 @@ export function AppSidebar() {
                 <SidebarMenu>
                   {liens.map((l) => (
                     <SidebarMenuItem key={l.href}>
-                      <SidebarMenuButton asChild isActive={chemin === l.href || chemin.startsWith(l.href + "/")}>
+                      <SidebarMenuButton asChild isActive={chemin === l.href || (chemin.startsWith(l.href + "/") && !GROUPES.some((g2) => g2.liens.some((l2) => l2.href !== l.href && chemin.startsWith(l2.href))))}>
                         <Link href={l.href}><l.icone className="size-4" />{l.titre}</Link>
                       </SidebarMenuButton>
                     </SidebarMenuItem>
