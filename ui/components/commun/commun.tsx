@@ -1,6 +1,8 @@
 "use client";
 
+import { Download } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { messageErreur } from "@/lib/api/client";
@@ -58,3 +60,22 @@ export function Choix({ id, value, onChange, children, className = "", ...rest }
     </select>
   );
 }
+
+/** Export CSV (séparateur « ; », UTF-8 avec BOM, lisible dans Excel) d'un tableau affiché. */
+export function exporterCsv(nomFichier: string, colonnes: string[], lignes: (string | number | null | undefined)[][]) {
+  const cellule = (v: string | number | null | undefined) => {
+    const t = v === null || v === undefined ? "" : String(v);
+    return /[;"\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const csv = [colonnes, ...lignes].map((l) => l.map(cellule).join(";")).join("\r\n");
+  const url = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8" }));
+  const a = document.createElement("a"); a.href = url; a.download = nomFichier.endsWith(".csv") ? nomFichier : `${nomFichier}.csv`; a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function BoutonExport({ nomFichier, colonnes, lignes, disabled }: { nomFichier: string; colonnes: string[]; lignes: () => (string | number | null | undefined)[][]; disabled?: boolean }) {
+  return <Button variant="outline" size="sm" disabled={disabled} onClick={() => exporterCsv(nomFichier, colonnes, lignes())} title="Exporter ce tableau en CSV (Excel)">
+    <Download className="size-4" />Exporter</Button>;
+}
+
+export const dateCourte = (s?: string) => (s ? new Date(s).toLocaleDateString("fr-FR", { dateStyle: "medium" }) : "—");

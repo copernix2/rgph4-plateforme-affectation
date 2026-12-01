@@ -45,14 +45,23 @@ public final class Vues {
                                String soumisPar, Instant soumisLe, String decidePar, Instant decideLe,
                                String commentaire, String motifRejet, List<ZdVue> zds) {}
 
-    public record AvancementEquipe(Long equipeId, String equipeCode, String equipeNom, String regionCode, String chef,
+    public record AvancementEquipe(Long equipeId, String equipeCode, String equipeNom, String regionCode, String districtCode, String chef,
                                    int nbAgents, int nbCommunes, int nbPreZd, int preZdEnCours, int preZdSoumises,
                                    int preZdValidees, int nbIlots, int ilotsAffectes, int ilotsTermines,
                                    double tauxAvancement, Long structuresCollectees, Long menagesCollectes,
                                    Instant derniereSynchro) implements java.io.Serializable {}
 
-    public record AvancementAgent(Long agentId, String login, String nom, int nbIlots, int ilotsTermines,
-                                  Long structures, Long menages, Instant derniereSynchro) implements java.io.Serializable {}
+    public record AvancementAgent(Long agentId, String login, String nom, Long equipeId, String equipeCode, String regionCode, String districtCode,
+                                  int nbIlots, int ilotsTermines, Long structures, Long menages, Integer joursActifs, Double menagesParJour,
+                                  Instant derniereSynchro) implements java.io.Serializable {}
+
+    /** Calendrier du test (jour N) et seuils des contrôles, pour l'affichage. */
+    public record Calendrier(java.time.LocalDate dateDebut, int dureeJours, Integer jourN, java.time.LocalDate dateFinPrevue,
+                             int zdMenagesMin, int zdMenagesMax, int joursSansDonnees, boolean sourceBreakout, boolean sourceJour) implements java.io.Serializable {}
+
+    /** Une anomalie détectée par les contrôles automatiques (liste inspirée des rapports du PIGOR). */
+    public record Anomalie(String type, String libelle, String regionCode, String districtCode, String communeCode, String communeNom,
+                           String preZdCode, String equipeCode, String agent, Long valeur, String detail) implements java.io.Serializable {}
 
     public record CarteVue(Long id, String nomFichier, int version, long tailleOctets, StatutPaquet statut, Instant publieLe, Integer zoneTamponM) {
         public static CarteVue de(PaquetCarte p) {
@@ -79,6 +88,8 @@ public final class Vues {
                                        String superviseur, int nbEquipes, int nbCommunes, int communesAffectees,
                                        int nbPreZd, int preZdAffectees, int preZdAvecCarte, int preZdAvecDonnees,
                                        int preZdValidees, Integer tablettesSansSynchro, int nbTablettes,
+                                       int nbIlots, int ilotsTermines, Integer menagesEstimes, Long menagesListes, Long structuresListees,
+                                       Double rythmeMenagesParJour, java.time.LocalDate dateFinProjetee,
                                        double tauxAvancement) implements java.io.Serializable {}
 
     public record Synthese(int nbEquipes, int nbCommunes, int nbCommunesAffectees, int nbPreZd, int preZdAffectees,

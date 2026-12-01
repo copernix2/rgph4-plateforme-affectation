@@ -7,7 +7,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,7 +18,8 @@ import java.util.Optional;
 
 /**
  * Sources de reporting en lecture seule, toutes deux facultatives (comme la base de reporting de Nujum) :
- *  - base de breakout CSWeb (PostgreSQL) : vue v_avancement_ilot(pre_zd_code, ilot_numero, agent_login, structures, menages, derniere_maj)
+ *  - base de breakout CSWeb (PostgreSQL) : vue v_avancement_ilot(pre_zd_code, ilot_numero, agent_login, structures, menages, derniere_maj
+ *    [, structures_sans_gps, structures_hors_pre_zd, doublons]) et, facultativement, vue v_avancement_jour(pre_zd_code, jour, structures, menages)
  *  - base de métadonnées CSWeb (MySQL)  : cspro_sync_history, pour la dernière synchronisation de chaque compte.
  * Volontairement hors du contexte des DataSource Spring pour ne pas perturber la base principale.
  */
@@ -48,19 +52,42 @@ public class SourcesReporting {
         return new JdbcTemplate(new HikariDataSource(c));
     }
 
-    public record LigneBreakout(String preZd, String ilot, String agent, long structures, long menages, Instant derniereMaj) {}
+    /** Une ligne par (pré-ZD, îlot, agent). Les trois derniers compteurs sont facultatifs dans la vue (0 s'ils sont absents). */
+    public record LigneBreakout(String preZd, String ilot, String agent, long structures, long menages, Instant derniereMaj,
+                                long sansGps, long horsPreZd, long doublons) {}
+
+    /** Ménages et structures enregistrés un jour donné dans une pré-ZD (vue facultative v_avancement_jour). */
+    public record LigneJour(String preZd, LocalDate jour, long structures, long menages) {}
 
     /** Lignes de la vue d'avancement, ou vide si la vue n'existe pas encore ou si la base est injoignable. */
     public Optional<List<LigneBreakout>> avancementIlots() {
         if (breakout == null) return Optional.empty();
         try {
-            return Optional.of(breakout.query("SELECT pre_zd_code, ilot_numero, agent_login, structures, menages, derniere_maj FROM v_avancement_ilot",
-                    (rs, i) -> new LigneBreakout(rs.getString(1), rs.getString(2), rs.getString(3), rs.getLong(4), rs.getLong(5),
-                            rs.getTimestamp(6) == null ? null : rs.getTimestamp(6).toInstant())));
+            return Optional.of(breakout.query("SELECT * FROM v_avancement_ilot", (rs, i) -> new LigneBreakout(
+                    rs.getString("pre_zd_code"), rs.getString("ilot_numero"), rs.getString("agent_login"),
+                    rs.getLong("structures"), rs.getLong("menages"),
+                    rs.getTimestamp("derniere_maj") == null ? null : rs.getTimestamp("derniere_maj").toInstant(),
+                    optionnel(rs, "structures_sans_gps"), optionnel(rs, "structures_hors_pre_zd"), optionnel(rs, "doublons"))));
         } catch (Exception e) {
             log.warn("Vue v_avancement_ilot indisponible : {}", e.getMessage());
             return Optional.empty();
         }
+    }
+
+    /** Volumes par jour et par pré-ZD (pour le rythme et la date de fin projetée), ou vide si la vue n'existe pas. */
+    public Optional<List<LigneJour>> avancementParJour() {
+        if (breakout == null) return Optional.empty();
+        try {
+            return Optional.of(breakout.query("SELECT pre_zd_code, jour, structures, menages FROM v_avancement_jour",
+                    (rs, i) -> new LigneJour(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getLong(3), rs.getLong(4))));
+        } catch (Exception e) {
+            log.debug("Vue v_avancement_jour indisponible : {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private static long optionnel(ResultSet rs, String colonne) {
+        try { return rs.getLong(colonne); } catch (SQLException e) { return 0; }
     }
 
     /** Dernière synchronisation CSWeb par login (en minuscules). */

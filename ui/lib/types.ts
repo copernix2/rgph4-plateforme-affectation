@@ -47,14 +47,24 @@ export interface Decoupage {
   motifRejet?: string; zds: Zd[];
 }
 export interface AvancementEquipe {
-  equipeId: number; equipeCode: string; equipeNom: string; regionCode?: string; chef?: string; nbAgents: number;
+  equipeId: number; equipeCode: string; equipeNom: string; regionCode?: string; districtCode?: string; chef?: string; nbAgents: number;
   nbCommunes: number; nbPreZd: number; preZdEnCours: number; preZdSoumises: number; preZdValidees: number;
   nbIlots: number; ilotsAffectes: number; ilotsTermines: number; tauxAvancement: number;
   structuresCollectees?: number; menagesCollectes?: number; derniereSynchro?: string;
 }
 export interface AvancementAgent {
-  agentId: number; login: string; nom: string; nbIlots: number; ilotsTermines: number;
-  structures?: number; menages?: number; derniereSynchro?: string;
+  agentId: number; login: string; nom: string; equipeId: number; equipeCode?: string; regionCode?: string; districtCode?: string;
+  nbIlots: number; ilotsTermines: number; structures?: number; menages?: number; joursActifs?: number; menagesParJour?: number; derniereSynchro?: string;
+}
+export interface Calendrier {
+  dateDebut?: string; dureeJours: number; jourN?: number; dateFinPrevue?: string;
+  zdMenagesMin: number; zdMenagesMax: number; joursSansDonnees: number; sourceBreakout: boolean; sourceJour: boolean;
+}
+export type TypeAnomalie = "PREZD_SANS_CARTE" | "PREZD_SANS_DONNEES" | "ILOT_TERMINE_SANS_STRUCTURE" | "MENAGES_SUPERIEURS" | "MENAGES_INFERIEURS"
+  | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO";
+export interface Anomalie {
+  type: TypeAnomalie; libelle: string; regionCode?: string; districtCode?: string; communeCode?: string; communeNom?: string;
+  preZdCode?: string; equipeCode?: string; agent?: string; valeur?: number; detail?: string;
 }
 export interface Synthese {
   nbEquipes: number; nbCommunes: number; nbCommunesAffectees: number; nbPreZd: number; preZdAffectees: number;
@@ -88,6 +98,8 @@ export interface AvancementTerritoire {
   regionCode: string; regionNom: string; districtCode?: string; districtNom?: string; superviseur?: string; nbEquipes: number;
   nbCommunes: number; communesAffectees: number; nbPreZd: number; preZdAffectees: number; preZdAvecCarte: number; preZdAvecDonnees: number;
   preZdValidees: number; tablettesSansSynchro?: number; nbTablettes: number; tauxAvancement: number;
+  nbIlots: number; ilotsTermines: number; menagesEstimes?: number; menagesListes?: number; structuresListees?: number;
+  rythmeMenagesParJour?: number; dateFinProjetee?: string;
 }
 export const LIBELLES_PREZD: Record<StatutPreZd, string> = {
   A_AFFECTER: "À affecter", AFFECTEE: "Affectée", EN_COURS: "En cours",

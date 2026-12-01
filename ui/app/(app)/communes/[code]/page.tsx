@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Chargement, dateHeure, EnTete, Erreur, nombre, Statut, taille, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, dateHeure, EnTete, Erreur, nombre, Statut, taille, Vide } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { apiClient } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
@@ -102,8 +102,10 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
           <CardContent>{geo.error ? <Erreur erreur={geo.error} /> : !geo.data ? <Chargement /> : <CartePreZd features={geo.data.features} lignes={c.preZd} />}</CardContent>
         </Card>
         <Card className="min-w-0">
-          <CardHeader><CardTitle className="text-base">Pré-ZD : carte et données reçues</CardTitle>
-            {!c.sourceBreakout && <CardDescription>Les volumes (structures, ménages) et les dates viennent de la base de breakout CSWeb, qui n&apos;est pas branchée. Les états viennent de la plateforme.</CardDescription>}</CardHeader>
+          <CardHeader className="flex flex-row items-start justify-between gap-2"><div><CardTitle className="text-base">Pré-ZD : carte et données reçues</CardTitle>
+            {!c.sourceBreakout && <CardDescription>Les volumes (structures, ménages) et les dates viennent de la base de breakout CSWeb, qui n&apos;est pas branchée. Les états viennent de la plateforme.</CardDescription>}</div>
+            <BoutonExport nomFichier={`commune_${c.code}_pre_zd`} colonnes={["Pré-ZD", "Équipe", "Agents", "Carte (version)", "Données CSWeb", "Structures", "Ménages listés", "Ménages estimés", "Dernière synchro", "État", "Alerte"]}
+              lignes={() => c.preZd.map((p) => [p.code, p.equipeCode, p.nbAgents, p.raster ? p.raster.version : "", c.sourceBreakout ? (p.donneesRecues ? "oui" : "non") : "", p.structures, p.menages, p.menagesEstimes, p.derniereMaj ?? p.derniereSynchro ? dateHeure(p.derniereMaj ?? p.derniereSynchro) : "", p.statut, p.alerte])} /></CardHeader>
           <CardContent>
             {c.preZd.length === 0 ? <Vide>Aucune pré-ZD importée pour cette commune.</Vide> : <div className="overflow-x-auto"><Table>
               <TableHeader><TableRow><TableHead>Pré-ZD</TableHead><TableHead>Équipe · agents</TableHead><TableHead>Carte raster</TableHead><TableHead>Données CSWeb</TableHead>

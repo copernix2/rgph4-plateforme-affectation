@@ -43,6 +43,29 @@ public class ControleurReporting {
         }).toList();
     }
 
+    /** Calendrier du test et seuils des contrôles. */
+    @GetMapping("/reporting/calendrier")
+    public Vues.Calendrier calendrier() { return reporting.calendrier(); }
+
+    /** Anomalies détectées par les contrôles automatiques, limitées au périmètre du profil. */
+    @GetMapping("/reporting/anomalies")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
+    public List<Vues.Anomalie> anomalies() {
+        var u = mg.instat.rgph4.infrastructure.security.Courant.utilisateur();
+        return reporting.anomalies().stream().filter(a -> switch (u.role()) {
+            case SUPERVISEUR_REGIONAL -> u.regionCode() != null && u.regionCode().equals(a.regionCode());
+            case SUPERVISEUR_DEPARTEMENTAL, CONTROLEUR -> u.districtCode() != null && u.districtCode().equals(a.districtCode());
+            default -> true;
+        }).toList();
+    }
+
+    /** Performance de tous les agents des équipes visibles. */
+    @GetMapping("/reporting/agents")
+    public List<Vues.AvancementAgent> agents() {
+        Set<Long> visibles = perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());
+        return reporting.avancementAgents().stream().filter(a -> visibles.contains(a.equipeId())).toList();
+    }
+
     @GetMapping("/reporting/equipes")
     public List<Vues.AvancementEquipe> equipes() {
         Set<Long> visibles = perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());

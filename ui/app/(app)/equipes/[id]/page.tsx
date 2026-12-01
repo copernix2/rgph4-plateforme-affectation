@@ -21,11 +21,12 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
       <Card><CardHeader><CardTitle className="text-base">Agents</CardTitle></CardHeader><CardContent>
         {!agents.data ? <Chargement /> : agents.data.length === 0 ? <Vide>Aucun agent dans cette équipe.</Vide> : (
           <Table><TableHeader><TableRow><TableHead>Agent</TableHead><TableHead className="text-right">Îlots</TableHead><TableHead className="text-right">Terminés</TableHead>
-            <TableHead className="text-right">Structures</TableHead><TableHead className="text-right">Ménages</TableHead><TableHead>Dernière synchro</TableHead></TableRow></TableHeader>
+            <TableHead className="text-right">Structures</TableHead><TableHead className="text-right">Ménages</TableHead><TableHead className="text-right">Mén./jour</TableHead><TableHead>Dernière synchro</TableHead></TableRow></TableHeader>
             <TableBody>{agents.data.map((a) => (
               <TableRow key={a.agentId}><TableCell>{a.nom} <span className="text-muted-foreground">({a.login})</span></TableCell>
                 <TableCell className="text-right tabular-nums">{a.nbIlots}</TableCell><TableCell className="text-right tabular-nums">{a.ilotsTermines}</TableCell>
                 <TableCell className="text-right tabular-nums">{nombre(a.structures)}</TableCell><TableCell className="text-right tabular-nums">{nombre(a.menages)}</TableCell>
+                <TableCell className="text-right tabular-nums">{a.menagesParJour != null ? a.menagesParJour.toLocaleString("fr-FR") : "—"}</TableCell>
                 <TableCell>{dateHeure(a.derniereSynchro)}</TableCell></TableRow>))}
             </TableBody></Table>)}
       </CardContent></Card>

@@ -86,6 +86,13 @@ la carte raster publiée (version), l'arrivée des données dans CSWeb (vue de b
 synchronisation et le retard (> 48 h). Le bouton « Récupérer les données CSWeb » exporte ces données en CSV
 pour le labo SIG.
 
+La page **Contrôles** (`/api/reporting/anomalies`, inspirée des rapports du PIGOR de l'ANSD) liste les anomalies
+détectées automatiquement : pré-ZD affectée sans carte, tablette sans synchronisation, pré-ZD sans données après N jours,
+îlot terminé sans structure, ménages listés hors de 50 à 150 % de l'estimation, structures sans GPS ou hors de la
+pré-ZD, doublons, ZD proposée hors de la fourchette de ménages. Elle montre aussi la performance par agent
+(ménages par jour). Le tableau de bord affiche le jour N du test, le rythme et la date de fin projetée, avec des
+filtres région → district et un export CSV de chaque tableau.
+
 ## 5. Modèle de données (PostgreSQL, schéma `public`)
 
 ```

@@ -92,6 +92,25 @@ GRANT USAGE ON SCHEMA public TO lecture_rgph4;
 GRANT SELECT ON v_avancement_ilot TO lecture_rgph4;
 ```
 
+Colonnes facultatives de `v_avancement_ilot`, lues si elles existent, pour les contrôles de qualité (menu **Contrôles**) :
+`structures_sans_gps` (structures sans coordonnées), `structures_hors_pre_zd` (coordonnées hors du polygone de la pré-ZD,
+par exemple `COUNT(*) FILTER (WHERE NOT ST_Within(l.geom, z.geom))` avec les géométries importées), `doublons`
+(structures en double).
+
+Vue facultative `v_avancement_jour(pre_zd_code, jour, structures, menages)`, une ligne par pré-ZD et par jour de
+collecte : elle alimente le rythme (ménages par jour sur les trois derniers jours) et la date de fin projetée.
+
+```sql
+CREATE OR REPLACE VIEW v_avancement_jour AS
+SELECT l.pre_zd AS pre_zd_code, l.date_fin::date AS jour,
+       COUNT(DISTINCT l.num_structure) AS structures, COUNT(*) FILTER (WHERE l.menage_present = 1) AS menages
+FROM rgph4_listing.level_1 l GROUP BY 1, 2;
+GRANT SELECT ON v_avancement_jour TO lecture_rgph4;
+```
+
+Dans `.env` : `APP_TEST_DEBUT` (date de début du test, pour le jour N du tableau de bord), `APP_TEST_DUREE_JOURS`,
+et les seuils des contrôles `APP_ZD_MENAGES_MIN` / `APP_ZD_MENAGES_MAX` (taille d'une ZD) et `APP_JOURS_SANS_DONNEES`.
+
 **Métadonnées CSWeb (MySQL)** : `GRANT SELECT ON csweb.cspro_sync_history TO 'lecture_rgph4'@'%';`
 donne la dernière synchronisation de chaque tablette.
 

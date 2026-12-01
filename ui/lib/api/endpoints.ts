@@ -17,6 +17,9 @@ export const api = {
   urlDonneesCommune: (code: string) => `/api/communes/${code}/donnees.csv`,
   districts: (region?: string) => g<T.District[]>("/api/referentiel/districts", { region }),
   avancementAgents: (id: number) => g<T.AvancementAgent[]>(`/api/reporting/equipes/${id}/agents`),
+  avancementTousAgents: () => g<T.AvancementAgent[]>("/api/reporting/agents"),
+  calendrier: () => g<T.Calendrier>("/api/reporting/calendrier"),
+  anomalies: () => g<T.Anomalie[]>("/api/reporting/anomalies"),
 
   regions: () => g<T.Region[]>("/api/referentiel/regions"),
   communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
