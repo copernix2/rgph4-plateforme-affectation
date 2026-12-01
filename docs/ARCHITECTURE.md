@@ -1,0 +1,145 @@
+# RGPH-4 Madagascar – Plateforme d'affectation et de reporting
+
+Cadrage technique de la plateforme web qui pilote la cartographie censitaire numérique du RGPH-4
+(test sur 60 équipes, puis déploiement). Elle forme **un seul outil** pour :
+
+1. l'affectation hiérarchique du travail (commune → équipe, pré-ZD → équipe, lot d'îlots → agent) ;
+2. la gestion des paquets de cartes versionnés (raster par pré-ZD, mosaïque vectorielle par commune) ;
+3. la soumission et la validation du découpage final en ZD ;
+4. le reporting par équipe ;
+5. la sécurité (HTTPS, comptes nominatifs, rôles, journalisation).
+
+La plateforme ne remplace pas CSWeb : **CSWeb Community reste le serveur de synchronisation des tablettes**
+(données CSPro, fichiers, comptes de l'application). La plateforme s'y branche.
+
+---
+
+## 1. Stack (identique à Nujum)
+
+| Couche | Technologie | Remarque |
+|---|---|---|
+| API | Java 21, Spring Boot 3.5.7 | Clean Architecture : `domain`, `application`, `infrastructure`, `presentation` |
+| Sécurité | Spring Security, JWT (jjwt 0.12) + refresh token | Comptes nominatifs, BCrypt, rôles via `@PreAuthorize` |
+| Base | PostgreSQL 16 + PostGIS | Migrations Flyway (`api/src/main/resources/db/migration`) |
+| Cache | Redis 7 | Cache Spring (référentiel, reporting) |
+| Doc API | springdoc-openapi (Swagger UI) | `/swagger-ui.html` |
+| Interface | Next.js 16, React 19, TypeScript, Tailwind 4, shadcn/ui | TanStack Query, axios, zod, react-hook-form |
+| Déploiement | Docker Compose + Nginx (TLS) | À côté du compose de CSWeb Community, sur le même réseau Docker |
+
+## 2. Vue d'ensemble
+
+```
+                 Navigateur (central, superviseurs, chefs d'équipe)
+                                │ HTTPS 443
+                       ┌────────▼────────┐
+                       │  Nginx (TLS)    │  /        → ui:3000   (Next.js)
+                       │                 │  /api/    → api:8080  (Spring Boot)
+                       │                 │  /csweb/  → csweb-app:80 (CSWeb Community)
+                       └──┬──────┬───────┘
+          ┌───────────────┘      └──────────────┐
+   ┌──────▼──────┐   ┌──────────┐        ┌──────▼─────────────────────┐
+   │ api (Spring)│──▶│ postgis  │        │ CSWeb Community (PHP)      │
+   │             │──▶│ redis    │        │  MySQL métadonnées         │
+   │             │──── REST /api/token, /api/users ──▶ comptes tablette │
+   │             │──── volume csweb_files ou PUT /api/files ──▶ cartes │
+   │             │◀─── lecture seule : breakout PostgreSQL, sync history│
+   └─────────────┘                        └──────▲─────────────────────┘
+                                                 │ synchro CSPro (HTTPS)
+                                      Tablettes chefs d'équipe ──Bluetooth──▶ agents
+```
+
+## 3. Chaîne d'affectation (règles retenues le 01/12/2026)
+
+| Étape | Qui | Objet | Règle |
+|---|---|---|---|
+| 1 | Central | Commune → équipe(s) | Une commune peut recevoir plusieurs équipes. |
+| 2 | Central | Pré-ZD → équipe | Une pré-ZD a **une seule** équipe, qui doit être affectée à la commune de la pré-ZD. Jamais d'affectation directe à un agent. |
+| 3 | Chef d'équipe | Lot d'îlots → agent | Uniquement les îlots des pré-ZD de son équipe, et à un agent de son équipe. |
+| 4 | Chef d'équipe | Découpage pré-ZD → ZD | En fin de processus. Soumis au central. |
+| 5 | Central | Validation du découpage | Valide (pré-ZD `VALIDEE`) ou rejette avec motif (retour `EN_COURS`). |
+
+Statuts d'une pré-ZD : `A_AFFECTER` → `AFFECTEE` → `EN_COURS` → `DECOUPAGE_SOUMIS` → `VALIDEE`.
+
+## 4. Rôles
+
+| Rôle | Périmètre | Droits principaux |
+|---|---|---|
+| `ADMIN` | National | Tout, dont comptes et journal |
+| `CENTRAL` | National | Référentiel, équipes, affectations 1-2, paquets de cartes, validation 5, journal |
+| `SUPERVISEUR` | Sa région | Lecture des équipes et du reporting de la région |
+| `CHEF_EQUIPE` | Son équipe | Affectation 3, soumission 4, lecture de son équipe |
+| `AGENT` | Ses îlots | Compte tablette (CSWeb). Pas d'accès web d'administration |
+| `LECTEUR` | National | Reporting en lecture seule (direction INSTAT, UNFPA) |
+
+## 5. Modèle de données (PostgreSQL, schéma `public`)
+
+```
+regions(code PK, nom)
+districts(code PK, nom, region_code FK)
+communes(code PK, nom, district_code FK, milieu, geom MultiPolygon 4326)
+equipes(id PK, code UNIQUE, nom, region_code FK, actif)
+utilisateurs(id PK, login UNIQUE, nom, prenom, telephone, email, role, equipe_id FK, region_code FK,
+             mot_de_passe BCrypt, actif, csweb_synchro_le, derniere_connexion, cree_le, modifie_le)
+jetons_rafraichissement(id PK, jeton_hash UNIQUE, utilisateur_id FK, expire_le, revoque, appareil)
+affectations_commune(id PK, commune_code FK, equipe_id FK, affecte_par, affecte_le, UNIQUE(commune, equipe))
+pre_zd(code PK 'CCCC_PPP', commune_code FK, numero, population_estimee, menages_estimes,
+       equipe_id FK NULL, statut, affecte_par, affecte_le, geom MultiPolygon 4326)
+ilots(id PK, pre_zd_code FK, numero, agent_id FK NULL, statut, affecte_par, affecte_le,
+      structures_attendues, UNIQUE(pre_zd_code, numero))
+paquets_cartes(id PK, type RASTER_PREZD|VECTEUR_COMMUNE, commune_code, pre_zd_code NULL, version,
+               nom_fichier UNIQUE, taille_octets, md5, sha256, zone_tampon_m, statut BROUILLON|PUBLIE|RETIRE,
+               chemin_stockage, chemin_csweb, cree_par, cree_le, publie_par, publie_le, commentaire)
+decoupages(id PK, pre_zd_code FK, version, statut SOUMIS|VALIDE|REJETE, soumis_par, soumis_le,
+           decide_par, decide_le, commentaire, motif_rejet)
+zd(id PK, decoupage_id FK, numero, ilots text[], menages, population)
+journal(id PK, horodatage, utilisateur, role, action, objet_type, objet_id, details jsonb, ip, agent_utilisateur)
+```
+
+### Nommage des paquets de cartes (contrôlé à l'envoi)
+
+| Type | Motif | Exemple |
+|---|---|---|
+| Raster pré-ZD avec zone tampon | `CCCC_PPP_vNN.mbtiles` | `1101_007_v02.mbtiles` |
+| Mosaïque vectorielle de la commune | `CCCC_vNN_vect.mbtiles` | `1101_v03_vect.mbtiles` |
+
+Règles : la commune et la pré-ZD doivent exister ; la version doit être strictement supérieure à la dernière
+version enregistrée ; MD5 et SHA-256 calculés à l'envoi ; publier une version retire la précédente
+du manifeste (elle reste téléchargeable pour l'historique).
+
+## 6. Intégration avec CSWeb Community
+
+1. **Comptes tablette.** À la création d'un chef d'équipe ou d'un agent (ou à un changement de mot de passe),
+   l'API obtient un jeton OAuth (`POST /api/token`, compte de service CSWeb) puis crée ou met à jour le compte
+   (`POST /api/users`, `PUT /api/users/{login}`). Le chef et l'agent se connectent à l'application CSPro avec
+   le même identifiant et le même mot de passe. Le mot de passe en clair n'est jamais stocké par la plateforme.
+2. **Cartes et manifestes.** À la publication, le paquet est copié dans l'arborescence des fichiers CSWeb :
+   `RGPH4/cartes/{CCCC}/{fichier}.mbtiles`. Pour chaque équipe concernée, la plateforme régénère
+   `RGPH4/equipes/{CODE_EQUIPE}/manifest.json` : pré-ZD de l'équipe, îlots et agents, paquets en vigueur
+   (nom, version, taille, MD5). L'application CSPro du chef lit le manifeste avec `syncfile`, ne télécharge que
+   les paquets dont la version a changé, vérifie le MD5, puis relaie aux agents en Bluetooth.
+   Deux modes d'écriture : `volume` (volume Docker `csweb_files` partagé, conseillé pour les gros fichiers)
+   ou `api` (`PUT /api/files/{chemin}/content` avec `Content-MD5`).
+3. **Reporting.** Lecture seule de la base de breakout CSWeb (PostgreSQL), à travers une vue
+   `v_avancement_ilot(pre_zd_code, ilot_numero, agent_login, structures, menages, derniere_maj)` à créer sur
+   les tables du dictionnaire de cartographie quand il sera figé. Tant que la vue n'existe pas, le reporting
+   s'appuie sur les statuts tenus dans la plateforme.
+
+## 7. Sécurité
+
+- HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat
+  auto-signé généré au premier démarrage pour les tests.
+- Comptes nominatifs uniquement, BCrypt, jeton d'accès court (30 min) et jeton de rafraichissement révocable.
+- Contrôle des droits à chaque requête : rôle **et** périmètre (équipe, région).
+- Journal non modifiable de toutes les actions d'écriture et des connexions (réussies ou non), consultable
+  par ADMIN et CENTRAL.
+- Côté tablettes (application CSPro, hors plateforme) : login et mot de passe dans l'application, données en
+  `.csdbe` chiffré, MDM, appairage Bluetooth limité au chef d'équipe.
+- Secrets dans `.env` (jamais dans le dépôt), base et Redis non exposés hors du réseau Docker.
+
+## 8. Arborescence du dépôt
+
+```
+api/      Spring Boot (Maven)        ui/       Next.js (pnpm)
+deploy/   docker-compose.yml, nginx/, .env.example, scripts de sauvegarde
+docs/     ce document, guide de déploiement
+```
