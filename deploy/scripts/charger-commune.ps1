@@ -16,7 +16,11 @@ if (-not $Zip -and -not $Mbtiles) { throw "Indiquez -Zip (dossier SIG) et/ou -Mb
 $mdp = $env:RGPH4_MDP
 if (-not $mdp) { $sec = Read-Host "Mot de passe de $Login" -AsSecureString; $mdp = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)) }
 $curl = "curl.exe"
-$jeton = (& $curl -sk "$Url/api/auth/login" -H "Content-Type: application/json" -d (@{login=$Login; motDePasse=$mdp} | ConvertTo-Json -Compress) | ConvertFrom-Json).jetonAcces
+# Corps JSON passé par fichier : Windows PowerShell 5.1 retire les guillemets des arguments donnés à un exécutable natif
+$corps = [IO.Path]::GetTempFileName()
+[IO.File]::WriteAllText($corps, (@{login=$Login; motDePasse=$mdp} | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding $false))
+try { $jeton = (& $curl -sk "$Url/api/auth/login" -H "Content-Type: application/json" --data-binary "@$corps" | ConvertFrom-Json).jetonAcces }
+finally { Remove-Item $corps -ErrorAction SilentlyContinue }
 if (-not $jeton) { throw "Connexion refusée pour $Login" }
 $h = "Authorization: Bearer $jeton"
 
