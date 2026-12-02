@@ -12,6 +12,8 @@ public final class Vues {
     public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
                                  Role role, Long equipeId, String equipeCode, Integer phase, String regionCode, String districtCode, boolean actif,
                                  Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion) {}
+    /** Compte de tablette recréé dans CSWeb : le code à 6 chiffres n'est montré qu'une fois. */
+    public record CompteTablette(UtilisateurVue utilisateur, String motDePasse) {}
 
     public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
 

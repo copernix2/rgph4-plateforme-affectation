@@ -56,4 +56,9 @@ public class ControleurUtilisateurs {
     public Vues.UtilisateurVue reinitialiser(@PathVariable Long id, @Valid @RequestBody Requetes.ReinitialiserMotDePasse r) {
         return service.reinitialiserMotDePasse(id, r.motDePasse());
     }
+
+    /** Recrée le compte de tablette dans CSWeb avec un nouveau code à 6 chiffres, renvoyé une seule fois. */
+    @PostMapping("/{id}/compte-tablette")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    public Vues.CompteTablette recreerCompteTablette(@PathVariable Long id) { return service.recreerCompteTablette(id); }
 }

@@ -11,10 +11,12 @@ import mg.instat.rgph4.domain.repository.EquipeRepository;
 import mg.instat.rgph4.domain.repository.JetonRafraichissementRepository;
 import mg.instat.rgph4.domain.repository.RegionRepository;
 import mg.instat.rgph4.domain.repository.UtilisateurRepository;
+import mg.instat.rgph4.domain.service.IdentifiantsTablette;
 import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
 import mg.instat.rgph4.infrastructure.security.Courant;
 import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,6 +70,7 @@ public class ServiceUtilisateur {
         String login = r.login().toLowerCase();
         if (utilisateurs.existsByLoginIgnoreCase(login)) throw ErreurMetier.conflit("Le login " + login + " existe déjà");
         verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), null);
+        verifierMotDePasse(r.role(), r.motDePasse());
         Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(r.telephone())
                 .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
                 .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
@@ -106,10 +109,43 @@ public class ServiceUtilisateur {
     public Vues.UtilisateurVue reinitialiserMotDePasse(Long id, String motDePasse) {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
         verifierDroitSurRole(u.getRole());
+        verifierMotDePasse(u.getRole(), motDePasse);
         appliquerMotDePasse(u, motDePasse);
         jetons.revoquerTous(u.getId());
         journal.tracer("MOT_DE_PASSE_REINITIALISE", "UTILISATEUR", u.getId(), null);
         return vue(u);
+    }
+
+    /**
+     * Recrée le compte de tablette dans CSWeb avec un nouveau code à 6 chiffres (compte jamais synchronisé, en erreur,
+     * ou réactivé). Le code est renvoyé une seule fois ; la synchronisation doit réussir, sinon rien n'est changé.
+     */
+    @Transactional
+    public Vues.CompteTablette recreerCompteTablette(Long id) {
+        Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
+        verifierDroitSurRole(u.getRole());
+        if (!ROLES_TABLETTE.contains(u.getRole())) throw ErreurMetier.invalide("Ce profil n'a pas de compte de tablette");
+        if (!u.isActif()) throw ErreurMetier.invalide("Compte désactivé : réactivez-le d'abord");
+        if (!csweb.actif()) throw ErreurMetier.invalide("CSWeb n'est pas branché sur la plateforme");
+        String mdp = IdentifiantsTablette.motDePasse();
+        try {
+            csweb.enregistrerCompte(u.getLogin(), u.getPrenom(), u.getNom(), u.getEmail(), u.getTelephone(), mdp);
+        } catch (RuntimeException e) {
+            u.setCswebErreur(tronquer(e.getMessage()));
+            throw new ErreurMetier(HttpStatus.BAD_GATEWAY, "CSWeb a refusé le compte tablette : " + e.getMessage());
+        }
+        u.setMotDePasse(encodeur.encode(mdp));
+        u.setCswebSynchroLe(Instant.now());
+        u.setCswebErreur(null);
+        jetons.revoquerTous(u.getId());
+        journal.tracer("COMPTE_TABLETTE_RECREE", "UTILISATEUR", u.getId(), Map.of("login", u.getLogin()));
+        return new Vues.CompteTablette(vue(u), mdp);
+    }
+
+    /** Profil web : 8 caractères au moins. Compte de tablette : le code à 6 chiffres de la convention suffit. */
+    private static void verifierMotDePasse(Role role, String mdp) {
+        int min = ROLES_TABLETTE.contains(role) ? IdentifiantsTablette.LONGUEUR_MOT_DE_PASSE : 8;
+        if (mdp == null || mdp.length() < min) throw ErreurMetier.invalide("Mot de passe trop court : " + min + " caractères au moins");
     }
 
     /** Change le mot de passe et le pousse vers CSWeb pour les comptes de tablette. */

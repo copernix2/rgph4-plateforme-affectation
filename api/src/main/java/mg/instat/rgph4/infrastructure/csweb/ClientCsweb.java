@@ -61,15 +61,21 @@ public class ClientCsweb {
         u.put("lastName", nom);
         u.put("email", email == null ? "" : email);
         u.put("phone", telephone == null ? "" : telephone);
-        u.put("role", props.roleTablette());
+        // le schéma JSON de CSWeb exige le rôle sous forme de chaîne ("1"), un entier est rejeté (et renvoyé en 404)
+        u.put("role", String.valueOf(props.roleTablette()));
         if (motDePasse != null) u.put("password", motDePasse);
         try {
             http.put().uri("/users/{login}", login).header("Authorization", "Bearer " + jeton())
                     .contentType(MediaType.APPLICATION_JSON).body(u).retrieve().toBodilessEntity();
         } catch (HttpClientErrorException.NotFound e) {
-            if (motDePasse == null) throw ErreurMetier.invalide("Compte absent de CSWeb : fixez un mot de passe pour le créer");
-            http.post().uri("/users").header("Authorization", "Bearer " + jeton())
-                    .contentType(MediaType.APPLICATION_JSON).body(u).retrieve().toBodilessEntity();
+            if (motDePasse == null) throw ErreurMetier.invalide("Compte absent de CSWeb : recréez le compte tablette pour le créer");
+            try {
+                http.post().uri("/users").header("Authorization", "Bearer " + jeton())
+                        .contentType(MediaType.APPLICATION_JSON).body(u).retrieve().toBodilessEntity();
+            } catch (HttpClientErrorException.NotFound e2) {
+                // CSWeb répond 404 quand le corps ne passe pas sa validation JSON
+                throw new IllegalStateException("CSWeb a refusé le compte " + login + " (données invalides, voir le journal CSWeb)");
+            }
         }
     }
 

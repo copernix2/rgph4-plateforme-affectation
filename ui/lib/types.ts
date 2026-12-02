@@ -15,6 +15,8 @@ export interface Utilisateur {
   role: Role; equipeId?: number; equipeCode?: string; phase?: number; regionCode?: string; districtCode?: string; actif: boolean;
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
 }
+/** Compte de tablette recréé dans CSWeb : le code n'est montré qu'une fois. */
+export interface CompteTablette { utilisateur: Utilisateur; motDePasse: string }
 export interface Jetons { jetonAcces: string; jetonRafraichissement: string; expireDans: number; utilisateur: Utilisateur }
 export interface Region { code: string; nom: string }
 export interface District { code: string; nom: string; regionCode: string }

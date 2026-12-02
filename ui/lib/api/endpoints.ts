@@ -90,6 +90,7 @@ export const api = {
   creerUtilisateur: (b: Record<string, unknown>) => p<T.Utilisateur>("/api/utilisateurs", b),
   modifierUtilisateur: (id: number, b: Record<string, unknown>) => apiClient.put<T.Utilisateur>(`/api/utilisateurs/${id}`, b).then((r) => r.data),
   reinitialiserMotDePasse: (id: number, motDePasse: string) => p<T.Utilisateur>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse }),
+  recreerCompteTablette: (id: number) => p<T.CompteTablette>(`/api/utilisateurs/${id}/compte-tablette`, {}),
 
   journal: (page: number, utilisateur?: string) => g<T.Page<T.EntreeJournal>>("/api/journal", { page, taille: 50, utilisateur }),
 };

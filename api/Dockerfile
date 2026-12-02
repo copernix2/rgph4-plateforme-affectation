@@ -16,7 +16,10 @@ RUN printf '%s\n' '#!/bin/sh' 'set -e' \
     'if [ "$(id -u)" = "0" ]; then' \
     '  mkdir -p "${APP_STOCKAGE_DOSSIER:-/app/paquets}"' \
     '  chown -R spring:spring "${APP_STOCKAGE_DOSSIER:-/app/paquets}"' \
-    '  if [ -d "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}" ]; then mkdir -p "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/${CSWEB_RACINE:-RGPH4}"; chmod -R a+rwX "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/${CSWEB_RACINE:-RGPH4}"; fi' \
+    '  # dossiers CSWeb écrits par la plateforme : racine des manifestes, map/ et lim/ (la racine du volume appartient à www-data, uid 33)' \
+    '  if [ -d "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}" ]; then for d in "${CSWEB_RACINE:-RGPH4}" map lim; do' \
+    '    mkdir -p "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; chown 33:spring "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; chmod 2775 "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; done' \
+    '    chmod -R a+rwX "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/${CSWEB_RACINE:-RGPH4}"; fi' \
     '  exec su-exec spring:spring "$0" "$@"' \
     'fi' \
     'exec java $JAVA_OPTS -jar /app/app.jar "$@"' > /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh

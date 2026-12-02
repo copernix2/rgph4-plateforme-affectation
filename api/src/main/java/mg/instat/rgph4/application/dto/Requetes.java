@@ -19,12 +19,13 @@ public final class Requetes {
             @NotBlank @Pattern(regexp = "[a-z0-9._-]{3,64}", message = "minuscules, chiffres, point, tiret ; 3 à 64 caractères") String login,
             @NotBlank String nom, String prenom, String telephone, @Email String email,
             @NotNull Role role, Long equipeId, String regionCode, String districtCode,
-            @NotBlank @Size(min = 8, max = 72) String motDePasse) {}
+            @NotBlank @Size(min = 6, max = 72) String motDePasse) {}
 
     public record ModifierUtilisateur(@NotBlank String nom, String prenom, String telephone, @Email String email,
                                       @NotNull Role role, Long equipeId, String regionCode, String districtCode, Boolean actif) {}
 
-    public record ReinitialiserMotDePasse(@NotBlank @Size(min = 8, max = 72) String motDePasse) {}
+    /** 8 caractères au moins pour un profil web ; un code à 6 chiffres suffit pour un compte de tablette (règle vérifiée par le service). */
+    public record ReinitialiserMotDePasse(@NotBlank @Size(min = 6, max = 72) String motDePasse) {}
 
     public record Equipe(@NotBlank @Pattern(regexp = "[A-Z0-9_-]{2,20}") String code, @NotBlank String nom,
                          String regionCode, String districtCode, Boolean actif, @Min(0) @Max(9) Integer phase) {}

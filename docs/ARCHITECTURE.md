@@ -9,6 +9,11 @@ Cadrage technique de la plateforme web qui pilote la cartographie censitaire num
 4. le reporting par équipe ;
 5. la sécurité (HTTPS, comptes nominatifs, rôles, journalisation).
 
+Comptes de tablette : mêmes identifiant et mot de passe dans la plateforme et dans CSWeb (rôle CSWeb transmis en chaîne,
+exigence du schéma JSON de CSWeb). Un profil web exige 8 caractères ; un compte de tablette accepte le code à 6 chiffres de la
+convention. `POST /api/utilisateurs/{id}/compte-tablette` recrée le compte dans CSWeb avec un nouveau code rendu une seule fois
+(compte jamais synchronisé, en erreur ou réactivé).
+
 La plateforme ne remplace pas CSWeb : **CSWeb Community reste le serveur de synchronisation des tablettes**
 (données CSPro, fichiers, comptes de l'application). La plateforme s'y branche.
 

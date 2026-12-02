@@ -17,7 +17,13 @@ docker compose --profile local-postgres up -d
 Terminer l'assistant d'installation de CSWeb, puis, dans CSWeb :
 
 1. Créer un compte **administrateur** dédié à la plateforme (ex. `plateforme`). Il sert à créer les comptes
-   tablette des chefs d'équipe et des agents, et à déposer cartes et manifestes.
+   tablette des chefs d'équipe et des agents, et à déposer cartes et manifestes. Son identifiant et son mot de passe
+   vont dans `deploy/.env` (`CSWEB_COMPTE_SERVICE`, `CSWEB_MOT_DE_PASSE_SERVICE`). Si l'interface CSWeb n'est pas
+   accessible (mot de passe admin perdu), le compte peut être inséré directement dans la table `cspro_users` de la base
+   MySQL de CSWeb (rôle `2` = Administrator, mot de passe haché avec `password_hash` de PHP dans le conteneur `csweb-app`).
+   Tant que ce compte manque, la plateforme fonctionne mais chaque compte tablette est marqué « À corriger »
+   (erreur `401 invalid_grant`) ; une fois le compte créé, le bouton **Recréer dans CSWeb** de la page Comptes pousse
+   le compte avec un nouveau code à 6 chiffres.
 2. Déposer le dictionnaire de l'application RGPH-4 et configurer le breakout vers PostgreSQL
    (https://bounadrame.github.io/csweb-community/getting-started/first-breakout/).
 
@@ -27,6 +33,11 @@ Vérifier les noms Docker du réseau et du volume de fichiers :
 docker network ls | grep csweb      # ex. csweb-community_csweb-network
 docker volume ls  | grep csweb      # ex. csweb-community_csweb_files
 ```
+
+En mode `volume` (par défaut), l'API écrit les cartes et limites dans `map/` et `lim/` à la racine du volume CSWeb ;
+le point d'entrée du conteneur crée ces dossiers au démarrage (propriétaire `www-data`, groupe `spring`, droits `2775`),
+car la racine du volume appartient à Apache. Sur un serveur où la plateforme n'a pas accès au volume, passer
+`CSWEB_MODE_FICHIERS=api` : les dépôts transitent alors par l'API CSWeb avec le compte de service.
 
 Ne pas publier les ports 80/443 de CSWeb : c'est le Nginx de la plateforme qui le publie en HTTPS sur `CSWEB_DOMAINE`.
 

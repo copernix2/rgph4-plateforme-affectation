@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Plus, TabletSmartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -15,7 +15,7 @@ import { Chargement, Choix, EnTete, Erreur, Vide, dateHeure } from "@/components
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_ROLE, type Role, type Utilisateur } from "@/lib/types";
+import { LIBELLES_ROLE, ROLES_TABLETTE, type CompteTablette, type Role, type Utilisateur } from "@/lib/types";
 
 type Form = { login: string; nom: string; prenom: string; telephone: string; email: string; role: Role; equipeId: string; regionCode: string; districtCode: string; motDePasse: string; actif: boolean };
 const VIDE: Form = { login: "", nom: "", prenom: "", telephone: "", email: "", role: "AGENT", equipeId: "", regionCode: "", districtCode: "", motDePasse: "", actif: true };
@@ -30,6 +30,7 @@ export default function PageUtilisateurs() {
   const [edition, setEdition] = useState<Utilisateur | "nouveau" | null>(null);
   const [f, setF] = useState<Form>(VIDE);
   const [mdp, setMdp] = useState<{ u: Utilisateur; v: string } | null>(null);
+  const [tabletteRecree, setTabletteRecree] = useState<CompteTablette | null>(null);
   const [filtre, setFiltre] = useState("");
   const rolesPermis = (Object.keys(LIBELLES_ROLE) as Role[]).filter((r) => a("ADMIN") || !["ADMIN", "SUPERVISEUR_NATIONAL"].includes(r));
   const maj = () => qc.invalidateQueries({ queryKey: ["utilisateurs"] });
@@ -60,8 +61,14 @@ export default function PageUtilisateurs() {
     onSuccess: (u) => { toast.success(`Mot de passe de ${u.login} réinitialisé${u.cswebErreur ? " (CSWeb : " + u.cswebErreur + ")" : ""}`); setMdp(null); maj(); },
     onError: (e) => toast.error(messageErreur(e)),
   });
+  const recreer = useMutation({
+    mutationFn: (u: Utilisateur) => api.recreerCompteTablette(u.id),
+    onSuccess: (r) => { setTabletteRecree(r); maj(); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
   const liste = (q.data ?? []).filter((u) => !filtre || `${u.login} ${u.nom} ${u.prenom ?? ""} ${u.equipeCode ?? ""}`.toLowerCase().includes(filtre.toLowerCase()));
-  const tablette = (r: Role) => r === "CHEF_EQUIPE" || r === "AGENT" || r === "CONTROLEUR";
+  const tablette = (r: Role) => ROLES_TABLETTE.includes(r);
+  const minMdp = (r: Role) => (tablette(r) ? 6 : 8);
 
   return (
     <>
@@ -84,7 +91,10 @@ export default function PageUtilisateurs() {
                 <TableCell className="text-right whitespace-nowrap">
                   {(a("ADMIN") || !["ADMIN", "SUPERVISEUR_NATIONAL"].includes(u.role)) && <>
                     <Button size="sm" variant="ghost" onClick={() => ouvrir(u)}>Modifier</Button>
-                    <Button size="sm" variant="ghost" onClick={() => setMdp({ u, v: "" })}>Mot de passe</Button></>}
+                    <Button size="sm" variant="ghost" onClick={() => setMdp({ u, v: "" })}>Mot de passe</Button>
+                    {tablette(u.role) && u.actif && (u.cswebErreur || !u.cswebSynchroLe) && (
+                      <Button size="sm" variant="ghost" title="Recrée le compte dans CSWeb avec un nouveau code à 6 chiffres" disabled={recreer.isPending}
+                        onClick={() => recreer.mutate(u)}><TabletSmartphone className="size-4" />Recréer dans CSWeb</Button>)}</>}
                 </TableCell>
               </TableRow>))}
             </TableBody></Table></div>
@@ -111,8 +121,8 @@ export default function PageUtilisateurs() {
             {f.role === "SUPERVISEUR_REGIONAL" && <div className="space-y-1"><Label htmlFor="reg">Région</Label>
               <Choix id="reg" className="w-full" required value={f.regionCode} onChange={(v) => setF({ ...f, regionCode: v })}><option value="">Choisir…</option>{regions.data?.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix></div>}
             {edition === "nouveau" && <div className="col-span-2 space-y-1"><Label htmlFor="mdp">Mot de passe initial</Label>
-              <Input id="mdp" type="password" autoComplete="new-password" minLength={8} value={f.motDePasse} onChange={(e) => setF({ ...f, motDePasse: e.target.value })} required />
-              <p className="text-xs text-muted-foreground">8 caractères minimum. Transmettez-le en main propre.</p></div>}
+              <Input id="mdp" type="password" autoComplete="new-password" minLength={minMdp(f.role)} value={f.motDePasse} onChange={(e) => setF({ ...f, motDePasse: e.target.value })} required />
+              <p className="text-xs text-muted-foreground">{minMdp(f.role)} caractères minimum. Transmettez-le en main propre.</p></div>}
             {edition !== "nouveau" && edition && edition.id !== moi?.id && <label className="col-span-2 flex items-center gap-2 text-sm">
               <input type="checkbox" checked={f.actif} onChange={(e) => setF({ ...f, actif: e.target.checked })} />Compte actif (décocher supprime l&apos;accès web et le compte tablette)</label>}
           </form>
@@ -124,11 +134,24 @@ export default function PageUtilisateurs() {
       <Dialog open={!!mdp} onOpenChange={(o) => !o && setMdp(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Nouveau mot de passe pour {mdp?.u.login}</DialogTitle>
-            <DialogDescription>Ses sessions ouvertes sont fermées. Pour un chef d&apos;équipe ou un agent, le mot de passe de la tablette change aussi.</DialogDescription></DialogHeader>
+            <DialogDescription>Ses sessions ouvertes sont fermées. Pour un chef d&apos;équipe ou un agent, le mot de passe de la tablette change aussi
+              {mdp && tablette(mdp.u.role) ? " (code à 6 chiffres au moins)." : " (8 caractères au moins)."}</DialogDescription></DialogHeader>
           <div className="space-y-1"><Label htmlFor="nmdp">Mot de passe</Label>
-            <Input id="nmdp" type="password" autoComplete="new-password" minLength={8} value={mdp?.v ?? ""} onChange={(e) => mdp && setMdp({ ...mdp, v: e.target.value })} /></div>
+            <Input id="nmdp" type="password" autoComplete="new-password" minLength={mdp ? minMdp(mdp.u.role) : 8} value={mdp?.v ?? ""} onChange={(e) => mdp && setMdp({ ...mdp, v: e.target.value })} /></div>
           <DialogFooter><Button variant="outline" onClick={() => setMdp(null)}>Annuler</Button>
-            <Button disabled={(mdp?.v.length ?? 0) < 8 || reinit.isPending} onClick={() => reinit.mutate()}>Réinitialiser le mot de passe</Button></DialogFooter>
+            <Button disabled={!mdp || mdp.v.length < minMdp(mdp.u.role) || reinit.isPending} onClick={() => reinit.mutate()}>Réinitialiser le mot de passe</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!tabletteRecree} onOpenChange={(o) => !o && setTabletteRecree(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Compte tablette {tabletteRecree?.utilisateur.login} recréé dans CSWeb</DialogTitle>
+            <DialogDescription>Notez le code maintenant : il ne sera plus affiché. L&apos;agent se connecte à la tablette avec cet identifiant et ce code.</DialogDescription></DialogHeader>
+          <div className="grid grid-cols-2 gap-4 rounded-md border p-4 text-center">
+            <div><div className="text-xs text-muted-foreground">Identifiant</div><div className="font-mono text-2xl font-semibold">{tabletteRecree?.utilisateur.login}</div></div>
+            <div><div className="text-xs text-muted-foreground">Code</div><div className="font-mono text-2xl font-semibold">{tabletteRecree?.motDePasse}</div></div>
+          </div>
+          <DialogFooter><Button onClick={() => setTabletteRecree(null)}>J&apos;ai noté le code</Button></DialogFooter>
         </DialogContent>
       </Dialog>
     </>
