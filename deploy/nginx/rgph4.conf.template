@@ -10,6 +10,12 @@ server {
     http2 on;
     server_name ${DOMAINE};
 
+    # Résolution DNS Docker à chaque requête : après un « up --build » d'api ou d'ui, le conteneur change d'adresse ;
+    # avec un nom résolu au démarrage, Nginx continuerait d'envoyer vers l'ancienne adresse (502).
+    resolver 127.0.0.11 valid=10s ipv6=off;
+    set $api_amont http://api:8080;
+    set $ui_amont  http://ui:3000;
+
     ssl_certificate     /etc/nginx/certs/fullchain.pem;
     ssl_certificate_key /etc/nginx/certs/privkey.pem;
     ssl_protocols TLSv1.2 TLSv1.3;
@@ -26,20 +32,20 @@ server {
     proxy_request_buffering off;
 
     location /api/ {
-        proxy_pass http://api:8080;
+        proxy_pass $api_amont;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
         proxy_read_timeout 600s;
         proxy_send_timeout 600s;
     }
-    location = /swagger-ui.html { proxy_pass http://api:8080; }
-    location /swagger-ui/ { proxy_pass http://api:8080; }
-    location /api-docs { proxy_pass http://api:8080; }
+    location = /swagger-ui.html { proxy_pass $api_amont; }
+    location /swagger-ui/ { proxy_pass $api_amont; }
+    location /api-docs { proxy_pass $api_amont; }
     location /actuator/ { deny all; }
 
     location / {
-        proxy_pass http://ui:3000;
+        proxy_pass $ui_amont;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;

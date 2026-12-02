@@ -196,6 +196,11 @@ tablette et ne télécharge que les cartes nouvelles ou modifiées. Un agent ne 
 
 ## 6. Exploitation
 
+Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la nouvelle adresse des conteneurs
+(résolveur Docker `127.0.0.11` et amonts en variables dans `deploy/nginx/*.conf.template`) ; aucun rechargement
+n'est nécessaire. Si une version antérieure de l'image Nginx est encore en service, la reconstruire une fois :
+`docker compose up -d --build nginx`.
+
 - Sauvegarde : `docker compose exec postgis pg_dump -U rgph4 rgph4 | gzip > rgph4_$(date +%F).sql.gz` (quotidien,
   copié hors serveur), plus le volume `paquets`.
 - Mise à jour : `git pull && docker compose ... up -d --build` (les migrations Flyway s'appliquent au démarrage).
