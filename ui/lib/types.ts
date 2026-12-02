@@ -10,6 +10,8 @@ export type StatutIlot = "A_FAIRE" | "EN_COURS" | "TERMINE";
 export type StatutPaquet = "BROUILLON" | "PUBLIE" | "RETIRE";
 export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 
+export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean }
+
 export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
   role: Role; equipeId?: number; equipeCode?: string; phase?: number; regionCode?: string; districtCode?: string; actif: boolean;

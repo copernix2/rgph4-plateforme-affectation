@@ -62,6 +62,10 @@ docker compose up -d --build
 docker compose -f docker-compose.yml -f docker-compose.csweb.yml up -d --build
 ```
 
+> Toute relance ultérieure d'un conteneur (`up -d --build api ui`, `up -d api`) doit reprendre **les deux fichiers** `-f` : sans
+> `docker-compose.csweb.yml`, l'API tourne avec `CSWEB_ACTIF=false`, les dépôts sont marqués publiés sans atteindre CSWeb, et
+> l'interface affiche le bandeau « CSWeb non branché » (`GET /api/systeme/etat`).
+
 Au premier démarrage, le compte `APP_ADMIN_LOGIN` est créé avec `APP_ADMIN_MOT_DE_PASSE` (12 caractères minimum).
 Changer ce mot de passe à la première connexion, puis retirer `APP_ADMIN_MOT_DE_PASSE` du `.env`.
 
