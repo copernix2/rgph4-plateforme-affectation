@@ -1,10 +1,12 @@
 <#
  Charge dans la plateforme le dossier SIG d'une commune (zip de shapefiles du labo) et ses cartes MBTiles (une par pré-ZD).
- Usage : .\charger-commune.ps1 -Zip D:\madagascar\SHP_COM_MASINDRAY.zip -Mbtiles D:\madagascar\mbtiles [-Url https://localhost:8443] [-Login national.demo]
+ Usage : .\charger-commune.ps1 [-Communes communes_madagascar.csv] -Zip D:\madagascar\SHP_COM_MASINDRAY.zip -Mbtiles D:\madagascar\mbtiles [-Url https://localhost:8443] [-Login national.demo]
+ -Communes : liste nationale des communes (CSV region_code;…;commune_nom;milieu;longitude;latitude;nb_fokontany;nb_zd), importée d'abord.
  Le mot de passe est demandé à l'écran, ou lu dans la variable d'environnement RGPH4_MDP. Les fichiers map_<code>.mbtiles
  sont déposés sur la pré-ZD <commune>_<ppp> (ex. map_11614004.mbtiles → 11614_004). Rejouable : chaque nouveau dépôt crée une version du fichier.
 #>
 param(
+  [string]$Communes,
   [string]$Zip,
   [string]$Mbtiles,
   [string]$Url = "https://localhost:8443",
@@ -12,7 +14,7 @@ param(
   [int]$ZoneTamponM = 150
 )
 $ErrorActionPreference = "Stop"
-if (-not $Zip -and -not $Mbtiles) { throw "Indiquez -Zip (dossier SIG) et/ou -Mbtiles (dossier des cartes)" }
+if (-not $Zip -and -not $Mbtiles -and -not $Communes) { throw "Indiquez -Communes (liste des communes), -Zip (dossier SIG) et/ou -Mbtiles (dossier des cartes)" }
 $mdp = $env:RGPH4_MDP
 if (-not $mdp) { $sec = Read-Host "Mot de passe de $Login" -AsSecureString; $mdp = [Runtime.InteropServices.Marshal]::PtrToStringAuto([Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec)) }
 $curl = "curl.exe"
@@ -23,6 +25,13 @@ try { $jeton = (& $curl -sk "$Url/api/auth/login" -H "Content-Type: application/
 finally { Remove-Item $corps -ErrorAction SilentlyContinue }
 if (-not $jeton) { throw "Connexion refusée pour $Login" }
 $h = "Authorization: Bearer $jeton"
+
+if ($Communes) {
+  Write-Host "Import de la liste des communes $Communes …"
+  $r = & $curl -sk -X POST "$Url/api/referentiel/import/communes" -H $h -F "fichier=@$Communes" | ConvertFrom-Json
+  if ($r.message) { throw "Import refusé : $($r.message)" }
+  Write-Host ("Créées : {0} régions, {1} districts, {2} communes ; {3} communes positionnées" -f $r.regions, $r.districts, $r.communes, $r.points)
+}
 
 if ($Zip) {
   Write-Host "Import du dossier SIG $Zip …"

@@ -2,16 +2,17 @@ package mg.instat.rgph4.domain.service;
 
 /**
  * Situation d'une unité territoriale sur la carte en cascade, déduite de ses pré-ZD :
- * NON_AFFECTEE (aucune pré-ZD affectée), AFFECTEE (affectée, aucune donnée terrain), EN_COURS (données reçues ou
+ * SANS_DECOUPAGE (aucune pré-ZD chargée), NON_AFFECTEE (aucune pré-ZD affectée), AFFECTEE (affectée, aucune donnée terrain), EN_COURS (données reçues ou
  * îlots en cours), TERMINEE (toutes les pré-ZD validées ou tous les îlots terminés).
  */
 public final class SituationCarte {
     private SituationCarte() {}
 
-    public static final String NON_AFFECTEE = "NON_AFFECTEE", AFFECTEE = "AFFECTEE", EN_COURS = "EN_COURS", TERMINEE = "TERMINEE";
+    public static final String SANS_DECOUPAGE = "SANS_DECOUPAGE", NON_AFFECTEE = "NON_AFFECTEE", AFFECTEE = "AFFECTEE", EN_COURS = "EN_COURS", TERMINEE = "TERMINEE";
 
     public static String de(long nbPreZd, long preZdAffectees, long preZdTerminees, long ilotsTermines, long structures) {
-        if (nbPreZd == 0 || preZdAffectees == 0) return NON_AFFECTEE;
+        if (nbPreZd == 0) return SANS_DECOUPAGE;
+        if (preZdAffectees == 0) return NON_AFFECTEE;
         if (preZdTerminees >= nbPreZd) return TERMINEE;
         if (ilotsTermines > 0 || structures > 0 || preZdTerminees > 0) return EN_COURS;
         return AFFECTEE;

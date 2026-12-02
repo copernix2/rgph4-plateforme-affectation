@@ -30,8 +30,10 @@ type Props = {
 };
 
 const SITUATION: ExpressionSpecification = ["match", ["get", "situation"],
-  "NON_AFFECTEE", COULEURS_SITUATION.NON_AFFECTEE, "AFFECTEE", COULEURS_SITUATION.AFFECTEE,
+  "SANS_DECOUPAGE", COULEURS_SITUATION.SANS_DECOUPAGE, "NON_AFFECTEE", COULEURS_SITUATION.NON_AFFECTEE, "AFFECTEE", COULEURS_SITUATION.AFFECTEE,
   "EN_COURS", COULEURS_SITUATION.EN_COURS, "TERMINEE", COULEURS_SITUATION.TERMINEE, COULEURS_SITUATION.NON_AFFECTEE];
+const SURFACES: ExpressionSpecification = ["any", ["==", ["geometry-type"], "Polygon"], ["==", ["geometry-type"], "MultiPolygon"]];
+const POINTS: ExpressionSpecification = ["==", ["geometry-type"], "Point"];
 const TYPE: ExpressionSpecification = ["match", ["get", "type"], 1, COULEURS_TYPE[1], 2, COULEURS_TYPE[2], 3, COULEURS_TYPE[3], 4, COULEURS_TYPE[4], "#374151"];
 const ILOT: ExpressionSpecification = ["match", ["get", "statut"], "EN_COURS", COULEURS_ILOT.EN_COURS, "TERMINE", COULEURS_ILOT.TERMINE, COULEURS_ILOT.A_FAIRE];
 const VIDE: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
@@ -81,9 +83,14 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
       m.addSource("limite", { type: "geojson", data: VIDE });
       m.addSource("points", { type: "geojson", data: VIDE });
       m.addSource("fokontany", { type: "geojson", data: VIDE });
-      m.addLayer({ id: "unites-remplissage", type: "fill", source: "unites", paint: { "fill-color": SITUATION, "fill-opacity": ["case", ["boolean", ["feature-state", "survol"], false], 0.75, 0.5] } });
-      m.addLayer({ id: "unites-contour", type: "line", source: "unites", paint: { "line-color": "#FFFFFF", "line-width": 1.2 } });
-      m.addLayer({ id: "unites-selection", type: "line", source: "unites", filter: ["==", ["get", "code"], ""], paint: { "line-color": "#111827", "line-width": 3 } });
+      m.addLayer({ id: "unites-remplissage", type: "fill", source: "unites", filter: SURFACES, paint: { "fill-color": SITUATION, "fill-opacity": ["case", ["boolean", ["feature-state", "survol"], false], 0.75, 0.5] } });
+      m.addLayer({ id: "unites-contour", type: "line", source: "unites", filter: SURFACES, paint: { "line-color": "#FFFFFF", "line-width": 1.2 } });
+      m.addLayer({ id: "unites-selection", type: "line", source: "unites", filter: ["all", SURFACES, ["==", ["get", "code"], ""]], paint: { "line-color": "#111827", "line-width": 3 } });
+      // Unités sans contour (liste nationale des communes) : un point par unité, même couleur de situation
+      m.addLayer({ id: "unites-points", type: "circle", source: "unites", filter: POINTS, paint: {
+        "circle-color": SITUATION, "circle-radius": ["case", ["boolean", ["feature-state", "survol"], false], 8, 6],
+        "circle-stroke-color": ["case", ["boolean", ["feature-state", "selection"], false], "#111827", "#FFFFFF"],
+        "circle-stroke-width": ["case", ["boolean", ["feature-state", "selection"], false], 3, 1.5] } });
       m.addLayer({ id: "ilots-remplissage", type: "fill", source: "ilots", paint: { "fill-color": ILOT, "fill-opacity": 0.45 } });
       m.addLayer({ id: "ilots-contour", type: "line", source: "ilots", paint: { "line-color": "#6B7280", "line-width": 1, "line-dasharray": [2, 2] } });
       m.addLayer({ id: "limite", type: "line", source: "limite", paint: { "line-color": "#111827", "line-width": 2.5 } });
@@ -92,25 +99,27 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
         "circle-color": TYPE, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 6, 19, 9],
         "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1 } });
       let survol: string | number | undefined;
-      m.on("mousemove", "unites-remplissage", (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
-        const f = e.features?.[0];
-        m.getCanvas().style.cursor = f ? "pointer" : "";
-        const id = f?.id;
-        if (survol !== undefined && survol !== id) m.setFeatureState({ source: "unites", id: survol }, { survol: false });
-        if (id !== undefined) m.setFeatureState({ source: "unites", id }, { survol: true });
-        survol = id;
-        rappels.current.onSurvolUnite?.(f ? (f.properties as Record<string, unknown>) : null);
-      });
-      m.on("mouseleave", "unites-remplissage", () => {
-        m.getCanvas().style.cursor = "";
-        if (survol !== undefined) m.setFeatureState({ source: "unites", id: survol }, { survol: false });
-        survol = undefined;
-        rappels.current.onSurvolUnite?.(null);
-      });
-      m.on("click", "unites-remplissage", (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
-        const f = e.features?.[0];
-        if (f) rappels.current.onClicUnite?.(f.properties as Record<string, unknown>);
-      });
+      for (const couche of ["unites-remplissage", "unites-points"]) {
+        m.on("mousemove", couche, (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
+          const f = e.features?.[0];
+          m.getCanvas().style.cursor = f ? "pointer" : "";
+          const id = f?.id;
+          if (survol !== undefined && survol !== id) m.setFeatureState({ source: "unites", id: survol }, { survol: false });
+          if (id !== undefined) m.setFeatureState({ source: "unites", id }, { survol: true });
+          survol = id;
+          rappels.current.onSurvolUnite?.(f ? (f.properties as Record<string, unknown>) : null);
+        });
+        m.on("mouseleave", couche, () => {
+          m.getCanvas().style.cursor = "";
+          if (survol !== undefined) m.setFeatureState({ source: "unites", id: survol }, { survol: false });
+          survol = undefined;
+          rappels.current.onSurvolUnite?.(null);
+        });
+        m.on("click", couche, (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
+          const f = e.features?.[0];
+          if (f) { e.preventDefault(); rappels.current.onClicUnite?.(f.properties as Record<string, unknown>); }
+        });
+      }
       m.on("mouseenter", "points", () => { m.getCanvas().style.cursor = "pointer"; });
       m.on("mouseleave", "points", () => { m.getCanvas().style.cursor = ""; });
       m.on("click", "points", (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
@@ -140,7 +149,7 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
       (m.getSource("points") as maplibregl.GeoJSONSource).setData(points ?? VIDE);
       (m.getSource("fokontany") as maplibregl.GeoJSONSource).setData(fokontany ?? VIDE);
       const e = emprise(unites && unites.features.length ? unites : limite ?? ilots ?? points);
-      if (e) m.fitBounds(e, { padding: 24, duration: 400, maxZoom: fond ? 18 : 15 });
+      if (e) m.fitBounds(e, { padding: 32, duration: 400, maxZoom: fond ? 18 : unites?.features.length === 1 && unites.features[0].geometry?.type === "Point" ? 11 : 15 });
     };
     if (prete.current) appliquer(); else m.once("donnees-pretes", appliquer);
   }, [unites, ilots, limite, fokontany, points, fond]);
@@ -161,11 +170,15 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
     if (prete.current) appliquer(); else m.once("donnees-pretes", appliquer);
   }, [fond]);
 
+  const idsSelection = useRef<(string | number)[]>([]);
   useEffect(() => {
     const m = carte.current;
     if (!m || !prete.current) return;
-    m.setFilter("unites-selection", ["==", ["get", "code"], selection ?? ""]);
-  }, [selection]);
+    m.setFilter("unites-selection", ["all", SURFACES, ["==", ["get", "code"], selection ?? ""]]);
+    idsSelection.current.forEach((id) => m.setFeatureState({ source: "unites", id }, { selection: false }));
+    idsSelection.current = (unites?.features ?? []).map((f, i) => ({ f, id: i + 1 })).filter(({ f }) => f.properties?.code === selection).map(({ id }) => id);
+    idsSelection.current.forEach((id) => m.setFeatureState({ source: "unites", id }, { selection: true }));
+  }, [selection, unites]);
 
   return <div ref={conteneur} className={className ?? "h-[520px] w-full rounded-md border"} role="img" aria-label="Carte de situation" />;
 }

@@ -2,10 +2,10 @@ import type { SituationCarte } from "@/lib/types";
 
 /** Couleurs de situation, communes à la carte, à la liste et à la légende. */
 export const COULEURS_SITUATION: Record<SituationCarte, string> = {
-  NON_AFFECTEE: "#9AA5B1", AFFECTEE: "#1F4E79", EN_COURS: "#B4541A", TERMINEE: "#1E5E42",
+  SANS_DECOUPAGE: "#D1D5DB", NON_AFFECTEE: "#9AA5B1", AFFECTEE: "#1F4E79", EN_COURS: "#B4541A", TERMINEE: "#1E5E42",
 };
 export const LIBELLES_SITUATION: Record<SituationCarte, string> = {
-  NON_AFFECTEE: "Non affectée", AFFECTEE: "Affectée, sans données", EN_COURS: "En cours", TERMINEE: "Terminée",
+  SANS_DECOUPAGE: "Découpage non chargé", NON_AFFECTEE: "Non affectée", AFFECTEE: "Affectée, sans données", EN_COURS: "En cours", TERMINEE: "Terminée",
 };
 /** Couleurs par type d'unité de dénombrement (P_00 du dictionnaire CARTO2027). */
 export const COULEURS_TYPE: Record<number, string> = { 1: "#1F4E79", 2: "#6D28D9", 3: "#B4541A", 4: "#9B2C2C" };

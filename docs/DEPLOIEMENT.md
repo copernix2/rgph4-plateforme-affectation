@@ -73,7 +73,7 @@ Menu **Référentiel** (ADMIN ou SUPERVISEUR_NATIONAL), dans cet ordre :
 
 | Fichier | Colonnes (CSV, séparateur `;` ou `,`, en-tête obligatoire) |
 |---|---|
-| Communes | `region_code;region_nom;district_code;district_nom;commune_code;commune_nom[;milieu]` |
+| Communes | `region_code;region_nom;district_code;district_nom;commune_code;commune_nom[;milieu;longitude;latitude;nb_fokontany;nb_zd]` — la liste nationale du labo (`CODE_COMMUNE_AVEC_MILIEU`) convertie en CSV ; les coordonnées placent chaque commune sur la carte de situation avant l'arrivée de son contour, `nb_zd` donne les ZD prévues |
 | Pré-ZD | `code` au format `COMMUNE_PPP` (ex. `0101_001`)`[;population_estimee;menages_estimes]` |
 | Îlots | `pre_zd_code;numero[;structures_attendues]` |
 | Géométries | GeoJSON (propriété `code`), communes puis pré-ZD |
@@ -93,7 +93,7 @@ et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt da
 ### Dossier SIG d'une commune (recommandé)
 
 Le labo cartographique livre, par commune, un dossier de shapefiles WGS84 : `lim_com_*` (commune), `lim_fkt_*` (fokontany),
-`lim_pzd_*` (pré-ZD), `lim_ilot_*` (îlots) et `bati_com_*` (bâtis numérisés), plus une carte `map_<commune><ppp>.mbtiles` par
+`lim_pzd_*` ou `lim_zdp_*` (pré-ZD), `lim_ilot_*` (îlots) et `bati_com_*` (bâtis numérisés), plus une carte `map_<commune><ppp>.mbtiles` par
 pré-ZD. Menu **Référentiel → Dossier SIG d'une commune** : déposer le zip du dossier (le modèle téléchargeable décrit les
 attributs attendus). L'import crée ou met à jour la région, le district, la commune, les fokontany, les pré-ZD (population et
 ménages estimés) et les îlots (bâtis attendus) avec leurs contours, charge les bâtis comme **données test des concessions** de la
@@ -103,7 +103,7 @@ Les MBTiles se déposent ensuite pré-ZD par pré-ZD (menu Paquets de cartes), o
 
 ```powershell
 # Windows (PowerShell) — mot de passe demandé, ou dans RGPH4_MDP
-.\deploy\scripts\charger-commune.ps1 -Zip D:\madagascar\SHP_COM_MASINDRAY.zip -Mbtiles D:\madagascar\mbtiles -Url https://localhost:8443 -Login national.demo
+.\deploy\scripts\charger-commune.ps1 -Communes D:\madagascar\communes_madagascar.csv -Zip D:\madagascar\SHP_COM_MASINDRAY.zip -Mbtiles D:\madagascar\mbtiles -Url https://localhost:8443 -Login national.demo
 ```
 ```bash
 # Linux

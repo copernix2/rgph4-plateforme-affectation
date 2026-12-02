@@ -58,9 +58,11 @@ public class ServiceCarte {
 
     @Transactional(readOnly = true)
     public VuesCarte.Niveau regions() {
-        Map<String, List<Unite>> parRegion = preZdVisibles().stream().collect(Collectors.groupingBy(u -> regionDe(u)));
-        List<Unite> unites = regions.findAll().stream().filter(r -> parRegion.containsKey(r.getCode()))
-                .map(r -> agreger("region", r.getCode(), r.getNom(), null, parRegion.get(r.getCode())))
+        Cadre k = cadre();
+        Map<String, List<Unite>> parRegion = k.preZd.stream().collect(Collectors.groupingBy(u -> k.regionDe(u.parentCode())));
+        List<Unite> unites = regions.findAll().stream().filter(r -> k.regionsVisibles.contains(r.getCode()))
+                .map(r -> agreger("region", r.getCode(), r.getNom(), null, parRegion.getOrDefault(r.getCode(), List.of()),
+                        k.communes.values().stream().filter(c -> r.getCode().equals(k.regionDe(c.getCode()))).toList()))
                 .sorted(Comparator.comparing(Unite::nom)).toList();
         return new VuesCarte.Niveau("region", null, null, "Madagascar", unites, geojson("regions", unites), concessions.breakout(), concessions.demo(), null);
     }
@@ -68,27 +70,30 @@ public class ServiceCarte {
     @Transactional(readOnly = true)
     public VuesCarte.Niveau districts(String regionCode) {
         Region r = regions.findById(regionCode).orElseThrow(() -> ErreurMetier.introuvable("Région introuvable : " + regionCode));
-        Map<String, List<Unite>> parDistrict = preZdVisibles().stream().filter(u -> regionCode.equals(regionDe(u)))
-                .collect(Collectors.groupingBy(u -> districtDe(u)));
-        List<Unite> unites = districts.findByRegionCodeOrderByNom(regionCode).stream().filter(d -> parDistrict.containsKey(d.getCode()))
-                .map(d -> agreger("district", d.getCode(), d.getNom(), regionCode, parDistrict.get(d.getCode()))).toList();
+        Cadre k = cadre();
+        Map<String, List<Unite>> parDistrict = k.preZd.stream().filter(u -> regionCode.equals(k.regionDe(u.parentCode())))
+                .collect(Collectors.groupingBy(u -> k.districtDe(u.parentCode())));
+        List<Unite> unites = districts.findByRegionCodeOrderByNom(regionCode).stream().filter(d -> k.districtsVisibles.contains(d.getCode()))
+                .map(d -> agreger("district", d.getCode(), d.getNom(), regionCode, parDistrict.getOrDefault(d.getCode(), List.of()),
+                        k.communes.values().stream().filter(c -> d.getCode().equals(c.getDistrictCode())).toList())).toList();
         return new VuesCarte.Niveau("district", "region", r.getCode(), r.getNom(), unites, geojson("districts", unites), concessions.breakout(), concessions.demo(), null);
     }
 
     @Transactional(readOnly = true)
     public VuesCarte.Niveau communes(String districtCode) {
         District d = districts.findById(districtCode).orElseThrow(() -> ErreurMetier.introuvable("District introuvable : " + districtCode));
-        Map<String, List<Unite>> parCommune = preZdVisibles().stream().filter(u -> districtCode.equals(districtDe(u)))
+        Cadre k = cadre();
+        Map<String, List<Unite>> parCommune = k.preZd.stream().filter(u -> districtCode.equals(k.districtDe(u.parentCode())))
                 .collect(Collectors.groupingBy(Unite::parentCode));
-        List<Unite> unites = communes.findByDistrictCodeOrderByNom(districtCode).stream().filter(c -> parCommune.containsKey(c.getCode()))
-                .map(c -> agreger("commune", c.getCode(), c.getNom(), districtCode, parCommune.get(c.getCode()))).toList();
+        List<Unite> unites = communes.findByDistrictCodeOrderByNom(districtCode).stream().filter(c -> k.communes.containsKey(c.getCode()))
+                .map(c -> agreger("commune", c.getCode(), c.getNom(), districtCode, parCommune.getOrDefault(c.getCode(), List.of()), List.of(c))).toList();
         return new VuesCarte.Niveau("commune", "district", d.getCode(), d.getNom(), unites, geojson("communes", unites), concessions.breakout(), concessions.demo(), null);
     }
 
     @Transactional(readOnly = true)
     public VuesCarte.Niveau preZd(String communeCode) {
         Commune c = perimetre.communeVisible(communeCode);
-        List<Unite> unites = preZdVisibles().stream().filter(u -> communeCode.equals(u.parentCode())).sorted(Comparator.comparing(Unite::code)).toList();
+        List<Unite> unites = cadre().preZd.stream().filter(u -> communeCode.equals(u.parentCode())).sorted(Comparator.comparing(Unite::code)).toList();
         return new VuesCarte.Niveau("prezd", "commune", c.getCode(), c.getNom(), unites, geojson("pre_zd", unites), concessions.breakout(), concessions.demo(), fokontanyGeojson(communeCode));
     }
 
@@ -195,16 +200,37 @@ public class ServiceCarte {
 
     // ---------------------------------------------------------------- calcul par pré-ZD
 
-    /** Une Unite par pré-ZD du périmètre, avec commune (parentCode), îlots et volumes. */
-    private List<Unite> preZdVisibles() {
-        Optional<Set<String>> visibles = perimetre.communesVisibles();
-        List<PreZd> liste = preZds.findAllByOrderByCode().stream().filter(p -> visibles.isEmpty() || visibles.get().contains(p.getCommuneCode())).toList();
-        Map<String, List<Ilot>> is = ilots.findAll().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
-        Map<String, long[]> vol = concessions.volumes(liste.stream().map(PreZd::getCode).toList()).orElse(Map.of());
-        Map<Long, Equipe> eq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Function.identity()));
-        return liste.stream().map(p -> unitePreZd(p, is.getOrDefault(p.getCode(), List.of()), vol.get(p.getCode()), null,
-                p.getEquipeId() == null ? null : eq.get(p.getEquipeId()))).toList();
+    /**
+     * Cadre d'une requête : communes visibles du profil (toutes pour le national), leurs district et région, et une Unite par
+     * pré-ZD chargée. Les unités sans pré-ZD restent listées (situation SANS_DECOUPAGE) : la liste nationale des communes
+     * s'affiche en entier, le découpage arrivant commune par commune.
+     */
+    private final class Cadre {
+        final Map<String, Commune> communes;
+        final Map<String, String> districtRegion;
+        final Set<String> districtsVisibles, regionsVisibles;
+        final List<Unite> preZd;
+
+        Cadre() {
+            Optional<Set<String>> visibles = perimetre.communesVisibles();
+            communes = ServiceCarte.this.communes.findAll().stream().filter(c -> visibles.isEmpty() || visibles.get().contains(c.getCode()))
+                    .collect(Collectors.toMap(Commune::getCode, Function.identity(), (a, b) -> a, LinkedHashMap::new));
+            districtRegion = districts.findAll().stream().collect(Collectors.toMap(District::getCode, District::getRegionCode, (a, b) -> a));
+            districtsVisibles = communes.values().stream().map(Commune::getDistrictCode).collect(Collectors.toSet());
+            regionsVisibles = districtsVisibles.stream().map(d -> districtRegion.getOrDefault(d, "?")).collect(Collectors.toSet());
+            List<PreZd> liste = preZds.findAllByOrderByCode().stream().filter(p -> communes.containsKey(p.getCommuneCode())).toList();
+            Map<String, List<Ilot>> is = ilots.findAll().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
+            Map<String, long[]> vol = concessions.volumes(liste.stream().map(PreZd::getCode).toList()).orElse(Map.of());
+            Map<Long, Equipe> eq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Function.identity()));
+            preZd = liste.stream().map(p -> unitePreZd(p, is.getOrDefault(p.getCode(), List.of()), vol.get(p.getCode()), null,
+                    p.getEquipeId() == null ? null : eq.get(p.getEquipeId()))).toList();
+        }
+
+        String districtDe(String commune) { Commune c = communes.get(commune); return c == null ? "?" : c.getDistrictCode(); }
+        String regionDe(String commune) { return districtRegion.getOrDefault(districtDe(commune), "?"); }
     }
+
+    private Cadre cadre() { return new Cadre(); }
 
     private Unite unitePreZd(PreZd p, List<Ilot> is, long[] vol, Instant derniere, Equipe e) {
         boolean affectee = p.getEquipeId() != null && p.getStatut() != StatutPreZd.A_AFFECTER;
@@ -215,28 +241,19 @@ public class ServiceCarte {
         String situation = !affectee ? SituationCarte.NON_AFFECTEE : terminee ? SituationCarte.TERMINEE : enCours ? SituationCarte.EN_COURS : SituationCarte.AFFECTEE;
         return new Unite("prezd", p.getCode(), "Pré-ZD " + p.getNumero(), p.getCommuneCode(), situation, 1, affectee ? 1 : 0, enCours ? 1 : 0,
                 terminee ? 1 : 0, is.size(), termines, structures, menages, SituationCarte.taux(is.size(), termines, 1, terminee ? 1 : 0),
-                derniere, true, e == null ? List.of() : List.of(e.getCode()));
+                derniere, true, e == null ? List.of() : List.of(e.getCode()), 0);
     }
 
-    private Unite agreger(String niveau, String code, String nom, String parent, List<Unite> pz) {
+    /** Agrège les pré-ZD de l'unité ; les communes qu'elle couvre donnent le nombre de ZD prévues (liste nationale). */
+    private Unite agreger(String niveau, String code, String nom, String parent, List<Unite> pz, List<Commune> coms) {
         long nb = pz.size(), aff = pz.stream().mapToLong(Unite::preZdAffectees).sum(), enCours = pz.stream().mapToLong(Unite::preZdEnCours).sum(),
                 term = pz.stream().mapToLong(Unite::preZdTerminees).sum(), nbI = pz.stream().mapToLong(Unite::nbIlots).sum(),
                 iT = pz.stream().mapToLong(Unite::ilotsTermines).sum(), st = pz.stream().mapToLong(Unite::structures).sum(), me = pz.stream().mapToLong(Unite::menages).sum();
         Instant derniere = pz.stream().map(Unite::derniereDonnee).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
         List<String> eqs = pz.stream().flatMap(u -> u.equipes().stream()).distinct().sorted().toList();
+        long zd = coms.stream().mapToLong(c -> c.getNbZdPrevues() == null ? 0 : c.getNbZdPrevues()).sum();
         return new Unite(niveau, code, nom, parent, SituationCarte.de(nb, aff, term, iT, st), nb, aff, enCours, term, nbI, iT, st, me,
-                SituationCarte.taux(nbI, iT, nb, term), derniere, true, eqs);
-    }
-
-    private final Map<String, String> cacheCommuneDistrict = new HashMap<>();
-    private final Map<String, String> cacheDistrictRegion = new HashMap<>();
-
-    private String districtDe(Unite preZd) {
-        return cacheCommuneDistrict.computeIfAbsent(preZd.parentCode(), c -> communes.findById(c).map(Commune::getDistrictCode).orElse("?"));
-    }
-
-    private String regionDe(Unite preZd) {
-        return cacheDistrictRegion.computeIfAbsent(districtDe(preZd), d -> districts.findById(d).map(District::getRegionCode).orElse("?"));
+                SituationCarte.taux(nbI, iT, nb, term), derniere, true, eqs, zd);
     }
 
     private static long[] volume(List<LigneConcession> cs) {
@@ -256,15 +273,22 @@ public class ServiceCarte {
 
     // ---------------------------------------------------------------- GeoJSON
 
-    /** Contours des unités en FeatureCollection, chaque entité portant l'Unite en propriétés (entités sans géométrie omises). */
+    /**
+     * Contours des unités en FeatureCollection, chaque entité portant l'Unite en propriétés. Une unité sans contour mais avec un
+     * point (liste nationale des communes) est servie en Point ; une unité sans l'un ni l'autre est omise.
+     */
     private String geojson(String table, List<Unite> unites) {
         ObjectNode fc = json.createObjectNode().put("type", "FeatureCollection");
         ArrayNode features = fc.putArray("features");
         if (unites.isEmpty()) return fc.toString();
         Map<String, Unite> parCode = unites.stream().collect(Collectors.toMap(Unite::code, Function.identity()));
         String marques = String.join(",", Collections.nCopies(unites.size(), "?"));
-        jdbc.query("SELECT code, ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, " + tolerance(table) + "), 6) AS g FROM " + table
-                        + " WHERE geom IS NOT NULL AND code IN (" + marques + ")", rs -> {
+        boolean avecPoint = !"pre_zd".equals(table);
+        String g = avecPoint
+                ? "COALESCE(ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, " + tolerance(table) + "), 6), ST_AsGeoJSON(point, 6))"
+                : "ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, " + tolerance(table) + "), 6)";
+        String ou = avecPoint ? "(geom IS NOT NULL OR point IS NOT NULL)" : "geom IS NOT NULL";
+        jdbc.query("SELECT code, " + g + " AS g FROM " + table + " WHERE " + ou + " AND code IN (" + marques + ")", rs -> {
             Unite u = parCode.get(rs.getString("code"));
             if (u == null) return;
             try {

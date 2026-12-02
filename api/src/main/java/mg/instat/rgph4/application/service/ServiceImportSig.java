@@ -24,7 +24,7 @@ import java.util.zip.ZipInputStream;
 
 /**
  * Import du dossier SIG d'une commune, tel que le produit le labo cartographique (zip de shapefiles WGS84) :
- *  lim_com_* (commune : région, district, milieu, contour), lim_fkt_* (fokontany), lim_pzd_* (pré-ZD : population et ménages
+ *  lim_com_* (commune : région, district, milieu, nb de fokontany et de ZD prévues, contour), lim_fkt_* (fokontany), lim_pzd_* ou lim_zdp_* (pré-ZD : population et ménages
  *  estimés, contour), lim_ilot_* (îlots : bâtis attendus, contour) et bati_com_* (bâtis numérisés, données test des concessions).
  * Les codes sont convertis par {@link CodesSig}. Les limites des pré-ZD et des îlots sont ensuite publiées dans CSWeb sous les noms
  * de {@link NommageCsweb}, comme si elles avaient été déposées à la main. Import rejouable (mise à jour des lignes existantes).
@@ -52,6 +52,8 @@ public class ServiceImportSig {
     private record Couche(String prefixe, boolean obligatoire) {}
     private static final List<Couche> COUCHES = List.of(new Couche("lim_com", true), new Couche("lim_fkt", false), new Couche("lim_pzd", true),
             new Couche("lim_ilot", false), new Couche("bati", false));
+    /** Autres préfixes rencontrés dans les dossiers du labo, ramenés à la couche canonique (lim_zdp_* = pré-ZD). */
+    private static final Map<String, String> ALIAS = Map.of("lim_zdp", "lim_pzd");
 
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
@@ -72,6 +74,8 @@ public class ServiceImportSig {
         commune.setNom(CodesSig.libelle(a.getOrDefault("ZDR_LCOM", codeCommune)));
         commune.setDistrictCode(codeDistrict);
         commune.setMilieu(CodesSig.milieu(a.get("MILIEU")));
+        if (a.get("NB_FKT") != null && !a.get("NB_FKT").isBlank()) commune.setNbFokontany(entier(a.get("NB_FKT")));
+        if (a.get("NB_ZD") != null && !a.get("NB_ZD").isBlank()) commune.setNbZdPrevues(entier(a.get("NB_ZD")));
         communes.saveAndFlush(commune); // les écritures JDBC qui suivent s'appuient sur ces lignes
         geometrie("communes", "code", codeCommune, com.get(0).geometrieGeoJson());
 
@@ -198,7 +202,8 @@ public class ServiceImportSig {
                 if (point < 0) continue;
                 String ext = nom.substring(point + 1), base = nom.substring(0, point);
                 if (!ext.equals("shp") && !ext.equals("dbf") && !ext.equals("cpg")) continue;
-                String prefixe = COUCHES.stream().map(Couche::prefixe).filter(base::startsWith).findFirst().orElse(null);
+                String prefixe = COUCHES.stream().map(Couche::prefixe).filter(base::startsWith).findFirst()
+                        .orElseGet(() -> ALIAS.entrySet().stream().filter(x -> base.startsWith(x.getKey())).map(Map.Entry::getValue).findFirst().orElse(null));
                 if (prefixe == null) continue;
                 ByteArrayOutputStream b = new ByteArrayOutputStream();
                 total += z.transferTo(b);
@@ -206,7 +211,7 @@ public class ServiceImportSig {
                 res.computeIfAbsent(prefixe, k -> new HashMap<>()).put(ext, b.toByteArray());
             }
         }
-        if (res.isEmpty()) throw ErreurMetier.invalide("Le zip ne contient aucun shapefile reconnu (lim_com, lim_fkt, lim_pzd, lim_ilot, bati)");
+        if (res.isEmpty()) throw ErreurMetier.invalide("Le zip ne contient aucun shapefile reconnu (lim_com, lim_fkt, lim_pzd ou lim_zdp, lim_ilot, bati)");
         return res;
     }
 

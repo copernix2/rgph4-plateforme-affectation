@@ -112,5 +112,13 @@ public class Amorcage implements ApplicationRunner {
     public static void recalculerContoursSuperieurs(JdbcTemplate jdbc) {
         jdbc.update("UPDATE districts d SET geom = sub.g FROM (SELECT district_code, ST_Multi(ST_Union(geom)) AS g FROM communes WHERE geom IS NOT NULL GROUP BY district_code) sub WHERE sub.district_code = d.code");
         jdbc.update("UPDATE regions r SET geom = sub.g FROM (SELECT region_code, ST_Multi(ST_Union(geom)) AS g FROM districts WHERE geom IS NOT NULL GROUP BY region_code) sub WHERE sub.region_code = r.code");
+        recalculerPoints(jdbc);
+    }
+
+    /** Points des unités pour la carte : contour quand il existe, sinon point de la liste des communes, puis centroïdes vers le haut. */
+    public static void recalculerPoints(JdbcTemplate jdbc) {
+        jdbc.update("UPDATE communes SET point = ST_PointOnSurface(geom) WHERE geom IS NOT NULL");
+        jdbc.update("UPDATE districts d SET point = COALESCE(ST_PointOnSurface(d.geom), sub.p) FROM (SELECT district_code, ST_Centroid(ST_Collect(point)) AS p FROM communes WHERE point IS NOT NULL GROUP BY district_code) sub WHERE sub.district_code = d.code");
+        jdbc.update("UPDATE regions r SET point = COALESCE(ST_PointOnSurface(r.geom), sub.p) FROM (SELECT region_code, ST_Centroid(ST_Collect(point)) AS p FROM districts WHERE point IS NOT NULL GROUP BY region_code) sub WHERE sub.region_code = r.code");
     }
 }

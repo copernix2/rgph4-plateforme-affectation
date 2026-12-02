@@ -101,9 +101,9 @@ filtres région → district et un export CSV de chaque tableau.
 ## 5. Modèle de données (PostgreSQL, schéma `public`)
 
 ```
-regions(code PK, nom)
-districts(code PK, nom, region_code FK)
-communes(code PK, nom, district_code FK, milieu, geom MultiPolygon 4326)
+regions(code PK, nom, geom, point)
+districts(code PK, nom, region_code FK, geom, point)
+communes(code PK, nom, district_code FK, milieu, nb_fokontany, nb_zd_prevues, geom MultiPolygon 4326, point Point 4326)
 equipes(id PK, code UNIQUE, nom, region_code FK, actif)
 utilisateurs(id PK, login UNIQUE, nom, prenom, telephone, email, role, equipe_id FK, region_code FK,
              mot_de_passe BCrypt, actif, csweb_synchro_le, derniere_connexion, cree_le, modifie_le)
@@ -200,6 +200,12 @@ Régions → districts → communes → pré-ZD → concessions → fiche d'une 
 - Migration V4 : colonne `geom` sur `regions` et `districts`, recalculée (ST_Union) à chaque import de communes.
 - UI : `app/(app)/carte` (cascade, MapLibre GL, couleur = situation, clic = descente) et
   `app/(app)/carte/pre-zd/[code]` (tableau de bord, points, fond MBTiles, fiche au clic).
+
+**Liste nationale des communes (V6).** L'import CSV des communes accepte `longitude;latitude;nb_fokontany;nb_zd` : le point
+sert de position sur la carte tant que la commune n'a pas de contour (`COALESCE(geom, point)` dans `ServiceCarte.geojson`), les
+points des districts et des régions sont les centroïdes des points inférieurs (`Amorcage.recalculerPoints`). Tous les niveaux
+listent toutes les unités du périmètre ; une unité sans pré-ZD chargée a la situation `SANS_DECOUPAGE` et porte ses ZD prévues
+(`zdPrevues`). Dans l'interface, une unité en point est un cercle de la couleur de sa situation (couche `unites-points`).
 
 ## 9. Dossier SIG d'une commune
 

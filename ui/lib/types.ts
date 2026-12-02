@@ -122,12 +122,12 @@ export const LIBELLES_PREZD: Record<StatutPreZd, string> = {
 export const LIBELLES_ILOT: Record<StatutIlot, string> = { A_FAIRE: "À faire", EN_COURS: "En cours", TERMINE: "Terminé" };
 
 // ---------------------------------------------------------------- carte en cascade
-export type SituationCarte = "NON_AFFECTEE" | "AFFECTEE" | "EN_COURS" | "TERMINEE";
+export type SituationCarte = "SANS_DECOUPAGE" | "NON_AFFECTEE" | "AFFECTEE" | "EN_COURS" | "TERMINEE";
 export type NiveauCarte = "region" | "district" | "commune" | "prezd";
 export interface UniteCarte {
   niveau: NiveauCarte; code: string; nom: string; parentCode?: string; situation: SituationCarte;
   nbPreZd: number; preZdAffectees: number; preZdEnCours: number; preZdTerminees: number; nbIlots: number; ilotsTermines: number;
-  structures: number; menages: number; tauxAvancement: number; derniereDonnee?: string; avecGeometrie: boolean; equipes: string[];
+  structures: number; menages: number; tauxAvancement: number; derniereDonnee?: string; avecGeometrie: boolean; equipes: string[]; zdPrevues: number;
 }
 export interface NiveauCarteVue {
   niveau: NiveauCarte; parentNiveau?: NiveauCarte; parentCode?: string; parentNom: string; unites: UniteCarte[]; geojson: string;

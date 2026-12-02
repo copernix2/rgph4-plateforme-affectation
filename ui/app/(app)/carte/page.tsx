@@ -40,8 +40,8 @@ function Carte() {
   const fokontany = useMemo(() => (q.data?.fokontanyGeojson ? (JSON.parse(q.data.fokontanyGeojson) as GeoJSON.FeatureCollection) : null), [q.data]);
   const unites = q.data?.unites ?? [];
   const total = useMemo(() => unites.reduce((a, u) => ({ nbPreZd: a.nbPreZd + u.nbPreZd, aff: a.aff + u.preZdAffectees, enCours: a.enCours + u.preZdEnCours, term: a.term + u.preZdTerminees,
-    ilots: a.ilots + u.nbIlots, ilotsT: a.ilotsT + u.ilotsTermines, structures: a.structures + u.structures, menages: a.menages + u.menages }),
-    { nbPreZd: 0, aff: 0, enCours: 0, term: 0, ilots: 0, ilotsT: 0, structures: 0, menages: 0 }), [unites]);
+    ilots: a.ilots + u.nbIlots, ilotsT: a.ilotsT + u.ilotsTermines, structures: a.structures + u.structures, menages: a.menages + u.menages, zd: a.zd + (u.zdPrevues ?? 0) }),
+    { nbPreZd: 0, aff: 0, enCours: 0, term: 0, ilots: 0, ilotsT: 0, structures: 0, menages: 0, zd: 0 }), [unites]);
 
   const descendre = (u: { niveau?: unknown; code?: unknown }) => {
     const code = String(u.code);
@@ -56,6 +56,7 @@ function Carte() {
   if (district) fil.push({ libelle: niveau === "commune" ? q.data?.parentNom ?? district : `District ${district}`, href: `/carte?region=${region}&district=${district}` });
   if (commune) fil.push({ libelle: q.data?.parentNom ?? commune, href: `/carte?region=${region}&district=${district}&commune=${commune}` });
   const sansGeom = geojson ? unites.length - geojson.features.length : 0;
+  const enPoint = geojson ? geojson.features.filter((f) => f.geometry?.type === "Point").length : 0;
 
   return (
     <>
@@ -73,7 +74,7 @@ function Carte() {
         <>
           <Card><CardContent className="grid grid-cols-2 divide-x divide-y sm:grid-cols-4 lg:grid-cols-8 lg:divide-y-0 p-0">
             <Tuile titre={LIBELLE_NIVEAU[niveau]} valeur={unites.length} />
-            <Tuile titre="Pré-ZD" valeur={nombre(total.nbPreZd)} />
+            <Tuile titre="Pré-ZD" valeur={nombre(total.nbPreZd)} detail={total.zd ? `${nombre(total.zd)} ZD prévues` : undefined} />
             <Tuile titre="Affectées" valeur={nombre(total.aff)} ton={TONS.info} detail={total.nbPreZd ? `${Math.round(100 * total.aff / total.nbPreZd)} %` : undefined} />
             <Tuile titre="En cours" valeur={nombre(total.enCours)} ton={TONS.alerte} />
             <Tuile titre="Terminées" valeur={nombre(total.term)} ton={TONS.ok} />
@@ -90,10 +91,11 @@ function Carte() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <LegendeSituation />
                 {fokontany && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[#7C2D12]" />Fokontany ({fokontany.features.length})</span>}
-                {sansGeom > 0 && <span className="text-xs text-muted-foreground">{sansGeom} unité(s) sans contour, visibles dans la liste.</span>}
+                {enPoint > 0 && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="inline-block size-2.5 rounded-full border-2 border-white bg-[#9AA5B1] shadow-[0_0_0_1px_#9AA5B1]" />Point = unité sans contour ({enPoint})</span>}
+                {sansGeom > 0 && <span className="text-xs text-muted-foreground">{sansGeom} unité(s) sans position, visibles dans la liste.</span>}
               </div>
               <div className="min-h-6 text-sm text-muted-foreground" aria-live="polite">
-                {survol ? <>{survol.nom} · <PastilleSituation situation={survol.situation} /> · {survol.preZdAffectees}/{survol.nbPreZd} pré-ZD affectées · {survol.tauxAvancement} % · {nombre(survol.menages)} ménages</> : "Survolez une unité pour voir sa situation, cliquez pour descendre."}
+                {survol ? <>{survol.nom} · <PastilleSituation situation={survol.situation} /> · {survol.nbPreZd ? <>{survol.preZdAffectees}/{survol.nbPreZd} pré-ZD affectées · {survol.tauxAvancement} % · {nombre(survol.menages)} ménages</> : survol.zdPrevues ? `${nombre(survol.zdPrevues)} ZD prévues, découpage non chargé` : "découpage non chargé"}</> : "Survolez une unité pour voir sa situation, cliquez pour descendre."}
               </div>
             </CardContent></Card>
 
@@ -103,8 +105,8 @@ function Carte() {
                 <TableBody>{[...unites].sort((a, b) => a.tauxAvancement - b.tauxAvancement || a.nom.localeCompare(b.nom)).map((u) => (
                   <TableRow key={u.code} className="cursor-pointer" onMouseEnter={() => setSelection(u.code)} onMouseLeave={() => setSelection(null)} onClick={() => descendre(u)}>
                     <TableCell className="font-medium"><span className="mr-2 inline-block size-2.5 rounded-sm align-middle" style={{ background: COULEURS_SITUATION[u.situation] }} />{u.nom}{u.equipes.length > 0 && <span className="ml-1 text-xs text-muted-foreground">({u.equipes.join(", ")})</span>}</TableCell>
-                    <TableCell className="text-xs">{u.situation === "NON_AFFECTEE" ? "Non affectée" : u.situation === "AFFECTEE" ? "Sans données" : u.situation === "EN_COURS" ? "En cours" : "Terminée"}</TableCell>
-                    <TableCell className="text-right tabular-nums">{u.preZdAffectees}/{u.nbPreZd}</TableCell>
+                    <TableCell className="text-xs">{u.situation === "SANS_DECOUPAGE" ? "Non chargé" : u.situation === "NON_AFFECTEE" ? "Non affectée" : u.situation === "AFFECTEE" ? "Sans données" : u.situation === "EN_COURS" ? "En cours" : "Terminée"}</TableCell>
+                    <TableCell className="text-right tabular-nums" title={u.zdPrevues ? `${nombre(u.zdPrevues)} ZD prévues` : undefined}>{u.nbPreZd ? `${u.preZdAffectees}/${u.nbPreZd}` : u.zdPrevues ? <span className="text-muted-foreground">0/{nombre(u.zdPrevues)}</span> : "–"}</TableCell>
                     <TableCell className="text-right tabular-nums">{u.tauxAvancement} %</TableCell>
                     <TableCell className="text-right tabular-nums" title={u.derniereDonnee ? `Dernière donnée : ${dateHeure(u.derniereDonnee)}` : undefined}>{nombre(u.menages)}</TableCell>
                     <TableCell className="text-right"><Button size="sm" variant="ghost">{u.niveau === "prezd" ? "Détails" : "Ouvrir"}</Button></TableCell>

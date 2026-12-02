@@ -12,7 +12,7 @@ import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 
 const IMPORTS = [
-  { type: "communes", titre: "Communes", format: "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu", accept: ".csv" },
+  { type: "communes", titre: "Communes", format: "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu[;longitude;latitude;nb_fokontany;nb_zd]", accept: ".csv" },
   { type: "pre-zd", titre: "Pré-ZD", format: "pre_zd_code;population_estimee;menages_estimes   (code COMMUNE_PPP, ex. 1101_007)", accept: ".csv" },
   { type: "ilots", titre: "Îlots", format: "pre_zd_code;ilot_numero;structures_attendues", accept: ".csv" },
   { type: "geometries-communes", titre: "Limites des communes", format: "GeoJSON WGS84, propriété « code » sur chaque entité", accept: ".geojson,.json" },
@@ -55,7 +55,7 @@ function ImportSig() {
     <Card className="border-primary/40 lg:col-span-2">
       <CardHeader>
         <CardTitle className="text-base">Dossier SIG d&apos;une commune (zip de shapefiles)</CardTitle>
-        <CardDescription>Le dossier complet du labo en un seul import : lim_com, lim_fkt, lim_pzd, lim_ilot et bati_com (.shp + .dbf, WGS84). Crée la commune, ses fokontany, pré-ZD et îlots avec leurs contours, charge les bâtis comme données test des concessions et publie les limites dans CSWeb.</CardDescription>
+        <CardDescription>Le dossier complet du labo en un seul import : lim_com, lim_fkt, lim_pzd (ou lim_zdp), lim_ilot et bati_com (.shp + .dbf, WGS84). Crée la commune, ses fokontany, pré-ZD et îlots avec leurs contours, charge les bâtis comme données test des concessions et publie les limites dans CSWeb.</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-2">
         <Input type="file" accept=".zip" className="w-80" aria-label="Fichier dossier SIG" onChange={(e) => setF(e.target.files?.[0] ?? null)} />

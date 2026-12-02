@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 /**
  * Référentiel géographique : régions, districts, communes, pré-ZD, îlots, importés depuis le labo SIG (CSV et GeoJSON).
  * Formats CSV (séparateur ; ou ,, ligne d'en-tête obligatoire) :
- *  - communes : region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu
+ *  - communes : region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu[;longitude;latitude;nb_fokontany;nb_zd]
  *  - pre_zd   : pre_zd_code;population_estimee;menages_estimes     (pre_zd_code = COMMUNE_PPP)
  *  - ilots    : pre_zd_code;ilot_numero;structures_attendues
  */
@@ -78,15 +78,31 @@ public class ServiceReferentiel {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Map<String, Integer> importerCommunes(InputStream csv) throws IOException {
         int nr = 0, nd = 0, nc = 0;
+        int np = 0, ligne = 1;
         for (String[] l : lireCsv(csv, 6)) {
+            ligne++;
             if (!regions.existsById(l[0])) nr++;
             regions.save(Region.builder().code(l[0]).nom(l[1]).build());
             if (!districts.existsById(l[2])) nd++;
             districts.save(District.builder().code(l[2]).nom(l[3]).regionCode(l[0]).build());
-            if (!communes.existsById(l[4])) nc++;
-            communes.save(Commune.builder().code(l[4]).nom(l[5]).districtCode(l[2]).milieu(l.length > 6 ? vide(l[6]) : null).build());
+            Commune c = communes.findById(l[4]).orElse(null);
+            if (c == null) { c = Commune.builder().code(l[4]).build(); nc++; }
+            c.setNom(l[5]);
+            c.setDistrictCode(l[2]);
+            c.setMilieu(l.length > 6 ? vide(l[6]) : null);
+            if (l.length > 9) c.setNbFokontany(entier(l[9]));
+            if (l.length > 10) c.setNbZdPrevues(entier(l[10]));
+            communes.saveAndFlush(c);
+            Double lon = l.length > 7 ? reel(l[7]) : null, lat = l.length > 8 ? reel(l[8]) : null;
+            if (lon != null && lat != null) {
+                if (lon < 42 || lon > 51 || lat < -26 || lat > -11)
+                    throw ErreurMetier.invalide("Ligne " + ligne + " : coordonnées hors de Madagascar (" + l[7] + " ; " + l[8] + ")");
+                jdbc.update("UPDATE communes SET point = ST_SetSRID(ST_MakePoint(?, ?), 4326) WHERE code = ? AND geom IS NULL", lon, lat, l[4]);
+                np++;
+            }
         }
-        Map<String, Integer> res = Map.of("regions", nr, "districts", nd, "communes", nc);
+        mg.instat.rgph4.infrastructure.seed.Amorcage.recalculerPoints(jdbc);
+        Map<String, Integer> res = Map.of("regions", nr, "districts", nd, "communes", nc, "points", np);
         journal.tracer("IMPORT_COMMUNES", "REFERENTIEL", null, new HashMap<>(res));
         return res;
     }
@@ -169,7 +185,9 @@ public class ServiceReferentiel {
     /** Modèle de fichier (en-tête + exemple) proposé au téléchargement sur chaque import. */
     public static String modele(String type) {
         return switch (type) {
-            case "communes" -> "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu\n11;Analamanga;1101;Antananarivo Renivohitra;110101;Antananarivo I;Urbain\n";
+            case "communes" -> "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu;longitude;latitude;nb_fokontany;nb_zd\n"
+                    + "11;Analamanga;111;Antananarivo Renivohitra;11105;5e Arrondissement;URBAIN;47.539501;-18.880245;27;224\n"
+                    + "11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15\n";
             case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
             case "equipes-agents", "agents", "comptes" -> "equipe;zone;role;nom;prenom;telephone;email\n"
@@ -181,9 +199,9 @@ public class ServiceReferentiel {
             case "sig-commune" -> """
                     Dossier SIG d'une commune : un fichier .zip contenant les shapefiles (WGS84) produits par le labo cartographique.
                     Chaque couche = .shp + .dbf (+ .cpg pour l'encodage) ; le nom de fichier commence par le préfixe de la couche :
-                      lim_com_<COMMUNE>   (1 entité)  : ZDR_REG, ZDR_LREG, ZDR_DIST, ZDR_LDIST, C_COM_N (5 chiffres), ZDR_LCOM, MILIEU (1 urbain, 2 rural)
+                      lim_com_<COMMUNE>   (1 entité)  : ZDR_REG, ZDR_LREG, ZDR_DIST, ZDR_LDIST, C_COM_N (5 chiffres), ZDR_LCOM, MILIEU (1 urbain, 2 rural), NB_FKT, NB_ZD
                       lim_fkt_<COMMUNE>   (facultatif): C_FKT_N (commune + 3 chiffres), ZDR_FKT, ZDR_LFK
-                      lim_pzd_<COMMUNE>               : C_ZDR (commune + 3 chiffres, ex. 11614002 -> pré-ZD 11614_002), ZDR_POP, NMEN_AV
+                      lim_pzd_<COMMUNE> ou lim_zdp_*  : C_ZDR (commune + 3 chiffres, ex. 11614002 -> pré-ZD 11614_002), ZDR_POP, NMEN_AV
                       lim_ilot_<COMMUNE>  (facultatif): C_ZDR, LILOT (3 chiffres), EXT (00 = sans extension), NBATI_AV
                       bati_com_<COMMUNE>  (facultatif): C_ZDR, LILOT, EXT, LBATI, CODEBATI, NMEN_AV, NPOP_AV
                     L'import crée ou met à jour la région, le district, la commune, les fokontany, les pré-ZD et les îlots avec leurs contours,
@@ -219,6 +237,11 @@ public class ServiceReferentiel {
     private static Integer entier(String s) {
         if (s == null || s.isBlank()) return null;
         try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { throw ErreurMetier.invalide("Nombre invalide : " + s); }
+    }
+
+    private static Double reel(String s) {
+        if (s == null || s.isBlank()) return null;
+        try { return Double.parseDouble(s.trim().replace(',', '.')); } catch (NumberFormatException e) { throw ErreurMetier.invalide("Coordonnée invalide : " + s); }
     }
 
     private static String vide(String s) { return s == null || s.isBlank() ? null : s; }
