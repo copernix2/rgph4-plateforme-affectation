@@ -201,7 +201,20 @@ Régions → districts → communes → pré-ZD → concessions → fiche d'une 
 - UI : `app/(app)/carte` (cascade, MapLibre GL, couleur = situation, clic = descente) et
   `app/(app)/carte/pre-zd/[code]` (tableau de bord, points, fond MBTiles, fiche au clic).
 
-## 9. Arborescence du dépôt
+## 9. Dossier SIG d'une commune
+
+- `infrastructure/sig/LecteurShapefile` et `LecteurDbf` : lecture des shapefiles (points, polygones, attributs) sans dépendance ;
+  la validité et l'union des géométries sont confiées à PostGIS (`ST_MakeValid`, `ST_CollectionExtract`).
+- `domain/service/CodesSig` : correspondance des codes du labo (C_COM_N, C_ZDR, LILOT/EXT, CODEBATI, MILIEU) avec ceux de la plateforme.
+- `application/service/ServiceImportSig` : un zip → région, district, commune, fokontany (table `fokontany`), pré-ZD, îlots, bâtis
+  (table `batiments`, migration V5), recalcul des contours supérieurs, publication des limites via `ServiceFichiersPreZd.publierContenu`
+  (même circuit qu'un dépôt manuel : versions, empreintes, CSWeb, manifeste).
+- `infrastructure/carte/ConcessionsSig` : les bâtis servent de concessions « test » à la carte de situation tant que le breakout
+  n'est pas branché (priorité : breakout > bâtis SIG > démonstration). Le tableau de bord d'une pré-ZD porte `source`.
+- Route : `POST /api/referentiel/import/sig-commune` (ADMIN, NATIONAL) ; modèle `GET /api/referentiel/modeles/sig-commune`.
+- Scripts `deploy/scripts/charger-commune.{ps1,sh}` : import du zip puis dépôt des MBTiles d'un dossier.
+
+## 10. Arborescence du dépôt
 
 ```
 api/      Spring Boot (Maven)        ui/       Next.js (pnpm)

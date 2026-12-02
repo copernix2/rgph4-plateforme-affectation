@@ -15,6 +15,8 @@ type Props = {
   ilots?: GeoJSON.FeatureCollection | null;
   /** Limite de la pré-ZD. */
   limite?: GeoJSON.Feature | null;
+  /** Fokontany de la commune (surimpression, propriétés : code, nom). */
+  fokontany?: GeoJSON.FeatureCollection | null;
   /** Concessions (points ; propriétés : cle, type, nbMenages…). */
   points?: GeoJSON.FeatureCollection | null;
   /** Fond raster de la pré-ZD servi par l'API (MBTiles). */
@@ -47,7 +49,7 @@ function emprise(fc: GeoJSON.FeatureCollection | GeoJSON.Feature | null | undefi
 }
 
 /** Carte MapLibre sans fond externe par défaut : contours colorés par situation, îlots, points des concessions, fond MBTiles. */
-export default function CarteMapLibre({ unites, ilots, limite, points, fond, selection, onClicUnite, onClicPoint, onSurvolUnite, className }: Props) {
+export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, onClicUnite, onClicPoint, onSurvolUnite, className }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteGl | null>(null);
   const prete = useRef(false);
@@ -78,12 +80,14 @@ export default function CarteMapLibre({ unites, ilots, limite, points, fond, sel
       m.addSource("ilots", { type: "geojson", data: VIDE });
       m.addSource("limite", { type: "geojson", data: VIDE });
       m.addSource("points", { type: "geojson", data: VIDE });
+      m.addSource("fokontany", { type: "geojson", data: VIDE });
       m.addLayer({ id: "unites-remplissage", type: "fill", source: "unites", paint: { "fill-color": SITUATION, "fill-opacity": ["case", ["boolean", ["feature-state", "survol"], false], 0.75, 0.5] } });
       m.addLayer({ id: "unites-contour", type: "line", source: "unites", paint: { "line-color": "#FFFFFF", "line-width": 1.2 } });
       m.addLayer({ id: "unites-selection", type: "line", source: "unites", filter: ["==", ["get", "code"], ""], paint: { "line-color": "#111827", "line-width": 3 } });
       m.addLayer({ id: "ilots-remplissage", type: "fill", source: "ilots", paint: { "fill-color": ILOT, "fill-opacity": 0.45 } });
       m.addLayer({ id: "ilots-contour", type: "line", source: "ilots", paint: { "line-color": "#6B7280", "line-width": 1, "line-dasharray": [2, 2] } });
       m.addLayer({ id: "limite", type: "line", source: "limite", paint: { "line-color": "#111827", "line-width": 2.5 } });
+      m.addLayer({ id: "fokontany-contour", type: "line", source: "fokontany", paint: { "line-color": "#7C2D12", "line-width": 1.5, "line-dasharray": [4, 3] } });
       m.addLayer({ id: "points", type: "circle", source: "points", paint: {
         "circle-color": TYPE, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 6, 19, 9],
         "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1 } });
@@ -134,11 +138,12 @@ export default function CarteMapLibre({ unites, ilots, limite, points, fond, sel
       (m.getSource("ilots") as maplibregl.GeoJSONSource).setData(ilots ?? VIDE);
       (m.getSource("limite") as maplibregl.GeoJSONSource).setData(limite ? { type: "FeatureCollection", features: [limite] } : VIDE);
       (m.getSource("points") as maplibregl.GeoJSONSource).setData(points ?? VIDE);
+      (m.getSource("fokontany") as maplibregl.GeoJSONSource).setData(fokontany ?? VIDE);
       const e = emprise(unites && unites.features.length ? unites : limite ?? ilots ?? points);
       if (e) m.fitBounds(e, { padding: 24, duration: 400, maxZoom: fond ? 18 : 15 });
     };
     if (prete.current) appliquer(); else m.once("donnees-pretes", appliquer);
-  }, [unites, ilots, limite, points, fond]);
+  }, [unites, ilots, limite, fokontany, points, fond]);
 
   // Fond raster de la pré-ZD (MBTiles via l'API)
   useEffect(() => {

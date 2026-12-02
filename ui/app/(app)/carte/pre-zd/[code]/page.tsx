@@ -44,7 +44,7 @@ export default function PagePreZdCarte({ params }: { params: Promise<{ code: str
   return (
     <>
       <EnTete titre={`${t?.unite.nom ?? "Pré-ZD"} · ${t?.communeNom ?? code}`} description="Tableau de bord de la pré-ZD : répartition spatiale des concessions relevées par les agents. Cliquez sur un point pour ouvrir sa fiche."
-        actions={<>{t?.demo && <Badge variant="outline">Données terrain de démonstration</Badge>}{t && !t.demo && !t.sourceBreakout && <Badge variant="outline">Données terrain non branchées</Badge>}
+        actions={<>{t?.source === "SIG" && <Badge variant="outline">Bâtis SIG du bureau (données test)</Badge>}{t?.source === "DEMO" && <Badge variant="outline">Données terrain de démonstration</Badge>}{t?.source === "AUCUNE" && <Badge variant="outline">Données terrain non branchées</Badge>}
           <Button asChild variant="outline" size="sm"><Link href={`/pre-zd?commune=${communeCode}`}>Fiche pré-ZD</Link></Button></>} />
       <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-sm">
         <Globe className="size-4 text-muted-foreground" /><Link href="/carte" className="text-primary hover:underline">Madagascar</Link>

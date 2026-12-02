@@ -45,6 +45,12 @@ export const api = {
     return apiClient.post<Record<string, number>>(`/api/referentiel/import/${type}`, f,
       { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
   },
+  importerSig: (fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportSig>("/api/referentiel/import/sig-commune", f,
+      { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
 
   equipes: () => g<T.Equipe[]>("/api/equipes"),
   equipe: (id: number) => g<T.Equipe>(`/api/equipes/${id}`),

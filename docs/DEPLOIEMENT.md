@@ -90,6 +90,30 @@ Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mb
 et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`,
 `files/lim/lim_xxxxxxx.geojson` et `files/lim/ilot_xxxxxxx_zzzz.geojson` (`xxxxxxx` = code de la pré-ZD sans tiret bas).
 
+### Dossier SIG d'une commune (recommandé)
+
+Le labo cartographique livre, par commune, un dossier de shapefiles WGS84 : `lim_com_*` (commune), `lim_fkt_*` (fokontany),
+`lim_pzd_*` (pré-ZD), `lim_ilot_*` (îlots) et `bati_com_*` (bâtis numérisés), plus une carte `map_<commune><ppp>.mbtiles` par
+pré-ZD. Menu **Référentiel → Dossier SIG d'une commune** : déposer le zip du dossier (le modèle téléchargeable décrit les
+attributs attendus). L'import crée ou met à jour la région, le district, la commune, les fokontany, les pré-ZD (population et
+ménages estimés) et les îlots (bâtis attendus) avec leurs contours, charge les bâtis comme **données test des concessions** de la
+carte de situation, puis publie dans CSWeb `lim_<code>.geojson` et `ilot_<code>_<ilot>.geojson`. Il est rejouable.
+
+Les MBTiles se déposent ensuite pré-ZD par pré-ZD (menu Paquets de cartes), ou d'un coup avec le script :
+
+```powershell
+# Windows (PowerShell) — mot de passe demandé, ou dans RGPH4_MDP
+.\deploy\scripts\charger-commune.ps1 -Zip D:\madagascar\SHP_COM_MASINDRAY.zip -Mbtiles D:\madagascar\mbtiles -Url https://localhost:8443 -Login national.demo
+```
+```bash
+# Linux
+RGPH4_MDP=... deploy/scripts/charger-commune.sh SHP_COM_MASINDRAY.zip ./mbtiles https://serveur national.demo
+```
+
+Correspondance des codes : commune `C_COM_N` (5 chiffres : province, région, district, commune), pré-ZD `C_ZDR` = commune + 3
+chiffres (`11614002` → `11614_002`, fichier CSWeb `map_11614002.mbtiles`), îlot `LILOT` (3 chiffres) + extension `EXT` si elle
+n'est pas `00`, bâtiment `CODEBATI` (16 chiffres).
+
 ## 4. Reporting à partir des données collectées (facultatif)
 
 La plateforme lit deux sources en **lecture seule** ; laisser les variables vides pour les désactiver.

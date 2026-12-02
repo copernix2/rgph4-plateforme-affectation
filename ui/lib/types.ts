@@ -131,7 +131,11 @@ export interface UniteCarte {
 }
 export interface NiveauCarteVue {
   niveau: NiveauCarte; parentNiveau?: NiveauCarte; parentCode?: string; parentNom: string; unites: UniteCarte[]; geojson: string;
-  sourceBreakout: boolean; demo: boolean;
+  sourceBreakout: boolean; demo: boolean; fokontanyGeojson?: string | null;
+}
+export type SourceConcessions = "BREAKOUT" | "SIG" | "DEMO" | "AUCUNE";
+export interface ResultatImportSig {
+  commune: string; communeNom: string; fokontany: number; preZd: number; ilots: number; batiments: number; limitesPubliees: number; avertissements: string[];
 }
 export interface Repartition { cle: string; libelle: string; nombre: number }
 export interface VolumeJour { jour: string; structures: number; menages: number }
@@ -140,6 +144,7 @@ export interface TableauPreZd {
   menagesEstimes?: number; populationEstimee?: number; concessions: number; batiments: number; infrastructures: number; sitesSansAbri: number;
   pointsASupprimer: number; menages: number; personnes: number; parType: Repartition[]; parAgent: Repartition[]; parIlot: Repartition[];
   parJour: VolumeJour[]; ilotsGeojson: string; limiteGeojson?: string; carteDisponible: boolean; sourceBreakout: boolean; demo: boolean;
+  source: SourceConcessions;
 }
 export interface Concession {
   cle: string; preZdCode: string; ilotNumero?: string; numero?: number; type: number; typeLibelle: string; latitude: number; longitude: number;

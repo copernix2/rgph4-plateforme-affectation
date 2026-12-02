@@ -178,6 +178,18 @@ public class ServiceReferentiel {
             case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";
             case "geometries-prezd", "limite-prezd" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101_001\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.52,-18.90],[47.52,-18.92],[47.50,-18.92],[47.50,-18.90]]]}}]}\n";
             case "limite-ilot" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"110101_001\",\"ilot\":\"01\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.51,-18.90],[47.51,-18.91],[47.50,-18.91],[47.50,-18.90]]]}}]}\n";
+            case "sig-commune" -> """
+                    Dossier SIG d'une commune : un fichier .zip contenant les shapefiles (WGS84) produits par le labo cartographique.
+                    Chaque couche = .shp + .dbf (+ .cpg pour l'encodage) ; le nom de fichier commence par le préfixe de la couche :
+                      lim_com_<COMMUNE>   (1 entité)  : ZDR_REG, ZDR_LREG, ZDR_DIST, ZDR_LDIST, C_COM_N (5 chiffres), ZDR_LCOM, MILIEU (1 urbain, 2 rural)
+                      lim_fkt_<COMMUNE>   (facultatif): C_FKT_N (commune + 3 chiffres), ZDR_FKT, ZDR_LFK
+                      lim_pzd_<COMMUNE>               : C_ZDR (commune + 3 chiffres, ex. 11614002 -> pré-ZD 11614_002), ZDR_POP, NMEN_AV
+                      lim_ilot_<COMMUNE>  (facultatif): C_ZDR, LILOT (3 chiffres), EXT (00 = sans extension), NBATI_AV
+                      bati_com_<COMMUNE>  (facultatif): C_ZDR, LILOT, EXT, LBATI, CODEBATI, NMEN_AV, NPOP_AV
+                    L'import crée ou met à jour la région, le district, la commune, les fokontany, les pré-ZD et les îlots avec leurs contours,
+                    charge les bâtis comme données test des concessions, puis publie dans CSWeb les limites lim_<code>.geojson et
+                    ilot_<code>_<ilot>.geojson. Il peut être rejoué.
+                    """;
             default -> throw ErreurMetier.invalide("Modèle inconnu : " + type);
         };
     }

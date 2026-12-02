@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
-/** Port : d'où viennent les concessions relevées (base de breakout CSWeb, ou jeu de démonstration). */
+/** Port : d'où viennent les concessions relevées (base de breakout CSWeb, bâtis SIG importés, ou jeu de démonstration). */
 public interface FournisseurConcessions {
     /** Concessions d'une pré-ZD, ou vide si aucune source n'est disponible. */
     Optional<List<LigneConcession>> concessions(String preZdCode);
@@ -14,4 +14,6 @@ public interface FournisseurConcessions {
     Optional<Map<String, long[]>> volumes(java.util.Collection<String> preZdCodes);
     boolean demo();
     boolean breakout();
+    /** Source retenue pour une pré-ZD : BREAKOUT (terrain), SIG (bâtis numérisés au bureau), DEMO ou AUCUNE. */
+    String source(String preZdCode);
 }

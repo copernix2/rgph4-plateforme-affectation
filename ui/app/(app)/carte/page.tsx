@@ -37,6 +37,7 @@ function Carte() {
     queryFn: () => niveau === "prezd" ? api.cartePreZd(commune!) : niveau === "commune" ? api.carteCommunes(district!) : niveau === "district" ? api.carteDistricts(region!) : api.carteRegions(),
   });
   const geojson = useMemo(() => (q.data ? (JSON.parse(q.data.geojson) as GeoJSON.FeatureCollection) : null), [q.data]);
+  const fokontany = useMemo(() => (q.data?.fokontanyGeojson ? (JSON.parse(q.data.fokontanyGeojson) as GeoJSON.FeatureCollection) : null), [q.data]);
   const unites = q.data?.unites ?? [];
   const total = useMemo(() => unites.reduce((a, u) => ({ nbPreZd: a.nbPreZd + u.nbPreZd, aff: a.aff + u.preZdAffectees, enCours: a.enCours + u.preZdEnCours, term: a.term + u.preZdTerminees,
     ilots: a.ilots + u.nbIlots, ilotsT: a.ilotsT + u.ilotsTermines, structures: a.structures + u.structures, menages: a.menages + u.menages }),
@@ -85,9 +86,10 @@ function Carte() {
             <Card className="lg:col-span-3"><CardContent className="space-y-2 pt-4">
               {unites.length === 0 ? <Vide>Aucune unité dans votre périmètre à ce niveau.</Vide> : geojson && geojson.features.length === 0
                 ? <Vide>Aucun contour disponible pour ce niveau : importez les géométries des communes dans le Référentiel. La liste reste utilisable.</Vide>
-                : <CarteMapLibre unites={geojson} selection={selection} onClicUnite={descendre} onSurvolUnite={(p) => setSurvol(p as UniteCarte | null)} />}
+                : <CarteMapLibre unites={geojson} fokontany={fokontany} selection={selection} onClicUnite={descendre} onSurvolUnite={(p) => setSurvol(p as UniteCarte | null)} />}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <LegendeSituation />
+                {fokontany && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[#7C2D12]" />Fokontany ({fokontany.features.length})</span>}
                 {sansGeom > 0 && <span className="text-xs text-muted-foreground">{sansGeom} unité(s) sans contour, visibles dans la liste.</span>}
               </div>
               <div className="min-h-6 text-sm text-muted-foreground" aria-live="polite">

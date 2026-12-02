@@ -16,7 +16,7 @@ public final class VuesCarte {
 
     /** Réponse d'un niveau : la liste des unités et la FeatureCollection (texte JSON) de leurs contours. */
     public record Niveau(String niveau, String parentNiveau, String parentCode, String parentNom, List<Unite> unites, String geojson,
-                         boolean sourceBreakout, boolean demo) {}
+                         boolean sourceBreakout, boolean demo, String fokontanyGeojson) {}
 
     public record Repartition(String cle, String libelle, long nombre) {}
     public record VolumeJour(LocalDate jour, long structures, long menages) {}
@@ -26,7 +26,8 @@ public final class VuesCarte {
                                String statut, Integer menagesEstimes, Integer populationEstimee, long concessions, long batiments,
                                long infrastructures, long sitesSansAbri, long pointsASupprimer, long menages, long personnes,
                                List<Repartition> parType, List<Repartition> parAgent, List<Repartition> parIlot, List<VolumeJour> parJour,
-                               String ilotsGeojson, String limiteGeojson, boolean carteDisponible, boolean sourceBreakout, boolean demo) {}
+                               String ilotsGeojson, String limiteGeojson, boolean carteDisponible, boolean sourceBreakout, boolean demo,
+                               String source) {}
 
     /** Une concession (unité de dénombrement) relevée sur la tablette. */
     public record Concession(String cle, String preZdCode, String ilotNumero, Integer numero, int type, String typeLibelle,

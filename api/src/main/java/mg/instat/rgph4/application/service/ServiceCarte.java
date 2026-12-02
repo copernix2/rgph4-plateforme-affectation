@@ -62,7 +62,7 @@ public class ServiceCarte {
         List<Unite> unites = regions.findAll().stream().filter(r -> parRegion.containsKey(r.getCode()))
                 .map(r -> agreger("region", r.getCode(), r.getNom(), null, parRegion.get(r.getCode())))
                 .sorted(Comparator.comparing(Unite::nom)).toList();
-        return new VuesCarte.Niveau("region", null, null, "Madagascar", unites, geojson("regions", unites), concessions.breakout(), concessions.demo());
+        return new VuesCarte.Niveau("region", null, null, "Madagascar", unites, geojson("regions", unites), concessions.breakout(), concessions.demo(), null);
     }
 
     @Transactional(readOnly = true)
@@ -72,7 +72,7 @@ public class ServiceCarte {
                 .collect(Collectors.groupingBy(u -> districtDe(u)));
         List<Unite> unites = districts.findByRegionCodeOrderByNom(regionCode).stream().filter(d -> parDistrict.containsKey(d.getCode()))
                 .map(d -> agreger("district", d.getCode(), d.getNom(), regionCode, parDistrict.get(d.getCode()))).toList();
-        return new VuesCarte.Niveau("district", "region", r.getCode(), r.getNom(), unites, geojson("districts", unites), concessions.breakout(), concessions.demo());
+        return new VuesCarte.Niveau("district", "region", r.getCode(), r.getNom(), unites, geojson("districts", unites), concessions.breakout(), concessions.demo(), null);
     }
 
     @Transactional(readOnly = true)
@@ -82,14 +82,14 @@ public class ServiceCarte {
                 .collect(Collectors.groupingBy(Unite::parentCode));
         List<Unite> unites = communes.findByDistrictCodeOrderByNom(districtCode).stream().filter(c -> parCommune.containsKey(c.getCode()))
                 .map(c -> agreger("commune", c.getCode(), c.getNom(), districtCode, parCommune.get(c.getCode()))).toList();
-        return new VuesCarte.Niveau("commune", "district", d.getCode(), d.getNom(), unites, geojson("communes", unites), concessions.breakout(), concessions.demo());
+        return new VuesCarte.Niveau("commune", "district", d.getCode(), d.getNom(), unites, geojson("communes", unites), concessions.breakout(), concessions.demo(), null);
     }
 
     @Transactional(readOnly = true)
     public VuesCarte.Niveau preZd(String communeCode) {
         Commune c = perimetre.communeVisible(communeCode);
         List<Unite> unites = preZdVisibles().stream().filter(u -> communeCode.equals(u.parentCode())).sorted(Comparator.comparing(Unite::code)).toList();
-        return new VuesCarte.Niveau("prezd", "commune", c.getCode(), c.getNom(), unites, geojson("pre_zd", unites), concessions.breakout(), concessions.demo());
+        return new VuesCarte.Niveau("prezd", "commune", c.getCode(), c.getNom(), unites, geojson("pre_zd", unites), concessions.breakout(), concessions.demo(), fokontanyGeojson(communeCode));
     }
 
     // ---------------------------------------------------------------- pré-ZD : tableau de bord, concessions, tuiles
@@ -127,7 +127,7 @@ public class ServiceCarte {
                 cs.size(), cs.stream().filter(x -> x.type() == 1).count(), cs.stream().filter(x -> x.type() == 2).count(),
                 cs.stream().filter(x -> x.type() == 3).count(), cs.stream().filter(x -> x.type() == 4).count(),
                 cs.stream().mapToLong(x -> x.nbMenages() == null ? 0 : x.nbMenages()).sum(), cs.stream().mapToLong(x -> x.nbPersonnes() == null ? 0 : x.nbPersonnes()).sum(),
-                parType, parAgent, parIlot, parJour, ilotsGeojson(code, is, cs), limiteGeojson(code), carte, concessions.breakout(), concessions.demo());
+                parType, parAgent, parIlot, parJour, ilotsGeojson(code, is, cs), limiteGeojson(code), carte, concessions.breakout(), concessions.demo(), concessions.source(code));
     }
 
     /** Concessions de la pré-ZD en GeoJSON (points). */
@@ -297,6 +297,16 @@ public class ServiceCarte {
             } catch (Exception ex) { log.warn("Géométrie d'îlot illisible {} : {}", numero, ex.getMessage()); }
         }, preZd);
         return fc.toString();
+    }
+
+    /** Fokontany de la commune (dossier SIG), en surimpression de la carte des pré-ZD ; null s'il n'y en a pas. */
+    private String fokontanyGeojson(String commune) {
+        String g = jdbc.queryForObject("""
+                SELECT json_build_object('type','FeatureCollection','features', json_agg(json_build_object(
+                  'type','Feature','geometry', ST_AsGeoJSON(ST_SimplifyPreserveTopology(geom, 0.00002), 6)::json,
+                  'properties', json_build_object('code', code, 'nom', nom, 'numero', numero))))::text
+                FROM fokontany WHERE commune_code = ? AND geom IS NOT NULL""", String.class, commune);
+        return g == null || g.contains("\"features\" : null") || g.contains("\"features\":null") ? null : g;
     }
 
     private String limiteGeojson(String preZd) {

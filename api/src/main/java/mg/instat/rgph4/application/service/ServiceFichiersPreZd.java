@@ -67,13 +67,24 @@ public class ServiceFichiersPreZd {
         PreZd p = preZds.findById(codePreZd).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD inconnue : " + codePreZd));
         if (fichiers == null || fichiers.isEmpty()) throw ErreurMetier.invalide("Aucun fichier reçu");
         List<Vues.FichierDepose> res = new ArrayList<>();
-        for (MultipartFile f : fichiers) res.add(deposerUn(p, f, zoneTamponM));
+        for (MultipartFile f : fichiers) {
+            String nom = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
+            try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM)); }
+        }
         if (p.getEquipeId() != null) manifeste.publierPourEquipes(Set.of(p.getEquipeId()));
         return res;
     }
 
-    private Vues.FichierDepose deposerUn(PreZd p, MultipartFile f, Integer zoneTamponM) throws IOException {
-        String nomOrigine = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
+    /**
+     * Publie un fichier produit par la plateforme elle-même (limite de pré-ZD ou d'îlot générée depuis les géométries importées),
+     * avec le même circuit qu'un dépôt manuel : version, empreintes, CSWeb. Le manifeste est à republier par l'appelant.
+     */
+    @Transactional
+    public Vues.FichierDepose publierContenu(PreZd p, String nomFichier, byte[] contenu) throws IOException {
+        return deposerUn(p, nomFichier, new java.io.ByteArrayInputStream(contenu), null);
+    }
+
+    private Vues.FichierDepose deposerUn(PreZd p, String nomOrigine, InputStream source, Integer zoneTamponM) throws IOException {
         String minuscule = nomOrigine.toLowerCase(Locale.ROOT);
         TypePaquet type;
         String ilot = null;
@@ -95,7 +106,7 @@ public class ServiceFichiersPreZd {
         catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
         long taille;
         byte[] entete = new byte[16];
-        try (InputStream in = new DigestInputStream(new DigestInputStream(f.getInputStream(), md5), sha); OutputStream out = Files.newOutputStream(tmp)) {
+        try (InputStream in = new DigestInputStream(new DigestInputStream(source, md5), sha); OutputStream out = Files.newOutputStream(tmp)) {
             int lu = in.readNBytes(entete, 0, 16);
             out.write(entete, 0, lu);
             taille = lu + in.transferTo(out);

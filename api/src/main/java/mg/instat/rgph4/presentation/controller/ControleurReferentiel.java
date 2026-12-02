@@ -3,6 +3,7 @@ package mg.instat.rgph4.presentation.controller;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.application.service.ServiceImportSig;
 import mg.instat.rgph4.application.service.ServiceReferentiel;
 import mg.instat.rgph4.domain.entity.District;
 import mg.instat.rgph4.domain.entity.Region;
@@ -22,6 +23,7 @@ import java.util.Map;
 public class ControleurReferentiel {
 
     private final ServiceReferentiel service;
+    private final ServiceImportSig importSig;
 
     @GetMapping("/regions")
     public List<Region> regions() { return service.regions(); }
@@ -38,11 +40,19 @@ public class ControleurReferentiel {
     @GetMapping("/modeles/{type}")
     public org.springframework.http.ResponseEntity<byte[]> modele(@PathVariable String type) {
         boolean geo = type.startsWith("geometries") || type.startsWith("limite");
-        String nom = "modele_" + type.replace('-', '_') + (geo ? ".geojson" : ".csv");
+        boolean texte = type.equals("sig-commune");
+        String nom = "modele_" + type.replace('-', '_') + (geo ? ".geojson" : texte ? ".txt" : ".csv");
         byte[] corps = ((geo ? "" : "\ufeff") + ServiceReferentiel.modele(type)).getBytes(java.nio.charset.StandardCharsets.UTF_8);
         return org.springframework.http.ResponseEntity.ok()
                 .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION, org.springframework.http.ContentDisposition.attachment().filename(nom).build().toString())
-                .contentType(geo ? MediaType.APPLICATION_JSON : MediaType.parseMediaType("text/csv;charset=UTF-8")).body(corps);
+                .contentType(geo ? MediaType.APPLICATION_JSON : MediaType.parseMediaType((texte ? "text/plain" : "text/csv") + ";charset=UTF-8")).body(corps);
+    }
+
+    /** Dossier SIG d'une commune : zip des shapefiles du labo (lim_com, lim_fkt, lim_pzd, lim_ilot, bati_com). */
+    @PostMapping(value = "/import/sig-commune", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    public ServiceImportSig.Resultat importerSig(@RequestParam("fichier") MultipartFile f) throws IOException {
+        try (java.io.InputStream in = f.getInputStream()) { return importSig.importer(in); }
     }
 
     @PostMapping(value = "/import/{type}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

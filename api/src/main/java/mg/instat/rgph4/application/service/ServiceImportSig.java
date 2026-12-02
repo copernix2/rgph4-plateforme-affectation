@@ -1,0 +1,223 @@
+package mg.instat.rgph4.application.service;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import mg.instat.rgph4.domain.entity.*;
+import mg.instat.rgph4.domain.repository.*;
+import mg.instat.rgph4.domain.service.CodesSig;
+import mg.instat.rgph4.domain.service.NommageCsweb;
+import mg.instat.rgph4.infrastructure.seed.Amorcage;
+import mg.instat.rgph4.infrastructure.sig.LecteurShapefile;
+import mg.instat.rgph4.infrastructure.sig.LecteurShapefile.Entite;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipInputStream;
+
+/**
+ * Import du dossier SIG d'une commune, tel que le produit le labo cartographique (zip de shapefiles WGS84) :
+ *  lim_com_* (commune : région, district, milieu, contour), lim_fkt_* (fokontany), lim_pzd_* (pré-ZD : population et ménages
+ *  estimés, contour), lim_ilot_* (îlots : bâtis attendus, contour) et bati_com_* (bâtis numérisés, données test des concessions).
+ * Les codes sont convertis par {@link CodesSig}. Les limites des pré-ZD et des îlots sont ensuite publiées dans CSWeb sous les noms
+ * de {@link NommageCsweb}, comme si elles avaient été déposées à la main. Import rejouable (mise à jour des lignes existantes).
+ */
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class ServiceImportSig {
+
+    private static final long TAILLE_MAX = 400L * 1024 * 1024;
+
+    private final RegionRepository regions;
+    private final DistrictRepository districts;
+    private final CommuneRepository communes;
+    private final PreZdRepository preZds;
+    private final IlotRepository ilots;
+    private final ServiceFichiersPreZd fichiers;
+    private final ServiceManifeste manifeste;
+    private final ServiceJournal journal;
+    private final JdbcTemplate jdbc;
+
+    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {}
+
+    /** Couches reconnues par le préfixe de leur nom de fichier. */
+    private record Couche(String prefixe, boolean obligatoire) {}
+    private static final List<Couche> COUCHES = List.of(new Couche("lim_com", true), new Couche("lim_fkt", false), new Couche("lim_pzd", true),
+            new Couche("lim_ilot", false), new Couche("bati", false));
+
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Resultat importer(InputStream zip) throws IOException {
+        Map<String, Map<String, byte[]>> fichiersParCouche = lireZip(zip);
+        for (Couche c : COUCHES) if (c.obligatoire() && !fichiersParCouche.containsKey(c.prefixe()))
+            throw ErreurMetier.invalide("Le zip ne contient pas la couche " + c.prefixe() + "_*.shp (+ .dbf)");
+        List<String> avertissements = new ArrayList<>();
+
+        // Commune (et sa région, son district)
+        List<Entite> com = couche(fichiersParCouche, "lim_com");
+        if (com.size() != 1) throw ErreurMetier.invalide("lim_com doit contenir exactement une commune (" + com.size() + " trouvée(s))");
+        Map<String, String> a = com.get(0).attributs();
+        String codeRegion = requis(a, "ZDR_REG"), codeDistrict = requis(a, "ZDR_DIST"), codeCommune = requis(a, "C_COM_N");
+        regions.saveAndFlush(Region.builder().code(codeRegion).nom(CodesSig.libelle(a.getOrDefault("ZDR_LREG", codeRegion))).build());
+        districts.saveAndFlush(District.builder().code(codeDistrict).nom(CodesSig.libelle(a.getOrDefault("ZDR_LDIST", codeDistrict))).regionCode(codeRegion).build());
+        Commune commune = communes.findById(codeCommune).orElse(Commune.builder().code(codeCommune).build());
+        commune.setNom(CodesSig.libelle(a.getOrDefault("ZDR_LCOM", codeCommune)));
+        commune.setDistrictCode(codeDistrict);
+        commune.setMilieu(CodesSig.milieu(a.get("MILIEU")));
+        communes.saveAndFlush(commune); // les écritures JDBC qui suivent s'appuient sur ces lignes
+        geometrie("communes", "code", codeCommune, com.get(0).geometrieGeoJson());
+
+        // Fokontany
+        int nFkt = 0;
+        for (Entite e : couche(fichiersParCouche, "lim_fkt")) {
+            Map<String, String> f = e.attributs();
+            String numero = String.format("%03d", entier(f.getOrDefault("ZDR_FKT", "0")));
+            String code = f.getOrDefault("C_FKT_N", codeCommune + numero);
+            jdbc.update("""
+                    INSERT INTO fokontany (code, commune_code, numero, nom) VALUES (?, ?, ?, ?)
+                    ON CONFLICT (code) DO UPDATE SET nom = EXCLUDED.nom, numero = EXCLUDED.numero, commune_code = EXCLUDED.commune_code""",
+                    code, codeCommune, numero, CodesSig.libelle(f.getOrDefault("ZDR_LFK", code)));
+            geometrie("fokontany", "code", code, e.geometrieGeoJson());
+            nFkt++;
+        }
+
+        // Pré-ZD
+        int nPzd = 0;
+        Set<String> codesPreZd = new LinkedHashSet<>();
+        for (Entite e : couche(fichiersParCouche, "lim_pzd")) {
+            Map<String, String> f = e.attributs();
+            String code = CodesSig.codePreZd(f.containsKey("C_ZDR") ? f.get("C_ZDR") : codeCommune + String.format("%03d", entier(f.getOrDefault("ZDR", "0"))));
+            if (!code.startsWith(codeCommune + "_")) { avertissements.add("Pré-ZD " + code + " ignorée : hors de la commune " + codeCommune); continue; }
+            PreZd p = preZds.findById(code).orElse(PreZd.builder().code(code).communeCode(codeCommune).numero(code.substring(code.indexOf('_') + 1)).build());
+            if (f.containsKey("ZDR_POP")) p.setPopulationEstimee(entier(f.get("ZDR_POP")));
+            if (f.containsKey("NMEN_AV")) p.setMenagesEstimes(entier(f.get("NMEN_AV")));
+            preZds.saveAndFlush(p);
+            geometrie("pre_zd", "code", code, e.geometrieGeoJson());
+            codesPreZd.add(code);
+            nPzd++;
+        }
+
+        // Îlots
+        int nIlots = 0;
+        for (Entite e : couche(fichiersParCouche, "lim_ilot")) {
+            Map<String, String> f = e.attributs();
+            String code = CodesSig.codePreZd(requis(f, "C_ZDR"));
+            if (!codesPreZd.contains(code) && !preZds.existsById(code)) { avertissements.add("Îlot " + f.get("CODEILOT") + " ignoré : pré-ZD " + code + " inconnue"); continue; }
+            String numero = CodesSig.numeroIlot(f.getOrDefault("LILOT", f.get("NILOT")), f.get("EXT"));
+            Ilot i = ilots.findByPreZdCodeAndNumero(code, numero).orElse(Ilot.builder().preZdCode(code).numero(numero).build());
+            if (f.containsKey("NBATI_AV")) i.setStructuresAttendues(entier(f.get("NBATI_AV")));
+            ilots.saveAndFlush(i);
+            jdbc.update("UPDATE ilots SET geom = ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3)) WHERE pre_zd_code = ? AND numero = ?",
+                    e.geometrieGeoJson(), code, numero);
+            nIlots++;
+        }
+
+        // Bâtis (données test des concessions)
+        int nBati = 0;
+        List<Object[]> lots = new ArrayList<>();
+        for (Entite e : couche(fichiersParCouche, "bati")) {
+            Map<String, String> f = e.attributs();
+            String code = CodesSig.codePreZd(requis(f, "C_ZDR"));
+            if (!codesPreZd.contains(code) && !preZds.existsById(code)) continue;
+            String ilot = CodesSig.numeroIlot(f.getOrDefault("LILOT", f.get("NILOT")), f.get("EXT"));
+            String numero = f.getOrDefault("LBATI", f.getOrDefault("NBATI", String.valueOf(nBati + 1)));
+            String cle = f.getOrDefault("CODEBATI", code.replace("_", "") + ilot + numero);
+            lots.add(new Object[]{cle, code, ilot, numero, entier(f.get("NMEN_AV")), entier(f.get("NPOP_AV")), e.geometrieGeoJson()});
+            nBati++;
+        }
+        if (nBati > 0) {
+            jdbc.update("DELETE FROM batiments WHERE pre_zd_code LIKE ?", codeCommune + "\\_%");
+            jdbc.batchUpdate("""
+                    INSERT INTO batiments (code, pre_zd_code, ilot_numero, numero, menages_av, population_av, geom, point)
+                    SELECT ?, ?, ?, ?, ?, ?, g, ST_PointOnSurface(g)
+                    FROM (SELECT ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3)) AS g) s
+                    ON CONFLICT (code) DO UPDATE SET pre_zd_code = EXCLUDED.pre_zd_code, ilot_numero = EXCLUDED.ilot_numero, numero = EXCLUDED.numero,
+                      menages_av = EXCLUDED.menages_av, population_av = EXCLUDED.population_av, geom = EXCLUDED.geom, point = EXCLUDED.point""", lots);
+        }
+
+        Amorcage.recalculerContoursSuperieurs(jdbc);
+
+        // Publication des limites (pré-ZD et îlots) dans CSWeb, sous les noms attendus par l'appli CSPro
+        int publiees = 0;
+        Set<Long> equipesTouchees = new HashSet<>();
+        for (String code : codesPreZd) {
+            PreZd p = preZds.findById(code).orElseThrow();
+            String lim = jdbc.query("SELECT ST_AsGeoJSON(geom, 7) FROM pre_zd WHERE code = ? AND geom IS NOT NULL", rs -> rs.next() ? rs.getString(1) : null, code);
+            if (lim != null) { fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_PREZD, code, null), feature(code, null, lim)); publiees++; }
+            for (Map<String, Object> i : jdbc.queryForList("SELECT numero, ST_AsGeoJSON(geom, 7) AS g FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL ORDER BY numero", code)) {
+                fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_ILOT, code, (String) i.get("numero")), feature(code, (String) i.get("numero"), (String) i.get("g")));
+                publiees++;
+            }
+            if (p.getEquipeId() != null) equipesTouchees.add(p.getEquipeId());
+        }
+        if (!equipesTouchees.isEmpty()) manifeste.publierPourEquipes(equipesTouchees);
+
+        Resultat r = new Resultat(codeCommune, commune.getNom(), nFkt, nPzd, nIlots, nBati, publiees, avertissements);
+        journal.tracer("IMPORT_SIG_COMMUNE", "REFERENTIEL", codeCommune, Map.of("fokontany", nFkt, "preZd", nPzd, "ilots", nIlots, "batiments", nBati,
+                "limitesPubliees", publiees, "avertissements", avertissements.size()));
+        log.info("Dossier SIG importé pour la commune {} : {} pré-ZD, {} îlots, {} bâtis, {} limites publiées", codeCommune, nPzd, nIlots, nBati, publiees);
+        return r;
+    }
+
+    private static byte[] feature(String preZd, String ilot, String geom) {
+        String props = ilot == null ? "{\"pre_zd\":\"" + preZd + "\"}" : "{\"pre_zd\":\"" + preZd + "\",\"ilot\":\"" + ilot + "\"}";
+        return ("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":" + props + ",\"geometry\":" + geom + "}]}").getBytes(StandardCharsets.UTF_8);
+    }
+
+    private void geometrie(String table, String colonne, String code, String geojson) {
+        if (geojson == null) return;
+        jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3)) WHERE " + colonne + " = ?", geojson, code);
+    }
+
+    private static List<Entite> couche(Map<String, Map<String, byte[]>> fichiers, String prefixe) throws IOException {
+        Map<String, byte[]> f = fichiers.get(prefixe);
+        if (f == null) return List.of();
+        if (!f.containsKey("shp") || !f.containsKey("dbf")) throw ErreurMetier.invalide("Couche " + prefixe + " : il faut le .shp et le .dbf");
+        try { return LecteurShapefile.lire(f.get("shp"), f.get("dbf"), f.get("cpg")); }
+        catch (IOException e) { throw ErreurMetier.invalide("Couche " + prefixe + " : " + e.getMessage()); }
+    }
+
+    /** Regroupe les fichiers du zip par couche (préfixe du nom) et extension (shp, dbf, cpg). Les sous-dossiers sont ignorés. */
+    private static Map<String, Map<String, byte[]>> lireZip(InputStream in) throws IOException {
+        Map<String, Map<String, byte[]>> res = new HashMap<>();
+        long total = 0;
+        try (ZipInputStream z = new ZipInputStream(in)) {
+            ZipEntry e;
+            while ((e = z.getNextEntry()) != null) {
+                if (e.isDirectory()) continue;
+                String nom = e.getName().substring(e.getName().lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
+                int point = nom.lastIndexOf('.');
+                if (point < 0) continue;
+                String ext = nom.substring(point + 1), base = nom.substring(0, point);
+                if (!ext.equals("shp") && !ext.equals("dbf") && !ext.equals("cpg")) continue;
+                String prefixe = COUCHES.stream().map(Couche::prefixe).filter(base::startsWith).findFirst().orElse(null);
+                if (prefixe == null) continue;
+                ByteArrayOutputStream b = new ByteArrayOutputStream();
+                total += z.transferTo(b);
+                if (total > TAILLE_MAX) throw ErreurMetier.invalide("Le dossier SIG décompressé dépasse 400 Mo");
+                res.computeIfAbsent(prefixe, k -> new HashMap<>()).put(ext, b.toByteArray());
+            }
+        }
+        if (res.isEmpty()) throw ErreurMetier.invalide("Le zip ne contient aucun shapefile reconnu (lim_com, lim_fkt, lim_pzd, lim_ilot, bati)");
+        return res;
+    }
+
+    private static String requis(Map<String, String> a, String champ) {
+        String v = a.get(champ);
+        if (v == null || v.isBlank()) throw ErreurMetier.invalide("Attribut " + champ + " absent du shapefile");
+        return v.trim();
+    }
+
+    private static Integer entier(String s) {
+        if (s == null || s.isBlank()) return null;
+        try { return (int) Math.round(Double.parseDouble(s.trim())); } catch (NumberFormatException e) { return null; }
+    }
+}

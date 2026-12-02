@@ -39,12 +39,39 @@ function Import({ type, titre, format, accept }: (typeof IMPORTS)[number]) {
   );
 }
 
+function ImportSig() {
+  const qc = useQueryClient();
+  const [f, setF] = useState<File | null>(null);
+  const m = useMutation({
+    mutationFn: () => api.importerSig(f!),
+    onSuccess: (r) => {
+      toast.success(`Commune ${r.communeNom} (${r.commune}) : ${r.fokontany} fokontany, ${r.preZd} pré-ZD, ${r.ilots} îlots, ${r.batiments} bâtis, ${r.limitesPubliees} limites publiées`);
+      r.avertissements.slice(0, 5).forEach((a) => toast.warning(a));
+      qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  return (
+    <Card className="border-primary/40 lg:col-span-2">
+      <CardHeader>
+        <CardTitle className="text-base">Dossier SIG d&apos;une commune (zip de shapefiles)</CardTitle>
+        <CardDescription>Le dossier complet du labo en un seul import : lim_com, lim_fkt, lim_pzd, lim_ilot et bati_com (.shp + .dbf, WGS84). Crée la commune, ses fokontany, pré-ZD et îlots avec leurs contours, charge les bâtis comme données test des concessions et publie les limites dans CSWeb.</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-wrap items-center gap-2">
+        <Input type="file" accept=".zip" className="w-80" aria-label="Fichier dossier SIG" onChange={(e) => setF(e.target.files?.[0] ?? null)} />
+        <Button disabled={!f || m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Import en cours…" : "Importer le dossier SIG"}</Button>
+        <BoutonModele type="sig-commune" />
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function PageReferentiel() {
   return (
     <>
-      <EnTete titre="Référentiel géographique" description="Fichiers produits par le labo SIG. Importez dans l'ordre : communes, pré-ZD, îlots, puis les limites. Un import peut être rejoué : les lignes existantes sont mises à jour. Chaque import a son modèle à télécharger."
+      <EnTete titre="Référentiel géographique" description="Fichiers produits par le labo SIG. Le plus simple : le dossier SIG d'une commune en zip. Sinon, importez dans l'ordre : communes, pré-ZD, îlots, puis les limites. Un import peut être rejoué : les lignes existantes sont mises à jour. Chaque import a son modèle à télécharger."
         actions={<Button asChild variant="outline"><Link href="/equipes/import">Import des équipes, chefs et agents →</Link></Button>} />
-      <div className="grid gap-4 lg:grid-cols-2">{IMPORTS.map((i) => <Import key={i.type} {...i} />)}</div>
+      <div className="grid gap-4 lg:grid-cols-2"><ImportSig />{IMPORTS.map((i) => <Import key={i.type} {...i} />)}</div>
     </>
   );
 }

@@ -9,6 +9,7 @@ Outil web de l'INSTAT pour la cartographie censitaire numérique du RGPH-4 :
   et `files/lim/ilot_xxxxxxx_zzzz.geojson`, versionnés et contrôlés (MD5, SHA-256) ;
 - **import des équipes, chefs et agents** avec logins tablette `ZXXXYY` et mots de passe générés, créés dans CSWeb ;
 - **reporting** par équipe et par agent, alimenté par le breakout CSWeb ;
+- **dossier SIG d'une commune** importé en un zip (shapefiles du labo : commune, fokontany, pré-ZD, îlots, bâtis), limites publiées dans CSWeb ;
 - **carte de situation** en cascade : régions → districts → communes → pré-ZD → concessions relevées → fiche ;
 - **sécurité** : HTTPS, comptes nominatifs et rôles, journal en ajout seul.
 
