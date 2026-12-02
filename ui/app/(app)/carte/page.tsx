@@ -1,0 +1,117 @@
+"use client";
+
+import { Suspense, useMemo, useState } from "react";
+import dynamic from "next/dynamic";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useQuery } from "@tanstack/react-query";
+import { ChevronRight, Globe } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Chargement, EnTete, Erreur, Tuile, TONS, Vide, dateHeure, nombre } from "@/components/commun/commun";
+import { LegendeSituation, PastilleSituation } from "@/components/carte/legende";
+import { COULEURS_SITUATION } from "@/components/carte/couleurs";
+import { api } from "@/lib/api/endpoints";
+import type { NiveauCarte, UniteCarte } from "@/lib/types";
+
+const CarteMapLibre = dynamic(() => import("@/components/carte/carte-maplibre"), { ssr: false, loading: () => <div className="h-[520px] w-full animate-pulse rounded-md border bg-muted" /> });
+
+const LIBELLE_NIVEAU: Record<NiveauCarte, string> = { region: "Régions", district: "Districts", commune: "Communes", prezd: "Pré-ZD" };
+
+export default function PageCarte() {
+  return <Suspense fallback={<Chargement />}><Carte /></Suspense>;
+}
+
+function Carte() {
+  const params = useSearchParams();
+  const router = useRouter();
+  const region = params.get("region"), district = params.get("district"), commune = params.get("commune");
+  const niveau: NiveauCarte = commune ? "prezd" : district ? "commune" : region ? "district" : "region";
+  const [survol, setSurvol] = useState<UniteCarte | null>(null);
+  const [selection, setSelection] = useState<string | null>(null);
+
+  const q = useQuery({
+    queryKey: ["carte", niveau, region, district, commune],
+    queryFn: () => niveau === "prezd" ? api.cartePreZd(commune!) : niveau === "commune" ? api.carteCommunes(district!) : niveau === "district" ? api.carteDistricts(region!) : api.carteRegions(),
+  });
+  const geojson = useMemo(() => (q.data ? (JSON.parse(q.data.geojson) as GeoJSON.FeatureCollection) : null), [q.data]);
+  const unites = q.data?.unites ?? [];
+  const total = useMemo(() => unites.reduce((a, u) => ({ nbPreZd: a.nbPreZd + u.nbPreZd, aff: a.aff + u.preZdAffectees, enCours: a.enCours + u.preZdEnCours, term: a.term + u.preZdTerminees,
+    ilots: a.ilots + u.nbIlots, ilotsT: a.ilotsT + u.ilotsTermines, structures: a.structures + u.structures, menages: a.menages + u.menages }),
+    { nbPreZd: 0, aff: 0, enCours: 0, term: 0, ilots: 0, ilotsT: 0, structures: 0, menages: 0 }), [unites]);
+
+  const descendre = (u: { niveau?: unknown; code?: unknown }) => {
+    const code = String(u.code);
+    if (u.niveau === "region") router.push(`/carte?region=${code}`);
+    else if (u.niveau === "district") router.push(`/carte?region=${region ?? ""}&district=${code}`);
+    else if (u.niveau === "commune") router.push(`/carte?region=${region ?? ""}&district=${district ?? ""}&commune=${code}`);
+    else if (u.niveau === "prezd") router.push(`/carte/pre-zd/${code}`);
+  };
+
+  const fil: { libelle: string; href: string }[] = [{ libelle: "Madagascar", href: "/carte" }];
+  if (region) fil.push({ libelle: niveau === "district" ? q.data?.parentNom ?? region : `Région ${region}`, href: `/carte?region=${region}` });
+  if (district) fil.push({ libelle: niveau === "commune" ? q.data?.parentNom ?? district : `District ${district}`, href: `/carte?region=${region}&district=${district}` });
+  if (commune) fil.push({ libelle: q.data?.parentNom ?? commune, href: `/carte?region=${region}&district=${district}&commune=${commune}` });
+  const sansGeom = geojson ? unites.length - geojson.features.length : 0;
+
+  return (
+    <>
+      <EnTete titre="Carte de situation" description="Du pays à la concession : cliquez sur une région, un district, une commune, puis une pré-ZD pour descendre d'un niveau. La couleur donne la situation de chaque unité."
+        actions={q.data?.demo ? <Badge variant="outline">Données terrain de démonstration</Badge> : q.data && !q.data.sourceBreakout ? <Badge variant="outline">Données terrain non branchées</Badge> : undefined} />
+      <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-sm">
+        <Globe className="size-4 text-muted-foreground" />
+        {fil.map((f, i) => <span key={f.href} className="inline-flex items-center gap-1">
+          {i > 0 && <ChevronRight className="size-3.5 text-muted-foreground" />}
+          {i === fil.length - 1 ? <span className="font-medium">{f.libelle}</span> : <Link href={f.href} className="text-primary hover:underline">{f.libelle}</Link>}</span>)}
+        <span className="ml-2 text-muted-foreground">· {LIBELLE_NIVEAU[niveau]}</span>
+      </nav>
+
+      {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : (
+        <>
+          <Card><CardContent className="grid grid-cols-2 divide-x divide-y sm:grid-cols-4 lg:grid-cols-8 lg:divide-y-0 p-0">
+            <Tuile titre={LIBELLE_NIVEAU[niveau]} valeur={unites.length} />
+            <Tuile titre="Pré-ZD" valeur={nombre(total.nbPreZd)} />
+            <Tuile titre="Affectées" valeur={nombre(total.aff)} ton={TONS.info} detail={total.nbPreZd ? `${Math.round(100 * total.aff / total.nbPreZd)} %` : undefined} />
+            <Tuile titre="En cours" valeur={nombre(total.enCours)} ton={TONS.alerte} />
+            <Tuile titre="Terminées" valeur={nombre(total.term)} ton={TONS.ok} />
+            <Tuile titre="Îlots terminés" valeur={`${nombre(total.ilotsT)} / ${nombre(total.ilots)}`} />
+            <Tuile titre="Structures relevées" valeur={nombre(total.structures)} />
+            <Tuile titre="Ménages relevés" valeur={nombre(total.menages)} />
+          </CardContent></Card>
+
+          <div className="grid gap-4 lg:grid-cols-5">
+            <Card className="lg:col-span-3"><CardContent className="space-y-2 pt-4">
+              {unites.length === 0 ? <Vide>Aucune unité dans votre périmètre à ce niveau.</Vide> : geojson && geojson.features.length === 0
+                ? <Vide>Aucun contour disponible pour ce niveau : importez les géométries des communes dans le Référentiel. La liste reste utilisable.</Vide>
+                : <CarteMapLibre unites={geojson} selection={selection} onClicUnite={descendre} onSurvolUnite={(p) => setSurvol(p as UniteCarte | null)} />}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <LegendeSituation />
+                {sansGeom > 0 && <span className="text-xs text-muted-foreground">{sansGeom} unité(s) sans contour, visibles dans la liste.</span>}
+              </div>
+              <div className="min-h-6 text-sm text-muted-foreground" aria-live="polite">
+                {survol ? <>{survol.nom} · <PastilleSituation situation={survol.situation} /> · {survol.preZdAffectees}/{survol.nbPreZd} pré-ZD affectées · {survol.tauxAvancement} % · {nombre(survol.menages)} ménages</> : "Survolez une unité pour voir sa situation, cliquez pour descendre."}
+              </div>
+            </CardContent></Card>
+
+            <Card className="lg:col-span-2"><CardContent className="pt-4">
+              <div className="overflow-x-auto"><Table>
+                <TableHeader><TableRow><TableHead>{LIBELLE_NIVEAU[niveau].replace(/s$/, "")}</TableHead><TableHead>Situation</TableHead><TableHead className="text-right">Pré-ZD aff.</TableHead><TableHead className="text-right">Avanc.</TableHead><TableHead className="text-right">Ménages</TableHead><TableHead /></TableRow></TableHeader>
+                <TableBody>{[...unites].sort((a, b) => a.tauxAvancement - b.tauxAvancement || a.nom.localeCompare(b.nom)).map((u) => (
+                  <TableRow key={u.code} className="cursor-pointer" onMouseEnter={() => setSelection(u.code)} onMouseLeave={() => setSelection(null)} onClick={() => descendre(u)}>
+                    <TableCell className="font-medium"><span className="mr-2 inline-block size-2.5 rounded-sm align-middle" style={{ background: COULEURS_SITUATION[u.situation] }} />{u.nom}{u.equipes.length > 0 && <span className="ml-1 text-xs text-muted-foreground">({u.equipes.join(", ")})</span>}</TableCell>
+                    <TableCell className="text-xs">{u.situation === "NON_AFFECTEE" ? "Non affectée" : u.situation === "AFFECTEE" ? "Sans données" : u.situation === "EN_COURS" ? "En cours" : "Terminée"}</TableCell>
+                    <TableCell className="text-right tabular-nums">{u.preZdAffectees}/{u.nbPreZd}</TableCell>
+                    <TableCell className="text-right tabular-nums">{u.tauxAvancement} %</TableCell>
+                    <TableCell className="text-right tabular-nums" title={u.derniereDonnee ? `Dernière donnée : ${dateHeure(u.derniereDonnee)}` : undefined}>{nombre(u.menages)}</TableCell>
+                    <TableCell className="text-right"><Button size="sm" variant="ghost">{u.niveau === "prezd" ? "Détails" : "Ouvrir"}</Button></TableCell>
+                  </TableRow>))}
+                </TableBody></Table></div>
+            </CardContent></Card>
+          </div>
+        </>
+      )}
+    </>
+  );
+}

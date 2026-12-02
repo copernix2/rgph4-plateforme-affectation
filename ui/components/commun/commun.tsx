@@ -96,7 +96,7 @@ export function BoutonModele({ type, libelle = "Télécharger le modèle" }: { t
 }
 
 /** Tuile d'indicateur (infobox). */
-export function Tuile({ titre, valeur, detail, ton, onClick, actif }: { titre: string; valeur: string | number; detail?: string; ton?: string; onClick?: () => void; actif?: boolean }) {
+export function Tuile({ titre, valeur, detail, ton, onClick, actif }: { titre: string; valeur: React.ReactNode; detail?: string; ton?: string; onClick?: () => void; actif?: boolean }) {
   const corps = <><span className="text-xs text-muted-foreground">{titre}</span>
     <span className="text-2xl font-semibold tabular-nums" style={ton ? { color: ton } : undefined}>{valeur}</span>{detail && <span className="text-xs text-muted-foreground">{detail}</span>}</>;
   if (onClick) return <button type="button" onClick={onClick} className={`flex flex-col gap-0.5 px-4 py-3 text-left hover:bg-muted/50 ${actif ? "bg-primary/5 ring-1 ring-inset ring-primary" : ""}`}>{corps}</button>;

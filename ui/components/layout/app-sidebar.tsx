@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks } from "lucide-react";
+import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks, Globe } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -17,6 +17,7 @@ const CENTRAL: Role[] = ROLES_NATIONAUX;
 const GROUPES: { titre: string; liens: Lien[] }[] = [
   { titre: "Suivi", liens: [
     { href: "/tableau-de-bord", titre: "Tableau de bord", icone: BarChart3, roles: NATIONAL },
+    { href: "/carte", titre: "Carte de situation", icone: Globe, roles: [...NATIONAL, "CONTROLEUR"] },
     { href: "/communes", titre: "Communes", icone: Map, roles: [...NATIONAL, "CONTROLEUR"] },
     { href: "/equipes", titre: "Équipes", icone: Users, roles: [...NATIONAL, "CONTROLEUR"] },
     { href: "/controles", titre: "Contrôles", icone: ShieldAlert, roles: [...NATIONAL, "CONTROLEUR"] },

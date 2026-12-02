@@ -120,3 +120,30 @@ export const LIBELLES_PREZD: Record<StatutPreZd, string> = {
   DECOUPAGE_SOUMIS: "Découpage soumis", VALIDEE: "Validée",
 };
 export const LIBELLES_ILOT: Record<StatutIlot, string> = { A_FAIRE: "À faire", EN_COURS: "En cours", TERMINE: "Terminé" };
+
+// ---------------------------------------------------------------- carte en cascade
+export type SituationCarte = "NON_AFFECTEE" | "AFFECTEE" | "EN_COURS" | "TERMINEE";
+export type NiveauCarte = "region" | "district" | "commune" | "prezd";
+export interface UniteCarte {
+  niveau: NiveauCarte; code: string; nom: string; parentCode?: string; situation: SituationCarte;
+  nbPreZd: number; preZdAffectees: number; preZdEnCours: number; preZdTerminees: number; nbIlots: number; ilotsTermines: number;
+  structures: number; menages: number; tauxAvancement: number; derniereDonnee?: string; avecGeometrie: boolean; equipes: string[];
+}
+export interface NiveauCarteVue {
+  niveau: NiveauCarte; parentNiveau?: NiveauCarte; parentCode?: string; parentNom: string; unites: UniteCarte[]; geojson: string;
+  sourceBreakout: boolean; demo: boolean;
+}
+export interface Repartition { cle: string; libelle: string; nombre: number }
+export interface VolumeJour { jour: string; structures: number; menages: number }
+export interface TableauPreZd {
+  unite: UniteCarte; communeNom: string; districtNom?: string; regionNom?: string; equipeCode?: string; equipeNom?: string; statut: StatutPreZd;
+  menagesEstimes?: number; populationEstimee?: number; concessions: number; batiments: number; infrastructures: number; sitesSansAbri: number;
+  pointsASupprimer: number; menages: number; personnes: number; parType: Repartition[]; parAgent: Repartition[]; parIlot: Repartition[];
+  parJour: VolumeJour[]; ilotsGeojson: string; limiteGeojson?: string; carteDisponible: boolean; sourceBreakout: boolean; demo: boolean;
+}
+export interface Concession {
+  cle: string; preZdCode: string; ilotNumero?: string; numero?: number; type: number; typeLibelle: string; latitude: number; longitude: number;
+  precisionGps?: number; forme?: string; etages?: string; occupation?: string; usageLocal?: string; nbLocaux?: number; nbMenages?: number;
+  nbPersonnes?: number; agentLogin?: string; agentNom?: string; chefLogin?: string; dateReleve?: string; details: Record<string, string | number>;
+}
+export interface FondRaster { format: string; emprise: number[]; zoomMin: number; zoomMax: number; tuiles: string }

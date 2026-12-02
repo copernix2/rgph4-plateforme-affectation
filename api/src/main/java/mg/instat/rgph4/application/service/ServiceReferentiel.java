@@ -149,6 +149,7 @@ public class ServiceReferentiel {
                     json.writeValueAsString(g), code);
             if (n == 0) ignores++; else maj += n;
         }
+        if ("commune".equals(niveau)) mg.instat.rgph4.infrastructure.seed.Amorcage.recalculerContoursSuperieurs(jdbc);
         journal.tracer("IMPORT_GEOMETRIES", "REFERENTIEL", niveau, Map.of("misesAJour", maj, "ignorees", ignores));
         return Map.of("misesAJour", maj, "ignorees", ignores);
     }

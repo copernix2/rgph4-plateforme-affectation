@@ -22,6 +22,15 @@ export const api = {
   anomalies: () => g<T.Anomalie[]>("/api/reporting/anomalies"),
 
   regions: () => g<T.Region[]>("/api/referentiel/regions"),
+
+  carteRegions: () => g<T.NiveauCarteVue>("/api/carte/regions"),
+  carteDistricts: (region: string) => g<T.NiveauCarteVue>("/api/carte/districts", { region }),
+  carteCommunes: (district: string) => g<T.NiveauCarteVue>("/api/carte/communes", { district }),
+  cartePreZd: (commune: string) => g<T.NiveauCarteVue>("/api/carte/pre-zd", { commune }),
+  tableauPreZd: (code: string) => g<T.TableauPreZd>(`/api/carte/pre-zd/${code}`),
+  concessionsPreZd: (code: string) => g<GeoJSON.FeatureCollection>(`/api/carte/pre-zd/${code}/concessions`),
+  concession: (code: string, cle: string) => g<T.Concession>(`/api/carte/pre-zd/${code}/concessions/${encodeURIComponent(cle)}`),
+  fondPreZd: (code: string) => apiClient.get<T.FondRaster>(`/api/carte/pre-zd/${code}/fond`, { validateStatus: (s) => s === 200 || s === 404 }).then((r) => (r.status === 200 ? r.data : null)),
   communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
   urlModele: (type: string) => `/api/referentiel/modeles/${type}`,
   importerComptes: (fichier: File, phase: T.Phase) => {

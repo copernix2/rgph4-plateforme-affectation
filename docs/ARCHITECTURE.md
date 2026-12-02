@@ -182,7 +182,26 @@ prénom dans l'équipe). Chaque import propose son modèle (`GET /api/referentie
   `.csdbe` chiffré, MDM, appairage Bluetooth limité au chef d'équipe.
 - Secrets dans `.env` (jamais dans le dépôt), base et Redis non exposés hors du réseau Docker.
 
-## 8. Arborescence du dépôt
+## 8. Carte de situation (reporting cartographique en cascade)
+
+Régions → districts → communes → pré-ZD → concessions → fiche d'une concession (demande du 02/12/2026).
+
+- `domain/service/SituationCarte` : règles de situation d'une unité (non affectée, affectée sans données, en cours,
+  terminée) et taux d'avancement, sans dépendance technique.
+- `application/service/ServiceCarte` : un niveau = ses unités (indicateurs agrégés depuis les pré-ZD visibles par le
+  profil) + contours GeoJSON simplifiés par PostGIS ; tableau de bord d'une pré-ZD (répartitions par type, agent,
+  îlot, jour) ; fiche concession ; tuiles du fond raster lues dans le MBTiles publié (`LecteurMbtiles`, SQLite).
+- `application/port/FournisseurConcessions` : port vers les concessions ; `infrastructure/carte/FournisseurConcessionsCsweb`
+  lit `v_concessions` dans le breakout (`SourcesReporting`), sinon `ConcessionsDemo` (points générés dans les
+  contours, mode démo), sinon rien.
+- `presentation/controller/ControleurCarte` : `GET /api/carte/{regions|districts|communes|pre-zd}`,
+  `/api/carte/pre-zd/{code}` (tableau), `/concessions` (GeoJSON), `/concessions/{cle}` (fiche), `/fond` et
+  `/tuiles/{z}/{x}/{y}`. Rôles : ADMIN, NATIONAL, REGIONAL, DEPARTEMENTAL, CONTROLEUR, filtrés par périmètre.
+- Migration V4 : colonne `geom` sur `regions` et `districts`, recalculée (ST_Union) à chaque import de communes.
+- UI : `app/(app)/carte` (cascade, MapLibre GL, couleur = situation, clic = descente) et
+  `app/(app)/carte/pre-zd/[code]` (tableau de bord, points, fond MBTiles, fiche au clic).
+
+## 9. Arborescence du dépôt
 
 ```
 api/      Spring Boot (Maven)        ui/       Next.js (pnpm)

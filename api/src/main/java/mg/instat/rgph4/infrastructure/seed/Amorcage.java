@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class Amorcage implements ApplicationRunner {
 
     private final UtilisateurRepository utilisateurs;
+    private final JdbcTemplate jdbc;
     private final RegionRepository regions;
     private final DistrictRepository districts;
     private final CommuneRepository communes;
@@ -78,6 +80,37 @@ public class Amorcage implements ApplicationRunner {
                 for (int i = 1; i <= 6; i++) ilots.save(Ilot.builder().preZdCode(code).numero(String.format("%02d", i)).structuresAttendues(20 + i).build());
             }
         }
+        geometriesDemo();
         log.info("Jeu de démonstration créé (mot de passe commun des comptes .demo défini par APP_DEMO_MOT_DE_PASSE)");
+    }
+
+    /**
+     * Contours de démonstration (quartier au nord d'Antananarivo) : deux communes côte à côte, quatre pré-ZD par commune
+     * (grille 2 × 2), six îlots par pré-ZD (grille 3 × 2). Les régions et districts sont déduits par fusion.
+     */
+    private void geometriesDemo() {
+        double lon0 = 47.50, lat0 = -18.93, largeur = 0.06, hauteur = 0.06;
+        String[] cs = {"9901", "9902"};
+        for (int c = 0; c < cs.length; c++) {
+            double cx = lon0 + c * largeur;
+            jdbc.update("UPDATE communes SET geom = ST_Multi(ST_MakeEnvelope(?, ?, ?, ?, 4326)) WHERE code = ?", cx, lat0, cx + largeur, lat0 + hauteur, cs[c]);
+            for (int p = 1; p <= 4; p++) {
+                double px = cx + ((p - 1) % 2) * largeur / 2, py = lat0 + ((p - 1) / 2) * hauteur / 2;
+                String code = cs[c] + "_" + String.format("%03d", p);
+                jdbc.update("UPDATE pre_zd SET geom = ST_Multi(ST_MakeEnvelope(?, ?, ?, ?, 4326)) WHERE code = ?", px, py, px + largeur / 2, py + hauteur / 2, code);
+                for (int i = 1; i <= 6; i++) {
+                    double ix = px + ((i - 1) % 3) * largeur / 6, iy = py + ((i - 1) / 3) * hauteur / 4;
+                    jdbc.update("UPDATE ilots SET geom = ST_Multi(ST_MakeEnvelope(?, ?, ?, ?, 4326)) WHERE pre_zd_code = ? AND numero = ?",
+                            ix, iy, ix + largeur / 6, iy + hauteur / 4, code, String.format("%02d", i));
+                }
+            }
+        }
+        recalculerContoursSuperieurs(jdbc);
+    }
+
+    /** Régions et districts = fusion des communes (appelé après tout import de géométries communes). */
+    public static void recalculerContoursSuperieurs(JdbcTemplate jdbc) {
+        jdbc.update("UPDATE districts d SET geom = sub.g FROM (SELECT district_code, ST_Multi(ST_Union(geom)) AS g FROM communes WHERE geom IS NOT NULL GROUP BY district_code) sub WHERE sub.district_code = d.code");
+        jdbc.update("UPDATE regions r SET geom = sub.g FROM (SELECT region_code, ST_Multi(ST_Union(geom)) AS g FROM districts WHERE geom IS NOT NULL GROUP BY region_code) sub WHERE sub.region_code = r.code");
     }
 }

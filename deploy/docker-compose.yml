@@ -70,7 +70,10 @@ services:
     networks: [interne]
 
   ui:
-    build: ../ui
+    build:
+      context: ../ui
+      args:
+        NEXT_PUBLIC_FOND_CARTE: ${FOND_CARTE_URL:-}
     image: rgph4/affectation-ui:${VERSION:-latest}
     restart: unless-stopped
     depends_on: [api]

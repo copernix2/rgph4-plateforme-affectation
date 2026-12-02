@@ -1,0 +1,26 @@
+package mg.instat.rgph4.domain.service;
+
+/**
+ * Situation d'une unité territoriale sur la carte en cascade, déduite de ses pré-ZD :
+ * NON_AFFECTEE (aucune pré-ZD affectée), AFFECTEE (affectée, aucune donnée terrain), EN_COURS (données reçues ou
+ * îlots en cours), TERMINEE (toutes les pré-ZD validées ou tous les îlots terminés).
+ */
+public final class SituationCarte {
+    private SituationCarte() {}
+
+    public static final String NON_AFFECTEE = "NON_AFFECTEE", AFFECTEE = "AFFECTEE", EN_COURS = "EN_COURS", TERMINEE = "TERMINEE";
+
+    public static String de(long nbPreZd, long preZdAffectees, long preZdTerminees, long ilotsTermines, long structures) {
+        if (nbPreZd == 0 || preZdAffectees == 0) return NON_AFFECTEE;
+        if (preZdTerminees >= nbPreZd) return TERMINEE;
+        if (ilotsTermines > 0 || structures > 0 || preZdTerminees > 0) return EN_COURS;
+        return AFFECTEE;
+    }
+
+    /** Taux d'avancement en % : part des îlots terminés, à défaut part des pré-ZD validées. */
+    public static double taux(long nbIlots, long ilotsTermines, long nbPreZd, long preZdTerminees) {
+        if (nbIlots > 0) return Math.round(1000.0 * ilotsTermines / nbIlots) / 10.0;
+        if (nbPreZd > 0) return Math.round(1000.0 * preZdTerminees / nbPreZd) / 10.0;
+        return 0;
+    }
+}

@@ -134,6 +134,40 @@ et les seuils des contrôles `APP_ZD_MENAGES_MIN` / `APP_ZD_MENAGES_MAX` (taille
 **Métadonnées CSWeb (MySQL)** : `GRANT SELECT ON csweb.cspro_sync_history TO 'lecture_rgph4'@'%';`
 donne la dernière synchronisation de chaque tablette.
 
+**Carte de situation (menu Carte de situation)** : la cascade régions → districts → communes → pré-ZD n'a besoin que
+des géométries importées (menu Référentiel). Le tableau de bord d'une pré-ZD (répartition spatiale des concessions,
+fiche d'une concession) lit une vue `v_concessions` dans la base de breakout, une ligne par unité relevée par les
+agents (dictionnaire CARTO2027 STRUCT_MEN : P_00 type, P_02/P_03 coordonnées, Q_* bâtiment, MO_* ménages) :
+
+```sql
+CREATE OR REPLACE VIEW v_concessions AS
+SELECT s.cle                                  AS cle,            -- clé CSPro complète (texte, unique)
+       s.a_02 || s.a_03 || s.a_04 || '_' || s.a_06 AS pre_zd_code, -- code pré-ZD de la plateforme (ex. 9901_001)
+       s.a_09                                 AS ilot_numero,    -- numéro d'îlot (ex. 001)
+       s.p_01                                 AS numero,         -- n° de l'unité dans l'îlot
+       s.p_00                                 AS type,           -- 1 bâtiment, 2 infrastructure, 3 site sans-abri, 4 à supprimer
+       s.p_02                                 AS latitude,
+       s.p_03                                 AS longitude,
+       s.p_05                                 AS precision_gps,  -- mètres
+       s.q_01_a AS forme, s.q_01_b AS etages, s.q_02 AS occupation, s.q_07::text AS usage_local,
+       s.nb_locaux, s.nb_menages, s.nb_personnes,                -- agrégats des enregistrements MO
+       LOWER(s.a_13)                          AS agent_login,
+       LOWER(s.a_12)                          AS chef_login,
+       s.d_03                                 AS date_releve     -- timestamp
+FROM rgph4_carto.struct_men s;
+GRANT SELECT ON v_concessions TO lecture_rgph4;
+```
+
+Les noms de tables dépendent du breakout généré par CSWeb pour le dictionnaire ; seules les colonnes de la vue
+comptent. Sans cette vue, la carte reste disponible et le tableau de bord d'une pré-ZD indique que les données
+terrain ne sont pas branchées (en démonstration, `APP_DEMO=true`, des points de démonstration sont générés dans
+les contours des pré-ZD affectées).
+
+Le fond de la carte de situation est, par défaut, vide (plateforme hors ligne) ; en pré-ZD, le MBTiles déposé dans
+le paquet de cartes sert de fond. Pour un fond en ligne (OpenStreetMap, serveur de tuiles interne), définir
+`FOND_CARTE_URL` dans `.env` (pris en compte au **build** de l'image `ui`), par exemple
+`https://tile.openstreetmap.org/{z}/{x}/{y}.png`.
+
 Adapter `REPORTING_*_URL` dans `.env` (hôtes Docker du réseau CSWeb : `postgres`, `mysql`).
 
 ## 5. Côté application CSPro

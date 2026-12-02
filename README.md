@@ -9,6 +9,7 @@ Outil web de l'INSTAT pour la cartographie censitaire numérique du RGPH-4 :
   et `files/lim/ilot_xxxxxxx_zzzz.geojson`, versionnés et contrôlés (MD5, SHA-256) ;
 - **import des équipes, chefs et agents** avec logins tablette `ZXXXYY` et mots de passe générés, créés dans CSWeb ;
 - **reporting** par équipe et par agent, alimenté par le breakout CSWeb ;
+- **carte de situation** en cascade : régions → districts → communes → pré-ZD → concessions relevées → fiche ;
 - **sécurité** : HTTPS, comptes nominatifs et rôles, journal en ajout seul.
 
 Les tablettes se synchronisent avec **CSWeb Community** : la plateforme y crée les comptes des chefs et des agents,

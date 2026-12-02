@@ -86,6 +86,40 @@ public class SourcesReporting {
         }
     }
 
+    /**
+     * Une concession (unité de dénombrement) de la vue v_concessions (contrat documenté dans docs/DEPLOIEMENT.md) :
+     * pre_zd_code, ilot_numero, numero, type (1 bâtiment, 2 infrastructure hors structure, 3 site sans-abri, 4 point à supprimer),
+     * latitude, longitude, precision_gps, forme, etages, occupation, usage_local, nb_locaux, nb_menages, nb_personnes,
+     * agent_login, chef_login, date_releve, cle.
+     */
+    public record LigneConcession(String cle, String preZd, String ilot, Integer numero, int type, double latitude, double longitude,
+                                  Integer precisionGps, Integer forme, Integer etages, Integer occupation, String usageLocal,
+                                  Integer nbLocaux, Integer nbMenages, Integer nbPersonnes, String agentLogin, String chefLogin,
+                                  Instant dateReleve) {}
+
+    public boolean breakoutConfigure() { return breakout != null; }
+
+    /** Concessions d'une pré-ZD, ou vide si la base de breakout n'est pas branchée ou si la vue v_concessions manque. */
+    public Optional<List<LigneConcession>> concessions(String preZdCode) {
+        if (breakout == null) return Optional.empty();
+        try {
+            return Optional.of(breakout.query("SELECT * FROM v_concessions WHERE pre_zd_code = ? ORDER BY ilot_numero, numero",
+                    (rs, i) -> new LigneConcession(rs.getString("cle"), rs.getString("pre_zd_code"), rs.getString("ilot_numero"),
+                            entier(rs, "numero"), rs.getInt("type"), rs.getDouble("latitude"), rs.getDouble("longitude"),
+                            entier(rs, "precision_gps"), entier(rs, "forme"), entier(rs, "etages"), entier(rs, "occupation"),
+                            rs.getString("usage_local"), entier(rs, "nb_locaux"), entier(rs, "nb_menages"), entier(rs, "nb_personnes"),
+                            rs.getString("agent_login"), rs.getString("chef_login"),
+                            rs.getTimestamp("date_releve") == null ? null : rs.getTimestamp("date_releve").toInstant()), preZdCode));
+        } catch (Exception e) {
+            log.warn("Vue v_concessions indisponible : {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
+    private static Integer entier(ResultSet rs, String colonne) {
+        try { int v = rs.getInt(colonne); return rs.wasNull() ? null : v; } catch (SQLException e) { return null; }
+    }
+
     private static long optionnel(ResultSet rs, String colonne) {
         try { return rs.getLong(colonne); } catch (SQLException e) { return 0; }
     }
