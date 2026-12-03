@@ -12,7 +12,7 @@ public final class Vues {
     public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
                                  Role role, Long equipeId, String equipeCode, Integer phase, String regionCode, String districtCode, boolean actif,
                                  Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion) {}
-    /** Compte de tablette recréé dans CSWeb : le code à 6 chiffres n'est montré qu'une fois. */
+    /** Compte de tablette recréé dans CSWeb : le code à 4 chiffres n'est montré qu'une fois. */
     public record CompteTablette(UtilisateurVue utilisateur, String motDePasse) {}
 
     public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
@@ -21,7 +21,10 @@ public final class Vues {
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 
     public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode, String regionNom,
-                             String milieu, List<String> equipes, long nbPreZd, long preZdAffectees) {
+                             String milieu, List<String> equipes, long nbPreZd, long preZdAffectees, long preZdIntrantsComplets) {
+        /** Toutes les pré-ZD de la commune ont leur carte, leur limite et les limites de leurs îlots. */
+        @com.fasterxml.jackson.annotation.JsonProperty("intrantsComplets")
+        public boolean intrantsComplets() { return mg.instat.rgph4.domain.service.IntrantsPreZd.communeComplete(nbPreZd, preZdIntrantsComplets); }
         /** NON_AFFECTEE, PARTIELLE ou COMPLETE : décide de l'écran ouvert au clic sur la commune. */
         @com.fasterxml.jackson.annotation.JsonProperty("situation")
         public String situation() { return preZdAffectees == 0 && equipes.isEmpty() ? "NON_AFFECTEE" : preZdAffectees < nbPreZd ? "PARTIELLE" : "COMPLETE"; }
@@ -37,11 +40,23 @@ public final class Vues {
     /** Résultat d'un dépôt de fichiers pour une pré-ZD. */
     public record FichierDepose(String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5, String remplace) {}
 
-    /** Une ligne du compte rendu d'import des chefs et agents. Le mot de passe en clair n'apparaît qu'ici, une seule fois. */
-    public record CompteImporte(int ligne, String statut, String equipeCode, String zone, Role role, String login, String motDePasse, String nom, String prenom,
-                                String telephone, String message) {}
+    /** Personne du vivier des agents de terrain ; equipe* renseignés quand elle est membre d'une équipe. */
+    public record AgentTerrainVue(Long id, String nom, String prenom, String telephone, String email, String regionCode, String districtCode,
+                                  boolean disponible, Long utilisateurId, String login, Role role, Long equipeId, String equipeCode) {}
 
-    public record ResultatImportComptes(int equipesCreees, int comptesCrees, int comptesExistants, int erreurs, List<CompteImporte> comptes) {}
+    /** Une ligne du compte rendu d'import du vivier : CREE, EXISTANT (coordonnées mises à jour) ou ERREUR. */
+    public record AgentImporte(int ligne, String statut, String nom, String prenom, String telephone, String zone, String message) {}
+
+    public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) {}
+
+    /** Compte de tablette créé à l'entrée dans une équipe. Le mot de passe en clair n'apparaît qu'ici, une seule fois. */
+    public record CompteGenere(Long utilisateurId, String login, String motDePasse, Role role, String nom, String prenom, String telephone, String cswebErreur) {}
+
+    public record EquipeComposee(EquipeVue equipe, List<CompteGenere> comptes) {}
+
+    /** Membre d'une équipe : identité, compte de tablette et activité. */
+    public record MembreVue(Long utilisateurId, Long agentTerrainId, String login, Role role, String nom, String prenom, String telephone, String email,
+                            boolean actif, Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion, Instant creeLe, int nbIlots) {}
 
     public record IlotVue(Long id, String preZdCode, String numero, Long agentId, String agentLogin, String agentNom,
                           StatutIlot statut, Integer structuresAttendues, Instant affecteLe) {}

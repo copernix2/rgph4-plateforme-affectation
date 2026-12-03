@@ -19,16 +19,26 @@ public final class Requetes {
             @NotBlank @Pattern(regexp = "[a-z0-9._-]{3,64}", message = "minuscules, chiffres, point, tiret ; 3 à 64 caractères") String login,
             @NotBlank String nom, String prenom, String telephone, @Email String email,
             @NotNull Role role, Long equipeId, String regionCode, String districtCode,
-            @NotBlank @Size(min = 6, max = 72) String motDePasse) {}
+            @NotBlank @Size(min = 4, max = 72) String motDePasse) {}
 
     public record ModifierUtilisateur(@NotBlank String nom, String prenom, String telephone, @Email String email,
                                       @NotNull Role role, Long equipeId, String regionCode, String districtCode, Boolean actif) {}
 
-    /** 8 caractères au moins pour un profil web ; un code à 6 chiffres suffit pour un compte de tablette (règle vérifiée par le service). */
-    public record ReinitialiserMotDePasse(@NotBlank @Size(min = 6, max = 72) String motDePasse) {}
+    /** 8 caractères au moins pour un profil web ; un code à 4 chiffres suffit pour un compte de tablette (règle vérifiée par le service). */
+    public record ReinitialiserMotDePasse(@NotBlank @Size(min = 4, max = 72) String motDePasse) {}
 
-    public record Equipe(@NotBlank @Pattern(regexp = "[A-Z0-9_-]{2,20}") String code, @NotBlank String nom,
-                         String regionCode, String districtCode, Boolean actif, @Min(0) @Max(9) Integer phase) {}
+    /** Personne du vivier : zone = région ou district de recrutement (facultative). */
+    public record AgentTerrain(@NotBlank String nom, String prenom, String telephone, @Email String email, String regionCode, String districtCode) {}
+
+    /**
+     * Composition d'une équipe à partir du vivier : le chef puis les agents. Le code (001…) et le nom (celui du chef) sont attribués
+     * par la plateforme ; la zone vient du chef quand elle n'est pas donnée.
+     */
+    public record CreerEquipe(@NotNull @Min(0) @Max(9) Integer phase, @NotNull Long chefId, List<Long> agentIds, String regionCode, String districtCode) {}
+
+    public record ModifierEquipe(String regionCode, String districtCode, Boolean actif) {}
+
+    public record AjouterMembres(@NotEmpty List<Long> agentIds) {}
 
     /** toutesLesPreZd : affecte aussi toutes les pré-ZD libres de la commune ; sinon preZdCodes = la partie confiée. */
     public record AffecterCommune(@NotBlank String communeCode, @NotNull Long equipeId, Boolean toutesLesPreZd, List<String> preZdCodes) {}

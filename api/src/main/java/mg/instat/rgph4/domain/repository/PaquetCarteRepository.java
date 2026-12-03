@@ -11,6 +11,7 @@ import java.util.List;
 public interface PaquetCarteRepository extends JpaRepository<PaquetCarte, Long> {
     boolean existsByNomFichier(String nomFichier);
     List<PaquetCarte> findAllByOrderByCreeLeDesc();
+    List<PaquetCarte> findByStatut(StatutPaquet statut);
     List<PaquetCarte> findByCommuneCodeOrderByCreeLeDesc(String communeCode);
     List<PaquetCarte> findByTypeAndCommuneCodeAndPreZdCodeAndStatut(TypePaquet type, String commune, String preZd, StatutPaquet statut);
     List<PaquetCarte> findByTypeAndCommuneCodeAndStatut(TypePaquet type, String commune, StatutPaquet statut);

@@ -5,23 +5,37 @@ import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
+import mg.instat.rgph4.domain.service.IdentifiantsTablette;
 import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Map;
+import java.util.*;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
+/**
+ * Équipes composées à partir du vivier des agents de terrain : on choisit le chef puis les agents. La plateforme attribue
+ * le code (numéro suivant dans la phase, 001…), donne à l'équipe le nom de son chef, et crée pour chaque membre son compte
+ * de tablette : login ZXXXYY (00 = chef) et code à 4 chiffres, enregistrés dans CSWeb et montrés une seule fois.
+ */
 @Service
 @RequiredArgsConstructor
 public class ServiceEquipe {
 
     private final EquipeRepository equipes;
     private final RegionRepository regions;
-    private final mg.instat.rgph4.domain.repository.DistrictRepository districts;
+    private final DistrictRepository districts;
     private final UtilisateurRepository utilisateurs;
+    private final AgentTerrainRepository agentsTerrain;
     private final AffectationCommuneRepository affectations;
     private final PreZdRepository preZds;
+    private final IlotRepository ilots;
+    private final JetonRafraichissementRepository jetons;
+    private final PasswordEncoder encodeur;
+    private final ServiceUtilisateur serviceUtilisateur;
+    private final ServiceManifeste manifeste;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
 
@@ -35,44 +49,163 @@ public class ServiceEquipe {
 
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
-    public Vues.EquipeVue creer(Requetes.Equipe r) {
-        int phase = r.phase() == null ? 1 : r.phase();
-        if (equipes.findByPhaseAndCode(phase, r.code()).isPresent()) throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà pour cette phase");
-        verifierRegion(r.regionCode());
-        verifierDistrict(r.districtCode());
-        Equipe e = equipes.save(Equipe.builder().code(r.code()).phase(phase).nom(r.nom()).regionCode(regionDe(r)).districtCode(r.districtCode())
-                .actif(r.actif() == null || r.actif()).build());
-        journal.tracer("EQUIPE_CREEE", "EQUIPE", e.getId(), Map.of("code", e.getCode()));
-        return vue(e);
+    public Vues.EquipeComposee creer(Requetes.CreerEquipe r) {
+        int phase = r.phase();
+        Phase.de(phase);
+        List<Long> agentIds = r.agentIds() == null ? List.of() : r.agentIds().stream().distinct().toList();
+        if (agentIds.contains(r.chefId())) throw ErreurMetier.invalide("Le chef d'équipe ne peut pas être aussi agent de l'équipe");
+        AgentTerrain chef = disponible(r.chefId());
+        List<AgentTerrain> membres = agentIds.stream().map(this::disponible).toList();
+        if (membres.size() > 99) throw ErreurMetier.invalide("Une équipe compte 99 agents au plus");
+
+        String[] zone = r.regionCode() != null || r.districtCode() != null ? zone(r.regionCode(), r.districtCode())
+                : new String[]{chef.getRegionCode(), chef.getDistrictCode()};
+        String code;
+        try {
+            code = IdentifiantsTablette.codeEquipeSuivant(equipes.findByPhaseOrderByCode(phase).stream().map(Equipe::getCode).toList());
+        } catch (IllegalArgumentException e) { throw ErreurMetier.invalide(e.getMessage()); }
+        Equipe e = equipes.save(Equipe.builder().code(code).phase(phase).nom(chef.nomComplet())
+                .regionCode(zone[0]).districtCode(zone[1]).build());
+
+        List<Vues.CompteGenere> comptes = new ArrayList<>();
+        comptes.add(creerCompte(e, chef, Role.CHEF_EQUIPE, IdentifiantsTablette.CHEF));
+        int yy = 0;
+        for (AgentTerrain a : membres) comptes.add(creerCompte(e, a, Role.AGENT, String.format("%02d", ++yy)));
+        journal.tracer("EQUIPE_CREEE", "EQUIPE", e.getId(), Map.of("code", code, "phase", phase, "chef", chef.nomComplet(), "agents", membres.size()));
+        return new Vues.EquipeComposee(vue(e), comptes);
     }
 
+    /** Ajoute des agents du vivier à une équipe existante : numéros YY à la suite des logins déjà attribués. */
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
-    public Vues.EquipeVue modifier(Long id, Requetes.Equipe r) {
-        Equipe e = equipes.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
-        equipes.findByPhaseAndCode(e.getPhase(), r.code()).filter(x -> !x.getId().equals(id))
-                .ifPresent(x -> { throw ErreurMetier.conflit("Le code d'équipe " + r.code() + " existe déjà"); });
-        verifierRegion(r.regionCode());
-        verifierDistrict(r.districtCode());
-        e.setCode(r.code()); e.setNom(r.nom()); e.setRegionCode(regionDe(r)); e.setDistrictCode(r.districtCode());
+    public Vues.EquipeComposee ajouterMembres(Long id, Requetes.AjouterMembres r) {
+        Equipe e = equipe(id);
+        List<AgentTerrain> nouveaux = r.agentIds().stream().distinct().map(this::disponible).toList();
+        List<Vues.CompteGenere> comptes = new ArrayList<>();
+        for (AgentTerrain a : nouveaux) {
+            String yy;
+            try {
+                yy = IdentifiantsTablette.numeroAgentSuivant(utilisateurs.findByEquipeIdOrderByNom(id).stream().map(Utilisateur::getLogin).toList(), e.getPhase(), e.getCode());
+            } catch (IllegalArgumentException ex) { throw ErreurMetier.invalide(ex.getMessage()); }
+            comptes.add(creerCompte(e, a, Role.AGENT, yy));
+        }
+        journal.tracer("EQUIPE_MEMBRES_AJOUTES", "EQUIPE", id, Map.of("code", e.getCode(), "agents", nouveaux.size()));
+        republier(e);
+        return new Vues.EquipeComposee(vue(e), comptes);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Vues.MembreVue> membres(Long id) {
+        perimetre.equipeVisible(id);
+        List<Utilisateur> us = utilisateurs.findByEquipeIdOrderByNom(id);
+        Map<Long, AgentTerrain> parCompte = agentsTerrain.findByUtilisateurIdIn(us.stream().map(Utilisateur::getId).toList()).stream()
+                .collect(Collectors.toMap(AgentTerrain::getUtilisateurId, Function.identity()));
+        return us.stream().sorted(Comparator.comparing((Utilisateur u) -> u.getRole() != Role.CHEF_EQUIPE).thenComparing(Utilisateur::getLogin))
+                .map(u -> new Vues.MembreVue(u.getId(), Optional.ofNullable(parCompte.get(u.getId())).map(AgentTerrain::getId).orElse(null),
+                        u.getLogin(), u.getRole(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(), u.isActif(), u.getCswebSynchroLe(),
+                        u.getCswebErreur(), u.getDerniereConnexion(), u.getCreeLe(), ilots.findByAgentId(u.getId()).size()))
+                .toList();
+    }
+
+    /**
+     * Retire un agent de l'équipe : son compte de tablette est supprimé (plateforme et CSWeb) et la personne retourne au vivier.
+     * Refusé pour le chef (supprimez ou recomposez l'équipe) et pour un agent qui a encore des îlots.
+     */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public void retirerMembre(Long id, Long utilisateurId) {
+        Equipe e = equipe(id);
+        Utilisateur u = utilisateurs.findById(utilisateurId).filter(x -> id.equals(x.getEquipeId()))
+                .orElseThrow(() -> ErreurMetier.introuvable("Ce membre n'appartient pas à l'équipe " + e.getCode()));
+        if (u.getRole() == Role.CHEF_EQUIPE) throw ErreurMetier.conflit("Le chef ne peut pas être retiré seul : supprimez l'équipe pour la recomposer");
+        int nbIlots = ilots.findByAgentId(u.getId()).size();
+        if (nbIlots > 0) throw ErreurMetier.conflit(u.nomComplet() + " a encore " + nbIlots + " îlot(s) : le chef d'équipe doit d'abord les confier à un autre agent");
+        supprimerCompte(u);
+        journal.tracer("EQUIPE_MEMBRE_RETIRE", "EQUIPE", id, Map.of("code", e.getCode(), "login", u.getLogin()));
+        republier(e);
+    }
+
+    /**
+     * Supprime une équipe : les comptes de tablette de ses membres sont supprimés et les personnes retournent au vivier.
+     * Refusé tant que l'équipe a des communes ou des pré-ZD affectées, ou que ses agents ont des îlots.
+     */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public void supprimer(Long id) {
+        Equipe e = equipe(id);
+        int nbCommunes = affectations.findByEquipeId(id).size(), nbPreZd = preZds.findByEquipeIdOrderByCode(id).size();
+        if (nbCommunes > 0 || nbPreZd > 0) {
+            throw ErreurMetier.conflit("L'équipe " + e.getCode() + " a encore " + nbCommunes + " commune(s) et " + nbPreZd
+                    + " pré-ZD affectées : retirez-les d'abord dans « Communes → équipes »");
+        }
+        List<Utilisateur> membres = utilisateurs.findByEquipeIdOrderByNom(id);
+        for (Utilisateur u : membres) {
+            if (!ilots.findByAgentId(u.getId()).isEmpty()) throw ErreurMetier.conflit(u.nomComplet() + " a encore des îlots affectés");
+        }
+        membres.forEach(this::supprimerCompte);
+        utilisateurs.flush();
+        equipes.delete(e);
+        journal.tracer("EQUIPE_SUPPRIMEE", "EQUIPE", id, Map.of("code", e.getCode(), "phase", e.getPhase(), "membres", membres.size()));
+    }
+
+    /** Zone et état de l'équipe ; le code et le nom (celui du chef) ne se modifient pas. */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Vues.EquipeVue modifier(Long id, Requetes.ModifierEquipe r) {
+        Equipe e = equipe(id);
+        String[] zone = zone(r.regionCode(), r.districtCode());
+        e.setRegionCode(zone[0]); e.setDistrictCode(zone[1]);
         if (r.actif() != null) e.setActif(r.actif());
         utilisateurs.findByEquipeIdOrderByNom(id).forEach(u -> { u.setRegionCode(e.getRegionCode()); u.setDistrictCode(e.getDistrictCode()); });
         journal.tracer("EQUIPE_MODIFIEE", "EQUIPE", id, Map.of("code", e.getCode(), "actif", e.isActif()));
         return vue(e);
     }
 
-    private void verifierRegion(String code) {
-        if (code != null && !regions.existsById(code)) throw ErreurMetier.invalide("Région inconnue : " + code);
+    // ---------- règles internes ----------
+
+    private Vues.CompteGenere creerCompte(Equipe e, AgentTerrain a, Role role, String yy) {
+        String login = IdentifiantsTablette.login(e.getPhase(), e.getCode(), yy);
+        if (utilisateurs.existsByLoginIgnoreCase(login)) throw ErreurMetier.conflit("Le login " + login + " est déjà attribué");
+        String mdp = IdentifiantsTablette.motDePasse();
+        Utilisateur u = utilisateurs.save(Utilisateur.builder().login(login).nom(a.getNom()).prenom(a.getPrenom()).telephone(a.getTelephone())
+                .email(a.getEmail()).role(role).phase(e.getPhase()).equipeId(e.getId()).regionCode(e.getRegionCode())
+                .districtCode(e.getDistrictCode()).motDePasse(encodeur.encode(mdp)).build());
+        a.setUtilisateurId(u.getId());
+        serviceUtilisateur.synchroniserCsweb(u, mdp);
+        journal.tracer("UTILISATEUR_CREE", "UTILISATEUR", u.getId(), Map.of("login", login, "role", role.name(), "phase", e.getPhase(), "origine", "equipe"));
+        return new Vues.CompteGenere(u.getId(), login, mdp, role, u.getNom(), u.getPrenom(), u.getTelephone(), u.getCswebErreur());
     }
 
-    private void verifierDistrict(String code) {
-        if (code != null && !districts.existsById(code)) throw ErreurMetier.invalide("District inconnu : " + code);
+    /** Supprime le compte de tablette d'un membre ; la personne reste (ou entre) dans le vivier, disponible. */
+    private void supprimerCompte(Utilisateur u) {
+        AgentTerrain a = agentsTerrain.findByUtilisateurId(u.getId()).orElseGet(() -> AgentTerrain.builder().nom(u.getNom()).prenom(u.getPrenom())
+                .telephone(u.getTelephone()).email(u.getEmail()).regionCode(u.getRegionCode()).districtCode(u.getDistrictCode()).build());
+        a.setUtilisateurId(null);
+        agentsTerrain.save(a);
+        serviceUtilisateur.supprimerCompteCsweb(u);
+        jetons.revoquerTous(u.getId());
+        utilisateurs.delete(u);
     }
 
-    /** La région vient du district quand il est donné. */
-    private String regionDe(Requetes.Equipe r) {
-        if (r.districtCode() != null) return districts.findById(r.districtCode()).map(mg.instat.rgph4.domain.entity.District::getRegionCode).orElse(r.regionCode());
-        return r.regionCode();
+    private AgentTerrain disponible(Long agentTerrainId) {
+        AgentTerrain a = agentsTerrain.findById(agentTerrainId).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable dans le vivier : " + agentTerrainId));
+        if (!a.estDisponible()) throw ErreurMetier.conflit(a.nomComplet() + " est déjà membre d'une équipe");
+        return a;
+    }
+
+    private Equipe equipe(Long id) { return equipes.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable")); }
+
+    /** Le manifeste liste le chef et les agents : il est republié quand la composition change d'une équipe qui travaille déjà. */
+    private void republier(Equipe e) {
+        if (!preZds.findByEquipeIdOrderByCode(e.getId()).isEmpty()) manifeste.publierPourEquipes(List.of(e.getId()));
+    }
+
+    /** Zone : le district l'emporte et donne sa région. */
+    private String[] zone(String regionCode, String districtCode) {
+        String r = regionCode == null || regionCode.isBlank() ? null : regionCode, d = districtCode == null || districtCode.isBlank() ? null : districtCode;
+        if (d != null) return new String[]{districts.findById(d).map(District::getRegionCode).orElseThrow(() -> ErreurMetier.invalide("District inconnu : " + d)), d};
+        if (r != null && !regions.existsById(r)) throw ErreurMetier.invalide("Région inconnue : " + r);
+        return new String[]{r, null};
     }
 
     private Vues.EquipeVue vue(Equipe e) {

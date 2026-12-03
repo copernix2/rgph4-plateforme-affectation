@@ -32,6 +32,8 @@ export type SituationCommune = "NON_AFFECTEE" | "PARTIELLE" | "COMPLETE";
 export interface Commune {
   code: string; nom: string; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
   milieu?: string; equipes: string[]; nbPreZd: number; preZdAffectees: number; situation: SituationCommune;
+  /** Pré-ZD dont la carte, la limite et les limites d'îlots sont publiées. */
+  preZdIntrantsComplets: number; intrantsComplets: boolean;
 }
 export interface PreZd {
   code: string; codeCsweb: string; communeCode: string; communeNom?: string; districtCode?: string; districtNom?: string;
@@ -42,11 +44,20 @@ export interface PreZd {
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT";
 export interface FichierDepose { nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string }
-export interface CompteImporte {
-  ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; equipeCode?: string; zone?: string; role?: Role; login?: string; motDePasse?: string;
-  nom?: string; prenom?: string; telephone?: string; message?: string;
+/** Personne du vivier des agents de terrain ; disponible tant qu'elle n'est membre d'aucune équipe. */
+export interface AgentTerrain {
+  id: number; nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string;
+  disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string;
 }
-export interface ResultatImportComptes { equipesCreees: number; comptesCrees: number; comptesExistants: number; erreurs: number; comptes: CompteImporte[] }
+export interface AgentImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; nom?: string; prenom?: string; telephone?: string; zone?: string; message?: string }
+export interface ResultatImportAgents { crees: number; existants: number; erreurs: number; lignes: AgentImporte[] }
+/** Compte de tablette créé à l'entrée dans l'équipe : le mot de passe n'est montré qu'une fois. */
+export interface CompteGenere { utilisateurId: number; login: string; motDePasse: string; role: Role; nom: string; prenom?: string; telephone?: string; cswebErreur?: string }
+export interface EquipeComposee { equipe: Equipe; comptes: CompteGenere[] }
+export interface Membre {
+  utilisateurId: number; agentTerrainId?: number; login: string; role: Role; nom: string; prenom?: string; telephone?: string; email?: string;
+  actif: boolean; cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string; creeLe: string; nbIlots: number;
+}
 export interface Ilot {
   id: number; preZdCode: string; numero: string; agentId?: number; agentLogin?: string; agentNom?: string;
   statut: StatutIlot; structuresAttendues?: number; affecteLe?: string;

@@ -23,7 +23,7 @@ Terminer l'assistant d'installation de CSWeb, puis, dans CSWeb :
    MySQL de CSWeb (rôle `2` = Administrator, mot de passe haché avec `password_hash` de PHP dans le conteneur `csweb-app`).
    Tant que ce compte manque, la plateforme fonctionne mais chaque compte tablette est marqué « À corriger »
    (erreur `401 invalid_grant`) ; une fois le compte créé, le bouton **Recréer dans CSWeb** de la page Comptes pousse
-   le compte avec un nouveau code à 6 chiffres.
+   le compte avec un nouveau code à 4 chiffres.
 2. Déposer le dictionnaire de l'application RGPH-4 et configurer le breakout vers PostgreSQL
    (https://bounadrame.github.io/csweb-community/getting-started/first-breakout/).
 
@@ -84,11 +84,11 @@ Menu **Référentiel** (ADMIN ou SUPERVISEUR_NATIONAL), dans cet ordre :
 
 Chaque import a un bouton **Télécharger le modèle** (en-tête + ligne d'exemple).
 
-Puis importer les agents (menu **Import équipes et agents**, CSV `equipe;zone;role;nom;prenom;telephone;email`,
-equipe = numéro 1…N, zone = code de région ou de district, role = CHEF ou AGENT) en choisissant la phase (formation
-ou terrain) : les équipes sont créées automatiquement (001…N), les logins `ZXXXYY` et les mots de passe de tablette
-sont générés, créés dans CSWeb et rendus une seule fois dans le compte rendu (à exporter). Les menus **Équipes** et
-**Comptes et profils** restent disponibles pour les créations manuelles.
+Puis importer les agents dans le vivier (page **Équipes** → **Importer des agents**, CSV `nom;prenom;telephone;email;zone`,
+zone = code de région ou de district) et créer chaque équipe (**Créer une équipe** : phase, chef, agents) : le code
+(001…N), le nom (celui du chef), les logins `ZXXXYY` et les mots de passe de tablette à 4 chiffres sont générés,
+créés dans CSWeb et rendus une seule fois (à exporter). La page **Comptes et profils** reste
+réservée aux profils web et aux contrôleurs.
 
 Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mbtiles`), la limite (`lim_*.geojson`)
 et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`,
