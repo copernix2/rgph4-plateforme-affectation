@@ -14,3 +14,4 @@ deploy/donnees/
 .idea/
 .vscode/
 *.tsbuildinfo
+deploy/nginx/acme/
