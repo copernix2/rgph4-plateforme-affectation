@@ -117,5 +117,21 @@ public class ClientCsweb {
         }
     }
 
+    /**
+     * Noms des fichiers présents dans un dossier de l'arborescence CSWeb (mode « volume » : lecture directe du volume partagé).
+     * Vide en mode « api » ou si le dossier est illisible : seuls les dépôts faits par la plateforme sont alors connus.
+     */
+    public java.util.Set<String> fichiersPresents(String dossier) {
+        if (!actif() || "api".equalsIgnoreCase(props.modeFichiers()) || props.dossierFichiers() == null) return java.util.Set.of();
+        Path d = Paths.get(props.dossierFichiers()).resolve(dossier).normalize();
+        if (!Files.isDirectory(d)) return java.util.Set.of();
+        try (java.util.stream.Stream<Path> s = Files.list(d)) {
+            return s.filter(Files::isRegularFile).map(x -> x.getFileName().toString()).collect(java.util.stream.Collectors.toSet());
+        } catch (IOException e) {
+            log.warn("Lecture du dossier CSWeb {} impossible : {}", dossier, e.getMessage());
+            return java.util.Set.of();
+        }
+    }
+
     public String racine() { return props.racine() == null ? "RGPH4" : props.racine(); }
 }

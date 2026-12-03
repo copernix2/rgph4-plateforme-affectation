@@ -75,7 +75,9 @@ function Affectation() {
     .filter((c) => filtrerCommune(c, fBas) && (!fEquipe || c.equipes.includes(fEquipe))
       && (!fTexte || `${c.code} ${c.nom} ${c.districtNom} ${c.equipes.join(" ")}`.toLowerCase().includes(fTexte.toLowerCase())));
   const basculer = (c: string) => setChoisies((s) => { const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c); return n; });
-  const pret = !!equipe && (mode === "toute" ? libres.length > 0 : choisies.size > 0);
+  // une commune sans pré-ZD ne s'affecte pas : son dossier SIG (ou ses pré-ZD) doit d'abord être importé
+  const sansPreZd = !!commune && commune.nbPreZd === 0;
+  const pret = !sansPreZd && !!equipe && (mode === "toute" ? libres.length > 0 : choisies.size > 0);
 
   return (
     <>
@@ -106,6 +108,8 @@ function Affectation() {
             </CardHeader>
             <CardContent className="space-y-4 border-t pt-4">
               <div className="text-sm font-medium">{commune.situation === "PARTIELLE" ? "Poursuivre l'affectation" : "Nouvelle affectation"}</div>
+              {!sansPreZd && !commune.carteCommune && <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900">La carte de la commune <span className="font-mono">map_{commune.code}.mbtiles</span> est absente de CSWeb. L&apos;affectation reste possible, mais déposez-la dans <Link href="/paquets" className="underline">Paquets de cartes</Link> avant le départ de l&apos;équipe.</p>}
+              {sansPreZd && <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Cette commune n&apos;a pas encore de pré-ZD : elle ne peut pas être affectée. Importez d&apos;abord son dossier SIG (ou ses pré-ZD) dans <Link href="/referentiel" className="underline">Référentiel</Link>.</p>}
               <div className="flex flex-wrap gap-2">
                 <label className={`flex flex-1 cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${mode === "toute" ? "border-primary bg-primary/5" : ""}`}>
                   <input type="radio" name="mode" checked={mode === "toute"} onChange={() => setMode("toute")} />{commune.situation === "PARTIELLE" ? "Tout le reste de la commune" : "Toute la commune"} <span className="text-muted-foreground">({libres.length} pré-ZD libres)</span></label>
@@ -143,8 +147,8 @@ function Affectation() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-2"><div><CardTitle className="text-base">Communes affectées <span className="font-normal text-muted-foreground">({affectees.length})</span></CardTitle>
           <CardDescription>Toutes les affectations faites, en entier ou en partie.</CardDescription></div>
-          <BoutonExport nomFichier="communes_affectees" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Pré-ZD", "Pré-ZD affectées", "Pré-ZD intrants complets", "Situation", "Équipes"]}
-            lignes={() => affectees.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.nbPreZd, c.preZdAffectees, c.preZdIntrantsComplets, c.situation, c.equipes.join(" ")])} /></CardHeader>
+          <BoutonExport nomFichier="communes_affectees" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Pré-ZD", "Pré-ZD affectées", "Pré-ZD intrants complets", "Carte map", "Situation", "Équipes"]}
+            lignes={() => affectees.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.nbPreZd, c.preZdAffectees, c.preZdIntrantsComplets, c.carteCommune ? `map_${c.code}.mbtiles` : "absente", c.situation, c.equipes.join(" ")])} /></CardHeader>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
             <FiltresCommunes valeur={fBas} onChange={setFBas} communes={toutesAffectees} regions={regions.data} districts={districts.data} niveau={niveau} />

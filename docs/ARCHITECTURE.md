@@ -134,6 +134,15 @@ précédente est retirée mais conservée (historique, MD5, SHA-256). `xxxxxxx` 
 | n'importe quel `.mbtiles` (base SQLite vérifiée) | carte raster de la pré-ZD, zone tampon demandée | `map/map_xxxxxxx.mbtiles` |
 | `lim_*.geojson` (ou tout `.geojson` sans préfixe `ilot_`) | limite de la pré-ZD (géométrie stockée dans `pre_zd.geom`) | `lim/lim_xxxxxxx.geojson` |
 | `ilot_*_zzzz.geojson` | limite d'un îlot (créé s'il n'existe pas ; géométrie dans `ilots.geom`) | `lim/ilot_xxxxxxx_zzzz.geojson` |
+| `map_ccccc.mbtiles` (écran Paquets, carte « Cartes des communes », `POST /api/paquets/commune/{code}`) | carte de la commune (`ccccc` = code de la commune) | `map/map_ccccc.mbtiles` |
+
+Carte de la commune (03/12/2026) : son absence **n'empêche pas** l'affectation, mais elle est signalée (badge « Carte
+map_ccccc absente » dans les communes et l'affectation, tuile et filtre dans Communes, indicateur du tableau de bord,
+contrôle `COMMUNE_SANS_CARTE`). Une commune n'a ses intrants complets qu'avec sa carte. Un fichier copié à la main dans le
+dossier `map/` du volume CSWeb est aussi reconnu (mode `volume`). En revanche une commune **sans pré-ZD** ne s'affecte pas.
+Chaque indicateur du tableau de bord s'ouvre, au clic, sur la liste des problèmes relevés qui le concernent.
+Changer la phase d'une équipe (`PUT /api/equipes/{id}` avec `phase`) renomme les identifiants ZXXXYY de ses membres,
+leur donne un nouveau code et remplace leurs comptes CSWeb ; refusé si un agent a déjà des îlots.
 
 La mosaïque vectorielle de la commune (`CCCC_vNN_vect.mbtiles`, `RGPH4/cartes/{CCCC}/`) reste disponible par l'API
 historique `POST /api/paquets`. Les écrans Pré-ZD et Paquets font ressortir, par pré-ZD : carte présente ou non,

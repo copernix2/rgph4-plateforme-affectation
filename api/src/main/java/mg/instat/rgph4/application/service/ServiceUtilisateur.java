@@ -75,7 +75,7 @@ public class ServiceUtilisateur {
         if (utilisateurs.existsByLoginIgnoreCase(login)) throw ErreurMetier.conflit("Le login " + login + " existe déjà");
         verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), null);
         verifierMotDePasse(r.role(), r.motDePasse());
-        Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(r.telephone())
+        Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(telephone(r.telephone()))
                 .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
                 .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
                 .phase(r.equipeId() == null ? null : equipes.findById(r.equipeId()).map(Equipe::getPhase).orElse(null))
@@ -98,7 +98,7 @@ public class ServiceUtilisateur {
         }
         verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), u.getId());
         boolean etaitActif = u.isActif();
-        u.setNom(r.nom()); u.setPrenom(r.prenom()); u.setTelephone(r.telephone()); u.setEmail(r.email());
+        u.setNom(r.nom()); u.setPrenom(r.prenom()); u.setTelephone(telephone(r.telephone())); u.setEmail(r.email());
         u.setRole(r.role()); u.setEquipeId(r.equipeId()); u.setRegionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()));
         u.setDistrictCode(districtDe(r.role(), r.equipeId(), r.districtCode()));
         if (r.actif() != null) u.setActif(r.actif());
@@ -251,7 +251,17 @@ public class ServiceUtilisateur {
     private Vues.UtilisateurVue vue(Utilisateur u, Map<Long, String> codes) {
         return new Vues.UtilisateurVue(u.getId(), u.getLogin(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(),
                 u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getPhase(), u.getRegionCode(), u.getDistrictCode(),
-                u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion());
+                u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion(), voitCodesTablette() ? u.getMotDePasseTablette() : null);
+    }
+
+    private static String telephone(String saisi) {
+        try { return mg.instat.rgph4.domain.service.TelephoneMalgache.normaliser(saisi); }
+        catch (IllegalArgumentException e) { throw ErreurMetier.invalide(e.getMessage()); }
+    }
+
+    /** Les superviseurs (et l'administrateur) voient les codes des tablettes ; les chefs, agents et contrôleurs non. */
+    public static boolean voitCodesTablette() {
+        return EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL, Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL).contains(Courant.roleOuNull());
     }
 
     private static String tronquer(String s) { return s == null ? null : s.substring(0, Math.min(s.length(), 500)); }

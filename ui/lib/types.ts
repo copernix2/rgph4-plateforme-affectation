@@ -16,6 +16,8 @@ export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
   role: Role; equipeId?: number; equipeCode?: string; phase?: number; regionCode?: string; districtCode?: string; actif: boolean;
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
+  /** Code à 4 chiffres de la tablette (visible des superviseurs) ; absent pour les comptes antérieurs au 03/12/2026. */
+  motDePasseTablette?: string | null;
 }
 /** Compte de tablette recréé dans CSWeb : le code n'est montré qu'une fois. */
 export interface CompteTablette { utilisateur: Utilisateur; motDePasse: string }
@@ -34,6 +36,8 @@ export interface Commune {
   milieu?: string; equipes: string[]; nbPreZd: number; preZdAffectees: number; situation: SituationCommune;
   /** Pré-ZD dont la carte, la limite et les limites d'îlots sont publiées. */
   preZdIntrantsComplets: number; intrantsComplets: boolean;
+  /** Carte de la commune map_ccccc.mbtiles présente dans CSWeb. */
+  carteCommune: boolean;
 }
 export interface PreZd {
   code: string; codeCsweb: string; communeCode: string; communeNom?: string; districtCode?: string; districtNom?: string;
@@ -42,7 +46,7 @@ export interface PreZd {
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
   carte?: Carte; limite?: Carte;
 }
-export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT";
+export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "CARTE_COMMUNE";
 export interface FichierDepose { nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string }
 /** Personne du vivier des agents de terrain ; disponible tant qu'elle n'est membre d'aucune équipe. */
 export interface AgentTerrain {
@@ -90,7 +94,8 @@ export interface Calendrier {
   zdMenagesMin: number; zdMenagesMax: number; joursSansDonnees: number; sourceBreakout: boolean; sourceJour: boolean;
 }
 export type TypeAnomalie = "PREZD_SANS_CARTE" | "PREZD_SANS_DONNEES" | "ILOT_TERMINE_SANS_STRUCTURE" | "MENAGES_SUPERIEURS" | "MENAGES_INFERIEURS"
-  | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO";
+  | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO"
+  | "COMMUNE_SANS_CARTE" | "COMMUNE_NON_AFFECTEE";
 export interface Anomalie {
   type: TypeAnomalie; libelle: string; regionCode?: string; districtCode?: string; communeCode?: string; communeNom?: string;
   preZdCode?: string; equipeCode?: string; agent?: string; valeur?: number; detail?: string;

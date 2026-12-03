@@ -46,6 +46,9 @@ public class ServiceAffectation {
         if (!communes.existsById(r.communeCode())) throw ErreurMetier.introuvable("Commune inconnue : " + r.communeCode());
         Equipe e = equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
         if (!e.isActif()) throw ErreurMetier.invalide("L'équipe " + e.getCode() + " est désactivée");
+        if (preZds.findByCommuneCodeOrderByCode(r.communeCode()).isEmpty()) {
+            throw ErreurMetier.invalide("La commune " + r.communeCode() + " n'a pas encore de pré-ZD : importez son dossier SIG (ou ses pré-ZD) avant de l'affecter");
+        }
         if (!affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) {
             affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
                     .affectePar(Courant.utilisateur().login()).build());

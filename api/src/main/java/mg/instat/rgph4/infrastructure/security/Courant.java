@@ -14,6 +14,12 @@ public final class Courant {
         throw ErreurMetier.nonAutorise("Session absente ou expirée");
     }
 
+    /** Rôle de l'utilisateur connecté, ou null hors session (connexion, tâches de fond). */
+    public static mg.instat.rgph4.domain.entity.Role roleOuNull() {
+        Authentication a = SecurityContextHolder.getContext().getAuthentication();
+        return a != null && a.getPrincipal() instanceof UtilisateurPrincipal u ? u.role() : null;
+    }
+
     public static String loginOuNull() {
         Authentication a = SecurityContextHolder.getContext().getAuthentication();
         return a != null && a.getPrincipal() instanceof UtilisateurPrincipal u ? u.login() : null;

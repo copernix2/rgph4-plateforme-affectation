@@ -36,7 +36,8 @@ public final class Requetes {
      */
     public record CreerEquipe(@NotNull @Min(0) @Max(9) Integer phase, @NotNull Long chefId, List<Long> agentIds, String regionCode, String districtCode) {}
 
-    public record ModifierEquipe(String regionCode, String districtCode, Boolean actif) {}
+    /** phase : 0 formation, 1 terrain ; la changer renomme les identifiants des membres (Z de ZXXXYY) et leur donne un nouveau code. */
+    public record ModifierEquipe(String regionCode, String districtCode, Boolean actif, @Min(0) @Max(9) Integer phase) {}
 
     public record AjouterMembres(@NotEmpty List<Long> agentIds) {}
 

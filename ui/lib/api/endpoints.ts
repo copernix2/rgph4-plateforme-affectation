@@ -62,7 +62,7 @@ export const api = {
   equipes: () => g<T.Equipe[]>("/api/equipes"),
   equipe: (id: number) => g<T.Equipe>(`/api/equipes/${id}`),
   creerEquipe: (b: { phase: number; chefId: number; agentIds: number[]; regionCode?: string; districtCode?: string }) => p<T.EquipeComposee>("/api/equipes", b),
-  modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean }) =>
+  modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean; phase?: number }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   supprimerEquipe: (id: number) => apiClient.delete(`/api/equipes/${id}`),
   membres: (id: number) => g<T.Membre[]>(`/api/equipes/${id}/membres`),
@@ -100,6 +100,14 @@ export const api = {
     fichiers.forEach((x) => f.append("fichiers", x));
     if (zoneTamponM !== undefined) f.append("zoneTamponM", String(zoneTamponM));
     return apiClient.post<T.FichierDepose[]>(`/api/paquets/pre-zd/${code}`, f, {
+      headers: { "Content-Type": "multipart/form-data" }, timeout: 0,
+      onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
+    }).then((r) => r.data);
+  },
+  deposerCarteCommune: (code: string, fichier: File, progression?: (pct: number) => void) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.FichierDepose>(`/api/paquets/commune/${code}`, f, {
       headers: { "Content-Type": "multipart/form-data" }, timeout: 0,
       onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
     }).then((r) => r.data);

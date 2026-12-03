@@ -9,7 +9,9 @@ public enum TypePaquet {
     /** Limite de la pré-ZD : lim/lim_<code>.geojson */
     LIMITE_PREZD,
     /** Limite d'un îlot : lim/ilot_<code>_<ilot>.geojson */
-    LIMITE_ILOT;
+    LIMITE_ILOT,
+    /** Carte de la commune : map/map_<code commune>.mbtiles */
+    CARTE_COMMUNE;
 
     public boolean geojson() { return this == LIMITE_PREZD || this == LIMITE_ILOT; }
 }

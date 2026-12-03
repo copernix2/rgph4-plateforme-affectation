@@ -4,7 +4,7 @@ import { use, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { KeyRound, Pencil, Trash2, UserMinus, UserPlus } from "lucide-react";
+import { ArrowLeftRight, KeyRound, Pencil, Trash2, UserMinus, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -35,11 +35,17 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
   const [membre, setMembre] = useState<Membre | null>(null);
   const [ajout, setAjout] = useState(false);
   const [suppression, setSuppression] = useState(false);
+  const [changePhase, setChangePhase] = useState(false);
   const [comptes, setComptes] = useState<{ titre: string; c: CompteGenere[] } | null>(null);
   const rafraichir = () => { ["equipe", "membres", "equipes", "agents-terrain", "avancement-agents", "manifeste"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); };
   const supprimer = useMutation({
     mutationFn: () => api.supprimerEquipe(id),
     onSuccess: () => { toast.success(`Équipe ${e.data?.code} supprimée : ses membres sont de nouveau disponibles dans le vivier`); rafraichir(); router.push("/equipes"); },
+    onError: (x) => toast.error(messageErreur(x)),
+  });
+  const phase = useMutation({
+    mutationFn: (p: number) => api.modifierEquipe(id, { regionCode: e.data?.regionCode, districtCode: e.data?.districtCode, phase: p }),
+    onSuccess: (x) => { toast.success(`Équipe ${x.code} passée en phase ${LIBELLES_PHASE[x.phase]?.toLowerCase() ?? x.phase} : nouveaux identifiants et mots de passe dans le tableau des membres`); setChangePhase(false); rafraichir(); },
     onError: (x) => toast.error(messageErreur(x)),
   });
   if (e.error) return <Erreur erreur={e.error} />;
@@ -52,6 +58,7 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
         description={`${LIBELLES_PHASE[eq.phase] ?? ""} · zone : ${libelleZone(eq.regionCode, eq.districtCode, regions.data, districts.data)} · chef : ${eq.chef ?? "non désigné"} · ${eq.nbAgents} agents · communes : ${eq.communes.join(", ") || "aucune"}`}
         actions={gerer && <>
           <Button variant="outline" onClick={() => setAjout(true)}><UserPlus className="size-4" />Ajouter des agents</Button>
+          <Button variant="outline" onClick={() => setChangePhase(true)}><ArrowLeftRight className="size-4" />Passer en {eq.phase === 1 ? "formation" : "terrain"}</Button>
           <Button variant="outline" className="text-destructive" onClick={() => setSuppression(true)}><Trash2 className="size-4" />Supprimer l&apos;équipe</Button></>} />
       <Card><CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2"><div className="space-y-1.5"><CardTitle className="text-base">Membres</CardTitle><CardDescription>Cliquez sur un membre pour voir son détail, modifier ses coordonnées, lui donner un nouveau mot de passe ou le retirer de l&apos;équipe.</CardDescription></div>
         {voitMdp && membres.data && membres.data.length > 0 && <BoutonExport nomFichier={`comptes_tablette_${eq.code}`} colonnes={["Rôle", "Nom", "Prénom", "Téléphone", "Identifiant", "Mot de passe"]}
@@ -100,6 +107,16 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
         onCompte={(c) => setComptes({ titre: `Nouveau mot de passe de ${nomComplet(c)}`, c: [c] })} />
       <DialogueAjout equipeId={id} ouvert={ajout} onOpenChange={setAjout} onAjoutes={(c) => { rafraichir(); setComptes({ titre: `Équipe ${eq.code} : nouveaux comptes tablette`, c }); }} />
       <DialogueComptes titre={comptes?.titre ?? ""} comptes={comptes?.c ?? null} onClose={() => setComptes(null)} />
+      <Dialog open={changePhase} onOpenChange={setChangePhase}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Passer l&apos;équipe {eq.code} en {eq.phase === 1 ? "formation" : "terrain"} ?</DialogTitle>
+            <DialogDescription>Les identifiants de tablette changent de premier chiffre ({eq.phase}{eq.code.replace(/\D/g, "").padStart(3, "0").slice(-3)}YY devient {eq.phase === 1 ? 0 : 1}{eq.code.replace(/\D/g, "").padStart(3, "0").slice(-3)}YY) et
+              chaque membre reçoit un nouveau mot de passe à 4 chiffres, visible ensuite dans le tableau. Les anciens comptes CSWeb sont supprimés.
+              Refusé si un agent a déjà des îlots.</DialogDescription></DialogHeader>
+          <DialogFooter><Button variant="outline" onClick={() => setChangePhase(false)}>Annuler</Button>
+            <Button disabled={phase.isPending} onClick={() => phase.mutate(eq.phase === 1 ? 0 : 1)}>{phase.isPending ? "Changement…" : `Passer en ${eq.phase === 1 ? "formation" : "terrain"}`}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
       <Dialog open={suppression} onOpenChange={setSuppression}>
         <DialogContent>
           <DialogHeader><DialogTitle>Supprimer l&apos;équipe {eq.code} · {eq.nom} ?</DialogTitle>

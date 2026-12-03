@@ -42,7 +42,7 @@ public class ServiceAgentsTerrain {
     @Transactional
     public Vues.AgentTerrainVue creer(Requetes.AgentTerrain r) {
         String[] zone = zone(r.regionCode(), r.districtCode());
-        AgentTerrain a = agents.save(AgentTerrain.builder().nom(r.nom().trim()).prenom(vide(r.prenom())).telephone(vide(r.telephone()))
+        AgentTerrain a = agents.save(AgentTerrain.builder().nom(r.nom().trim()).prenom(vide(r.prenom())).telephone(telephone(r.telephone()))
                 .email(vide(r.email())).regionCode(zone[0]).districtCode(zone[1]).build());
         journal.tracer("AGENT_TERRAIN_CREE", "AGENT_TERRAIN", a.getId(), Map.of("nom", a.nomComplet()));
         return vues(List.of(a)).get(0);
@@ -53,7 +53,7 @@ public class ServiceAgentsTerrain {
     public Vues.AgentTerrainVue modifier(Long id, Requetes.AgentTerrain r) {
         AgentTerrain a = agents.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable"));
         String[] zone = zone(r.regionCode(), r.districtCode());
-        a.setNom(r.nom().trim()); a.setPrenom(vide(r.prenom())); a.setTelephone(vide(r.telephone())); a.setEmail(vide(r.email()));
+        a.setNom(r.nom().trim()); a.setPrenom(vide(r.prenom())); a.setTelephone(telephone(r.telephone())); a.setEmail(vide(r.email()));
         a.setRegionCode(zone[0]); a.setDistrictCode(zone[1]);
         if (a.getUtilisateurId() != null) utilisateurs.findById(a.getUtilisateurId()).ifPresent(u -> {
             u.setNom(a.getNom()); u.setPrenom(a.getPrenom()); u.setTelephone(a.getTelephone()); u.setEmail(a.getEmail());
@@ -87,13 +87,16 @@ public class ServiceAgentsTerrain {
         int crees = 0, existants = 0, erreurs = 0, n = 1;
         for (String[] l : lignes) {
             n++;
-            String nom = l[0].trim(), prenom = col(l, 1), tel = col(l, 2), email = col(l, 3), zoneTexte = col(l, 4);
+            String nom = l[0].trim(), prenom = col(l, 1), email = col(l, 3), zoneTexte = col(l, 4);
+            String tel = col(l, 2);
             try {
+                tel = telephone(tel);
+                final String telephone = tel;
                 if (nom.isEmpty()) throw ErreurMetier.invalide("nom manquant");
                 if (email != null && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) throw ErreurMetier.invalide("email « " + email + " » invalide");
                 String[] zone = zoneDe(zoneTexte);
                 Optional<AgentTerrain> deja = tous.stream().filter(a -> a.getNom().equalsIgnoreCase(nom) && Objects.equals(min(a.getPrenom()), min(prenom))
-                        && (tel == null || a.getTelephone() == null || tel.equals(a.getTelephone()))).findFirst();
+                        && (telephone == null || a.getTelephone() == null || telephone.equals(a.getTelephone()))).findFirst();
                 if (deja.isPresent()) {
                     AgentTerrain a = deja.get();
                     if (tel != null) a.setTelephone(tel);
@@ -147,6 +150,11 @@ public class ServiceAgentsTerrain {
         if (d.isPresent()) return new String[]{d.get().getRegionCode(), code};
         if (regions.existsById(code)) return new String[]{code, null};
         throw ErreurMetier.invalide("zone « " + code + " » inconnue : attendu un code de région ou de district");
+    }
+
+    private static String telephone(String saisi) {
+        try { return mg.instat.rgph4.domain.service.TelephoneMalgache.normaliser(saisi); }
+        catch (IllegalArgumentException e) { throw ErreurMetier.invalide(e.getMessage()); }
     }
 
     private static String col(String[] l, int i) { return l.length > i ? vide(l[i]) : null; }

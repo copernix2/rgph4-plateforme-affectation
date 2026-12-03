@@ -7,6 +7,7 @@ import mg.instat.rgph4.domain.entity.TypePaquet;
  *  - carte raster de la pré-ZD : files/map/map_xxxxxxx.mbtiles
  *  - limite de la pré-ZD       : files/lim/lim_xxxxxxx.geojson
  *  - limite d'un îlot          : files/lim/ilot_xxxxxxx_zzzz.geojson
+ *  - carte de la commune       : files/map/map_ccccc.mbtiles (ccccc = code de la commune, 5 chiffres ; demande du 03/12/2026)
  * où xxxxxxx est le code de la pré-ZD sans séparateur (ex. 1101_007 → 1101007) et zzzz le numéro de l'îlot.
  * Les chemins sont relatifs à la racine des fichiers CSWeb (préfixe « files/ » de l'API).
  */
@@ -25,8 +26,20 @@ public final class NommageCsweb {
             case RASTER_PREZD -> "map_" + c + ".mbtiles";
             case LIMITE_PREZD -> "lim_" + c + ".geojson";
             case LIMITE_ILOT -> "ilot_" + c + "_" + ilot + ".geojson";
-            case VECTEUR_COMMUNE -> throw new IllegalArgumentException("La mosaïque vectorielle n'est pas rattachée à une pré-ZD");
+            case VECTEUR_COMMUNE, CARTE_COMMUNE -> throw new IllegalArgumentException(type + " n'est pas rattaché à une pré-ZD");
         };
+    }
+
+    /** Nom du fichier de la carte d'une commune dans CSWeb. */
+    public static String nomCarteCommune(String codeCommune) { return "map_" + codeCommune + ".mbtiles"; }
+
+    /** Chemin de la carte d'une commune dans CSWeb, relatif à la racine des fichiers. */
+    public static String cheminCarteCommune(String codeCommune) { return DOSSIER_CARTES + "/" + nomCarteCommune(codeCommune); }
+
+    /** Code de commune lu dans un nom de fichier map_ccccc.mbtiles (5 chiffres), sinon null. */
+    public static String communeDeCarte(String nomFichier) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^map_([0-9]{5})\\.mbtiles$", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(nomFichier);
+        return m.matches() ? m.group(1) : null;
     }
 
     /** Chemin dans CSWeb, relatif à la racine des fichiers. */

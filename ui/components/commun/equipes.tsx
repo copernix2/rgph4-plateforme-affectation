@@ -59,7 +59,8 @@ export function DialogueAgent({ ouvert, onOpenChange, agent }: { ouvert: boolean
         <form id="f-agent" className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); m.mutate(); }}>
           <div className="space-y-1"><Label htmlFor="a-nom">Nom</Label><Input id="a-nom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} required /></div>
           <div className="space-y-1"><Label htmlFor="a-prenom">Prénom</Label><Input id="a-prenom" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} /></div>
-          <div className="space-y-1"><Label htmlFor="a-tel">Téléphone</Label><Input id="a-tel" inputMode="tel" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} /></div>
+          <div className="space-y-1"><Label htmlFor="a-tel">Téléphone</Label><Input id="a-tel" inputMode="tel" placeholder="034 12 345 67" pattern="\s*0(3[2-9]|20)([\s.\-]*[0-9]){7}\s*" title="Numéro malgache sans indicatif : 10 chiffres commençant par 032 à 039 (ou 020)" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} />
+            <p className="text-xs text-muted-foreground">10 chiffres, sans +261.</p></div>
           <div className="space-y-1"><Label htmlFor="a-email">Email</Label><Input id="a-email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
           <div className="space-y-1"><Label htmlFor="a-region">Zone de recrutement : région</Label>
             <Choix id="a-region" className="w-full" value={f.regionCode ?? ""} onChange={(v) => setF({ ...f, regionCode: v, districtCode: "" })}>

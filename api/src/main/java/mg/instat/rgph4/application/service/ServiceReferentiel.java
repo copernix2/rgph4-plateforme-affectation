@@ -41,6 +41,7 @@ public class ServiceReferentiel {
     private final AffectationCommuneRepository affectations;
     private final EquipeRepository equipes;
     private final PaquetCarteRepository paquets;
+    private final ServiceCarteCommune carteCommune;
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
     private final JdbcTemplate jdbc;
@@ -67,12 +68,13 @@ public class ServiceReferentiel {
         Map<String, Long> nbPreZd = toutes.stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
         Map<String, Long> affectees = toutes.stream().filter(p -> p.getEquipeId() != null).collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
         Map<String, Long> completes = preZdIntrantsComplets(toutes);
+        Set<String> avecCarte = carteCommune.communesAvecCarte();
         return liste.stream().map(c -> {
             District d = ds.get(c.getDistrictCode());
             return new Vues.CommuneVue(c.getCode(), c.getNom(), c.getDistrictCode(), d == null ? null : d.getNom(),
                     d == null ? null : d.getRegionCode(), d == null ? null : rs.get(d.getRegionCode()), c.getMilieu(),
                     eqParCommune.getOrDefault(c.getCode(), List.of()).stream().sorted().toList(), nbPreZd.getOrDefault(c.getCode(), 0L),
-                    affectees.getOrDefault(c.getCode(), 0L), completes.getOrDefault(c.getCode(), 0L));
+                    affectees.getOrDefault(c.getCode(), 0L), completes.getOrDefault(c.getCode(), 0L), avecCarte.contains(c.getCode()));
         }).toList();
     }
 

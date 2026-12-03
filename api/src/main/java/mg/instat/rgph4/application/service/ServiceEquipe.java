@@ -155,7 +155,10 @@ public class ServiceEquipe {
         journal.tracer("EQUIPE_SUPPRIMEE", "EQUIPE", id, Map.of("code", e.getCode(), "phase", e.getPhase(), "membres", membres.size()));
     }
 
-    /** Zone et état de l'équipe ; le code et le nom (celui du chef) ne se modifient pas. */
+    /**
+     * Zone, état et phase de l'équipe ; le code et le nom (celui du chef) ne se modifient pas.
+     * Changer la phase renomme les identifiants de tablette des membres (0XXXYY ↔ 1XXXYY) et leur attribue un nouveau code à 4 chiffres.
+     */
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.EquipeVue modifier(Long id, Requetes.ModifierEquipe r) {
@@ -164,8 +167,41 @@ public class ServiceEquipe {
         e.setRegionCode(zone[0]); e.setDistrictCode(zone[1]);
         if (r.actif() != null) e.setActif(r.actif());
         utilisateurs.findByEquipeIdOrderByNom(id).forEach(u -> { u.setRegionCode(e.getRegionCode()); u.setDistrictCode(e.getDistrictCode()); });
-        journal.tracer("EQUIPE_MODIFIEE", "EQUIPE", id, Map.of("code", e.getCode(), "actif", e.isActif()));
+        if (r.phase() != null && r.phase() != e.getPhase()) changerPhase(e, r.phase());
+        journal.tracer("EQUIPE_MODIFIEE", "EQUIPE", id, Map.of("code", e.getCode(), "actif", e.isActif(), "phase", e.getPhase()));
         return vue(e);
+    }
+
+    /** Passage formation ↔ terrain : nouveaux identifiants ZXXXYY (même équipe, même YY) et nouveaux codes, anciens comptes CSWeb supprimés. */
+    private void changerPhase(Equipe e, int phase) {
+        List<Utilisateur> membres = utilisateurs.findByEquipeIdOrderByNom(e.getId());
+        for (Utilisateur u : membres) {
+            int nb = ilots.findByAgentId(u.getId()).size();
+            if (nb > 0) throw ErreurMetier.conflit(u.nomComplet() + " a déjà " + nb + " îlot(s) : la phase d'une équipe ne change plus une fois le travail commencé");
+        }
+        if (equipes.findByPhaseAndCode(phase, e.getCode()).isPresent())
+            throw ErreurMetier.conflit("Une équipe " + e.getCode() + " existe déjà en phase " + phase + " : impossible d'y passer celle-ci");
+        Map<Utilisateur, String> nouveaux = new LinkedHashMap<>();
+        for (Utilisateur u : membres) {
+            String yy = IdentifiantsTablette.numeroAgent(u.getLogin());
+            if (yy == null) throw ErreurMetier.conflit("Identifiant non conforme à la convention ZXXXYY : " + u.getLogin());
+            String login = IdentifiantsTablette.login(phase, e.getCode(), yy);
+            if (utilisateurs.existsByLoginIgnoreCase(login)) throw ErreurMetier.conflit("L'identifiant " + login + " est déjà attribué : impossible de passer l'équipe en phase " + phase);
+            nouveaux.put(u, login);
+        }
+        int ancienne = e.getPhase();
+        e.setPhase(phase);
+        nouveaux.forEach((u, login) -> {
+            String ancien = u.getLogin();
+            serviceUtilisateur.supprimerCompteCsweb(u);
+            String mdp = IdentifiantsTablette.motDePasse();
+            u.setLogin(login); u.setPhase(phase);
+            u.setMotDePasse(encodeur.encode(mdp)); u.setMotDePasseTablette(mdp);
+            jetons.revoquerTous(u.getId());
+            serviceUtilisateur.synchroniserCsweb(u, mdp);
+            journal.tracer("UTILISATEUR_RENOMME", "UTILISATEUR", u.getId(), Map.of("ancien", ancien, "nouveau", login, "motif", "phase " + ancienne + " → " + phase));
+        });
+        republier(e);
     }
 
     // ---------- règles internes ----------

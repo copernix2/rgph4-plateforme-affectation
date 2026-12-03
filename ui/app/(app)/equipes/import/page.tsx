@@ -42,7 +42,7 @@ export default function PageImportAgents() {
             <Button disabled={!f || m.isPending} onClick={() => m.mutate()}><Upload className="size-4" />{m.isPending ? "Import…" : "Importer dans le vivier"}</Button>
           </div>
           <ul className="list-disc space-y-1 ps-5 text-sm text-muted-foreground">
-            <li><b>nom</b> obligatoire ; <b>prenom</b>, <b>telephone</b>, <b>email</b> facultatifs.</li>
+            <li><b>nom</b> obligatoire ; <b>prenom</b>, <b>telephone</b>, <b>email</b> facultatifs. Le téléphone est un numéro malgache sans indicatif : 10 chiffres commençant par 032 à 039 (ou 020), ex. 0341234567 ; une ligne avec +261 ou un autre format est refusée.</li>
             <li><b>zone</b> : code de la région ou du district de recrutement (facultatif) ; elle sert à filtrer les personnes à la création des équipes et devient la zone de l&apos;équipe par défaut.</li>
             <li>L&apos;import peut être rejoué : une personne déjà présente (même nom, prénom et téléphone) voit ses coordonnées mises à jour.</li>
           </ul>

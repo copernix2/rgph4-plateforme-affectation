@@ -88,7 +88,8 @@ export default function PageUtilisateurs() {
                 <TableCell className="font-medium">{u.login}</TableCell><TableCell>{u.prenom} {u.nom}</TableCell><TableCell>{LIBELLES_ROLE[u.role]}</TableCell>
                 <TableCell>{u.equipeCode ?? u.regionCode ?? "—"}</TableCell>
                 <TableCell>{!tablette(u.role) ? "—" : u.cswebErreur ? <span className="text-destructive" title={u.cswebErreur}>À corriger</span>
-                  : u.cswebSynchroLe ? <span title={dateHeure(u.cswebSynchroLe)}>Synchronisé</span> : <span className="text-muted-foreground">CSWeb non branché</span>}</TableCell>
+                  : u.cswebSynchroLe ? <span title={dateHeure(u.cswebSynchroLe)}>Synchronisé</span> : <span className="text-muted-foreground">CSWeb non branché</span>}
+                  {tablette(u.role) && u.motDePasseTablette && <span className="block font-mono text-xs" title="Code de la tablette">code {u.motDePasseTablette}</span>}</TableCell>
                 <TableCell>{dateHeure(u.derniereConnexion)}</TableCell>
                 <TableCell>{u.actif ? <Badge variant="secondary">Actif</Badge> : <Badge variant="outline">Désactivé</Badge>}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
@@ -113,7 +114,7 @@ export default function PageUtilisateurs() {
               <p className="text-xs text-muted-foreground">Exemple : rakoto.jean. Minuscules, chiffres, point ou tiret.</p></div>}
             <div className="space-y-1"><Label htmlFor="prenom">Prénom</Label><Input id="prenom" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="nom">Nom</Label><Input id="nom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} required /></div>
-            <div className="space-y-1"><Label htmlFor="tel">Téléphone</Label><Input id="tel" type="tel" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} /></div>
+            <div className="space-y-1"><Label htmlFor="tel">Téléphone</Label><Input id="tel" type="tel" placeholder="034 12 345 67" pattern="\s*0(3[2-9]|20)([\s.\-]*[0-9]){7}\s*" title="Numéro malgache sans indicatif : 10 chiffres commençant par 032 à 039 (ou 020)" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="role">Rôle</Label>
               <Choix id="role" className="w-full" value={f.role} disabled={membreEquipe} onChange={(v) => setF({ ...f, role: v as Role })}>{rolesFormulaire.map((r) => <option key={r} value={r}>{LIBELLES_ROLE[r]}</option>)}</Choix></div>

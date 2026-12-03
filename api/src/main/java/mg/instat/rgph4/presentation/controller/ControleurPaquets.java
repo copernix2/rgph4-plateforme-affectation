@@ -29,6 +29,7 @@ public class ControleurPaquets {
 
     private final ServicePaquet service;
     private final ServiceFichiersPreZd fichiers;
+    private final mg.instat.rgph4.application.service.ServiceCarteCommune carteCommune;
     private final ServiceJournal journal;
 
     /** Dépose (ou remplace) la carte, la limite et les limites d'îlots d'une pré-ZD ; publication immédiate dans CSWeb. */
@@ -37,6 +38,13 @@ public class ControleurPaquets {
     public List<Vues.FichierDepose> deposer(@PathVariable String code, @RequestParam("fichiers") List<MultipartFile> f,
                                             @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM) throws IOException {
         return fichiers.deposer(code, f, zoneTamponM);
+    }
+
+    /** Carte de la commune : fichier map_<code commune>.mbtiles, déposé dans map/ de CSWeb. */
+    @PostMapping(value = "/commune/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    public Vues.FichierDepose deposerCarteCommune(@PathVariable String code, @RequestParam("fichier") MultipartFile fichier) throws java.io.IOException {
+        return carteCommune.deposer(code, fichier);
     }
 
     @GetMapping("/pre-zd/{code}")

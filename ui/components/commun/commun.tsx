@@ -1,6 +1,7 @@
 "use client";
 
-import { Download } from "lucide-react";
+import { ArrowLeft, Download } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -12,11 +13,26 @@ export function EnTete({ titre, description, actions }: { titre: string; descrip
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
+        <BoutonRetour />
         <h1 className="text-xl font-semibold tracking-tight">{titre}</h1>
         {description && <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
+  );
+}
+
+/** Retour à la page précédente (ou au tableau de bord quand la page a été ouverte directement). Présent sur toutes les pages via l'en-tête. */
+export function BoutonRetour() {
+  const router = useRouter();
+  const retour = () => {
+    if (typeof window !== "undefined" && window.history.length > 1) router.back();
+    else router.push("/");
+  };
+  return (
+    <button type="button" onClick={retour} className="mb-1 inline-flex items-center gap-1 rounded-md py-0.5 pe-1.5 text-sm text-muted-foreground hover:text-foreground focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none">
+      <ArrowLeft className="size-4" />Retour
+    </button>
   );
 }
 
