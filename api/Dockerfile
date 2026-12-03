@@ -10,7 +10,7 @@ FROM eclipse-temurin:21-jre-alpine
 # « spring » est aussi membre du groupe 33 (www-data de CSWeb) : CSWeb remet à chaque démarrage tout son volume en
 # www-data:www-data 775, ce qui retirait à la plateforme le droit d'écrire dans map/ et lim/ (« Dépôt dans CSWeb impossible »).
 RUN apk add --no-cache su-exec wget && addgroup -S spring && adduser -S spring -G spring \
-    && (getent group 33 >/dev/null || addgroup -S -g 33 www-data) && addgroup spring "$(getent group 33 | cut -d: -f1)" \
+    && (getent group 33 >/dev/null || addgroup -S -g 33 csweb) && addgroup spring "$(getent group 33 | cut -d: -f1)" \
     && mkdir -p /app/paquets && chown -R spring:spring /app
 WORKDIR /app
 COPY --from=construction --chown=spring:spring /src/app.jar app.jar
