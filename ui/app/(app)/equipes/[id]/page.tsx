@@ -11,7 +11,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Chargement, dateHeure, EnTete, Erreur, nombre, Statut, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, dateHeure, EnTete, Erreur, nombre, Statut, Vide } from "@/components/commun/commun";
 import { DialogueAgent, DialogueComptes, libelleZone, nomComplet, SelecteurAgents } from "@/components/commun/equipes";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
@@ -22,6 +22,7 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
   const id = Number(use(params).id);
   const { a } = useAuth();
   const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  const voitMdp = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
   const router = useRouter();
   const qc = useQueryClient();
   const e = useQuery({ queryKey: ["equipe", id], queryFn: () => api.equipe(id) });
@@ -52,13 +53,16 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
         actions={gerer && <>
           <Button variant="outline" onClick={() => setAjout(true)}><UserPlus className="size-4" />Ajouter des agents</Button>
           <Button variant="outline" className="text-destructive" onClick={() => setSuppression(true)}><Trash2 className="size-4" />Supprimer l&apos;équipe</Button></>} />
-      <Card><CardHeader><CardTitle className="text-base">Membres</CardTitle><CardDescription>Cliquez sur un membre pour voir son détail, modifier ses coordonnées, lui donner un nouveau mot de passe ou le retirer de l&apos;équipe.</CardDescription></CardHeader><CardContent>
+      <Card><CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2"><div className="space-y-1.5"><CardTitle className="text-base">Membres</CardTitle><CardDescription>Cliquez sur un membre pour voir son détail, modifier ses coordonnées, lui donner un nouveau mot de passe ou le retirer de l&apos;équipe.</CardDescription></div>
+        {voitMdp && membres.data && membres.data.length > 0 && <BoutonExport nomFichier={`comptes_tablette_${eq.code}`} colonnes={["Rôle", "Nom", "Prénom", "Téléphone", "Identifiant", "Mot de passe"]}
+          lignes={() => membres.data!.map((x) => [LIBELLES_ROLE[x.role], x.nom, x.prenom, x.telephone, x.login, x.motDePasse ?? ""])} />}</CardHeader><CardContent>
         {membres.error ? <Erreur erreur={membres.error} /> : !membres.data ? <Chargement /> : membres.data.length === 0 ? <Vide>Aucun membre.</Vide> : (
-          <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Identifiant</TableHead><TableHead>Rôle</TableHead><TableHead>Nom</TableHead><TableHead>Téléphone</TableHead>
+          <div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Identifiant</TableHead>{voitMdp && <TableHead>Mot de passe</TableHead>}<TableHead>Rôle</TableHead><TableHead>Nom</TableHead><TableHead>Téléphone</TableHead>
             <TableHead>Compte CSWeb</TableHead><TableHead className="text-right">Îlots</TableHead><TableHead>Dernière connexion</TableHead></TableRow></TableHeader>
             <TableBody>{membres.data.map((m) => (
               <TableRow key={m.utilisateurId} className="cursor-pointer" onClick={() => setMembre(m)} tabIndex={0} onKeyDown={(k) => { if (k.key === "Enter") setMembre(m); }}>
                 <TableCell className="font-mono font-medium">{m.login}</TableCell>
+                {voitMdp && <TableCell className="font-mono">{m.motDePasse ?? <span className="font-sans text-xs text-muted-foreground" title="Compte créé avant la conservation des codes : donnez un nouveau mot de passe">non conservé</span>}</TableCell>}
                 <TableCell>{m.role === "CHEF_EQUIPE" ? <Badge>{LIBELLES_ROLE[m.role]}</Badge> : LIBELLES_ROLE[m.role]}</TableCell>
                 <TableCell className="text-primary underline-offset-4 hover:underline">{nomComplet(m)}</TableCell><TableCell>{m.telephone ?? "—"}</TableCell>
                 <TableCell>{m.cswebErreur ? <span className="text-xs text-destructive">en erreur</span> : m.cswebSynchroLe ? <Badge variant="secondary">créé</Badge> : <span className="text-xs text-muted-foreground">non synchronisé</span>}</TableCell>
@@ -92,7 +96,7 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
         <CardDescription>Fichier lu par l&apos;application CSPro du chef d&apos;équipe dans CSWeb (RGPH4/equipes/{eq.code}/manifest.json).</CardDescription></CardHeader>
         <CardContent>{man.data ? <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(man.data, null, 2)}</pre> : <Chargement lignes={2} />}</CardContent></Card>
 
-      <DetailMembre equipeId={id} membre={membre} gerer={gerer} onClose={() => setMembre(null)} onChange={rafraichir}
+      <DetailMembre equipeId={id} membre={membre} gerer={gerer} voitMdp={voitMdp} onClose={() => setMembre(null)} onChange={rafraichir}
         onCompte={(c) => setComptes({ titre: `Nouveau mot de passe de ${nomComplet(c)}`, c: [c] })} />
       <DialogueAjout equipeId={id} ouvert={ajout} onOpenChange={setAjout} onAjoutes={(c) => { rafraichir(); setComptes({ titre: `Équipe ${eq.code} : nouveaux comptes tablette`, c }); }} />
       <DialogueComptes titre={comptes?.titre ?? ""} comptes={comptes?.c ?? null} onClose={() => setComptes(null)} />
@@ -111,8 +115,8 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
 }
 
 /** Détail d'un membre : identité, compte tablette, activité ; actions de gestion. */
-function DetailMembre({ equipeId, membre, gerer, onClose, onChange, onCompte }: {
-  equipeId: number; membre: Membre | null; gerer: boolean; onClose: () => void; onChange: () => void; onCompte: (c: CompteGenere) => void;
+function DetailMembre({ equipeId, membre, gerer, voitMdp, onClose, onChange, onCompte }: {
+  equipeId: number; membre: Membre | null; gerer: boolean; voitMdp: boolean; onClose: () => void; onChange: () => void; onCompte: (c: CompteGenere) => void;
 }) {
   const [edition, setEdition] = useState<AgentTerrain | null>(null);
   const [retrait, setRetrait] = useState(false);
@@ -138,6 +142,7 @@ function DetailMembre({ equipeId, membre, gerer, onClose, onChange, onCompte }: 
             <SheetHeader><SheetTitle>{nomComplet(m)}</SheetTitle><SheetDescription>{LIBELLES_ROLE[m.role]} · identifiant <span className="font-mono">{m.login}</span></SheetDescription></SheetHeader>
             <dl className="divide-y px-4">
               {ligne("Identifiant tablette", <span className="font-mono font-medium">{m.login}</span>)}
+              {voitMdp && ligne("Mot de passe tablette", m.motDePasse ? <span className="font-mono font-medium">{m.motDePasse}</span> : <span className="text-muted-foreground">non conservé : donnez un nouveau mot de passe</span>)}
               {ligne("Rôle", LIBELLES_ROLE[m.role])}
               {ligne("Téléphone", m.telephone ?? "—")}
               {ligne("Email", m.email ?? "—")}

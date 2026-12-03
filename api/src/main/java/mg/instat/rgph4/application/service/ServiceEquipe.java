@@ -6,6 +6,7 @@ import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.domain.service.IdentifiantsTablette;
+import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,11 +19,15 @@ import java.util.stream.Collectors;
 /**
  * Équipes composées à partir du vivier des agents de terrain : on choisit le chef puis les agents. La plateforme attribue
  * le code (numéro suivant dans la phase, 001…), donne à l'équipe le nom de son chef, et crée pour chaque membre son compte
- * de tablette : login ZXXXYY (00 = chef) et code à 4 chiffres, enregistrés dans CSWeb et montrés une seule fois.
+ * de tablette : login ZXXXYY (00 = chef) et code à 4 chiffres, enregistrés dans CSWeb ; le code reste lisible par les superviseurs dans la liste des membres.
  */
 @Service
 @RequiredArgsConstructor
 public class ServiceEquipe {
+
+    /** Profils qui relisent les codes à 4 chiffres des tablettes (pas les chefs ni les agents eux-mêmes). */
+    private static final Set<Role> ROLES_VOIENT_MOTS_DE_PASSE = EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL,
+            Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL);
 
     private final EquipeRepository equipes;
     private final RegionRepository regions;
@@ -97,13 +102,15 @@ public class ServiceEquipe {
     @Transactional(readOnly = true)
     public List<Vues.MembreVue> membres(Long id) {
         perimetre.equipeVisible(id);
+        boolean voitMotsDePasse = ROLES_VOIENT_MOTS_DE_PASSE.contains(Courant.utilisateur().role());
         List<Utilisateur> us = utilisateurs.findByEquipeIdOrderByNom(id);
         Map<Long, AgentTerrain> parCompte = agentsTerrain.findByUtilisateurIdIn(us.stream().map(Utilisateur::getId).toList()).stream()
                 .collect(Collectors.toMap(AgentTerrain::getUtilisateurId, Function.identity()));
         return us.stream().sorted(Comparator.comparing((Utilisateur u) -> u.getRole() != Role.CHEF_EQUIPE).thenComparing(Utilisateur::getLogin))
                 .map(u -> new Vues.MembreVue(u.getId(), Optional.ofNullable(parCompte.get(u.getId())).map(AgentTerrain::getId).orElse(null),
                         u.getLogin(), u.getRole(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(), u.isActif(), u.getCswebSynchroLe(),
-                        u.getCswebErreur(), u.getDerniereConnexion(), u.getCreeLe(), ilots.findByAgentId(u.getId()).size()))
+                        u.getCswebErreur(), u.getDerniereConnexion(), u.getCreeLe(), ilots.findByAgentId(u.getId()).size(),
+                        voitMotsDePasse ? u.getMotDePasseTablette() : null))
                 .toList();
     }
 
@@ -169,7 +176,7 @@ public class ServiceEquipe {
         String mdp = IdentifiantsTablette.motDePasse();
         Utilisateur u = utilisateurs.save(Utilisateur.builder().login(login).nom(a.getNom()).prenom(a.getPrenom()).telephone(a.getTelephone())
                 .email(a.getEmail()).role(role).phase(e.getPhase()).equipeId(e.getId()).regionCode(e.getRegionCode())
-                .districtCode(e.getDistrictCode()).motDePasse(encodeur.encode(mdp)).build());
+                .districtCode(e.getDistrictCode()).motDePasse(encodeur.encode(mdp)).motDePasseTablette(mdp).build());
         a.setUtilisateurId(u.getId());
         serviceUtilisateur.synchroniserCsweb(u, mdp);
         journal.tracer("UTILISATEUR_CREE", "UTILISATEUR", u.getId(), Map.of("login", login, "role", role.name(), "phase", e.getPhase(), "origine", "equipe"));

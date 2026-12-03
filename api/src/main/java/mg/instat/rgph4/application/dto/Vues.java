@@ -49,14 +49,15 @@ public final class Vues {
 
     public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) {}
 
-    /** Compte de tablette créé à l'entrée dans une équipe. Le mot de passe en clair n'apparaît qu'ici, une seule fois. */
+    /** Compte de tablette créé à l'entrée dans une équipe. Le code est aussi gardé pour les superviseurs (MembreVue.motDePasse). */
     public record CompteGenere(Long utilisateurId, String login, String motDePasse, Role role, String nom, String prenom, String telephone, String cswebErreur) {}
 
     public record EquipeComposee(EquipeVue equipe, List<CompteGenere> comptes) {}
 
     /** Membre d'une équipe : identité, compte de tablette et activité. */
     public record MembreVue(Long utilisateurId, Long agentTerrainId, String login, Role role, String nom, String prenom, String telephone, String email,
-                            boolean actif, Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion, Instant creeLe, int nbIlots) {}
+                            boolean actif, Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion, Instant creeLe, int nbIlots,
+                            String motDePasse) {}
 
     public record IlotVue(Long id, String preZdCode, String numero, Long agentId, String agentLogin, String agentNom,
                           StatutIlot statut, Integer structuresAttendues, Instant affecteLe) {}
