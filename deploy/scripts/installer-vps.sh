@@ -132,6 +132,9 @@ services:
   csweb:
     ports: !override
       - "127.0.0.1:${CSWEB_PORT:-8080}:80"
+    # /api/ n'a pas de page (404) : la santé se juge sur /api/server, qui demande une authentification (401)
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s -o /dev/null -w '%{http_code}' http://localhost/api/server | grep -qE '^(200|401)$$'"]
   mysql:
     ports: !override
       - "127.0.0.1:${MYSQL_HOST_PORT:-3306}:3306"
@@ -147,9 +150,13 @@ for _ in $(seq 1 90); do
   curl -fsS -o /dev/null http://127.0.0.1:8080/api/ 2>/dev/null && break
   sleep 5
 done
+# mysqladmin ping répond déjà pendant l'initialisation interne de MySQL (socket local seulement) :
+# on attend une vraie connexion réseau depuis le conteneur CSWeb, avec le compte de CSWeb.
 for _ in $(seq 1 60); do
-  docker exec csweb-mysql-metadata mysqladmin ping -uroot -p"$MYSQL_ROOT_PASSWORD" --silent 2>/dev/null && break
-  sleep 3
+  docker exec -e P="$MYSQL_PASSWORD" csweb-app php -r \
+    'try { new PDO("mysql:host=mysql;port=3306;dbname=csweb_metadata", "csweb_user", getenv("P")); exit(0); } catch (Exception $e) { exit(1); }' \
+    2>/dev/null && break
+  sleep 5
 done
 
 # Assistant d'installation CSWeb (création des tables et du compte admin), une seule fois
@@ -244,7 +251,7 @@ for _ in $(seq 1 60); do
 done
 "${COMPOSE[@]}" ps
 echo
-echo "CSWeb (API vue de l'extérieur) : $(curl -sk -o /dev/null -w '%{http_code}' --resolve "$CSWEB_DOMAINE:443:127.0.0.1" "https://$CSWEB_DOMAINE/api/")"
+echo "CSWeb (API vue de l'extérieur) : $(curl -sk -o /dev/null -w '%{http_code}' --resolve "$CSWEB_DOMAINE:443:127.0.0.1" "https://$CSWEB_DOMAINE/api/server") (401 attendu : authentification demandée)"
 echo "Plateforme (page d'accueil)    : $(curl -sk -o /dev/null -w '%{http_code}' --resolve "$DOMAINE:443:127.0.0.1" "https://$DOMAINE/")"
 
 cat > "$BASE/IDENTIFIANTS.txt" <<EOF
