@@ -1,6 +1,7 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { X } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Choix, Vide } from "@/components/commun/commun";
+import { BoutonExport, Choix } from "@/components/commun/commun";
 import { api, type AgentTerrainSaisi } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { LIBELLES_ROLE, type AgentTerrain, type CompteGenere, type District, type Region } from "@/lib/types";
@@ -74,32 +75,65 @@ export function DialogueAgent({ ouvert, onOpenChange, agent }: { ouvert: boolean
   );
 }
 
-/** Liste filtrable des personnes disponibles du vivier, en choix unique (chef) ou multiple (agents). */
+/**
+ * Choix de personnes du vivier dans un champ de recherche : la liste (courte) ne s'ouvre qu'à la saisie ou au clic,
+ * la personne choisie remonte dans le champ sous forme d'étiquette, avec une croix pour l'enlever.
+ * Choix unique (chef) : une étiquette remplace la saisie. Choix multiple (agents) : les étiquettes s'ajoutent.
+ */
 export function SelecteurAgents({ agents, multiple, choisis, onChange, exclus = [], regions, districts }: {
   agents: AgentTerrain[]; multiple: boolean; choisis: number[]; onChange: (ids: number[]) => void; exclus?: number[]; regions?: Region[]; districts?: District[];
 }) {
   const [texte, setTexte] = useState("");
-  const [region, setRegion] = useState("");
-  const liste = useMemo(() => agents.filter((a) => !exclus.includes(a.id))
-    .filter((a) => !region || a.regionCode === region || !a.regionCode)
-    .filter((a) => !texte || `${a.nom} ${a.prenom ?? ""} ${a.telephone ?? ""}`.toLowerCase().includes(texte.toLowerCase())), [agents, exclus, region, texte]);
-  const basculer = (id: number) => onChange(multiple ? (choisis.includes(id) ? choisis.filter((x) => x !== id) : [...choisis, id]) : [id]);
-  const codesRegions = new Set(agents.map((a) => a.regionCode).filter(Boolean));
+  const [ouvert, setOuvert] = useState(false);
+  const [actif, setActif] = useState(0);
+  const saisie = useRef<HTMLInputElement>(null);
+  const selection = choisis.map((id) => agents.find((a) => a.id === id)).filter((a): a is AgentTerrain => !!a);
+  const liste = useMemo(() => {
+    const t = texte.trim().toLowerCase();
+    return agents.filter((a) => !exclus.includes(a.id) && !choisis.includes(a.id))
+      .filter((a) => !t || `${a.nom} ${a.prenom ?? ""} ${a.prenom ?? ""} ${a.nom} ${a.telephone ?? ""} ${libelleZone(a.regionCode, a.districtCode, regions, districts)}`.toLowerCase().includes(t));
+  }, [agents, exclus, choisis, texte, regions, districts]);
+  const complet = !multiple && selection.length > 0;
+  const choisir = (a: AgentTerrain) => {
+    onChange(multiple ? [...choisis, a.id] : [a.id]);
+    setTexte(""); setActif(0);
+    if (multiple) saisie.current?.focus(); else setOuvert(false);
+  };
+  const enlever = (id: number) => { onChange(choisis.filter((x) => x !== id)); setTimeout(() => saisie.current?.focus(), 0); };
+  const clavier = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setOuvert(true); setActif((i) => Math.min(i + 1, liste.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActif((i) => Math.max(i - 1, 0)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (ouvert && liste[actif]) choisir(liste[actif]); }
+    else if (e.key === "Escape") { if (ouvert) { e.preventDefault(); e.stopPropagation(); setOuvert(false); } }
+    else if (e.key === "Backspace" && !texte && selection.length) enlever(selection[selection.length - 1].id);
+  };
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
-        <Input placeholder="Nom, prénom ou téléphone" value={texte} onChange={(e) => setTexte(e.target.value)} className="min-w-40 flex-1" aria-label="Rechercher une personne" />
-        {codesRegions.size > 1 && <Choix value={region} onChange={setRegion} aria-label="Région de recrutement"><option value="">Toutes les régions</option>
-          {regions?.filter((r) => codesRegions.has(r.code)).map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix>}
+    <div onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOuvert(false); }}>
+      <div className="flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+        onClick={() => { if (!complet) { saisie.current?.focus(); setOuvert(true); } }}>
+        {selection.map((a) => (
+          <span key={a.id} className="inline-flex max-w-full items-center gap-1 rounded bg-primary/10 py-0.5 ps-2 pe-1 text-sm">
+            <span className="truncate font-medium">{nomComplet(a)}</span>
+            {a.telephone && <span className="text-xs text-muted-foreground">{a.telephone}</span>}
+            <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-primary/15 hover:text-foreground" aria-label={`Enlever ${nomComplet(a)}`}
+              onClick={(e) => { e.stopPropagation(); enlever(a.id); }}><X className="size-3.5" /></button>
+          </span>))}
+        {!complet && <input ref={saisie} value={texte} placeholder={selection.length ? "Ajouter…" : "Nom, prénom ou téléphone"}
+          className="h-7 min-w-32 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" aria-label="Rechercher une personne"
+          role="combobox" aria-expanded={ouvert} aria-autocomplete="list"
+          onChange={(e) => { setTexte(e.target.value); setOuvert(true); setActif(0); }} onFocus={() => setOuvert(true)} onKeyDown={clavier} />}
       </div>
-      {liste.length === 0 ? <Vide>Aucune personne disponible. Importez ou ajoutez des agents au vivier.</Vide> : (
-        <ul className="max-h-60 divide-y overflow-y-auto rounded-md border">{liste.map((a) => (
-          <li key={a.id}><label className={`flex cursor-pointer items-center gap-3 px-3 py-2 text-sm hover:bg-muted/60 ${choisis.includes(a.id) ? "bg-primary/5" : ""}`}>
-            <input type={multiple ? "checkbox" : "radio"} name={multiple ? undefined : "chef"} checked={choisis.includes(a.id)} onChange={() => basculer(a.id)} />
-            <span className="min-w-0 flex-1 truncate font-medium">{nomComplet(a)}</span>
-            <span className="text-xs text-muted-foreground">{a.telephone ?? ""}</span>
-            <span className="hidden text-xs text-muted-foreground sm:inline">{libelleZone(a.regionCode, a.districtCode, regions, districts)}</span>
-          </label></li>))}
+      {ouvert && !complet && (
+        <ul role="listbox" className="mt-1 max-h-48 overflow-y-auto rounded-md border bg-popover py-1 text-sm shadow-md">
+          {liste.length === 0 ? <li className="px-3 py-2 text-muted-foreground">{agents.length ? "Aucune personne ne correspond." : "Vivier vide : importez ou ajoutez des agents."}</li>
+            : liste.map((a, i) => (
+              <li key={a.id} role="option" aria-selected={i === actif} tabIndex={-1}
+                className={`flex cursor-pointer items-center gap-3 px-3 py-1.5 ${i === actif ? "bg-muted" : ""}`}
+                onMouseEnter={() => setActif(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choisir(a)}>
+                <span className="min-w-0 flex-1 truncate">{nomComplet(a)}</span>
+                <span className="text-xs text-muted-foreground">{a.telephone ?? ""}</span>
+                <span className="hidden w-40 truncate text-end text-xs text-muted-foreground sm:inline">{libelleZone(a.regionCode, a.districtCode, regions, districts)}</span>
+              </li>))}
         </ul>)}
     </div>
   );
