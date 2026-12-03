@@ -16,7 +16,8 @@ import { BoutonExport, Chargement, Choix, EnTete, Erreur, Statut, Vide } from "@
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import type { Commune } from "@/lib/types";
-import { SituationCommune } from "@/components/commun/communes";
+import { FILTRE_VIDE, FiltresCommunes, filtrerCommune, IntrantsCommune, SituationCommune, type FiltreCommunes } from "@/components/commun/communes";
+import { useAuth } from "@/lib/auth";
 
 export default function PageAffectation() {
   return <Suspense fallback={<Chargement />}><Affectation /></Suspense>;
@@ -37,7 +38,12 @@ function Affectation() {
   const [mode, setMode] = useState<"toute" | "partie">("toute");
   const [equipe, setEquipe] = useState("");
   const [choisies, setChoisies] = useState<Set<string>>(new Set());
-  const [fRegion, setFRegion] = useState(""); const [fDistrict, setFDistrict] = useState(""); const [fEquipe, setFEquipe] = useState(""); const [fTexte, setFTexte] = useState("");
+  const [fEquipe, setFEquipe] = useState(""); const [fTexte, setFTexte] = useState("");
+  // filtres : intrants, pré-ZD et territoire selon le niveau de l'utilisateur
+  const { a } = useAuth();
+  const niveau = a("ADMIN", "SUPERVISEUR_NATIONAL") ? "national" : a("SUPERVISEUR_REGIONAL") ? "regional" : "local";
+  const [fGauche, setFGauche] = useState<FiltreCommunes>(FILTRE_VIDE);
+  const [fBas, setFBas] = useState<FiltreCommunes>(FILTRE_VIDE);
   const preZd = useQuery({ queryKey: ["pre-zd", code], queryFn: () => api.preZd({ commune: code! }), enabled: !!code });
   const commune = useMemo(() => communes.data?.find((c) => c.code === code) ?? null, [communes.data, code]);
   const idParCode = useMemo(() => Object.fromEntries((equipes.data ?? []).map((e) => [e.code, e.id])), [equipes.data]);
@@ -60,26 +66,28 @@ function Affectation() {
   });
 
   // Colonne de gauche : seulement les communes qui restent à affecter (en entier ou en partie) ; la commune ouverte reste visible
-  const aAffecter = (communes.data ?? []).filter((c) => c.situation !== "COMPLETE" || c.code === code)
+  const restantes = (communes.data ?? []).filter((c) => c.situation !== "COMPLETE" || c.code === code);
+  const aAffecter = restantes.filter((c) => c.code === code || filtrerCommune(c, fGauche))
     .filter((c) => !filtre || `${c.code} ${c.nom} ${c.districtNom} ${c.regionNom}`.toLowerCase().includes(filtre.toLowerCase()));
   // Tableau du bas : toutes les affectations faites
-  const affectees = (communes.data ?? []).filter((c) => c.equipes.length > 0 || c.preZdAffectees > 0)
-    .filter((c) => (!fRegion || c.regionCode === fRegion) && (!fDistrict || c.districtCode === fDistrict) && (!fEquipe || c.equipes.includes(fEquipe))
+  const toutesAffectees = (communes.data ?? []).filter((c) => c.equipes.length > 0 || c.preZdAffectees > 0);
+  const affectees = toutesAffectees
+    .filter((c) => filtrerCommune(c, fBas) && (!fEquipe || c.equipes.includes(fEquipe))
       && (!fTexte || `${c.code} ${c.nom} ${c.districtNom} ${c.equipes.join(" ")}`.toLowerCase().includes(fTexte.toLowerCase())));
   const basculer = (c: string) => setChoisies((s) => { const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c); return n; });
   const pret = !!equipe && (mode === "toute" ? libres.length > 0 : choisies.size > 0);
-  const codesRegions = new Set(affectees.map((c) => c.regionCode)), codesDistricts = new Set(affectees.map((c) => c.districtCode));
 
   return (
     <>
       <EnTete titre="Affectation des communes aux équipes" description="Le niveau central affecte une commune entière, ou une partie de la commune (un ensemble de pré-ZD), à une équipe. Seules les communes qui restent à affecter sont proposées ; les affectations faites sont listées en bas." />
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="min-w-0">
-          <CardHeader><CardTitle className="text-base">Communes à affecter <span className="font-normal text-muted-foreground">({aAffecter.length})</span></CardTitle>
+          <CardHeader><CardTitle className="text-base">Communes à affecter <span className="font-normal text-muted-foreground">({aAffecter.length}{aAffecter.length !== restantes.length ? ` sur ${restantes.length}` : ""})</span></CardTitle>
+            <FiltresCommunes valeur={fGauche} onChange={setFGauche} communes={restantes} regions={regions.data} districts={districts.data} niveau={niveau} />
             <Input placeholder="Code, commune, district ou région" value={filtre} onChange={(e) => setFiltre(e.target.value)} aria-label="Filtrer les communes à affecter" /></CardHeader>
           <CardContent className="max-h-[70vh] overflow-y-auto p-0">
             {communes.error ? <div className="p-4"><Erreur erreur={communes.error} /></div> : !communes.data ? <div className="p-4"><Chargement /></div>
-              : aAffecter.length === 0 ? <div className="p-4"><Vide>{communes.data.length === 0 ? "Aucune commune. Importez le référentiel depuis la page Référentiel." : "Toutes les communes du périmètre sont entièrement affectées."}</Vide></div> : (
+              : aAffecter.length === 0 ? <div className="p-4"><Vide>{communes.data.length === 0 ? "Aucune commune. Importez le référentiel depuis la page Référentiel." : restantes.length > 0 ? "Aucune commune ne correspond aux filtres." : "Toutes les communes du périmètre sont entièrement affectées."}</Vide></div> : (
               <ul className="divide-y">{aAffecter.map((c) => <LigneCommune key={c.code} c={c} active={c.code === code} onClick={() => { setCode(c.code); setChoisies(new Set()); }} />)}</ul>)}
           </CardContent>
         </Card>
@@ -135,24 +143,24 @@ function Affectation() {
       <Card>
         <CardHeader className="flex flex-row items-start justify-between gap-2"><div><CardTitle className="text-base">Communes affectées <span className="font-normal text-muted-foreground">({affectees.length})</span></CardTitle>
           <CardDescription>Toutes les affectations faites, en entier ou en partie.</CardDescription></div>
-          <BoutonExport nomFichier="communes_affectees" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Pré-ZD", "Pré-ZD affectées", "Situation", "Équipes"]}
-            lignes={() => affectees.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.nbPreZd, c.preZdAffectees, c.situation, c.equipes.join(" ")])} /></CardHeader>
+          <BoutonExport nomFichier="communes_affectees" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Pré-ZD", "Pré-ZD affectées", "Pré-ZD intrants complets", "Situation", "Équipes"]}
+            lignes={() => affectees.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.nbPreZd, c.preZdAffectees, c.preZdIntrantsComplets, c.situation, c.equipes.join(" ")])} /></CardHeader>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap gap-2">
-            <Choix value={fRegion} onChange={(v) => { setFRegion(v); setFDistrict(""); }} aria-label="Région"><option value="">Toutes les régions</option>{regions.data?.filter((r) => codesRegions.has(r.code)).map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix>
-            <Choix value={fDistrict} onChange={setFDistrict} aria-label="District"><option value="">Tous les districts</option>{districts.data?.filter((d) => codesDistricts.has(d.code) && (!fRegion || d.regionCode === fRegion)).map((d) => <option key={d.code} value={d.code}>{d.nom}</option>)}</Choix>
+            <FiltresCommunes valeur={fBas} onChange={setFBas} communes={toutesAffectees} regions={regions.data} districts={districts.data} niveau={niveau} />
             <Choix value={fEquipe} onChange={setFEquipe} aria-label="Équipe"><option value="">Toutes les équipes</option>{equipes.data?.map((e) => <option key={e.id} value={e.code}>{e.code}</option>)}</Choix>
             <Input placeholder="Commune, district, équipe" value={fTexte} onChange={(e) => setFTexte(e.target.value)} className="max-w-xs" aria-label="Filtrer les communes affectées" />
           </div>
           {!communes.data ? <Chargement lignes={2} /> : affectees.length === 0 ? <Vide>Aucune commune affectée pour l&apos;instant.</Vide> : (
             <div className="overflow-x-auto"><Table>
-              <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Équipes</TableHead><TableHead /></TableRow></TableHeader>
+              <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Intrants</TableHead><TableHead>Équipes</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{affectees.map((c) => (
                 <TableRow key={c.code}>
                   <TableCell className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/communes/${c.code}`}>{c.code}</Link></TableCell>
                   <TableCell>{c.nom}</TableCell><TableCell>{c.regionNom ?? c.regionCode ?? "—"}</TableCell><TableCell>{c.districtNom}</TableCell>
                   <TableCell className="text-right tabular-nums">{c.preZdAffectees} / {c.nbPreZd}</TableCell>
                   <TableCell><SituationCommune c={c} /></TableCell>
+                  <TableCell><IntrantsCommune c={c} /></TableCell>
                   <TableCell>{c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>
                   <TableCell className="text-right">{c.situation === "PARTIELLE" && <Button size="sm" variant="outline" onClick={() => { setCode(c.code); setChoisies(new Set()); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Poursuivre</Button>}</TableCell>
                 </TableRow>))}
@@ -168,7 +176,7 @@ function LigneCommune({ c, active, onClick }: { c: Commune; active: boolean; onC
     <li>
       <button type="button" onClick={onClick} className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm hover:bg-muted/60 ${active ? "border-s-2 border-primary bg-primary/5" : ""}`}>
         <span className="min-w-0 flex-1"><span className="block truncate font-medium">{c.nom}</span><span className="block text-xs text-muted-foreground">{c.code} · {c.nbPreZd} pré-ZD · {c.regionNom ?? c.regionCode} / {c.districtNom}</span></span>
-        <SituationCommune c={c} />
+        <span className="flex flex-col items-end gap-1"><SituationCommune c={c} /><IntrantsCommune c={c} /></span>
       </button>
     </li>
   );

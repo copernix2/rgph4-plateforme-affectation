@@ -4,6 +4,8 @@ import type * as T from "@/lib/types";
 const g = async <R,>(url: string, params?: object) => (await apiClient.get<R>(url, { params })).data;
 const p = async <R,>(url: string, body?: unknown) => (await apiClient.post<R>(url, body)).data;
 
+export type AgentTerrainSaisi = { nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string };
+
 export const api = {
   login: (login: string, motDePasse: string) => p<T.Jetons>("/api/auth/login", { login, motDePasse }),
   logout: (jetonRafraichissement: string | null) => p<void>("/api/auth/logout", { jetonRafraichissement }),
@@ -34,10 +36,14 @@ export const api = {
   fondPreZd: (code: string) => apiClient.get<T.FondRaster>(`/api/carte/pre-zd/${code}/fond`, { validateStatus: (s) => s === 200 || s === 404 }).then((r) => (r.status === 200 ? r.data : null)),
   communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),
   urlModele: (type: string) => `/api/referentiel/modeles/${type}`,
-  importerComptes: (fichier: File, phase: T.Phase) => {
+  agentsTerrain: (disponibles?: boolean) => g<T.AgentTerrain[]>("/api/agents-terrain", { disponibles }),
+  creerAgentTerrain: (b: AgentTerrainSaisi) => p<T.AgentTerrain>("/api/agents-terrain", b),
+  modifierAgentTerrain: (id: number, b: AgentTerrainSaisi) => apiClient.put<T.AgentTerrain>(`/api/agents-terrain/${id}`, b).then((r) => r.data),
+  supprimerAgentTerrain: (id: number) => apiClient.delete(`/api/agents-terrain/${id}`),
+  importerAgents: (fichier: File) => {
     const f = new FormData();
-    f.append("fichier", fichier); f.append("phase", phase);
-    return apiClient.post<T.ResultatImportComptes>("/api/utilisateurs/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportAgents>("/api/agents-terrain/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
   },
   phases: () => g<{ code: T.Phase; chiffre: number; libelle: string }[]>("/api/utilisateurs/import/phases"),
   importer: (type: string, fichier: File) => {
@@ -55,9 +61,13 @@ export const api = {
 
   equipes: () => g<T.Equipe[]>("/api/equipes"),
   equipe: (id: number) => g<T.Equipe>(`/api/equipes/${id}`),
-  creerEquipe: (b: { code: string; nom: string; regionCode?: string; districtCode?: string; phase?: number }) => p<T.Equipe>("/api/equipes", b),
-  modifierEquipe: (id: number, b: { code: string; nom: string; regionCode?: string; districtCode?: string; actif?: boolean }) =>
+  creerEquipe: (b: { phase: number; chefId: number; agentIds: number[]; regionCode?: string; districtCode?: string }) => p<T.EquipeComposee>("/api/equipes", b),
+  modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
+  supprimerEquipe: (id: number) => apiClient.delete(`/api/equipes/${id}`),
+  membres: (id: number) => g<T.Membre[]>(`/api/equipes/${id}/membres`),
+  ajouterMembres: (id: number, agentIds: number[]) => p<T.EquipeComposee>(`/api/equipes/${id}/membres`, { agentIds }),
+  retirerMembre: (id: number, utilisateurId: number) => apiClient.delete(`/api/equipes/${id}/membres/${utilisateurId}`),
   manifeste: (id: number) => g<Record<string, unknown>>(`/api/equipes/${id}/manifeste`),
 
   affecterCommune: (communeCode: string, equipeId: number, toutesLesPreZd?: boolean, preZdCodes?: string[]) =>

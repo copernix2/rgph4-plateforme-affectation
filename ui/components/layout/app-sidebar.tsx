@@ -34,7 +34,6 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
   ] },
   { titre: "Administration", liens: [
     { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
-    { href: "/equipes/import", titre: "Import équipes et agents", icone: KeyRound, roles: CENTRAL },
     { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: CENTRAL },
     { href: "/journal", titre: "Journal", icone: ScrollText, roles: CENTRAL },
   ] },

@@ -7,13 +7,15 @@ import java.util.regex.Pattern;
 /**
  * Identifiants des comptes de tablette (chefs d'équipe et agents), convention du 01/12/2026 :
  * login numérique à 6 positions ZXXXYY, Z = phase, XXX = numéro d'équipe, YY = numéro de l'agent (00 = chef d'équipe).
- * Le mot de passe initial est numérique, tiré au hasard, et n'est communiqué qu'une fois (compte rendu d'import).
+ * Le login est généré à l'entrée dans une équipe ; le mot de passe est un code numérique à 4 chiffres tiré au hasard,
+ * communiqué une seule fois.
  */
 public final class IdentifiantsTablette {
     private IdentifiantsTablette() {}
 
     public static final String CHEF = "00";
-    public static final int LONGUEUR_MOT_DE_PASSE = 6;
+    /** Mot de passe de tablette : code numérique à 4 chiffres (décision d'Oumar du 03/12/2026). */
+    public static final int LONGUEUR_MOT_DE_PASSE = 4;
     private static final Pattern LOGIN = Pattern.compile("^([0-9])([0-9]{3})([0-9]{2})$");
     private static final SecureRandom ALEA = new SecureRandom();
 
@@ -41,6 +43,28 @@ public final class IdentifiantsTablette {
     public static boolean estLoginTablette(String login, int phase, String codeEquipe) {
         Matcher m = LOGIN.matcher(login);
         return m.matches() && m.group(1).equals(String.valueOf(phase)) && m.group(2).equals(numeroEquipe(codeEquipe));
+    }
+
+    /** Code d'équipe XXX suivant : 1 + le plus grand numéro déjà attribué dans la phase. */
+    public static String codeEquipeSuivant(java.util.Collection<String> codesExistants) {
+        int max = 0;
+        for (String c : codesExistants) {
+            String chiffres = c.replaceAll("[^0-9]", "");
+            if (!chiffres.isEmpty() && chiffres.length() <= 3) max = Math.max(max, Integer.parseInt(chiffres));
+        }
+        if (max >= 999) throw new IllegalArgumentException("Plus de numéro d'équipe disponible (999 au plus)");
+        return String.format("%03d", max + 1);
+    }
+
+    /** Numéro d'agent YY suivant (01…99) d'après les logins déjà attribués dans l'équipe, retirés compris. */
+    public static String numeroAgentSuivant(java.util.Collection<String> logins, int phase, String codeEquipe) {
+        int max = 0;
+        for (String l : logins) {
+            if (l == null || !estLoginTablette(l, phase, codeEquipe)) continue;
+            max = Math.max(max, Integer.parseInt(numeroAgent(l)));
+        }
+        if (max >= 99) throw new IllegalArgumentException("Plus de numéro d'agent disponible dans l'équipe " + codeEquipe);
+        return String.format("%02d", max + 1);
     }
 
     public static String motDePasse() {
