@@ -8,7 +8,7 @@ import {
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_ROLE, ROLES_NATIONAUX, ROLES_SUPERVISION, type Role } from "@/lib/types";
+import { LIBELLES_ROLE, ROLES_CARTES, ROLES_NATIONAUX, ROLES_SUPERVISION, type Role } from "@/lib/types";
 
 type Lien = { href: string; titre: string; icone: React.ComponentType<{ className?: string }>; roles: Role[] };
 
@@ -17,24 +17,24 @@ const CENTRAL: Role[] = ROLES_NATIONAUX;
 const GROUPES: { titre: string; liens: Lien[] }[] = [
   { titre: "Suivi", liens: [
     { href: "/tableau-de-bord", titre: "Tableau de bord", icone: BarChart3, roles: NATIONAL },
-    { href: "/carte", titre: "Carte de situation", icone: Globe, roles: [...NATIONAL, "CONTROLEUR"] },
-    { href: "/communes", titre: "Communes", icone: Map, roles: [...NATIONAL, "CONTROLEUR"] },
+    { href: "/carte", titre: "Carte de situation", icone: Globe, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
+    { href: "/communes", titre: "Communes", icone: Map, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
     { href: "/equipes", titre: "Équipes", icone: Users, roles: [...NATIONAL, "CONTROLEUR"] },
     { href: "/controles", titre: "Contrôles", icone: ShieldAlert, roles: [...NATIONAL, "CONTROLEUR"] },
   ] },
   { titre: "Affectation", liens: [
     { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, roles: CENTRAL },
-    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, roles: [...NATIONAL, "CONTROLEUR"] },
+    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
     { href: "/mon-equipe", titre: "Mon équipe", icone: Users, roles: ["CHEF_EQUIPE"] },
     { href: "/mes-ilots", titre: "Mes îlots", icone: ListChecks, roles: ["AGENT"] },
   ] },
   { titre: "Cartes et ZD", liens: [
-    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: [...NATIONAL, "CONTROLEUR"] },
+    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
     { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, roles: [...NATIONAL, "CONTROLEUR", "CHEF_EQUIPE"] },
   ] },
   { titre: "Administration", liens: [
     { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
-    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: CENTRAL },
+    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: ROLES_CARTES },
     { href: "/journal", titre: "Journal", icone: ScrollText, roles: CENTRAL },
   ] },
 ];

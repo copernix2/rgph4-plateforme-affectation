@@ -32,21 +32,21 @@ public class ControleurUtilisateurs {
     public List<Vues.UtilisateurVue> lister(@RequestParam(required = false) Long equipeId) { return service.lister(equipeId); }
 
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Vues.UtilisateurVue creer(@Valid @RequestBody Requetes.CreerUtilisateur r) { return service.creer(r); }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasRole('ADMIN')")
     public Vues.UtilisateurVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.ModifierUtilisateur r) { return service.modifier(id, r); }
 
     @PostMapping("/{id}/mot-de-passe")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
     public Vues.UtilisateurVue reinitialiser(@PathVariable Long id, @Valid @RequestBody Requetes.ReinitialiserMotDePasse r) {
         return service.reinitialiserMotDePasse(id, r.motDePasse());
     }
 
     /** Recrée le compte de tablette dans CSWeb avec un nouveau code à 4 chiffres, renvoyé une seule fois. */
     @PostMapping("/{id}/compte-tablette")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
     public Vues.CompteTablette recreerCompteTablette(@PathVariable Long id) { return service.recreerCompteTablette(id); }
 }

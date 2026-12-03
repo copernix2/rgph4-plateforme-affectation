@@ -68,6 +68,7 @@ export function DialogueAgent({ ouvert, onOpenChange, agent }: { ouvert: boolean
           <div className="space-y-1"><Label htmlFor="a-district">District</Label>
             <Choix id="a-district" className="w-full" value={f.districtCode ?? ""} onChange={(v) => setF({ ...f, districtCode: v })} disabled={!f.regionCode}>
               <option value="">Toute la région</option>{districts.data?.map((d) => <option key={d.code} value={d.code}>{d.nom}</option>)}</Choix></div>
+          <p className="text-xs text-muted-foreground sm:col-span-2">Sans zone, la personne est rattachée à votre territoire. Seul l&apos;administrateur peut envoyer un agent dans un autre district : un membre d&apos;équipe envoyé ailleurs quitte son équipe et redevient disponible.</p>
         </form>
         <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
           <Button type="submit" form="f-agent" disabled={m.isPending || !f.nom.trim()}>{m.isPending ? "Enregistrement…" : agent ? "Enregistrer" : "Ajouter au vivier"}</Button></DialogFooter>

@@ -31,7 +31,8 @@ function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; 
 
 export default function PagePaquets() {
   const { a } = useAuth();
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  // dépôt des cartes : administrateur et géomaticien seulement
+  const gerer = a("ADMIN", "GEOMATICIEN");
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["pre-zd", "toutes"], queryFn: () => api.preZd() });
   const [region, setRegion] = useState(""); const [district, setDistrict] = useState(""); const [commune, setCommune] = useState(""); const [fEtat, setFEtat] = useState(""); const [texte, setTexte] = useState("");

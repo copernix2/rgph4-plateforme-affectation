@@ -34,7 +34,7 @@ public class ControleurPaquets {
 
     /** Dépose (ou remplace) la carte, la limite et les limites d'îlots d'une pré-ZD ; publication immédiate dans CSWeb. */
     @PostMapping(value = "/pre-zd/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public List<Vues.FichierDepose> deposer(@PathVariable String code, @RequestParam("fichiers") List<MultipartFile> f,
                                             @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM) throws IOException {
         return fichiers.deposer(code, f, zoneTamponM);
@@ -42,21 +42,21 @@ public class ControleurPaquets {
 
     /** Carte de la commune : fichier map_<code commune>.mbtiles, déposé dans map/ de CSWeb. */
     @PostMapping(value = "/commune/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public Vues.FichierDepose deposerCarteCommune(@PathVariable String code, @RequestParam("fichier") MultipartFile fichier) throws java.io.IOException {
         return carteCommune.deposer(code, fichier);
     }
 
     @GetMapping("/pre-zd/{code}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE','GEOMATICIEN')")
     public List<Vues.PaquetVue> historique(@PathVariable String code) { return fichiers.historique(code); }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE','GEOMATICIEN')")
     public List<Vues.PaquetVue> lister(@RequestParam(required = false) String commune) { return service.lister(commune); }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public Vues.PaquetVue envoyer(@RequestParam("fichier") MultipartFile fichier,
                                   @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM,
                                   @RequestParam(value = "commentaire", required = false) String commentaire) throws IOException {
@@ -64,15 +64,15 @@ public class ControleurPaquets {
     }
 
     @PostMapping("/{id}/publier")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public Vues.PaquetVue publier(@PathVariable Long id) { return service.publier(id); }
 
     @PostMapping("/{id}/retirer")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public Vues.PaquetVue retirer(@PathVariable Long id) { return service.retirer(id); }
 
     @GetMapping("/{id}/fichier")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','GEOMATICIEN')")
     public ResponseEntity<FileSystemResource> telecharger(@PathVariable Long id) {
         PaquetCarte p = service.lire(id);
         journal.tracer("PAQUET_TELECHARGE", "PAQUET", id, Map.of("fichier", p.getNomFichier()));

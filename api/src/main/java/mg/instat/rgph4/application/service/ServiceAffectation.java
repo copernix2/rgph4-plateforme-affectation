@@ -83,10 +83,13 @@ public class ServiceAffectation {
     public List<Vues.PreZdVue> listerPreZd(String commune, Long equipeId, StatutPreZd statut) {
         UtilisateurPrincipal u = Courant.utilisateur();
         List<PreZd> liste;
-        if (equipeId != null) {
+        if (u.role() == Role.AGENT) {
+            // l'agent ne voit que les pré-ZD où il a des îlots
+            liste = preZds.findAllById(perimetre.preZdDeLAgent(u)).stream().sorted(Comparator.comparing(PreZd::getCode)).toList();
+        } else if (equipeId != null) {
             perimetre.equipeVisible(equipeId);
             liste = preZds.findByEquipeIdOrderByCode(equipeId);
-        } else if (u.estNational()) {
+        } else if (u.voitToutLePays()) {
             liste = commune != null ? preZds.findByCommuneCodeOrderByCode(commune) : preZds.findAllByOrderByCode();
         } else {
             // territoire (région, district, communes de l'équipe) : pré-ZD affectées ou non
@@ -138,7 +141,9 @@ public class ServiceAffectation {
     @Transactional(readOnly = true)
     public List<Vues.IlotVue> listerIlots(String preZdCode) {
         perimetre.preZdVisible(preZdCode);
-        return vuesIlots(ilots.findByPreZdCodeOrderByNumero(preZdCode));
+        UtilisateurPrincipal u = Courant.utilisateur();
+        return vuesIlots(ilots.findByPreZdCodeOrderByNumero(preZdCode).stream()
+                .filter(i -> u.role() != Role.AGENT || u.id().equals(i.getAgentId())).toList());
     }
 
     @Transactional(readOnly = true)

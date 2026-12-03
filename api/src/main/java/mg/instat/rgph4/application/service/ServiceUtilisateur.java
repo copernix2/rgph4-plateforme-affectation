@@ -120,7 +120,7 @@ public class ServiceUtilisateur {
     @Transactional
     public Vues.UtilisateurVue reinitialiserMotDePasse(Long id, String motDePasse) {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
-        verifierDroitSurRole(u.getRole());
+        verifierDroitSur(u);
         verifierMotDePasse(u.getRole(), motDePasse);
         appliquerMotDePasse(u, motDePasse);
         jetons.revoquerTous(u.getId());
@@ -135,7 +135,7 @@ public class ServiceUtilisateur {
     @Transactional
     public Vues.CompteTablette recreerCompteTablette(Long id) {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
-        verifierDroitSurRole(u.getRole());
+        verifierDroitSur(u);
         if (!ROLES_TABLETTE.contains(u.getRole())) throw ErreurMetier.invalide("Ce profil n'a pas de compte de tablette");
         if (!u.isActif()) throw ErreurMetier.invalide("Compte désactivé : réactivez-le d'abord");
         if (!csweb.actif()) throw ErreurMetier.invalide("CSWeb n'est pas branché sur la plateforme");
@@ -202,12 +202,23 @@ public class ServiceUtilisateur {
         }
     }
 
-    /** ADMIN gère tous les comptes ; le superviseur national gère tous les comptes sauf ADMIN et superviseur national. */
+    /** Création et modification des comptes (coordonnateurs, contrôleurs, géomaticiens…) : l'administrateur seul (03/12/2026). */
     private void verifierDroitSurRole(Role cible) {
-        Role moi = Courant.utilisateur().role();
-        if (moi == Role.ADMIN) return;
-        if (moi == Role.SUPERVISEUR_NATIONAL && cible != Role.ADMIN && cible != Role.SUPERVISEUR_NATIONAL) return;
-        throw ErreurMetier.interdit("Votre rôle ne permet pas de gérer un compte " + cible);
+        if (Courant.utilisateur().role() == Role.ADMIN) return;
+        throw ErreurMetier.interdit("Seul l'administrateur gère les comptes " + cible);
+    }
+
+    /**
+     * Mot de passe d'un compte existant : l'administrateur pour tous ; un coordonnateur (national, régional, de district) pour les
+     * chefs et agents des équipes de son territoire.
+     */
+    private void verifierDroitSur(Utilisateur cible) {
+        if (Courant.utilisateur().role() == Role.ADMIN) return;
+        if (ROLES_EQUIPE.contains(cible.getRole()) && cible.getEquipeId() != null) {
+            perimetre.equipeGeree(cible.getEquipeId());
+            return;
+        }
+        throw ErreurMetier.interdit("Seul l'administrateur gère le compte " + cible.getLogin());
     }
 
     private void verifierRattachement(Role role, Long equipeId, String regionCode, String districtCode, Long idExistant) {

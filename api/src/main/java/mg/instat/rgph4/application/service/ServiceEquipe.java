@@ -84,8 +84,12 @@ public class ServiceEquipe {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.EquipeComposee ajouterMembres(Long id, Requetes.AjouterMembres r) {
-        Equipe e = equipe(id);
+        Equipe e = perimetre.equipeGeree(id);
         List<AgentTerrain> nouveaux = r.agentIds().stream().distinct().map(this::disponible).toList();
+        for (AgentTerrain a : nouveaux) {
+            if (!perimetre.zoneGeree(a.getRegionCode(), a.getDistrictCode()))
+                throw ErreurMetier.interdit(a.nomComplet() + " est recruté hors de votre territoire : seul l'administrateur peut l'envoyer dans ce district");
+        }
         List<Vues.CompteGenere> comptes = new ArrayList<>();
         for (AgentTerrain a : nouveaux) {
             String yy;
@@ -104,6 +108,8 @@ public class ServiceEquipe {
         perimetre.equipeVisible(id);
         boolean voitMotsDePasse = ROLES_VOIENT_MOTS_DE_PASSE.contains(Courant.utilisateur().role());
         List<Utilisateur> us = utilisateurs.findByEquipeIdOrderByNom(id);
+        // un agent ne voit que lui-même
+        if (Courant.utilisateur().role() == Role.AGENT) us = us.stream().filter(x -> x.getId().equals(Courant.utilisateur().id())).toList();
         Map<Long, AgentTerrain> parCompte = agentsTerrain.findByUtilisateurIdIn(us.stream().map(Utilisateur::getId).toList()).stream()
                 .collect(Collectors.toMap(AgentTerrain::getUtilisateurId, Function.identity()));
         return us.stream().sorted(Comparator.comparing((Utilisateur u) -> u.getRole() != Role.CHEF_EQUIPE).thenComparing(Utilisateur::getLogin))
@@ -121,7 +127,7 @@ public class ServiceEquipe {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public void retirerMembre(Long id, Long utilisateurId) {
-        Equipe e = equipe(id);
+        Equipe e = perimetre.equipeGeree(id);
         Utilisateur u = utilisateurs.findById(utilisateurId).filter(x -> id.equals(x.getEquipeId()))
                 .orElseThrow(() -> ErreurMetier.introuvable("Ce membre n'appartient pas à l'équipe " + e.getCode()));
         if (u.getRole() == Role.CHEF_EQUIPE) throw ErreurMetier.conflit("Le chef ne peut pas être retiré seul : supprimez l'équipe pour la recomposer");

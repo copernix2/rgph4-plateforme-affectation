@@ -21,7 +21,9 @@ import { LIBELLES_PHASE, LIBELLES_ROLE, type AgentTerrain, type CompteGenere, ty
 export default function DetailEquipe({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
   const { a } = useAuth();
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  // l'administrateur crée, supprime et change de phase les équipes ; les coordonnateurs y ajoutent ou retirent des agents
+  const admin = a("ADMIN");
+  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
   const voitMdp = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
   const router = useRouter();
   const qc = useQueryClient();
@@ -58,8 +60,8 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
         description={`${LIBELLES_PHASE[eq.phase] ?? ""} · zone : ${libelleZone(eq.regionCode, eq.districtCode, regions.data, districts.data)} · chef : ${eq.chef ?? "non désigné"} · ${eq.nbAgents} agents · communes : ${eq.communes.join(", ") || "aucune"}`}
         actions={gerer && <>
           <Button variant="outline" onClick={() => setAjout(true)}><UserPlus className="size-4" />Ajouter des agents</Button>
-          <Button variant="outline" onClick={() => setChangePhase(true)}><ArrowLeftRight className="size-4" />Passer en {eq.phase === 1 ? "formation" : "terrain"}</Button>
-          <Button variant="outline" className="text-destructive" onClick={() => setSuppression(true)}><Trash2 className="size-4" />Supprimer l&apos;équipe</Button></>} />
+          {admin && <Button variant="outline" onClick={() => setChangePhase(true)}><ArrowLeftRight className="size-4" />Passer en {eq.phase === 1 ? "formation" : "terrain"}</Button>}
+          {admin && <Button variant="outline" className="text-destructive" onClick={() => setSuppression(true)}><Trash2 className="size-4" />Supprimer l&apos;équipe</Button>}</>} />
       <Card><CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2"><div className="space-y-1.5"><CardTitle className="text-base">Membres</CardTitle><CardDescription>Cliquez sur un membre pour voir son détail, modifier ses coordonnées, lui donner un nouveau mot de passe ou le retirer de l&apos;équipe.</CardDescription></div>
         {voitMdp && membres.data && membres.data.length > 0 && <BoutonExport nomFichier={`comptes_tablette_${eq.code}`} colonnes={["Rôle", "Nom", "Prénom", "Téléphone", "Identifiant", "Mot de passe"]}
           lignes={() => membres.data!.map((x) => [LIBELLES_ROLE[x.role], x.nom, x.prenom, x.telephone, x.login, x.motDePasse ?? ""])} />}</CardHeader><CardContent>

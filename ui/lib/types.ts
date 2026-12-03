@@ -1,10 +1,14 @@
-export type Role = "ADMIN" | "SUPERVISEUR_NATIONAL" | "SUPERVISEUR_REGIONAL" | "SUPERVISEUR_DEPARTEMENTAL" | "CONTROLEUR" | "CHEF_EQUIPE" | "AGENT";
+export type Role = "ADMIN" | "SUPERVISEUR_NATIONAL" | "SUPERVISEUR_REGIONAL" | "SUPERVISEUR_DEPARTEMENTAL" | "CONTROLEUR" | "CHEF_EQUIPE" | "AGENT" | "GEOMATICIEN";
 /** Profils qui voient le pays entier. */
 export const ROLES_NATIONAUX: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL"];
 /** Profils de supervision (web). */
 export const ROLES_SUPERVISION: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL"];
 /** Profils de tablette (compte CSWeb). */
 export const ROLES_TABLETTE: Role[] = ["CONTROLEUR", "CHEF_EQUIPE", "AGENT"];
+/** Profils qui recomposent les équipes de leur territoire (vivier, ajout et retrait d'agents). */
+export const ROLES_COORDINATION: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL"];
+/** Profils qui déposent les cartes, dossiers SIG et pré-ZD. */
+export const ROLES_CARTES: Role[] = ["ADMIN", "GEOMATICIEN"];
 export type StatutPreZd = "A_AFFECTER" | "AFFECTEE" | "EN_COURS" | "DECOUPAGE_SOUMIS" | "VALIDEE";
 export type StatutIlot = "A_FAIRE" | "EN_COURS" | "TERMINE";
 export type StatutPaquet = "BROUILLON" | "PUBLIE" | "RETIRE";
@@ -114,6 +118,7 @@ export interface Page<T> { content: T[]; totalElements: number; totalPages: numb
 export const LIBELLES_ROLE: Record<Role, string> = {
   ADMIN: "Administrateur", SUPERVISEUR_NATIONAL: "Superviseur national", SUPERVISEUR_REGIONAL: "Superviseur régional",
   SUPERVISEUR_DEPARTEMENTAL: "Superviseur départemental", CONTROLEUR: "Contrôleur", CHEF_EQUIPE: "Chef d'équipe", AGENT: "Agent cartographe",
+  GEOMATICIEN: "Géomaticien",
 };
 export interface Carte { id: number; nomFichier: string; version: number; tailleOctets: number; statut: StatutPaquet; publieLe?: string; zoneTamponM?: number }
 export interface EquipeAffectee { id: number; code: string; nom: string; chef?: string; nbAgents: number; preZd: string[] }

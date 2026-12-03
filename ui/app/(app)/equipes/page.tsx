@@ -22,7 +22,9 @@ import { LIBELLES_PHASE, LIBELLES_ROLE, type AgentTerrain, type CompteGenere } f
 
 export default function PageEquipes() {
   const { a } = useAuth();
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  // l'administrateur crée les équipes ; les coordonnateurs tiennent le vivier de leur territoire
+  const admin = a("ADMIN");
+  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
   const q = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
@@ -61,7 +63,7 @@ export default function PageEquipes() {
         actions={gerer && <>
           <Button asChild variant="outline"><Link href="/equipes/import"><Upload className="size-4" />Importer des agents</Link></Button>
           <Button variant="outline" onClick={() => setAgent({ ouvert: true, a: null })}><UserPlus className="size-4" />Ajouter un agent</Button>
-          <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button></>} />
+          {admin && <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button>}</>} />
       {gerer ? (
         <Tabs defaultValue="equipes">
           <TabsList><TabsTrigger value="equipes">Équipes</TabsTrigger><TabsTrigger value="vivier">Vivier des agents</TabsTrigger></TabsList>

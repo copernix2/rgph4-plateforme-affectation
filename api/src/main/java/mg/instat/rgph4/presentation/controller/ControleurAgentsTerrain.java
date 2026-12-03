@@ -19,7 +19,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/agents-terrain")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
 public class ControleurAgentsTerrain {
 
     private final ServiceAgentsTerrain service;

@@ -32,7 +32,7 @@ export default function PageUtilisateurs() {
   const [mdp, setMdp] = useState<{ u: Utilisateur; v: string } | null>(null);
   const [tabletteRecree, setTabletteRecree] = useState<CompteTablette | null>(null);
   const [filtre, setFiltre] = useState("");
-  const rolesPermis = (Object.keys(LIBELLES_ROLE) as Role[]).filter((r) => a("ADMIN") || !["ADMIN", "SUPERVISEUR_NATIONAL"].includes(r));
+  const rolesPermis = (Object.keys(LIBELLES_ROLE) as Role[]);
   const maj = () => qc.invalidateQueries({ queryKey: ["utilisateurs"] });
 
   const ouvrir = (u: Utilisateur | "nouveau") => {
@@ -75,8 +75,8 @@ export default function PageUtilisateurs() {
 
   return (
     <>
-      <EnTete titre="Comptes et profils" description="Comptes nominatifs uniquement. Les chefs d'équipe et les agents sont créés depuis la page Équipes (vivier puis composition des équipes). Quatre profils web (administrateur, superviseurs national, régional, départemental) et trois profils tablette (contrôleur, chef d'équipe, agent). Les profils tablette reçoivent le même identifiant et le même mot de passe dans CSWeb pour se connecter à l'application de la tablette."
-        actions={<Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button>} />
+      <EnTete titre="Comptes et profils" description="Comptes nominatifs uniquement. Les chefs d'équipe et les agents sont créés depuis la page Équipes (vivier puis composition des équipes). Seul l'administrateur crée et modifie les comptes. Cinq profils web (administrateur, superviseurs national, régional, départemental, géomaticien : seul avec l'administrateur à déposer les cartes) et trois profils tablette (contrôleur, chef d'équipe, agent). Les profils tablette reçoivent le même identifiant et le même mot de passe dans CSWeb pour se connecter à l'application de la tablette."
+        actions={a("ADMIN") && <Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button>} />
       <Card><CardContent className="space-y-4">
         <Input className="max-w-sm" placeholder="Identifiant, nom ou équipe" aria-label="Filtrer les comptes" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucun compte pour ce filtre.</Vide> : (
@@ -93,7 +93,7 @@ export default function PageUtilisateurs() {
                 <TableCell>{dateHeure(u.derniereConnexion)}</TableCell>
                 <TableCell>{u.actif ? <Badge variant="secondary">Actif</Badge> : <Badge variant="outline">Désactivé</Badge>}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
-                  {(a("ADMIN") || !["ADMIN", "SUPERVISEUR_NATIONAL"].includes(u.role)) && <>
+                  {a("ADMIN") && <>
                     <Button size="sm" variant="ghost" onClick={() => ouvrir(u)}>Modifier</Button>
                     <Button size="sm" variant="ghost" onClick={() => setMdp({ u, v: "" })}>Mot de passe</Button>
                     {tablette(u.role) && u.actif && (u.cswebErreur || !u.cswebSynchroLe) && (

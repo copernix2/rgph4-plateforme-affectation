@@ -50,13 +50,13 @@ public class ControleurReferentiel {
 
     /** Dossier SIG d'une commune : zip des shapefiles du labo (lim_com, lim_fkt, lim_pzd, lim_ilot, bati_com). */
     @PostMapping(value = "/import/sig-commune", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public ServiceImportSig.Resultat importerSig(@RequestParam("fichier") MultipartFile f) throws IOException {
         try (java.io.InputStream in = f.getInputStream()) { return importSig.importer(in); }
     }
 
     @PostMapping(value = "/import/{type}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public Map<String, Integer> importer(@PathVariable String type, @RequestParam("fichier") MultipartFile f) throws IOException {
         return switch (type) {
             case "communes" -> service.importerCommunes(f.getInputStream());

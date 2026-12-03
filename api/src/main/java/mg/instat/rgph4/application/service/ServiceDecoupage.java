@@ -36,7 +36,7 @@ public class ServiceDecoupage {
         if (preZd != null) perimetre.preZdVisible(preZd);
         Map<String, PreZd> pz = preZds.findAllById(liste.stream().map(Decoupage::getPreZdCode).collect(Collectors.toSet()))
                 .stream().collect(Collectors.toMap(PreZd::getCode, p -> p));
-        Set<Long> visibles = u.estNational() ? null : perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());
+        Set<Long> visibles = u.voitToutLePays() ? null : perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());
         return liste.stream()
                 .filter(d -> statut == null || d.getStatut() == statut)
                 .filter(d -> visibles == null || (pz.get(d.getPreZdCode()) != null && visibles.contains(pz.get(d.getPreZdCode()).getEquipeId())))

@@ -8,6 +8,7 @@ import mg.instat.rgph4.domain.entity.District;
 import mg.instat.rgph4.domain.entity.Equipe;
 import mg.instat.rgph4.domain.entity.Utilisateur;
 import mg.instat.rgph4.domain.repository.*;
+import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,17 +32,25 @@ public class ServiceAgentsTerrain {
     private final RegionRepository regions;
     private final DistrictRepository districts;
     private final ServiceJournal journal;
+    private final ServicePerimetre perimetre;
+    private final ServiceEquipe serviceEquipe;
+    private final IlotRepository ilots;
 
+    /**
+     * Personnes du vivier visibles : tout le pays pour l'admin et le national ; pour un coordonnateur, celles de son territoire
+     * (zone de recrutement) et les membres des équipes de son territoire.
+     */
     @Transactional(readOnly = true)
     public List<Vues.AgentTerrainVue> lister(Boolean disponibles) {
         List<AgentTerrain> liste = agents.findAllByOrderByNomAscPrenomAsc();
+        if (!Courant.utilisateur().estNational()) liste = liste.stream().filter(this::gere).toList();
         if (disponibles != null) liste = liste.stream().filter(a -> a.estDisponible() == disponibles).toList();
         return vues(liste);
     }
 
     @Transactional
     public Vues.AgentTerrainVue creer(Requetes.AgentTerrain r) {
-        String[] zone = zone(r.regionCode(), r.districtCode());
+        String[] zone = zoneAutorisee(zone(r.regionCode(), r.districtCode()));
         AgentTerrain a = agents.save(AgentTerrain.builder().nom(r.nom().trim()).prenom(vide(r.prenom())).telephone(telephone(r.telephone()))
                 .email(vide(r.email())).regionCode(zone[0]).districtCode(zone[1]).build());
         journal.tracer("AGENT_TERRAIN_CREE", "AGENT_TERRAIN", a.getId(), Map.of("nom", a.nomComplet()));
@@ -51,8 +60,9 @@ public class ServiceAgentsTerrain {
     /** Coordonnées d'une personne ; reportées sur son compte de tablette quand elle est membre d'une équipe. */
     @Transactional
     public Vues.AgentTerrainVue modifier(Long id, Requetes.AgentTerrain r) {
-        AgentTerrain a = agents.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable"));
-        String[] zone = zone(r.regionCode(), r.districtCode());
+        AgentTerrain a = agentGere(id);
+        String[] zone = zoneAutorisee(zone(r.regionCode(), r.districtCode()));
+        muterSiAutreDistrict(a, zone);
         a.setNom(r.nom().trim()); a.setPrenom(vide(r.prenom())); a.setTelephone(telephone(r.telephone())); a.setEmail(vide(r.email()));
         a.setRegionCode(zone[0]); a.setDistrictCode(zone[1]);
         if (a.getUtilisateurId() != null) utilisateurs.findById(a.getUtilisateurId()).ifPresent(u -> {
@@ -69,7 +79,7 @@ public class ServiceAgentsTerrain {
     /** Retire une personne du vivier ; un membre d'équipe doit d'abord être retiré de son équipe. */
     @Transactional
     public void supprimer(Long id) {
-        AgentTerrain a = agents.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable"));
+        AgentTerrain a = agentGere(id);
         if (!a.estDisponible()) throw ErreurMetier.conflit(a.nomComplet() + " est membre d'une équipe : retirez-le d'abord de l'équipe");
         agents.delete(a);
         journal.tracer("AGENT_TERRAIN_SUPPRIME", "AGENT_TERRAIN", id, Map.of("nom", a.nomComplet()));
@@ -94,11 +104,13 @@ public class ServiceAgentsTerrain {
                 final String telephone = tel;
                 if (nom.isEmpty()) throw ErreurMetier.invalide("nom manquant");
                 if (email != null && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) throw ErreurMetier.invalide("email « " + email + " » invalide");
-                String[] zone = zoneDe(zoneTexte);
+                String[] zone = zoneTexte == null ? zoneAutorisee(new String[]{null, null}) : zoneAutorisee(zoneDe(zoneTexte));
                 Optional<AgentTerrain> deja = tous.stream().filter(a -> a.getNom().equalsIgnoreCase(nom) && Objects.equals(min(a.getPrenom()), min(prenom))
                         && (telephone == null || a.getTelephone() == null || telephone.equals(a.getTelephone()))).findFirst();
                 if (deja.isPresent()) {
                     AgentTerrain a = deja.get();
+                    if (!gere(a)) throw ErreurMetier.invalide("déjà dans le vivier d'un autre territoire");
+                    if (zoneTexte != null) muterSiAutreDistrict(a, zone);
                     if (tel != null) a.setTelephone(tel);
                     if (email != null) a.setEmail(email);
                     if (zoneTexte != null) { a.setRegionCode(zone[0]); a.setDistrictCode(zone[1]); }
@@ -118,6 +130,56 @@ public class ServiceAgentsTerrain {
         }
         journal.tracer("IMPORT_AGENTS_TERRAIN", "AGENT_TERRAIN", null, Map.of("crees", crees, "existants", existants, "erreurs", erreurs));
         return new Vues.ResultatImportAgents(crees, existants, erreurs, res);
+    }
+
+    // ---------- territoire du coordonnateur ----------
+
+    /** Personne du vivier dans le territoire de l'utilisateur : par sa zone, ou parce qu'elle est membre d'une équipe de ce territoire. */
+    private boolean gere(AgentTerrain a) {
+        if (perimetre.zoneGeree(a.getRegionCode(), a.getDistrictCode())) return true;
+        if (a.getUtilisateurId() == null) return false;
+        return utilisateurs.findById(a.getUtilisateurId()).map(Utilisateur::getEquipeId).flatMap(equipes::findById)
+                .map(e -> perimetre.zoneGeree(e.getRegionCode(), e.getDistrictCode())).orElse(false);
+    }
+
+    private AgentTerrain agentGere(Long id) {
+        AgentTerrain a = agents.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable"));
+        if (!gere(a)) throw ErreurMetier.interdit(a.nomComplet() + " n'est pas dans votre territoire");
+        return a;
+    }
+
+    /**
+     * Zone d'une personne saisie par l'utilisateur : sans zone, un coordonnateur y met son territoire ; hors de son territoire, refus.
+     * Seul l'administrateur (et le national) envoie une personne dans un autre district que le sien.
+     */
+    private String[] zoneAutorisee(String[] zone) {
+        if (zone[0] == null && zone[1] == null && !Courant.utilisateur().estNational()) zone = perimetre.zoneParDefaut();
+        if (!perimetre.zoneGeree(zone[0], zone[1]))
+            throw ErreurMetier.interdit("Zone hors de votre territoire : seul l'administrateur peut envoyer un agent dans un autre district");
+        return zone;
+    }
+
+    /**
+     * Envoi d'un membre d'équipe dans un autre district : il quitte son équipe (compte tablette supprimé) et redevient disponible
+     * dans le vivier de son nouveau district. Refusé pour un chef d'équipe et pour un agent qui a encore des îlots.
+     */
+    private void muterSiAutreDistrict(AgentTerrain a, String[] zone) {
+        if (a.getUtilisateurId() == null || Objects.equals(a.getDistrictCode(), zone[1]) && Objects.equals(a.getRegionCode(), zone[0])) return;
+        Utilisateur u = utilisateurs.findById(a.getUtilisateurId()).orElse(null);
+        if (u == null || u.getEquipeId() == null) return;
+        Equipe e = equipes.findById(u.getEquipeId()).orElse(null);
+        if (e == null) return;
+        boolean memeZone = e.getDistrictCode() != null ? e.getDistrictCode().equals(zone[1])
+                : e.getRegionCode() == null || e.getRegionCode().equals(zone[0]);
+        if (memeZone) return;
+        if (u.getRole() == mg.instat.rgph4.domain.entity.Role.CHEF_EQUIPE)
+            throw ErreurMetier.conflit(a.nomComplet() + " est chef de l'équipe " + e.getCode() + " : supprimez ou recomposez l'équipe avant de l'envoyer dans un autre district");
+        int nbIlots = ilots.findByAgentId(u.getId()).size();
+        if (nbIlots > 0) throw ErreurMetier.conflit(a.nomComplet() + " a encore " + nbIlots + " îlot(s) dans l'équipe " + e.getCode()
+                + " : le chef doit d'abord les confier à un autre agent");
+        serviceEquipe.retirerMembre(e.getId(), u.getId());
+        journal.tracer("AGENT_TERRAIN_MUTE", "AGENT_TERRAIN", a.getId(), Map.of("nom", a.nomComplet(), "equipeQuittee", e.getCode(),
+                "district", String.valueOf(zone[1])));
     }
 
     List<Vues.AgentTerrainVue> vues(List<AgentTerrain> liste) {
