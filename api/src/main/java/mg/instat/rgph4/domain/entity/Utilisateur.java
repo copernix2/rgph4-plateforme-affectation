@@ -19,6 +19,8 @@ public class Utilisateur {
     @Column(name = "region_code") private String regionCode;
     @Column(name = "district_code") private String districtCode;
     @Column(name = "mot_de_passe", nullable = false) private String motDePasse;
+    /** Code à 4 chiffres d'un compte de tablette, relisible par les superviseurs ; null pour les profils web. */
+    @Column(name = "mot_de_passe_tablette") private String motDePasseTablette;
     @Builder.Default @Column(nullable = false) private boolean actif = true;
     @Column(name = "csweb_synchro_le") private Instant cswebSynchroLe;
     @Column(name = "csweb_erreur") private String cswebErreur;

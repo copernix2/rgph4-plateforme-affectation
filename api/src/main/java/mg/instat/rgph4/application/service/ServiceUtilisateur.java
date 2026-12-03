@@ -79,7 +79,8 @@ public class ServiceUtilisateur {
                 .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
                 .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
                 .phase(r.equipeId() == null ? null : equipes.findById(r.equipeId()).map(Equipe::getPhase).orElse(null))
-                .motDePasse(encodeur.encode(r.motDePasse())).build();
+                .motDePasse(encodeur.encode(r.motDePasse()))
+                .motDePasseTablette(ROLES_TABLETTE.contains(r.role()) ? r.motDePasse() : null).build();
         utilisateurs.save(u);
         synchroniserCsweb(u, r.motDePasse());
         journal.tracer("UTILISATEUR_CREE", "UTILISATEUR", u.getId(), Map.of("login", login, "role", r.role().name()));
@@ -146,6 +147,7 @@ public class ServiceUtilisateur {
             throw new ErreurMetier(HttpStatus.BAD_GATEWAY, "CSWeb a refusé le compte tablette : " + e.getMessage());
         }
         u.setMotDePasse(encodeur.encode(mdp));
+        u.setMotDePasseTablette(mdp);
         u.setCswebSynchroLe(Instant.now());
         u.setCswebErreur(null);
         jetons.revoquerTous(u.getId());
@@ -163,6 +165,7 @@ public class ServiceUtilisateur {
     @Transactional
     public void appliquerMotDePasse(Utilisateur u, String motDePasse) {
         u.setMotDePasse(encodeur.encode(motDePasse));
+        u.setMotDePasseTablette(ROLES_TABLETTE.contains(u.getRole()) ? motDePasse : null);
         if (u.isActif()) synchroniserCsweb(u, motDePasse);
     }
 

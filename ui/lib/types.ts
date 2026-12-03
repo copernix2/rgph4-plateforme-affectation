@@ -57,6 +57,8 @@ export interface EquipeComposee { equipe: Equipe; comptes: CompteGenere[] }
 export interface Membre {
   utilisateurId: number; agentTerrainId?: number; login: string; role: Role; nom: string; prenom?: string; telephone?: string; email?: string;
   actif: boolean; cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string; creeLe: string; nbIlots: number;
+  /** Code à 4 chiffres de la tablette : renvoyé aux superviseurs seulement ; absent pour un compte créé avant sa conservation. */
+  motDePasse?: string | null;
 }
 export interface Ilot {
   id: number; preZdCode: string; numero: string; agentId?: number; agentLogin?: string; agentNom?: string;

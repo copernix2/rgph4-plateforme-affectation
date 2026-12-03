@@ -87,7 +87,7 @@ Chaque import a un bouton **Télécharger le modèle** (en-tête + ligne d'exemp
 Puis importer les agents dans le vivier (page **Équipes** → **Importer des agents**, CSV `nom;prenom;telephone;email;zone`,
 zone = code de région ou de district) et créer chaque équipe (**Créer une équipe** : phase, chef, agents) : le code
 (001…N), le nom (celui du chef), les logins `ZXXXYY` et les mots de passe de tablette à 4 chiffres sont générés,
-créés dans CSWeb et rendus une seule fois (à exporter). La page **Comptes et profils** reste
+créés dans CSWeb ; les codes restent lisibles par l'admin et les superviseurs dans le détail de l'équipe (export CSV). La page **Comptes et profils** reste
 réservée aux profils web et aux contrôleurs.
 
 Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mbtiles`), la limite (`lim_*.geojson`)

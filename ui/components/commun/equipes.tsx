@@ -139,13 +139,13 @@ export function SelecteurAgents({ agents, multiple, choisis, onChange, exclus = 
   );
 }
 
-/** Comptes de tablette créés : affichés une seule fois, à exporter et à remettre en main propre. */
+/** Comptes de tablette créés : à exporter et à remettre en main propre (les codes restent lisibles dans le détail de l'équipe). */
 export function DialogueComptes({ titre, comptes, onClose }: { titre: string; comptes: CompteGenere[] | null; onClose: () => void }) {
   return (
     <Dialog open={!!comptes} onOpenChange={(o) => { if (!o) onClose(); }}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>{titre}</DialogTitle>
-          <DialogDescription>Identifiant et mot de passe à saisir sur la tablette CSPro. Les mots de passe ne seront plus affichés : exportez ce tableau et remettez-le en main propre.</DialogDescription></DialogHeader>
+          <DialogDescription>Identifiant et mot de passe à saisir sur la tablette CSPro. Exportez ce tableau et remettez-le en main propre ; les mots de passe restent consultables dans le détail de l&apos;équipe.</DialogDescription></DialogHeader>
         {comptes && <div className="overflow-x-auto"><Table>
           <TableHeader><TableRow><TableHead>Rôle</TableHead><TableHead>Nom</TableHead><TableHead>Identifiant</TableHead><TableHead>Mot de passe</TableHead><TableHead>CSWeb</TableHead></TableRow></TableHeader>
           <TableBody>{comptes.map((c) => (

@@ -149,7 +149,7 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
 2. **Création d'une équipe** (`POST /api/equipes`) : on choisit la phase (`0` formation, `1` terrain), le chef puis les
    agents parmi les personnes disponibles. Le code est attribué (numéro suivant dans la phase, `001`…), le nom de
    l'équipe est celui du chef. Chaque membre reçoit son compte de tablette : login `Z` + `XXX` + `YY` (`00` chef,
-   `01`… agents) et mot de passe numérique à **4 chiffres** tiré au hasard, créé dans CSWeb et rendu une seule fois
+   `01`… agents) et mot de passe numérique à **4 chiffres** tiré au hasard, créé dans CSWeb ; le code est conservé (`utilisateurs.mot_de_passe_tablette`, V8) et relisible par l'admin et les superviseurs dans le détail de l'équipe
    (exportable). Règle domaine `IdentifiantsTablette`.
 3. **Gestion** : détail d'un membre (`GET /api/equipes/{id}/membres`), ajout d'agents (numéros YY à la suite, jamais
    réemployés), retrait d'un agent (compte supprimé dans la plateforme et CSWeb, la personne redevient disponible ;
