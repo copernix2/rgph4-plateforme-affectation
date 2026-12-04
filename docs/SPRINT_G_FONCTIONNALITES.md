@@ -59,5 +59,5 @@ Légende effort : F = moins d'un jour, M = 1 à 2 jours, G = 3 jours et plus.
 | 2 | G5 | Livré le 04/12/2026 : module de signalements (`/api/signalements`, écran Signalements pour tous les profils, photo, synthèse par district). La saisie depuis la tablette (formulaire CSPro synchronisé) reste à faire côté appli CSPro : la plateforme pourra lire un fichier `RGPH4/signalements/<login>.json` déposé par syncfile. |
 | 2 | G6 | Livré le 04/12/2026 : alertes métier (retards par district aux superviseurs, résumé quotidien au national, historique consigné, page Alertes envoyées). Envoi WhatsApp : par le webhook vers une passerelle (non fournie). |
 | 2 | G7 | Livré le 04/12/2026 : page Appareils (identifiant d'appareil par login, changements, tablettes partagées, version déposée par l'appli vs `APP_VERSION_APPLI`). Le lien avec un registre du matériel attend G2. |
-| 3 | G11, G12 | À faire. |
+| 3 | G11, G12 | Livrés le 04/12/2026 : à la validation d'un découpage, limite de chaque ZD publiée dans CSWeb (`lim/zd_<pré-ZD>_<ZD>.geojson`, manifeste) ; menu ZD validées avec exports GeoJSON, shapefile (zip) et table de correspondance pré-ZD → ZD → îlots, par commune ou district. |
 | 4 | G2, G3, G4, G8, G9, G10, G13, G15, G17 | À faire, selon les retours du pilote. |

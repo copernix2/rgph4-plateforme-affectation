@@ -202,6 +202,17 @@ réservé aux profils d'encadrement ; tout le monde peut commenter ce qu'il voit
 `SIGNALEMENT_TRAITE`, `SIGNALEMENT_COMMENTE`. API : `/api/signalements` (liste filtrée, `POST`, `GET/PATCH /{id}`,
 `POST /{id}/commentaires`, `POST|GET /{id}/photo`, `GET /synthese`).
 
+## 6 ter. ZD validées : exports et retour vers les tablettes (sprints G11, G12)
+
+Une ZD est la réunion des îlots qu'un découpage validé lui attribue ; sa géométrie est l'union des limites d'îlots
+importées (`ST_Union`). À la validation d'un découpage, `ServiceZd.publierLimites` publie la limite de chaque ZD comme
+fichier `lim/zd_<pré-ZD CSWeb>_<ZD>.geojson` (type de paquet `LIMITE_ZD`, migration V15, même circuit que les autres
+fichiers : version, empreintes, dépôt CSWeb, manifeste d'équipe sous `pre_zd[].zds[]`). Pour le labo SIG, `/api/zd`
+donne la synthèse et les exports : GeoJSON (`export.geojson`), shapefile (`export.zip`, écrit sans bibliothèque SIG
+par `EcrivainShapefile` : polygones, DBF UTF-8, WGS 84) et table de correspondance pré-ZD → ZD → îlot
+(`correspondance.csv`), limités au périmètre de l'utilisateur et à la dernière version validée de chaque pré-ZD.
+Écran : menu ZD validées (exports). Journal : `ZD_EXPORTEES`, et `DECOUPAGE_VALIDE` porte les ZD dont la limite a été publiée.
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat

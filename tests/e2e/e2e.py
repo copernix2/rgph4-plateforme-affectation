@@ -102,6 +102,22 @@ check("découpage soumis",c in(200,201),d)
 c,j=req("POST",f"/api/decoupages/{d.get('id')}/valider",ch); check("chef ne peut pas valider",c==403,(c,j))
 c,j=req("POST",f"/api/decoupages/{d.get('id')}/valider",cen); check("superviseur national valide le découpage",c==200,j)
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); st={p["code"]:p["statut"] for p in pz}; check("pré-ZD VALIDEE",st.get(codes[0])=="VALIDEE",st)
+# ZD validées (sprints G11/G12)
+c,hp=req("GET",f"/api/paquets/pre-zd/{codes[0]}",cen); zdp=[x for x in hp if x.get("type")=="LIMITE_ZD"] if isinstance(hp,list) else []
+check("limites zd_ des 2 ZD publiées à la validation (lim/zd_<pré-ZD>_<ZD>.geojson)",c==200 and {x.get("ilotNumero") for x in zdp}=={"1","2"} and all(x.get("cheminCsweb","").startswith("lim/zd_") and x.get("statut")=="PUBLIE" for x in zdp),[(x.get("ilotNumero"),x.get("cheminCsweb"),x.get("statut")) for x in zdp])
+c,j=req("GET","/api/zd",cen); check("synthèse des ZD validées : 2 ZD, 1 pré-ZD, géométries présentes",c==200 and j.get("zd")==2 and j.get("preZd")==1 and j.get("sansGeometrie")==0 and j.get("menages")==230,j)
+c,j=req("GET","/api/zd?commune=9902",cen); check("synthèse filtrée sur une autre commune : vide",c==200 and j.get("zd")==0,j)
+c,gj=req("GET","/api/zd/export.geojson",cen); check("export GeoJSON des ZD : 2 entités avec géométrie et code_zd",c==200 and isinstance(gj,dict) and len(gj.get("features",[]))==2 and all(f["geometry"] and f["properties"]["code_zd"].endswith("_"+f["properties"]["zd"]) for f in gj["features"]),gj if not isinstance(gj,dict) else list(gj)[:3])
+depz=login("departemental.demo"); c,csv=req("GET","/api/zd/correspondance.csv",depz); lignes=csv.decode("utf-8-sig").strip().split("\n") if isinstance(csv,bytes) else []
+check("table de correspondance pré-ZD → ZD → îlot (départemental)",c==200 and len(lignes)==1+len(nums) and lignes[0].startswith("code_zd;pre_zd;zd;ilot"),lignes[:3])
+c,zp=req("GET","/api/zd/export.zip",cen)
+import zipfile,io,struct
+try:
+    zf=zipfile.ZipFile(io.BytesIO(zp)); noms=sorted(zf.namelist()); shp=zf.read([n for n in noms if n.endswith(".shp")][0]); dbf=zf.read([n for n in noms if n.endswith(".dbf")][0])
+    okshp=struct.unpack(">i",shp[:4])[0]==9994 and struct.unpack("<i",shp[32:36])[0]==5 and struct.unpack(">i",shp[24:28])[0]*2==len(shp) and struct.unpack("<i",dbf[4:8])[0]==2
+except Exception as e: noms=str(e); okshp=False
+check("export shapefile : zip avec .shp/.shx/.dbf/.prj/.cpg, en-tête polygone et 2 enregistrements",c==200 and okshp and {n.split(".")[-1] for n in noms}=={"shp","shx","dbf","prj","cpg"},noms)
+c,j=req("GET","/api/zd",ch); check("chef sans accès aux exports de ZD",c==403,c)
 c,j=req("GET","/api/reporting/synthese",cen); check("synthèse",c==200,j); print("  ",json.dumps(j,ensure_ascii=False)[:300])
 c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes",c==200 and len(j)>=1,j)
 c,j=req("GET",f"/api/reporting/equipes/{e1}/agents",ch); check("avancement agents (chef)",c==200,j)

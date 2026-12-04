@@ -70,12 +70,12 @@ public final class Vues {
     public record IlotVue(Long id, String preZdCode, String numero, Long agentId, String agentLogin, String agentNom,
                           StatutIlot statut, Integer structuresAttendues, Instant affecteLe) {}
 
-    public record PaquetVue(Long id, TypePaquet type, String communeCode, String preZdCode, int version, String nomFichier,
+    public record PaquetVue(Long id, TypePaquet type, String communeCode, String preZdCode, String ilotNumero, int version, String nomFichier,
                             long tailleOctets, String md5, String sha256, Integer zoneTamponM, StatutPaquet statut,
                             String cheminCsweb, String commentaire, String creePar, Instant creeLe,
                             String publiePar, Instant publieLe, EtatDepot depotCsweb, String depotErreur, Instant deposeLe) {
         public static PaquetVue de(PaquetCarte p) {
-            return new PaquetVue(p.getId(), p.getType(), p.getCommuneCode(), p.getPreZdCode(), p.getVersion(),
+            return new PaquetVue(p.getId(), p.getType(), p.getCommuneCode(), p.getPreZdCode(), p.getIlotNumero(), p.getVersion(),
                     p.getNomFichier(), p.getTailleOctets(), p.getMd5(), p.getSha256(), p.getZoneTamponM(), p.getStatut(),
                     p.getCheminCsweb(), p.getCommentaire(), p.getCreePar(), p.getCreeLe(), p.getPubliePar(), p.getPublieLe(),
                     p.getDepotCsweb(), p.getDepotErreur(), p.getDeposeLe());

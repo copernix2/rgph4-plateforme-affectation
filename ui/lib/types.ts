@@ -243,3 +243,10 @@ export interface TableauAppareils {
   source: "NON_CONFIGUREE" | "DISPONIBLE" | "VUE_ABSENTE" | "PANNE"; versionAttendue?: string; tablettes: number; jamaisSynchronisees: number;
   changementsAppareil: number; appareilsPartages: number; versionsInconnues: number; enRetardDeMiseAJour: number; lignes: AppareilTablette[];
 }
+
+// ---------------------------------------------------------------- ZD validées (sprint G11)
+export interface ZdValidee {
+  preZdCode: string; numero: string; codeZd: string; communeCode: string; communeNom: string; districtNom?: string; regionNom?: string; equipeCode?: string;
+  ilots: string[]; menages?: number; population?: number; version: number; validePar?: string; valideLe?: string; geometrie: boolean;
+}
+export interface SyntheseZd { zd: number; preZd: number; communes: number; sansGeometrie: number; menages: number; population: number; lignes: ZdValidee[] }

@@ -143,6 +143,11 @@ export const api = {
   urlPhotoSignalement: (id: number) => `/api/signalements/${id}/photo`,
 
   appareils: () => g<T.TableauAppareils>("/api/appareils"),
+  zdValidees: (params?: { commune?: string; district?: string }) => g<T.SyntheseZd>("/api/zd", params),
+  urlExportZd: (format: "geojson" | "zip" | "csv", params?: { commune?: string; district?: string }) => {
+    const q = new URLSearchParams(Object.entries(params ?? {}).filter(([, v]) => !!v) as [string, string][]).toString();
+    return `/api/zd/${format === "csv" ? "correspondance.csv" : `export.${format}`}${q ? `?${q}` : ""}`;
+  },
   alertes: () => g<T.AlerteEnvoyee[]>("/api/alertes"),
   reglesAlertes: () => g<T.ReglesAlertes>("/api/alertes/regles"),
   verifierAlertes: () => p<T.BilanAlertes>("/api/alertes/verifier", {}),

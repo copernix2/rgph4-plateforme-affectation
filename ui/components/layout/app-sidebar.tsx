@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks, Globe, MessageSquareWarning, BellRing, TabletSmartphone } from "lucide-react";
+import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks, Globe, MessageSquareWarning, BellRing, TabletSmartphone, Shapes } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -34,6 +34,7 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
   { titre: "Cartes et ZD", liens: [
     { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
     { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, roles: [...NATIONAL, "CONTROLEUR", "CHEF_EQUIPE"] },
+    { href: "/zd-validees", titre: "ZD validées (exports)", icone: Shapes, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
   ] },
   { titre: "Administration", liens: [
     { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
