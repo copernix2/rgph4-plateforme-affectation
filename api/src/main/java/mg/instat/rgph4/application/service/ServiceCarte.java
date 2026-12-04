@@ -246,7 +246,7 @@ public class ServiceCarte {
         String situation = !affectee ? SituationCarte.NON_AFFECTEE : terminee ? SituationCarte.TERMINEE : enCours ? SituationCarte.EN_COURS : SituationCarte.AFFECTEE;
         return new Unite("prezd", p.getCode(), "Pré-ZD " + p.getNumero(), p.getCommuneCode(), situation, 1, affectee ? 1 : 0, enCours ? 1 : 0,
                 terminee ? 1 : 0, nbIlots, termines, structures, menages, SituationCarte.taux(nbIlots, termines, 1, terminee ? 1 : 0),
-                derniere, true, e == null ? List.of() : List.of(e.getCode()), 0);
+                derniere, true, e == null ? List.of() : List.of(e.getCode()), 0, SituationCarte.tauxDonnees(1, enCours ? 1 : 0, terminee ? 1 : 0));
     }
 
     /** Agrège les pré-ZD de l'unité ; les communes qu'elle couvre donnent le nombre de ZD prévues (liste nationale). */
@@ -258,7 +258,7 @@ public class ServiceCarte {
         List<String> eqs = pz.stream().flatMap(u -> u.equipes().stream()).distinct().sorted().toList();
         long zd = coms.stream().mapToLong(c -> c.getNbZdPrevues() == null ? 0 : c.getNbZdPrevues()).sum();
         return new Unite(niveau, code, nom, parent, SituationCarte.de(nb, aff, term, iT, st), nb, aff, enCours, term, nbI, iT, st, me,
-                SituationCarte.taux(nbI, iT, nb, term), derniere, true, eqs, zd);
+                SituationCarte.taux(nbI, iT, nb, term), derniere, true, eqs, zd, SituationCarte.tauxDonnees(nb, enCours, term));
     }
 
     private static long[] volume(List<LigneConcession> cs) {

@@ -1,4 +1,4 @@
-import { COULEURS_SITUATION, COULEURS_TYPE, LIBELLES_SITUATION, LIBELLES_TYPE } from "./couleurs";
+import { CLASSES_TAUX, COULEURS_SITUATION, COULEURS_TYPE, COULEUR_SANS_PRE_ZD, LIBELLES_SITUATION, LIBELLES_TYPE } from "./couleurs";
 import type { SituationCarte } from "@/lib/types";
 
 export function LegendeSituation() {
@@ -17,4 +17,13 @@ export function LegendeTypes() {
 
 export function PastilleSituation({ situation }: { situation: SituationCarte }) {
   return <span className="inline-flex items-center gap-1.5 text-sm"><span className="inline-block size-2.5 rounded-sm" style={{ background: COULEURS_SITUATION[situation] }} />{LIBELLES_SITUATION[situation]}</span>;
+}
+
+/** Légende de la choroplèthe (sprint G8). */
+export function LegendeTaux({ titre }: { titre: string }) {
+  return <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground" aria-label={`Légende : ${titre}`}>
+    <span className="font-medium text-foreground">{titre}</span>
+    {CLASSES_TAUX.map((c) => <span key={c.min} className="inline-flex items-center gap-1.5"><span className="inline-block size-3 rounded-sm" style={{ background: c.couleur }} />{c.libelle}</span>)}
+    <span className="inline-flex items-center gap-1.5"><span className="inline-block size-3 rounded-sm" style={{ background: COULEUR_SANS_PRE_ZD }} />Découpage non chargé</span>
+  </div>;
 }

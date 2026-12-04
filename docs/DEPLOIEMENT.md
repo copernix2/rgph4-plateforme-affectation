@@ -262,6 +262,13 @@ syncfile(PUT, "/version_locale.txt", "RGPH4/versions/" + login + "_" + VERSION +
 
 La version attendue est `APP_VERSION_APPLI` dans `deploy/.env` ; vide, aucun contrôle n'est fait.
 
+### Carte choroplèthe et export PNG (sprint G8)
+
+Dans le menu **Carte de situation**, le sélecteur « Coloration » passe de la situation (catégories) à une choroplèthe :
+part des pré-ZD avec données reçues, ou part des îlots terminés, en six classes (0, 1-24, 25-49, 50-74, 75-99, 100 %), sur
+les contours COD-AB des régions et districts (migration V4) comme sur les communes et les pré-ZD. « Exporter en PNG »
+enregistre l'image de la carte avec son titre et sa légende (rendu du navigateur, aucun appel serveur).
+
 ### Rapport de coordination (sprint G9)
 
 Menu **Rapports** (administrateur, superviseur national ou régional) : « Générer le rapport de la semaine » produit un PDF

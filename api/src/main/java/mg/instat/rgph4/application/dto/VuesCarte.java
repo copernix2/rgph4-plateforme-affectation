@@ -12,7 +12,8 @@ public final class VuesCarte {
     /** Indicateurs d'une unité (région, district, commune ou pré-ZD) : propriétés des entités GeoJSON et lignes de la liste. */
     public record Unite(String niveau, String code, String nom, String parentCode, String situation, long nbPreZd, long preZdAffectees,
                         long preZdEnCours, long preZdTerminees, long nbIlots, long ilotsTermines, long structures, long menages,
-                        double tauxAvancement, Instant derniereDonnee, boolean avecGeometrie, List<String> equipes, long zdPrevues) {}
+                        double tauxAvancement, Instant derniereDonnee, boolean avecGeometrie, List<String> equipes, long zdPrevues,
+                        /** Part des pré-ZD avec données reçues (sprint G8). */ double tauxDonnees) {}
 
     /** Réponse d'un niveau : la liste des unités et la FeatureCollection (texte JSON) de leurs contours. */
     public record Niveau(String niveau, String parentNiveau, String parentCode, String parentNom, List<Unite> unites, String geojson,

@@ -351,6 +351,7 @@ try:
 except urllib.error.HTTPError as e: c3=e.code
 check("tuile absente → 204 (vide)", c3==204, c3)
 c,f=req("GET","/api/carte/pre-zd/9902_004/fond",cen); check("pré-ZD sans raster → 404", c==404, c)
+c,j=req("GET","/api/carte/regions",cen); check("choroplèthe : taux de pré-ZD avec données sur chaque unité et dans le GeoJSON",c==200 and all("tauxDonnees" in u and 0<=u["tauxDonnees"]<=100 for u in j["unites"]) and all("tauxDonnees" in f["properties"] for f in json.loads(j["geojson"])["features"]),j if c!=200 else [(u["code"],u.get("tauxDonnees")) for u in j["unites"]])
 c,j=req("GET","/api/carte/regions",sup); check("régional : sa région seulement", c==200 and [u["code"] for u in j["unites"]]==["99"], j if c!=200 else [u["code"] for u in j["unites"]])
 c,j=req("GET","/api/carte/communes?district=9901",dep); check("départemental voit les communes de son district", c==200 and len(j["unites"])==2, j if c!=200 else len(j["unites"]))
 c,j=req("GET","/api/carte/regions",ch); check("chef d'équipe : pas d'accès à la carte", c==403, c)

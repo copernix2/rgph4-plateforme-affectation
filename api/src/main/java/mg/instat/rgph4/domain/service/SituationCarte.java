@@ -19,6 +19,11 @@ public final class SituationCarte {
     }
 
     /** Taux d'avancement en % : part des îlots terminés, à défaut part des pré-ZD validées. */
+    /** Part des pré-ZD ayant reçu des données (en cours ou terminées), en % ; 0 sans pré-ZD (choroplèthe, sprint G8). */
+    public static double tauxDonnees(long nbPreZd, long preZdEnCours, long preZdTerminees) {
+        return nbPreZd <= 0 ? 0 : Math.round(1000.0 * (preZdEnCours + preZdTerminees) / nbPreZd) / 10.0;
+    }
+
     public static double taux(long nbIlots, long ilotsTermines, long nbPreZd, long preZdTerminees) {
         if (nbIlots > 0) return Math.round(1000.0 * ilotsTermines / nbIlots) / 10.0;
         if (nbPreZd > 0) return Math.round(1000.0 * preZdTerminees / nbPreZd) / 10.0;

@@ -23,4 +23,11 @@ class SituationCarteTest {
         assertThat(SituationCarte.taux(0, 0, 4, 1)).isEqualTo(25.0);
         assertThat(SituationCarte.taux(0, 0, 0, 0)).isZero();
     }
+
+    @org.junit.jupiter.api.Test
+    void taux_de_pre_zd_avec_donnees_pour_la_choroplethe() {
+        org.assertj.core.api.Assertions.assertThat(SituationCarte.tauxDonnees(0, 0, 0)).isZero();
+        org.assertj.core.api.Assertions.assertThat(SituationCarte.tauxDonnees(8, 2, 1)).isEqualTo(37.5);
+        org.assertj.core.api.Assertions.assertThat(SituationCarte.tauxDonnees(3, 0, 3)).isEqualTo(100.0);
+    }
 }

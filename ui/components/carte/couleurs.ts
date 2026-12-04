@@ -11,3 +11,36 @@ export const LIBELLES_SITUATION: Record<SituationCarte, string> = {
 export const COULEURS_TYPE: Record<number, string> = { 1: "#1F4E79", 2: "#6D28D9", 3: "#B4541A", 4: "#9B2C2C" };
 export const LIBELLES_TYPE: Record<number, string> = { 1: "Bâtiment", 2: "Infrastructure hors structure", 3: "Site sans-abri", 4: "Point à supprimer" };
 export const COULEURS_ILOT: Record<string, string> = { A_FAIRE: "#E5E7EB", EN_COURS: "#FDE68A", TERMINE: "#A7F3D0" };
+
+/** Coloration des unités : situation (catégories) ou choroplèthe sur un taux (sprint G8). */
+export type ColorationCarte = "situation" | "donnees" | "ilots";
+export const LIBELLES_COLORATION: Record<ColorationCarte, string> = { situation: "Situation", donnees: "Pré-ZD avec données reçues (%)", ilots: "Îlots terminés (%)" };
+/** Classes de la choroplèthe (bornes basses, en %) ; la première vaut pour « aucune donnée ». */
+export const CLASSES_TAUX: { min: number; libelle: string; couleur: string }[] = [
+  { min: 0, libelle: "0 %", couleur: "#E5E7EB" },
+  { min: 0.001, libelle: "1 à 24 %", couleur: "#C7DDF2" },
+  { min: 25, libelle: "25 à 49 %", couleur: "#86B5E0" },
+  { min: 50, libelle: "50 à 74 %", couleur: "#3F7FBF" },
+  { min: 75, libelle: "75 à 99 %", couleur: "#1F4E79" },
+  { min: 100, libelle: "100 %", couleur: "#0B2A4A" },
+];
+export const COULEUR_SANS_PRE_ZD = "#D1D5DB";
+/** Classe (indice dans CLASSES_TAUX) d'un taux ; -1 sans pré-ZD chargée. */
+export function classeTaux(taux: number, nbPreZd: number): number {
+  if (!nbPreZd) return -1;
+  let i = 0;
+  for (let k = 0; k < CLASSES_TAUX.length; k++) if (taux >= CLASSES_TAUX[k].min) i = k;
+  return i;
+}
+export function couleurTaux(taux: number, nbPreZd: number): string {
+  const i = classeTaux(taux, nbPreZd);
+  return i < 0 ? COULEUR_SANS_PRE_ZD : CLASSES_TAUX[i].couleur;
+}
+/** Expression MapLibre équivalente à couleurTaux pour la propriété choisie. */
+export function expressionColoration(mode: ColorationCarte): unknown[] {
+  if (mode === "situation") return ["match", ["get", "situation"],
+    ...(Object.keys(COULEURS_SITUATION) as SituationCarte[]).flatMap((s) => [s, COULEURS_SITUATION[s]]), COULEURS_SITUATION.SANS_DECOUPAGE];
+  const prop = mode === "donnees" ? "tauxDonnees" : "tauxAvancement";
+  const marches = CLASSES_TAUX.slice(1).flatMap((c) => [c.min, c.couleur]);
+  return ["case", ["==", ["coalesce", ["get", "nbPreZd"], 0], 0], COULEUR_SANS_PRE_ZD, ["step", ["coalesce", ["get", prop], 0], CLASSES_TAUX[0].couleur, ...marches]];
+}

@@ -175,6 +175,8 @@ export interface UniteCarte {
   niveau: NiveauCarte; code: string; nom: string; parentCode?: string; situation: SituationCarte;
   nbPreZd: number; preZdAffectees: number; preZdEnCours: number; preZdTerminees: number; nbIlots: number; ilotsTermines: number;
   structures: number; menages: number; tauxAvancement: number; derniereDonnee?: string; avecGeometrie: boolean; equipes: string[]; zdPrevues: number;
+  /** Part des pré-ZD avec données reçues, en % (choroplèthe, sprint G8). */
+  tauxDonnees: number;
 }
 export interface NiveauCarteVue {
   niveau: NiveauCarte; parentNiveau?: NiveauCarte; parentCode?: string; parentNom: string; unites: UniteCarte[]; geojson: string;

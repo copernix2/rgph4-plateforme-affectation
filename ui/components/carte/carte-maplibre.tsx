@@ -5,7 +5,7 @@ import maplibregl, { type ExpressionSpecification, type Map as CarteGl, type Map
 import "maplibre-gl/dist/maplibre-gl.css";
 import { getAccessToken, rafraichirSession } from "@/lib/api/client";
 import { emprise } from "@/components/carte/emprise";
-import { COULEURS_ILOT, COULEURS_SITUATION, COULEURS_TYPE } from "./couleurs";
+import { CLASSES_TAUX, COULEURS_ILOT, COULEURS_SITUATION, COULEURS_TYPE, COULEUR_SANS_PRE_ZD, LIBELLES_COLORATION, LIBELLES_SITUATION, expressionColoration, type ColorationCarte } from "./couleurs";
 
 export type Fond = { tuiles: string; zoomMin: number; zoomMax: number; emprise: number[] };
 
@@ -24,6 +24,10 @@ type Props = {
   fond?: Fond | null;
   /** Code de l'unité mise en évidence. */
   selection?: string | null;
+  /** Coloration des unités : situation (défaut) ou choroplèthe sur un taux (sprint G8). */
+  coloration?: ColorationCarte;
+  /** Reçoit la fonction d'export PNG (carte + titre + légende) dès que la carte est prête. */
+  onExportPret?: (exporter: (titre: string) => Promise<Blob | null>) => void;
   onClicUnite?: (props: Record<string, unknown>) => void;
   onClicPoint?: (props: Record<string, unknown>) => void;
   onSurvolUnite?: (props: Record<string, unknown> | null) => void;
@@ -44,7 +48,7 @@ const FOND_EXTERNE = process.env.NEXT_PUBLIC_FOND_CARTE; // URL de tuiles raster
 
 
 /** Carte MapLibre sans fond externe par défaut : contours colorés par situation, îlots, points des concessions, fond MBTiles. */
-export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, onClicUnite, onClicPoint, onSurvolUnite, onErreur, className }: Props) {
+export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, coloration = "situation", onExportPret, onClicUnite, onClicPoint, onSurvolUnite, onErreur, className }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteGl | null>(null);
   const prete = useRef(false);
@@ -55,6 +59,7 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
     if (!conteneur.current || carte.current) return;
     const m = new maplibregl.Map({
       container: conteneur.current, center: [47.52, -18.9], zoom: 10, attributionControl: false, dragRotate: false,
+      canvasContextAttributes: { preserveDrawingBuffer: true }, // export PNG (sprint G8)
       style: { version: 8, sources: {}, layers: [{ id: "arriere-plan", type: "background", paint: { "background-color": "#F3F4F6" } }] },
       transformRequest: (url) => {
         if (url.startsWith("/api/") || url.startsWith(window.location.origin + "/api/")) {
@@ -166,6 +171,62 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
     };
     if (prete.current) appliquer(); else m.once("donnees-pretes", appliquer);
   }, [unites, ilots, limite, fokontany, points, fond]);
+
+  // Coloration des unités (situation ou choroplèthe) : sprint G8
+  useEffect(() => {
+    const m = carte.current;
+    if (!m) return;
+    const appliquer = () => {
+      const e = expressionColoration(coloration) as ExpressionSpecification;
+      m.setPaintProperty("unites-remplissage", "fill-color", e);
+      m.setPaintProperty("unites-points", "circle-color", e);
+      // choroplèthe : teintes pleines pour que la carte corresponde à la légende
+      const survol = coloration === "situation" ? [0.75, 0.5] : [0.95, 0.85];
+      m.setPaintProperty("unites-remplissage", "fill-opacity", ["case", ["boolean", ["feature-state", "survol"], false], survol[0], survol[1]]);
+    };
+    if (prete.current) appliquer(); else m.once("donnees-pretes", appliquer);
+  }, [coloration]);
+
+  // Export PNG : carte rendue + bandeau de titre + légende, pour les réunions (sprint G8)
+  const colorationCourante = useRef(coloration);
+  useEffect(() => { colorationCourante.current = coloration; }, [coloration]);
+  useEffect(() => {
+    if (!onExportPret) return;
+    onExportPret((titre: string) => new Promise((resoudre) => {
+      const m = carte.current;
+      if (!m) return resoudre(null);
+      m.once("idle", () => {
+        const src = m.getCanvas();
+        const ratio = window.devicePixelRatio || 1;
+        const marge = 24, bandeau = 44, legende = 54;
+        const c = document.createElement("canvas");
+        c.width = src.width + 2 * marge * ratio; c.height = src.height + (bandeau + legende + 2 * marge) * ratio;
+        const g = c.getContext("2d");
+        if (!g) return resoudre(null);
+        g.scale(ratio, ratio);
+        g.fillStyle = "#FFFFFF"; g.fillRect(0, 0, c.width, c.height);
+        g.fillStyle = "#111827"; g.font = "bold 16px sans-serif"; g.fillText(titre, marge, marge + 18);
+        g.fillStyle = "#6B7280"; g.font = "11px sans-serif"; g.fillText(`RGPH-4 Madagascar – ${new Date().toLocaleString("fr-FR")}`, marge, marge + 36);
+        g.drawImage(src, marge * ratio, (marge + bandeau) * ratio, src.width, src.height);
+        const mode = colorationCourante.current;
+        const items = mode === "situation"
+          ? (Object.keys(COULEURS_SITUATION) as (keyof typeof COULEURS_SITUATION)[]).map((k) => ({ couleur: COULEURS_SITUATION[k], libelle: LIBELLES_SITUATION[k] }))
+          : [...CLASSES_TAUX.map((k) => ({ couleur: k.couleur, libelle: k.libelle })), { couleur: COULEUR_SANS_PRE_ZD, libelle: "Découpage non chargé" }];
+        const largeur = c.width / ratio - marge;
+        let x = marge, y = marge + bandeau + src.height / ratio + 20;
+        g.font = "11px sans-serif";
+        if (mode !== "situation") { g.fillStyle = "#111827"; g.fillText(LIBELLES_COLORATION[mode] + " :", x, y + 4); x += g.measureText(LIBELLES_COLORATION[mode] + " :").width + 10; }
+        for (const it of items) {
+          const l = 16 + g.measureText(it.libelle).width + 14;
+          if (x + l > largeur) { x = marge; y += 18; } // légende sur deux lignes si la carte est étroite
+          g.fillStyle = it.couleur; g.fillRect(x, y - 6, 12, 12); x += 16;
+          g.fillStyle = "#374151"; g.fillText(it.libelle, x, y + 4); x += g.measureText(it.libelle).width + 14;
+        }
+        c.toBlob((b) => resoudre(b), "image/png");
+      });
+      m.triggerRepaint();
+    }));
+  }, [onExportPret]);
 
   // Fond raster de la pré-ZD (MBTiles via l'API)
   useEffect(() => {
