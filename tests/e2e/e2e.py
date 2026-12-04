@@ -287,19 +287,22 @@ c,g=req("GET","/api/carte/pre-zd/11614_004/concessions",cen); feats=(json.loads(
 check("concessions GeoJSON 11614_004 = bâtis", c==200 and len(feats)==nb4 and all(abs(f["geometry"]["coordinates"][0]-47.62)<0.1 for f in feats[:50]), (c,len(feats)))
 cle=feats[0]["properties"]["cle"] if feats else "x"
 c,f=req("GET",f"/api/carte/pre-zd/11614_004/concessions/{cle}",cen); check("fiche bâti SIG : clé CODEBATI 16 chiffres, type bâtiment, îlot", c==200 and len(f["cle"])==16 and f["type"]==1 and f["ilotNumero"] and f["latitude"]<0, f if c!=200 else (f["cle"],f["ilotNumero"]))
-# dépôt d'un vrai MBTiles du labo (jpg, zoom 1-19)
-mbt=open("/mnt/user-data/uploads/mbtiles/map_11614004.mbtiles","rb").read()
-body,ct=multiparts([("map_11614004.mbtiles",mbt)],{"zoneTamponM":"150"}); c,dep4=req("POST","/api/paquets/pre-zd/11614_004",adm,raw=body,ct=ct)
-check("dépôt MBTiles réel map_11614004 → map/map_11614004.mbtiles", c==200 and dep4[0]["cheminCsweb"]=="map/map_11614004.mbtiles", dep4)
-c,f=req("GET","/api/carte/pre-zd/11614_004/fond",cen); check("fond réel : jpg, zoom max 19, emprise Masindray", c==200 and f["format"]=="jpg" and f["zoomMax"]==19 and 47.5<f["emprise"][0]<47.7, f)
-import math
-def xyz(lon,lat,z):
-    n=2**z; x=int((lon+180)/360*n); y=int((1-math.log(math.tan(math.radians(lat))+1/math.cos(math.radians(lat)))/math.pi)/2*n); return x,y
-tx,ty=xyz((f["emprise"][0]+f["emprise"][2])/2,(f["emprise"][1]+f["emprise"][3])/2,16)
-try:
-    with op.open(urllib.request.Request(B+f"/api/carte/pre-zd/11614_004/tuiles/16/{tx}/{ty}",headers={"Authorization":"Bearer "+cen})) as x: c5=x.status; ct5=x.headers.get("Content-Type"); n5=len(x.read())
-except urllib.error.HTTPError as e: c5=e.code; ct5=None; n5=0
-check("tuile 16 réelle lue (image/jpeg)", c5==200 and ct5=="image/jpeg" and n5>500, (c5,ct5,n5))
+# dépôt d'un vrai MBTiles du labo (jpg, zoom 1-19) : fichier hors dépôt (485 Mo), chemin dans E2E_MBTILES ; sauté s'il est absent (CI)
+MBTILES=os.environ.get("E2E_MBTILES","/mnt/user-data/uploads/mbtiles/map_11614004.mbtiles")
+if os.path.isfile(MBTILES):
+    mbt=open(MBTILES,"rb").read()
+    body,ct=multiparts([("map_11614004.mbtiles",mbt)],{"zoneTamponM":"150"}); c,dep4=req("POST","/api/paquets/pre-zd/11614_004",adm,raw=body,ct=ct)
+    check("dépôt MBTiles réel map_11614004 → map/map_11614004.mbtiles", c==200 and dep4[0]["cheminCsweb"]=="map/map_11614004.mbtiles", dep4)
+    c,f=req("GET","/api/carte/pre-zd/11614_004/fond",cen); check("fond réel : jpg, zoom max 19, emprise Masindray", c==200 and f["format"]=="jpg" and f["zoomMax"]==19 and 47.5<f["emprise"][0]<47.7, f)
+    import math
+    def xyz(lon,lat,z):
+        n=2**z; x=int((lon+180)/360*n); y=int((1-math.log(math.tan(math.radians(lat))+1/math.cos(math.radians(lat)))/math.pi)/2*n); return x,y
+    tx,ty=xyz((f["emprise"][0]+f["emprise"][2])/2,(f["emprise"][1]+f["emprise"][3])/2,16)
+    try:
+        with op.open(urllib.request.Request(B+f"/api/carte/pre-zd/11614_004/tuiles/16/{tx}/{ty}",headers={"Authorization":"Bearer "+cen})) as x: c5=x.status; ct5=x.headers.get("Content-Type"); n5=len(x.read())
+    except urllib.error.HTTPError as e: c5=e.code; ct5=None; n5=0
+    check("tuile 16 réelle lue (image/jpeg)", c5==200 and ct5=="image/jpeg" and n5>500, (c5,ct5,n5))
+else: print("  (MBTiles réel absent : contrôles du fond réel sautés)")
 c,m=req("GET","/api/referentiel/modeles/sig-commune",cen); check("modèle du dossier SIG téléchargeable", c==200 and "Dossier SIG" in str(m), (c,m))
 # --- Liste nationale des communes (xlsx du labo converti en CSV : 1727 communes, points, nb fokontany, nb ZD) ---
 csvc=open(S+"/communes_madagascar.csv","rb").read()
