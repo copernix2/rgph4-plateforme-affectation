@@ -4,6 +4,7 @@ import mg.instat.rgph4.domain.entity.*;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 
 /** Réponses de l'API. */
 public final class Vues {
@@ -145,4 +146,16 @@ public final class Vues {
     public record ControlePreparation(String cle, String libelle, EtatControle etat, String detail, List<String> elements) {}
     public record PreparationCommune(String code, String nom, String districtCode, String regionCode, Feu feu, int nbManques, int nbReserves,
                                      List<ControlePreparation> controles) {}
+
+    // ---------------------------------------------------------------- signalements (sprint G5)
+    public record CommentaireVue(Long id, String auteur, String role, String texte, Instant le) {}
+    public record SignalementVue(Long id, Signalement.Categorie categorie, String titre, String description, String communeCode, String communeNom,
+                                 String districtCode, String preZdCode, Long equipeId, String equipeCode, Signalement.Responsable responsable,
+                                 Signalement.Statut statut, Signalement.Priorite priorite, boolean photo, String creePar, String creeParRole,
+                                 Instant creeLe, Instant modifieLe, String prisEnChargePar, Instant resoluLe, String reponse,
+                                 long ancienneteJours, List<CommentaireVue> commentaires) {}
+    /** Compteurs pour le tableau de bord : ouverts par statut, par responsable et par district (les plus anciens d'abord). */
+    public record SyntheseSignalements(long aTraiter, long enCours, long resolus, long rejetes, long plusDe7Jours,
+                                       Map<String, Long> parResponsable, List<CompteurDistrict> parDistrict) {}
+    public record CompteurDistrict(String districtCode, String districtNom, String regionCode, long ouverts, long ancienneteMax) {}
 }

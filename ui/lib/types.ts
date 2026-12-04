@@ -193,3 +193,32 @@ export interface Concession {
   nbPersonnes?: number; agentLogin?: string; agentNom?: string; chefLogin?: string; dateReleve?: string; details: Record<string, string | number>;
 }
 export interface FondRaster { format: string; emprise: number[]; zoomMin: number; zoomMax: number; tuiles: string }
+
+// ---------------------------------------------------------------- signalements (sprint G5)
+export type CategorieSignalement = "CARTE_ABSENTE" | "CARTE_ILLISIBLE" | "LIMITE_ERRONEE" | "LOCALITE_MANQUANTE" | "TABLETTE" | "SYNCHRONISATION" | "AUTRE";
+export type ResponsableSignalement = "NON_AFFECTE" | "LABO_SIG" | "CELLULE_CARTO" | "INFORMATIQUE";
+export type StatutSignalement = "A_TRAITER" | "EN_COURS" | "RESOLU" | "REJETE";
+export type PrioriteSignalement = "BASSE" | "NORMALE" | "HAUTE";
+export const LIBELLES_CATEGORIE: Record<CategorieSignalement, string> = {
+  CARTE_ABSENTE: "Carte absente sur la tablette", CARTE_ILLISIBLE: "Carte illisible ou décalée", LIMITE_ERRONEE: "Limite de pré-ZD erronée",
+  LOCALITE_MANQUANTE: "Localité ou fokontany manquant", TABLETTE: "Tablette (matériel, appli)", SYNCHRONISATION: "Synchronisation", AUTRE: "Autre",
+};
+export const LIBELLES_RESPONSABLE: Record<ResponsableSignalement, string> = { NON_AFFECTE: "Non affecté", LABO_SIG: "Labo SIG", CELLULE_CARTO: "Cellule cartographie", INFORMATIQUE: "Informatique" };
+export const LIBELLES_STATUT_SIGNALEMENT: Record<StatutSignalement, string> = { A_TRAITER: "À traiter", EN_COURS: "En cours", RESOLU: "Résolu", REJETE: "Rejeté" };
+export const LIBELLES_PRIORITE: Record<PrioriteSignalement, string> = { BASSE: "Basse", NORMALE: "Normale", HAUTE: "Haute" };
+export interface CommentaireSignalement { id: number; auteur: string; role?: string; texte: string; le: string }
+export interface Signalement {
+  id: number; categorie: CategorieSignalement; titre: string; description?: string; communeCode?: string; communeNom?: string; districtCode?: string;
+  preZdCode?: string; equipeId?: number; equipeCode?: string; responsable: ResponsableSignalement; statut: StatutSignalement; priorite: PrioriteSignalement;
+  photo: boolean; creePar: string; creeParRole?: string; creeLe: string; modifieLe: string; prisEnChargePar?: string; resoluLe?: string; reponse?: string;
+  ancienneteJours: number; commentaires: CommentaireSignalement[];
+}
+export interface CompteurDistrictSignalements { districtCode: string; districtNom: string; regionCode?: string; ouverts: number; ancienneteMax: number }
+export interface SyntheseSignalements {
+  aTraiter: number; enCours: number; resolus: number; rejetes: number; plusDe7Jours: number;
+  parResponsable: Record<string, number>; parDistrict: CompteurDistrictSignalements[];
+}
+export interface SignalementSaisi {
+  categorie: CategorieSignalement; titre: string; description?: string; communeCode?: string; preZdCode?: string; equipeId?: number; priorite?: PrioriteSignalement;
+}
+export interface TraitementSignalement { responsable?: ResponsableSignalement; statut?: StatutSignalement; priorite?: PrioriteSignalement; reponse?: string }

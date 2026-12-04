@@ -190,6 +190,18 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
    les tables du dictionnaire de cartographie quand il sera figé. Tant que la vue n'existe pas, le reporting
    s'appuie sur les statuts tenus dans la plateforme.
 
+## 6 bis. Signalements (sprint G5)
+
+Un signalement (`signalements`, `signalement_commentaires`, migration V13) est un problème relevé par un chef d'équipe, un
+agent, un contrôleur ou le central : catégorie (carte absente, carte illisible, limite erronée, localité manquante, tablette,
+synchronisation, autre), titre, description, commune, pré-ZD, équipe, photo facultative (JPEG/PNG/WebP, 5 Mo, stockée sous
+`stockage/signalements/`). Le responsable est déduit de la catégorie (labo SIG, cellule carto, informatique) et modifiable ;
+le statut suit à traiter → en cours → résolu / rejeté, une réponse étant exigée pour clore. Périmètre : l'équipe pour le chef
+et l'agent, le territoire pour les superviseurs et le contrôleur, tout pour le national et le géomaticien. Le traitement est
+réservé aux profils d'encadrement ; tout le monde peut commenter ce qu'il voit. Journal : `SIGNALEMENT_CREE`,
+`SIGNALEMENT_TRAITE`, `SIGNALEMENT_COMMENTE`. API : `/api/signalements` (liste filtrée, `POST`, `GET/PATCH /{id}`,
+`POST /{id}/commentaires`, `POST|GET /{id}/photo`, `GET /synthese`).
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat

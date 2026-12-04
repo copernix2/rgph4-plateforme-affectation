@@ -129,5 +129,18 @@ export const api = {
   reinitialiserMotDePasse: (id: number, motDePasse: string) => p<T.Utilisateur>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse }),
   recreerCompteTablette: (id: number) => p<T.CompteTablette>(`/api/utilisateurs/${id}/compte-tablette`, {}),
 
+  signalements: (params?: { statut?: string; responsable?: string; commune?: string }) => g<T.Signalement[]>("/api/signalements", params),
+  signalement: (id: number) => g<T.Signalement>(`/api/signalements/${id}`),
+  syntheseSignalements: () => g<T.SyntheseSignalements>("/api/signalements/synthese"),
+  creerSignalement: (b: T.SignalementSaisi) => p<T.Signalement>("/api/signalements", b),
+  traiterSignalement: (id: number, b: T.TraitementSignalement) => apiClient.patch<T.Signalement>(`/api/signalements/${id}`, b).then((r) => r.data),
+  commenterSignalement: (id: number, texte: string) => p<T.Signalement>(`/api/signalements/${id}/commentaires`, { texte }),
+  deposerPhotoSignalement: (id: number, fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.Signalement>(`/api/signalements/${id}/photo`, f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
+  urlPhotoSignalement: (id: number) => `/api/signalements/${id}/photo`,
+
   journal: (page: number, utilisateur?: string) => g<T.Page<T.EntreeJournal>>("/api/journal", { page, taille: 50, utilisateur }),
 };

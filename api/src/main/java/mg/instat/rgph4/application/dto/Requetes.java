@@ -58,4 +58,12 @@ public final class Requetes {
     public record SoumettreDecoupage(@NotBlank String preZdCode, @NotEmpty List<@Valid ZdSoumise> zds, String commentaire) {}
 
     public record Rejet(@NotBlank String motif) {}
+
+    // ---------------------------------------------------------------- signalements (sprint G5)
+    public record CreerSignalement(@NotNull mg.instat.rgph4.domain.entity.Signalement.Categorie categorie, @NotBlank @Size(max = 200) String titre,
+                                   @Size(max = 4000) String description, String communeCode, String preZdCode, Long equipeId,
+                                   mg.instat.rgph4.domain.entity.Signalement.Priorite priorite) {}
+    public record TraiterSignalement(mg.instat.rgph4.domain.entity.Signalement.Responsable responsable, mg.instat.rgph4.domain.entity.Signalement.Statut statut,
+                                     mg.instat.rgph4.domain.entity.Signalement.Priorite priorite, @Size(max = 4000) String reponse) {}
+    public record Commenter(@NotBlank @Size(max = 4000) String texte) {}
 }
