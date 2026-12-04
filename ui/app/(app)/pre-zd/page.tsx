@@ -91,7 +91,7 @@ export default function PagePreZd() {
           </div>
         )}
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune pré-ZD pour ces filtres.</Vide> : (
-          <div className="overflow-x-auto"><Table>
+          <div className="tableau-cartes overflow-x-auto"><Table>
             <TableHeader><TableRow>
               {peutAffecter && <TableHead className="w-8"><Checkbox aria-label="Tout sélectionner" checked={sel.size === liste.length && liste.length > 0}
                 onCheckedChange={(v) => setSel(v ? new Set(liste.map((p) => p.code)) : new Set())} /></TableHead>}
@@ -101,17 +101,17 @@ export default function PagePreZd() {
             <TableBody>{liste.map((p) => (
               <TableRow key={p.code} data-state={sel.has(p.code) ? "selected" : undefined} className={problemes(p).some((x) => x.grave) ? "bg-red-50/60" : undefined}>
                 {peutAffecter && <TableCell><Checkbox aria-label={`Sélectionner ${p.code}`} checked={sel.has(p.code)} onCheckedChange={() => bascule(p.code)} /></TableCell>}
-                <TableCell className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">CSWeb {p.codeCsweb}</div></TableCell>
-                <TableCell><div>{p.regionNom ?? p.regionCode ?? "—"}</div><div className="text-xs text-muted-foreground">{p.districtNom ?? p.districtCode}</div></TableCell>
-                <TableCell><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
-                <TableCell className="text-right tabular-nums">{nombre(p.menagesEstimes)}</TableCell>
-                <TableCell>{p.equipeCode ? <Link href={`/equipes/${p.equipeId}`} className="underline-offset-4 hover:underline">{p.equipeCode}</Link> : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell><Statut valeur={p.statut as StatutPreZd} /></TableCell>
-                <TableCell className="text-right tabular-nums">{p.nbIlotsAffectes} / {p.nbIlots}</TableCell>
-                <TableCell>{p.carte ? <Badge variant="secondary" title={p.carte.nomFichier}>map v{String(p.carte.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell>{p.limite ? <Badge variant="secondary" title={p.limite.nomFichier}>lim v{String(p.limite.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell className="text-right tabular-nums" style={p.nbIlots && p.nbIlotsAvecGeojson < p.nbIlots ? { color: TONS.alerte } : undefined}>{p.nbIlotsAvecGeojson} / {p.nbIlots}</TableCell>
-                <TableCell><BadgesProblemes p={p} /></TableCell>
+                <TableCell data-label="Pré-ZD" className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">CSWeb {p.codeCsweb}</div></TableCell>
+                <TableCell data-label="Région / district"><div>{p.regionNom ?? p.regionCode ?? "—"}</div><div className="text-xs text-muted-foreground">{p.districtNom ?? p.districtCode}</div></TableCell>
+                <TableCell data-label="Commune"><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
+                <TableCell data-label="Ménages est." className="text-right tabular-nums">{nombre(p.menagesEstimes)}</TableCell>
+                <TableCell data-label="Équipe">{p.equipeCode ? <Link href={`/equipes/${p.equipeId}`} className="underline-offset-4 hover:underline">{p.equipeCode}</Link> : <span className="text-muted-foreground">—</span>}</TableCell>
+                <TableCell data-label="Statut"><Statut valeur={p.statut as StatutPreZd} /></TableCell>
+                <TableCell data-label="Îlots confiés" className="text-right tabular-nums">{p.nbIlotsAffectes} / {p.nbIlots}</TableCell>
+                <TableCell data-label="Carte">{p.carte ? <Badge variant="secondary" title={p.carte.nomFichier}>map v{String(p.carte.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
+                <TableCell data-label="Limite GeoJSON">{p.limite ? <Badge variant="secondary" title={p.limite.nomFichier}>lim v{String(p.limite.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
+                <TableCell data-label="Îlots GeoJSON" className="text-right tabular-nums" style={p.nbIlots && p.nbIlotsAvecGeojson < p.nbIlots ? { color: TONS.alerte } : undefined}>{p.nbIlotsAvecGeojson} / {p.nbIlots}</TableCell>
+                <TableCell data-label="À corriger"><BadgesProblemes p={p} /></TableCell>
               </TableRow>))}
             </TableBody></Table></div>
         )}

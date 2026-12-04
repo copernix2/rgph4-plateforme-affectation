@@ -15,7 +15,9 @@ export type StatutPaquet = "BROUILLON" | "PUBLIE" | "RETIRE";
 export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 
 export type EtatDepot = "SANS_OBJET" | "EN_ATTENTE" | "DEPOSE" | "ECHEC";
-export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean; depotsEnAttente: number; depotsEnEchec: number; derniereErreurDepot?: string }
+export interface SituationSource { etat: "NON_CONFIGUREE" | "DISPONIBLE" | "VUE_ABSENTE" | "PANNE"; message?: string | null }
+export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean; depotsEnAttente: number; depotsEnEchec: number; derniereErreurDepot?: string;
+  breakout?: SituationSource; synchroCsweb?: SituationSource }
 export interface BilanDepots { cswebActif: boolean; paquetsDeposes: number; manifestesDeposes: number; echecs: number; enAttente: number; messages: string[] }
 
 export interface Utilisateur {

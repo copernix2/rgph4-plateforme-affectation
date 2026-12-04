@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import maplibregl, { type ExpressionSpecification, type Map as CarteGl, type MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
-import { getAccessToken } from "@/lib/api/client";
+import { getAccessToken, rafraichirSession } from "@/lib/api/client";
 import { emprise } from "@/components/carte/emprise";
 import { COULEURS_ILOT, COULEURS_SITUATION, COULEURS_TYPE } from "./couleurs";
 
@@ -27,6 +27,8 @@ type Props = {
   onClicUnite?: (props: Record<string, unknown>) => void;
   onClicPoint?: (props: Record<string, unknown>) => void;
   onSurvolUnite?: (props: Record<string, unknown> | null) => void;
+  /** Erreur de chargement d'une couche ou d'une tuile (401, 404, 503…) : affichée par la page au lieu d'un fond muet. */
+  onErreur?: (message: string) => void;
   className?: string;
 };
 
@@ -42,12 +44,12 @@ const FOND_EXTERNE = process.env.NEXT_PUBLIC_FOND_CARTE; // URL de tuiles raster
 
 
 /** Carte MapLibre sans fond externe par défaut : contours colorés par situation, îlots, points des concessions, fond MBTiles. */
-export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, onClicUnite, onClicPoint, onSurvolUnite, className }: Props) {
+export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, onClicUnite, onClicPoint, onSurvolUnite, onErreur, className }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteGl | null>(null);
   const prete = useRef(false);
-  const rappels = useRef({ onClicUnite, onClicPoint, onSurvolUnite });
-  useEffect(() => { rappels.current = { onClicUnite, onClicPoint, onSurvolUnite }; }, [onClicUnite, onClicPoint, onSurvolUnite]);
+  const rappels = useRef({ onClicUnite, onClicPoint, onSurvolUnite, onErreur });
+  useEffect(() => { rappels.current = { onClicUnite, onClicPoint, onSurvolUnite, onErreur }; }, [onClicUnite, onClicPoint, onSurvolUnite, onErreur]);
 
   useEffect(() => {
     if (!conteneur.current || carte.current) return;
@@ -61,6 +63,22 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
         }
         return { url };
       },
+    });
+    // Tuiles ou couches en échec : jeton expiré (401) → session rafraîchie puis fond rechargé ; sinon message à la page
+    let rafraichissement: Promise<unknown> | null = null;
+    m.on("error", (ev) => {
+      const err = (ev as { error?: { status?: number; message?: string } }).error;
+      const statut = err?.status;
+      if (statut === 401) {
+        if (!rafraichissement) rafraichissement = rafraichirSession().then(() => {
+          const src = m.getSource("fond-prezd") as (maplibregl.RasterTileSource & { setTiles?: (t: string[]) => void }) | undefined;
+          const tuiles = (src as { tiles?: string[] } | undefined)?.tiles;
+          if (src?.setTiles && tuiles) src.setTiles([...tuiles]);
+        }).catch(() => rappels.current.onErreur?.("Session expirée : reconnectez-vous pour afficher la carte")).finally(() => { rafraichissement = null; });
+        return;
+      }
+      if (statut === 204 || statut === 404) return; // tuile absente du MBTiles : normal hors emprise
+      rappels.current.onErreur?.(statut ? `Fond de carte indisponible (erreur ${statut})` : err?.message ?? "Fond de carte indisponible");
     });
     m.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
     m.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-left");
@@ -108,7 +126,11 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
         });
         m.on("click", couche, (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
           const f = e.features?.[0];
-          if (f) { e.preventDefault(); rappels.current.onClicUnite?.(f.properties as Record<string, unknown>); }
+          if (!f) return;
+          e.preventDefault();
+          // Au toucher (tablette), pas de survol : le détail s'affiche sur le clic avant de descendre d'un niveau
+          rappels.current.onSurvolUnite?.(f.properties as Record<string, unknown>);
+          rappels.current.onClicUnite?.(f.properties as Record<string, unknown>);
         });
       }
       m.on("mouseenter", "points", () => { m.getCanvas().style.cursor = "pointer"; });
@@ -171,5 +193,5 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
     idsSelection.current.forEach((id) => m.setFeatureState({ source: "unites", id }, { selection: true }));
   }, [selection, unites]);
 
-  return <div ref={conteneur} className={className ?? "h-[520px] w-full rounded-md border"} role="img" aria-label="Carte de situation" />;
+  return <div ref={conteneur} className={className ?? "h-[60dvh] min-h-[360px] w-full rounded-md border"} role="application" aria-label="Carte de situation : zoom et déplacement à la souris ou au doigt, clic sur une unité pour descendre d'un niveau" />;
 }

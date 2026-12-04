@@ -57,4 +57,7 @@ public class FournisseurConcessionsCsweb implements FournisseurConcessions {
 
     @Override public boolean demo() { return !sources.breakoutConfigure() && modeDemo; }
     @Override public boolean breakout() { return sources.breakoutConfigure(); }
+    @Override public Map<String, mg.instat.rgph4.application.dto.SituationSource> situations() {
+        return Map.of("breakout", sources.situationBreakout(), "synchroCsweb", sources.situationSynchros());
+    }
 }

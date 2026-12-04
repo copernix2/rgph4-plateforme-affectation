@@ -16,7 +16,7 @@ import { COULEURS_SITUATION } from "@/components/carte/couleurs";
 import { api } from "@/lib/api/endpoints";
 import type { NiveauCarte, UniteCarte } from "@/lib/types";
 
-const CarteMapLibre = dynamic(() => import("@/components/carte/carte-maplibre"), { ssr: false, loading: () => <div className="h-[520px] w-full animate-pulse rounded-md border bg-muted" /> });
+const CarteMapLibre = dynamic(() => import("@/components/carte/carte-maplibre"), { ssr: false, loading: () => <div className="h-[60dvh] min-h-[360px] w-full animate-pulse rounded-md border bg-muted" /> });
 
 const LIBELLE_NIVEAU: Record<NiveauCarte, string> = { region: "Régions", district: "Districts", commune: "Communes", prezd: "Pré-ZD" };
 
@@ -33,6 +33,7 @@ function Carte() {
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
   const [selection, setSelection] = useState<string | null>(null);
+  const [erreurCarte, setErreurCarte] = useState<string | null>(null);
 
   const q = useQuery({
     queryKey: ["carte", niveau, region, district, commune],
@@ -92,7 +93,8 @@ function Carte() {
             <Card className="lg:col-span-3"><CardContent className="space-y-2 pt-4">
               {unites.length === 0 ? <Vide>Aucune unité dans votre périmètre à ce niveau.</Vide> : geojson && geojson.features.length === 0
                 ? <Vide>Aucun contour disponible pour ce niveau : importez les géométries des communes dans le Référentiel. La liste reste utilisable.</Vide>
-                : <CarteMapLibre unites={geojson} fokontany={fokontany} selection={selection} onClicUnite={descendre} onSurvolUnite={(p) => setSurvol(p as UniteCarte | null)} />}
+                : <CarteMapLibre unites={geojson} fokontany={fokontany} selection={selection} onClicUnite={descendre} onSurvolUnite={(p) => setSurvol(p as UniteCarte | null)} onErreur={setErreurCarte} />}
+              {erreurCarte && <p role="alert" className="text-sm text-destructive">{erreurCarte}</p>}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <LegendeSituation />
                 {fokontany && <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><span className="inline-block h-0 w-5 border-t-2 border-dashed border-[#7C2D12]" />Fokontany ({fokontany.features.length})</span>}

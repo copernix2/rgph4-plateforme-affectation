@@ -42,6 +42,12 @@ public class GestionnaireErreurs {
         return ResponseEntity.badRequest().body(Map.of("message", "Données invalides : " + champs));
     }
 
+    /** Fichier MBTiles présent mais illisible : 503 sans cache, pour que le navigateur réessaie une fois le disque réparé. */
+    @ExceptionHandler(mg.instat.rgph4.infrastructure.carte.LecteurMbtiles.LectureMbtilesException.class)
+    public ResponseEntity<Map<String, String>> mbtiles(mg.instat.rgph4.infrastructure.carte.LecteurMbtiles.LectureMbtilesException e) {
+        return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).cacheControl(org.springframework.http.CacheControl.noStore()).body(Map.of("message", e.getMessage()));
+    }
+
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     ResponseEntity<Map<String, Object>> taille(MaxUploadSizeExceededException e) {
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(Map.of("message", "Fichier trop volumineux"));

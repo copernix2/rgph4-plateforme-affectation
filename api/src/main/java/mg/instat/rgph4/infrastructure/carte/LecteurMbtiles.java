@@ -21,9 +21,14 @@ public class LecteurMbtiles {
             ps.setInt(1, z); ps.setInt(2, x); ps.setLong(3, ligneTms);
             try (ResultSet rs = ps.executeQuery()) { return rs.next() ? Optional.ofNullable(rs.getBytes(1)) : Optional.empty(); }
         } catch (SQLException e) {
-            log.warn("Lecture MBTiles {} impossible : {}", mbtiles.getFileName(), e.getMessage());
-            return Optional.empty();
+            log.error("Lecture MBTiles {} impossible : {}", mbtiles.getFileName(), e.getMessage());
+            throw new LectureMbtilesException(mbtiles, e);
         }
+    }
+
+    /** Le fichier est là mais illisible (disque, SQLite corrompu) : à distinguer d'une tuile absente, et sans cache côté client. */
+    public static class LectureMbtilesException extends RuntimeException {
+        public LectureMbtilesException(Path p, Exception cause) { super("Carte " + p.getFileName() + " illisible sur le serveur : " + cause.getMessage(), cause); }
     }
 
     /** Format des tuiles (png, jpg, webp) et emprise [ouest, sud, est, nord] déclarés dans les métadonnées. */
@@ -45,8 +50,8 @@ public class LecteurMbtiles {
             if (bounds != null) { String[] t = bounds.split(","); if (t.length == 4) { b = new double[4]; for (int i = 0; i < 4; i++) b[i] = Double.parseDouble(t[i].trim()); } }
             return Optional.of(new Metadonnees(format, b, minZ, maxZ));
         } catch (Exception e) {
-            log.warn("Métadonnées MBTiles {} illisibles : {}", mbtiles.getFileName(), e.getMessage());
-            return Optional.empty();
+            log.error("Métadonnées MBTiles {} illisibles : {}", mbtiles.getFileName(), e.getMessage());
+            throw new LectureMbtilesException(mbtiles, e);
         }
     }
 

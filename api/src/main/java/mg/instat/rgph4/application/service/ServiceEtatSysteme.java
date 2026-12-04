@@ -11,13 +11,16 @@ import org.springframework.stereotype.Service;
 public class ServiceEtatSysteme {
 
     /** cswebActif : les dépôts (cartes, limites, comptes) sont bien poussés vers CSWeb ; sourceBreakout : données terrain réelles. */
-    public record Etat(boolean cswebActif, boolean sourceBreakout, boolean demo, long depotsEnAttente, long depotsEnEchec, String derniereErreurDepot) {}
+    public record Etat(boolean cswebActif, boolean sourceBreakout, boolean demo, long depotsEnAttente, long depotsEnEchec, String derniereErreurDepot,
+                       mg.instat.rgph4.application.dto.SituationSource breakout, mg.instat.rgph4.application.dto.SituationSource synchroCsweb) {}
 
     private final PasserelleCsweb csweb;
     private final FournisseurConcessions concessions;
     private final ServiceDepotCsweb depot;
 
     public Etat etat() {
-        return new Etat(csweb.actif(), concessions.breakout(), concessions.demo(), depot.enAttente(), depot.enEchec(), depot.derniereErreur().orElse(null));
+        var sit = concessions.situations();
+        return new Etat(csweb.actif(), concessions.breakout(), concessions.demo(), depot.enAttente(), depot.enEchec(), depot.derniereErreur().orElse(null),
+                sit.get("breakout"), sit.get("synchroCsweb"));
     }
 }

@@ -156,16 +156,16 @@ function Affectation() {
             <Input placeholder="Commune, district, équipe" value={fTexte} onChange={(e) => setFTexte(e.target.value)} className="max-w-xs" aria-label="Filtrer les communes affectées" />
           </div>
           {!communes.data ? <Chargement lignes={2} /> : affectees.length === 0 ? <Vide>Aucune commune affectée pour l&apos;instant.</Vide> : (
-            <div className="overflow-x-auto"><Table>
+            <div className="tableau-cartes overflow-x-auto"><Table>
               <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Intrants</TableHead><TableHead>Équipes</TableHead><TableHead /></TableRow></TableHeader>
               <TableBody>{affectees.map((c) => (
                 <TableRow key={c.code}>
-                  <TableCell className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/communes/${c.code}`}>{c.code}</Link></TableCell>
-                  <TableCell>{c.nom}</TableCell><TableCell>{c.regionNom ?? c.regionCode ?? "—"}</TableCell><TableCell>{c.districtNom}</TableCell>
-                  <TableCell className="text-right tabular-nums">{c.preZdAffectees} / {c.nbPreZd}</TableCell>
-                  <TableCell><SituationCommune c={c} /></TableCell>
-                  <TableCell><IntrantsCommune c={c} /></TableCell>
-                  <TableCell>{c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>
+                  <TableCell data-label="Code" className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/communes/${c.code}`}>{c.code}</Link></TableCell>
+                  <TableCell data-label="Commune">{c.nom}</TableCell><TableCell data-label="Région">{c.regionNom ?? c.regionCode ?? "—"}</TableCell><TableCell data-label="District">{c.districtNom}</TableCell>
+                  <TableCell data-label="Pré-ZD" className="text-right tabular-nums">{c.preZdAffectees} / {c.nbPreZd}</TableCell>
+                  <TableCell data-label="Situation"><SituationCommune c={c} /></TableCell>
+                  <TableCell data-label="Intrants"><IntrantsCommune c={c} /></TableCell>
+                  <TableCell data-label="Équipes">{c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>
                   <TableCell className="text-right">{c.situation === "PARTIELLE" && <Button size="sm" variant="outline" onClick={() => { setCode(c.code); setChoisies(new Set()); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Poursuivre</Button>}</TableCell>
                 </TableRow>))}
               </TableBody></Table></div>)}

@@ -39,6 +39,12 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
   ] },
 ];
 
+/** Rôles admis sur un chemin de l'interface (garde par route) ; une page hors menu (profil, détails) est ouverte à tous les rôles connectés. */
+export function rolesAutorises(chemin: string): Role[] | null {
+  const lien = GROUPES.flatMap((g) => g.liens).filter((l) => chemin === l.href || chemin.startsWith(l.href + "/")).sort((a, b) => b.href.length - a.href.length)[0];
+  return lien ? lien.roles : null;
+}
+
 export function AppSidebar() {
   const { utilisateur, deconnecter } = useAuth();
   const chemin = usePathname();

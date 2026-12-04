@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
-import { AppSidebar } from "@/components/layout/app-sidebar";
+import { AppSidebar, rolesAutorises } from "@/components/layout/app-sidebar";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { messageErreur } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
-import { useAuth } from "@/lib/auth";
+import { accueil, useAuth } from "@/lib/auth";
+import { Skeleton } from "@/components/ui/skeleton";
 
 /** Avertit quand les fichiers publiés n'ont pas atteint CSWeb : API sans CSWeb, dépôts en attente ou en échec. */
 function AvertissementCsweb() {
@@ -36,16 +37,39 @@ function AvertissementCsweb() {
   if (e.depotsEnAttente > 0) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900">
     <AlertTriangle className="size-3.5" />{e.depotsEnAttente} dépôt(s) CSWeb en attente{bouton}
   </span>;
+  // Sources de reporting configurées mais en défaut : une panne ne doit pas passer pour « aucune donnée »
+  const source = e.breakout?.etat === "PANNE" || e.breakout?.etat === "VUE_ABSENTE" ? { nom: "Base de breakout (données terrain)", s: e.breakout }
+    : e.synchroCsweb?.etat === "PANNE" || e.synchroCsweb?.etat === "VUE_ABSENTE" ? { nom: "Historique de synchronisation CSWeb", s: e.synchroCsweb } : null;
+  if (source) return <span role="alert" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-900" title={source.s.message ?? undefined}>
+    <AlertTriangle className="size-3.5" />{source.nom} : {source.s.etat === "VUE_ABSENTE" ? "vue SQL absente, données terrain non lues" : "en panne, les indicateurs terrain sont à zéro"}
+  </span>;
   return null;
+}
+
+/** Squelette de l'interface pendant la reprise de session : pas d'écran blanc, et le lecteur d'écran est prévenu. */
+function SqueletteApp() {
+  return (
+    <div role="status" aria-live="polite" aria-label="Chargement de la session" className="flex min-h-svh">
+      <div className="hidden w-64 shrink-0 space-y-3 border-e p-4 md:block">
+        <Skeleton className="h-8 w-32" />{[1, 2, 3, 4, 5, 6].map((i) => <Skeleton key={i} className="h-7 w-full" />)}
+      </div>
+      <div className="flex-1 space-y-4 p-6"><Skeleton className="h-6 w-64" /><Skeleton className="h-28 w-full" /><Skeleton className="h-64 w-full" /></div>
+      <span className="sr-only">Chargement de la session…</span>
+    </div>
+  );
 }
 
 export default function LayoutApp({ children }: { children: React.ReactNode }) {
   const { utilisateur, chargement } = useAuth();
   const router = useRouter();
+  const chemin = usePathname();
+  const roles = rolesAutorises(chemin);
+  const admis = !utilisateur || !roles || roles.includes(utilisateur.role);
   useEffect(() => {
     if (!chargement && !utilisateur) router.replace("/login");
-  }, [chargement, utilisateur, router]);
-  if (chargement || !utilisateur) return null;
+    else if (utilisateur && !admis) { toast.warning("Cette page n'est pas ouverte à votre profil"); router.replace(accueil(utilisateur.role)); }
+  }, [chargement, utilisateur, admis, router]);
+  if (chargement || !utilisateur || !admis) return <SqueletteApp />;
   return (
     <SidebarProvider>
       <AppSidebar />

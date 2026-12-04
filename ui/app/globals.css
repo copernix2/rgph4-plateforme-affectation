@@ -128,3 +128,22 @@
 @media print {
   [data-slot='sidebar'], [data-slot='sidebar-gap'], [data-slot='sidebar-container'] { display: none !important; }
 }
+
+/* Tablettes et téléphones : cibles tactiles de 44 px au moins (boutons, cases, champs), quel que soit le « size » du bouton */
+@media (pointer: coarse) {
+  button, [role="button"], input:not([type="checkbox"]):not([type="radio"]), select, [role="combobox"], a[data-slot="button"] {
+    min-height: 44px;
+  }
+  button[role="checkbox"], button[role="switch"] { min-height: 0; min-width: 24px; }
+}
+
+/* Sous 768 px, un tableau marqué « tableau-cartes » se lit en cartes : une ligne = une carte, chaque cellule précédée de son
+   intitulé (attribut data-label). Au-delà, le tableau habituel. */
+@media (max-width: 767px) {
+  .tableau-cartes thead { display: none; }
+  .tableau-cartes table, .tableau-cartes tbody, .tableau-cartes tr, .tableau-cartes td { display: block; width: 100%; }
+  .tableau-cartes tr { margin-bottom: 0.75rem; border: 1px solid var(--border); border-radius: var(--radius); padding: 0.5rem 0.75rem; background: var(--card); }
+  .tableau-cartes td { display: flex; justify-content: space-between; gap: 1rem; padding: 0.25rem 0; border: 0; text-align: end; white-space: normal; }
+  .tableau-cartes td[data-label]::before { content: attr(data-label); flex: 0 0 40%; text-align: start; color: var(--muted-foreground); font-size: 0.75rem; }
+  .tableau-cartes td:not([data-label]) { justify-content: flex-end; }
+}

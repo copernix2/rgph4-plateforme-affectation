@@ -24,13 +24,13 @@ export default function PageJournal() {
         </form>
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.content.length === 0 ? <Vide>Aucune entrée.</Vide> : (
           <>
-            <div className="overflow-x-auto"><Table>
+            <div className="tableau-cartes overflow-x-auto"><Table>
               <TableHeader><TableRow><TableHead>Date</TableHead><TableHead>Compte</TableHead><TableHead>Action</TableHead><TableHead>Objet</TableHead><TableHead>Détails</TableHead><TableHead>Adresse IP</TableHead></TableRow></TableHeader>
               <TableBody>{q.data.content.map((e) => (
-                <TableRow key={e.id}><TableCell className="whitespace-nowrap">{dateHeure(e.horodatage)}</TableCell><TableCell>{e.utilisateur ?? "—"}</TableCell>
-                  <TableCell className="font-mono text-xs">{e.action}</TableCell><TableCell>{e.objetType ? `${e.objetType} ${e.objetId ?? ""}` : "—"}</TableCell>
-                  <TableCell className="max-w-md truncate font-mono text-xs" title={e.details ? JSON.stringify(e.details) : ""}>{e.details ? JSON.stringify(e.details) : ""}</TableCell>
-                  <TableCell className="text-xs">{e.ip}</TableCell></TableRow>))}
+                <TableRow key={e.id}><TableCell data-label="Date" className="whitespace-nowrap">{dateHeure(e.horodatage)}</TableCell><TableCell data-label="Compte">{e.utilisateur ?? "—"}</TableCell>
+                  <TableCell data-label="Action" className="font-mono text-xs">{e.action}</TableCell><TableCell data-label="Objet">{e.objetType ? `${e.objetType} ${e.objetId ?? ""}` : "—"}</TableCell>
+                  <TableCell data-label="Détails" className="max-w-md truncate font-mono text-xs" title={e.details ? JSON.stringify(e.details) : ""}>{e.details ? JSON.stringify(e.details) : ""}</TableCell>
+                  <TableCell data-label="Adresse IP" className="text-xs">{e.ip}</TableCell></TableRow>))}
               </TableBody></Table></div>
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">Page {q.data.number + 1} sur {Math.max(1, q.data.totalPages)} · {q.data.totalElements} entrées</span>

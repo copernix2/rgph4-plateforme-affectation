@@ -16,4 +16,6 @@ public interface FournisseurConcessions {
     boolean breakout();
     /** Source retenue pour une pré-ZD : BREAKOUT (terrain), SIG (bâtis numérisés au bureau), DEMO ou AUCUNE. */
     String source(String preZdCode);
+    /** État des sources de reporting : « breakout » (données terrain) et « synchroCsweb » (historique de synchronisation). */
+    Map<String, mg.instat.rgph4.application.dto.SituationSource> situations();
 }

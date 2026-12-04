@@ -14,7 +14,7 @@ import { COULEURS_TYPE } from "@/components/carte/couleurs";
 import { api } from "@/lib/api/endpoints";
 import type { Repartition } from "@/lib/types";
 
-const CarteMapLibre = dynamic(() => import("@/components/carte/carte-maplibre"), { ssr: false, loading: () => <div className="h-[560px] w-full animate-pulse rounded-md border bg-muted" /> });
+const CarteMapLibre = dynamic(() => import("@/components/carte/carte-maplibre"), { ssr: false, loading: () => <div className="h-[60dvh] min-h-[360px] w-full animate-pulse rounded-md border bg-muted" /> });
 
 /** Répartition en barres horizontales (une couleur, longueurs proportionnelles). */
 function Barres({ titre, lignes, couleur }: { titre: string; lignes: Repartition[]; couleur?: (cle: string) => string }) {
@@ -31,6 +31,7 @@ function Barres({ titre, lignes, couleur }: { titre: string; lignes: Repartition
 export default function PagePreZdCarte({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
   const [cle, setCle] = useState<string | null>(null);
+  const [erreurCarte, setErreurCarte] = useState<string | null>(null);
   const tb = useQuery({ queryKey: ["carte-prezd", code], queryFn: () => api.tableauPreZd(code) });
   const pts = useQuery({ queryKey: ["carte-prezd-concessions", code], queryFn: () => api.concessionsPreZd(code) });
   const fond = useQuery({ queryKey: ["carte-prezd-fond", code], queryFn: () => api.fondPreZd(code) });
@@ -71,9 +72,10 @@ export default function PagePreZdCarte({ params }: { params: Promise<{ code: str
             <Card className="lg:col-span-3"><CardContent className="space-y-2 pt-4">
               {!limite && !ilots?.features.length && !pts.data?.features.length
                 ? <Vide>Ni limite, ni îlots, ni concessions géolocalisées pour cette pré-ZD : déposez la limite et les îlots dans « Paquets de cartes ».</Vide>
-                : <CarteMapLibre className="h-[560px] w-full rounded-md border" ilots={ilots} limite={limite} points={pts.data ?? null}
+                : <CarteMapLibre onErreur={setErreurCarte} className="h-[60dvh] min-h-[360px] w-full rounded-md border" ilots={ilots} limite={limite} points={pts.data ?? null}
                     fond={fond.data ? { tuiles: fond.data.tuiles, zoomMin: fond.data.zoomMin, zoomMax: fond.data.zoomMax, emprise: fond.data.emprise } : null}
                     onClicPoint={(p) => setCle(String(p.cle))} />}
+              {erreurCarte && <p role="alert" className="text-sm text-destructive">{erreurCarte}</p>}
               <div className="flex flex-wrap items-center justify-between gap-2"><LegendeTypes />
                 <span className="text-xs text-muted-foreground">{fond.data ? "Fond : carte MBTiles de la pré-ZD" : t.carteDisponible ? "Fond indisponible" : "Aucune carte raster déposée pour cette pré-ZD"}</span></div>
             </CardContent></Card>

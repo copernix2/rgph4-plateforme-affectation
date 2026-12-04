@@ -4,6 +4,7 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import mg.instat.rgph4.application.dto.SituationSource;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -29,6 +30,9 @@ public class SourcesReporting {
 
     private final JdbcTemplate breakout;
     private final JdbcTemplate metadonnees;
+    /** Dernier état constaté de chaque source (mis à jour à chaque lecture). */
+    private volatile SituationSource situationBreakout = SituationSource.NON_CONFIGUREE;
+    private volatile SituationSource situationSynchros = SituationSource.NON_CONFIGUREE;
 
     public SourcesReporting(@Value("${reporting.breakout.url:}") String bUrl, @Value("${reporting.breakout.utilisateur:}") String bUser,
                             @Value("${reporting.breakout.mot-de-passe:}") String bMdp,
@@ -63,13 +67,15 @@ public class SourcesReporting {
     public Optional<List<LigneBreakout>> avancementIlots() {
         if (breakout == null) return Optional.empty();
         try {
+            situationBreakout = SituationSource.DISPONIBLE;
             return Optional.of(breakout.query("SELECT * FROM v_avancement_ilot", (rs, i) -> new LigneBreakout(
                     rs.getString("pre_zd_code"), rs.getString("ilot_numero"), rs.getString("agent_login"),
                     rs.getLong("structures"), rs.getLong("menages"),
                     rs.getTimestamp("derniere_maj") == null ? null : rs.getTimestamp("derniere_maj").toInstant(),
                     optionnel(rs, "structures_sans_gps"), optionnel(rs, "structures_hors_pre_zd"), optionnel(rs, "doublons"))));
         } catch (Exception e) {
-            log.warn("Vue v_avancement_ilot indisponible : {}", e.getMessage());
+            situationBreakout = SituationSource.depuis(e);
+            log.warn("Vue v_avancement_ilot indisponible ({}) : {}", situationBreakout.etat(), e.getMessage());
             return Optional.empty();
         }
     }
@@ -99,6 +105,12 @@ public class SourcesReporting {
 
     public boolean breakoutConfigure() { return breakout != null; }
 
+    /** État de la base de breakout tel que constaté à la dernière lecture. */
+    public SituationSource situationBreakout() { return breakout == null ? SituationSource.NON_CONFIGUREE : situationBreakout; }
+
+    /** État de l'historique de synchronisation CSWeb (base de métadonnées) tel que constaté à la dernière lecture. */
+    public SituationSource situationSynchros() { return metadonnees == null ? SituationSource.NON_CONFIGUREE : situationSynchros; }
+
     /** Concessions d'une pré-ZD, ou vide si la base de breakout n'est pas branchée ou si la vue v_concessions manque. */
     public Optional<List<LigneConcession>> concessions(String preZdCode) {
         if (breakout == null) return Optional.empty();
@@ -111,7 +123,8 @@ public class SourcesReporting {
                             rs.getString("agent_login"), rs.getString("chef_login"),
                             rs.getTimestamp("date_releve") == null ? null : rs.getTimestamp("date_releve").toInstant()), preZdCode));
         } catch (Exception e) {
-            log.warn("Vue v_concessions indisponible : {}", e.getMessage());
+            situationBreakout = SituationSource.depuis(e);
+            log.warn("Vue v_concessions indisponible ({}) : {}", situationBreakout.etat(), e.getMessage());
             return Optional.empty();
         }
     }
@@ -131,8 +144,10 @@ public class SourcesReporting {
         try {
             metadonnees.query("SELECT LOWER(username), MAX(created_time) FROM cspro_sync_history WHERE username IS NOT NULL GROUP BY LOWER(username)",
                     rs -> { res.put(rs.getString(1), rs.getTimestamp(2).toInstant()); });
+            situationSynchros = SituationSource.DISPONIBLE;
         } catch (Exception e) {
-            log.warn("Historique de synchronisation CSWeb indisponible : {}", e.getMessage());
+            situationSynchros = SituationSource.depuis(e);
+            log.warn("Historique de synchronisation CSWeb indisponible ({}) : {}", situationSynchros.etat(), e.getMessage());
         }
         return res;
     }
