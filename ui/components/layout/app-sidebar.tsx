@@ -2,60 +2,47 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks, Globe, MessageSquareWarning, BellRing, TabletSmartphone, Shapes, FileDown, FileText, Package } from "lucide-react";
+import { useState } from "react";
+import { ChevronRight, KeyRound, LogOut } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
 } from "@/components/ui/sidebar";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_ROLE, ROLES_CARTES, ROLES_NATIONAUX, ROLES_SUPERVISION, type Role } from "@/lib/types";
+import { LIBELLES_ROLE } from "@/lib/types";
+import { lienDuChemin, menuPour } from "@/lib/navigation";
 
-type Lien = { href: string; titre: string; icone: React.ComponentType<{ className?: string }>; roles: Role[] };
+const CLE_ETAT = "rgph4.menu.rubriques";
+/** Rubriques ouvertes par défaut : la vue d'ensemble ; la rubrique de la page ouverte l'est toujours. */
+const OUVERTES_PAR_DEFAUT = ["mon-travail", "vue-ensemble"];
 
-const NATIONAL: Role[] = ROLES_SUPERVISION;
-const CENTRAL: Role[] = ROLES_NATIONAUX;
-const GROUPES: { titre: string; liens: Lien[] }[] = [
-  { titre: "Suivi", liens: [
-    { href: "/tableau-de-bord", titre: "Tableau de bord", icone: BarChart3, roles: NATIONAL },
-    { href: "/carte", titre: "Carte de situation", icone: Globe, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
-    { href: "/communes", titre: "Communes", icone: Map, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
-    { href: "/equipes", titre: "Équipes", icone: Users, roles: [...NATIONAL, "CONTROLEUR"] },
-    { href: "/controles", titre: "Contrôles", icone: ShieldAlert, roles: [...NATIONAL, "CONTROLEUR"] },
-    { href: "/signalements", titre: "Signalements", icone: MessageSquareWarning, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN", "CHEF_EQUIPE", "AGENT"] },
-    { href: "/appareils", titre: "Appareils", icone: TabletSmartphone, roles: [...NATIONAL, "CONTROLEUR"] },
-    { href: "/materiel", titre: "Matériel", icone: Package, roles: [...NATIONAL, "CONTROLEUR"] },
-    { href: "/alertes", titre: "Alertes envoyées", icone: BellRing, roles: CENTRAL },
-    { href: "/exports", titre: "Export des structures", icone: FileDown, roles: NATIONAL },
-    { href: "/rapports", titre: "Rapports", icone: FileText, roles: ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL"] },
-  ] },
-  { titre: "Affectation", liens: [
-    { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, roles: CENTRAL },
-    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
-    { href: "/mon-equipe", titre: "Mon équipe", icone: Users, roles: ["CHEF_EQUIPE"] },
-    { href: "/mes-ilots", titre: "Mes îlots", icone: ListChecks, roles: ["AGENT"] },
-  ] },
-  { titre: "Cartes et ZD", liens: [
-    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
-    { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, roles: [...NATIONAL, "CONTROLEUR", "CHEF_EQUIPE"] },
-    { href: "/zd-validees", titre: "ZD validées (exports)", icone: Shapes, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN"] },
-  ] },
-  { titre: "Administration", liens: [
-    { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
-    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: ROLES_CARTES },
-    { href: "/journal", titre: "Journal", icone: ScrollText, roles: CENTRAL },
-  ] },
-];
-
-/** Rôles admis sur un chemin de l'interface (garde par route) ; une page hors menu (profil, détails) est ouverte à tous les rôles connectés. */
-export function rolesAutorises(chemin: string): Role[] | null {
-  const lien = GROUPES.flatMap((g) => g.liens).filter((l) => chemin === l.href || chemin.startsWith(l.href + "/")).sort((a, b) => b.href.length - a.href.length)[0];
-  return lien ? lien.roles : null;
+/** Rubriques ouvertes ou fermées par l'utilisateur, gardées dans le navigateur (simple confort : le menu marche sans). */
+function useEtatRubriques() {
+  // Lecture à l'initialisation : la barre ne s'affiche qu'une fois la session reprise, donc côté navigateur
+  const [etat, setEtat] = useState<Record<string, boolean>>(() => {
+    try {
+      const v: unknown = JSON.parse(localStorage.getItem(CLE_ETAT) ?? "{}");
+      return v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, o]) => typeof o === "boolean")) : {};
+    } catch { return {}; }
+  });
+  const estOuverte = (cle: string) => etat[cle] ?? OUVERTES_PAR_DEFAUT.includes(cle);
+  const basculer = (cle: string) => setEtat((avant) => {
+    const apres = { ...avant, [cle]: !(avant[cle] ?? OUVERTES_PAR_DEFAUT.includes(cle)) };
+    try { localStorage.setItem(CLE_ETAT, JSON.stringify(apres)); } catch { /* stockage indisponible */ }
+    return apres;
+  });
+  return { estOuverte, basculer };
 }
 
 export function AppSidebar() {
   const { utilisateur, deconnecter } = useAuth();
   const chemin = usePathname();
+  const { estOuverte, basculer } = useEtatRubriques();
   if (!utilisateur) return null;
+  const rubriques = menuPour(utilisateur.role);
+  const actif = lienDuChemin(chemin)?.href;
+  // Replier n'a d'intérêt que pour les profils qui voient beaucoup de rubriques (administration, supervision)
+  const repliable = rubriques.length > 3;
   return (
     <Sidebar>
       <SidebarHeader>
@@ -69,23 +56,34 @@ export function AppSidebar() {
         </div>
       </SidebarHeader>
       <SidebarContent>
-        {GROUPES.map((g) => {
-          const liens = g.liens.filter((l) => l.roles.includes(utilisateur.role));
-          if (!liens.length) return null;
+        {rubriques.map((r) => {
+          const contientActif = r.liens.some((l) => l.href === actif);
+          // La rubrique de la page ouverte reste dépliée ; les autres s'ouvrent ou se ferment au clic sur leur titre
+          const ouverte = !repliable || contientActif || estOuverte(r.cle);
           return (
-            <SidebarGroup key={g.titre}>
-              <SidebarGroupLabel>{g.titre}</SidebarGroupLabel>
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  {liens.map((l) => (
-                    <SidebarMenuItem key={l.href}>
-                      <SidebarMenuButton asChild isActive={chemin === l.href || (chemin.startsWith(l.href + "/") && !GROUPES.some((g2) => g2.liens.some((l2) => l2.href !== l.href && chemin.startsWith(l2.href))))}>
-                        <Link href={l.href}><l.icone className="size-4" />{l.titre}</Link>
-                      </SidebarMenuButton>
-                    </SidebarMenuItem>
-                  ))}
-                </SidebarMenu>
-              </SidebarGroupContent>
+            <SidebarGroup key={r.cle} className="py-1">
+              {repliable ? (
+                <SidebarGroupLabel asChild>
+                  <button type="button" onClick={() => !contientActif && basculer(r.cle)} aria-expanded={ouverte} aria-controls={`rubrique-${r.cle}`}
+                    className="w-full justify-between hover:bg-sidebar-accent hover:text-sidebar-accent-foreground">
+                    {r.titre}
+                    <ChevronRight className={`size-3.5 transition-transform motion-reduce:transition-none ${ouverte ? "rotate-90" : ""}`} aria-hidden />
+                  </button>
+                </SidebarGroupLabel>
+              ) : <SidebarGroupLabel>{r.titre}</SidebarGroupLabel>}
+              {ouverte && (
+                <SidebarGroupContent id={`rubrique-${r.cle}`}>
+                  <SidebarMenu>
+                    {r.liens.map((l) => (
+                      <SidebarMenuItem key={l.href}>
+                        <SidebarMenuButton asChild isActive={l.href === actif} tooltip={l.aide ?? l.titre}>
+                          <Link href={l.href}><l.icone className="size-4" />{l.titre}</Link>
+                        </SidebarMenuButton>
+                      </SidebarMenuItem>
+                    ))}
+                  </SidebarMenu>
+                </SidebarGroupContent>
+              )}
             </SidebarGroup>
           );
         })}
