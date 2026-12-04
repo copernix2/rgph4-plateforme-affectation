@@ -23,7 +23,7 @@ public final class Vues {
 
     public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
 
-    public record EquipeVue(Long id, String code, int phase, String nom, String regionCode, String districtCode, boolean actif,
+    public record EquipeVue(Long id, String code, int phase, String univers, String nom, String regionCode, String districtCode, boolean actif,
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 
     public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode, String regionNom,

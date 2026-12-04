@@ -12,7 +12,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Manifeste d'équipe, déposé dans CSWeb (RGPH4/equipes/{EQUIPE}/manifest.json) et lu par l'application CSPro du chef
+ * Manifeste d'équipe, déposé dans CSWeb (RGPH4/equipes/{ZXXX}/manifest.json, ZXXX = univers de synchronisation = phase +
+ * numéro d'équipe, règle du 04/12/2026) et lu par l'application CSPro du chef
  * avec syncfile : pré-ZD de l'équipe, lots d'îlots par agent, paquets de cartes en vigueur (version, taille, MD5).
  * L'application ne télécharge que les paquets dont la version a changé, puis les relaie aux agents en Bluetooth.
  */
@@ -81,6 +82,8 @@ public class ServiceManifeste {
         }
         Map<String, Object> man = new LinkedHashMap<>();
         man.put("format", 1);
+        man.put("univers", e.univers());
+        man.put("phase", e.getPhase());
         man.put("equipe", e.getCode());
         man.put("genere_le", Instant.now().toString());
         man.put("chef", membres.values().stream().filter(u -> u.getRole() == Role.CHEF_EQUIPE && u.isActif()).map(Utilisateur::getLogin).findFirst().orElse(null));

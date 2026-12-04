@@ -110,11 +110,11 @@ class ServiceDepotCswebTest {
         when(paquets.findByStatutAndDepotCswebInOrderByPublieLe(any(), any())).thenReturn(List.of());
         when(manifestes.findByEtatInOrderByDemandeLe(any())).thenReturn(List.of(m));
         when(manifestes.findById(3L)).thenReturn(Optional.of(m));
-        when(serviceManifeste.construire(3L)).thenReturn(Map.of("format", 1, "equipe", "EQ-D01"));
+        when(serviceManifeste.construire(3L)).thenReturn(Map.of("format", 1, "equipe", "001", "univers", "1001"));
 
         ServiceDepotCsweb.Bilan b = depot.traiter();
 
-        verify(csweb).deposerFichier(eq("RGPH4/equipes/EQ-D01/manifest.json"), any());
+        verify(csweb).deposerFichier(eq("RGPH4/equipes/1001/manifest.json"), any());
         assertThat(b.manifestesDeposes()).isEqualTo(1);
         assertThat(m.getEtat()).isEqualTo(EtatDepot.DEPOSE);
     }

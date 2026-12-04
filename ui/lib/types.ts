@@ -47,7 +47,7 @@ export interface District { code: string; nom: string; regionCode: string }
 export type Phase = "FORMATION" | "TERRAIN";
 export const LIBELLES_PHASE: Record<number, string> = { 0: "Formation", 1: "Terrain" };
 export interface Equipe {
-  id: number; code: string; phase: number; nom: string; regionCode?: string; districtCode?: string; actif: boolean; chef?: string;
+  id: number; code: string; phase: number; univers: string; nom: string; regionCode?: string; districtCode?: string; actif: boolean; chef?: string;
   nbAgents: number; communes: string[]; nbPreZd: number;
 }
 export type SituationCommune = "NON_AFFECTEE" | "PARTIELLE" | "COMPLETE";

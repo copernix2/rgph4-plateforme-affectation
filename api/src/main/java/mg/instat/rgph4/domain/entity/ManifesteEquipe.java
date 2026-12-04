@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 import java.time.Instant;
 
-/** File d'attente des manifestes d'équipe à déposer dans CSWeb (RGPH4/equipes/{EQUIPE}/manifest.json). */
+/** File d'attente des manifestes d'équipe à déposer dans CSWeb (RGPH4/equipes/{ZXXX}/manifest.json, ZXXX = univers de synchronisation). */
 @Entity @Table(name = "manifestes_equipe")
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class ManifesteEquipe {

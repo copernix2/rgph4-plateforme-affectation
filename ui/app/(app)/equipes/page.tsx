@@ -41,12 +41,13 @@ export default function PageEquipes() {
       <Choix value={phase} onChange={setPhase} aria-label="Phase"><option value="">Formation et terrain</option><option value="0">Formation (Z = 0)</option><option value="1">Terrain (Z = 1)</option></Choix>
       {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune équipe. Ajoutez des agents au vivier puis créez la première équipe en choisissant son chef et ses agents.</Vide> : (
         <div className="overflow-x-auto"><Table>
-          <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Phase</TableHead><TableHead>Équipe (chef)</TableHead><TableHead>Zone</TableHead>
+          <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Phase</TableHead><TableHead title="Univers de synchronisation CSPro : phase + numéro d'équipe">Univers</TableHead><TableHead>Équipe (chef)</TableHead><TableHead>Zone</TableHead>
             <TableHead className="text-right">Agents</TableHead><TableHead>Communes</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>État</TableHead></TableRow></TableHeader>
           <TableBody>{q.data.filter((e) => !phase || String(e.phase) === phase).map((e) => (
             <TableRow key={e.id}>
               <TableCell className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/equipes/${e.id}`}>{e.code}</Link></TableCell>
               <TableCell><Badge variant={e.phase === 1 ? "secondary" : "outline"}>{LIBELLES_PHASE[e.phase] ?? e.phase}</Badge></TableCell>
+              <TableCell className="font-mono">{e.univers}</TableCell>
               <TableCell><Link className="hover:underline underline-offset-4" href={`/equipes/${e.id}`}>{e.nom}</Link>{!e.chef && <span className="ms-2 text-xs text-destructive">sans chef</span>}</TableCell>
               <TableCell>{libelleZone(e.regionCode, e.districtCode, regions.data, districts.data)}</TableCell>
               <TableCell className="text-right tabular-nums">{e.nbAgents}</TableCell>

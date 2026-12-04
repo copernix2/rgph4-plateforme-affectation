@@ -28,6 +28,16 @@ public final class IdentifiantsTablette {
         return String.format("%03d", Integer.parseInt(chiffres));
     }
 
+    /**
+     * Univers de synchronisation d'une équipe (règle d'Oumar du 04/12/2026) : ZXXX = phase + numéro d'équipe, préfixe commun
+     * à tous les logins de l'équipe. C'est la clé de synchronisation CSPro (syncdata) pour l'ensemble des dictionnaires, et le
+     * nom du dossier CSWeb qui porte tout ce que la plateforme envoie à l'équipe (RGPH4/equipes/ZXXX/).
+     */
+    public static String univers(int phase, String codeEquipe) {
+        if (phase < 0 || phase > 9) throw new IllegalArgumentException("La phase doit être un chiffre de 0 à 9");
+        return phase + numeroEquipe(codeEquipe);
+    }
+
     public static String login(int phase, String codeEquipe, String numeroAgent) {
         if (phase < 0 || phase > 9) throw new IllegalArgumentException("La phase doit être un chiffre de 0 à 9");
         if (!numeroAgent.matches("[0-9]{2}")) throw new IllegalArgumentException("Le numéro d'agent doit avoir deux chiffres (00 pour le chef)");

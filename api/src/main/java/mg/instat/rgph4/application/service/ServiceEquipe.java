@@ -265,7 +265,7 @@ public class ServiceEquipe {
                 .map(Utilisateur::nomComplet).findFirst().orElse(null);
         int agents = (int) membres.stream().filter(u -> u.getRole() == Role.AGENT && u.isActif()).count();
         List<String> communes = affectations.findByEquipeId(e.getId()).stream().map(AffectationCommune::getCommuneCode).sorted().toList();
-        return new Vues.EquipeVue(e.getId(), e.getCode(), e.getPhase(), e.getNom(), e.getRegionCode(), e.getDistrictCode(), e.isActif(), chef, agents,
+        return new Vues.EquipeVue(e.getId(), e.getCode(), e.getPhase(), e.univers(), e.getNom(), e.getRegionCode(), e.getDistrictCode(), e.isActif(), chef, agents,
                 communes, preZds.findByEquipeIdOrderByCode(e.getId()).size());
     }
 }

@@ -224,11 +224,16 @@ Adapter `REPORTING_*_URL` dans `.env` (hôtes Docker du réseau CSWeb : `postgre
 
 ## 5. Côté application CSPro
 
-Chaque équipe a un manifeste `RGPH4/equipes/<CODE_EQUIPE>/manifest.json` dans CSWeb, republié à chaque affectation
+**Univers de synchronisation (règle du 04/12/2026).** Tout ce qui part vers une tablette est rangé sous la clé `ZXXX` =
+phase + numéro d'équipe (ex. `1001`), préfixe commun des logins `ZXXXYY` de l'équipe. Côté CSPro, cette clé est l'univers
+de `syncdata` pour **tous** les dictionnaires (jamais une liste de pré-ZD) ; côté plateforme, c'est le dossier de l'équipe
+dans CSWeb. Les cartes (`map/`, `lim/`) sont téléchargées à part avec `syncfile`, d'après le manifeste.
+
+Chaque équipe a un manifeste `RGPH4/equipes/<ZXXX>/manifest.json` dans CSWeb, republié à chaque affectation
 ou publication de carte :
 
 ```json
-{ "format": 1, "equipe": "EQ-0101", "genere_le": "2026-12-01T10:00:00Z",
+{ "format": 1, "univers": "1001", "phase": 1, "equipe": "001", "genere_le": "2026-12-01T10:00:00Z",
   "chef": "chef.0101", "agents": [ { "login": "agent.0101a", "nom": "..." } ],
   "communes": [ { "code": "0101", "nom": "...",
                   "vecteur": { "fichier": "0101_v01_vect.mbtiles", "version": 1, "taille": 123456, "md5": "...",

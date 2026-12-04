@@ -11,6 +11,9 @@ public class Equipe {
     @Column(nullable = false) private String code;
     /** 0 = formation, 1 = terrain : le code d'équipe est unique par phase. */
     @Builder.Default @Column(nullable = false) private int phase = 1;
+
+    /** Univers de synchronisation ZXXX (phase + numéro d'équipe) : clé CSPro et dossier CSWeb de l'équipe. */
+    public String univers() { return mg.instat.rgph4.domain.service.IdentifiantsTablette.univers(phase, code); }
     @Column(nullable = false) private String nom;
     @Column(name = "region_code") private String regionCode;
     @Column(name = "district_code") private String districtCode;

@@ -104,7 +104,7 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
       </CardContent></Card>
       <VisitesEquipe equipeId={id} preZd={pz.data ?? []} />
       <Card><CardHeader><CardTitle className="text-base">Manifeste de l&apos;équipe</CardTitle>
-        <CardDescription>Fichier lu par l&apos;application CSPro du chef d&apos;équipe dans CSWeb (RGPH4/equipes/{eq.code}/manifest.json).</CardDescription></CardHeader>
+        <CardDescription>Fichier lu par l&apos;application CSPro du chef d&apos;équipe dans CSWeb (RGPH4/equipes/{eq.univers}/manifest.json). L&apos;univers de synchronisation <b className="font-mono">{eq.univers}</b> (phase + numéro d&apos;équipe) est la clé commune à tous les dictionnaires sur la tablette et le dossier de tout ce qui part vers l&apos;équipe.</CardDescription></CardHeader>
         <CardContent>{man.data ? <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(man.data, null, 2)}</pre> : <Chargement lignes={2} />}</CardContent></Card>
 
       <DetailMembre equipeId={id} membre={membre} gerer={gerer} voitMdp={voitMdp} onClose={() => setMembre(null)} onChange={rafraichir}

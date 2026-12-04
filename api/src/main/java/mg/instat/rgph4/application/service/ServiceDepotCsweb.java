@@ -154,12 +154,19 @@ public class ServiceDepotCsweb {
         return manifestes.findByEtatInOrderByDemandeLe(List.of(EtatDepot.ECHEC)).stream().map(m -> "manifeste équipe " + m.getEquipeId() + " : " + m.getErreur()).reduce((a, b) -> b);
     }
 
+    /** Dossier de l'équipe dans CSWeb = son univers de synchronisation ZXXX (phase + numéro), jamais le seul code (unique par phase). */
+    static String cheminManifeste(String racine, Map<String, Object> manifeste) {
+        Object u = manifeste.get("univers");
+        if (u == null) throw new IllegalStateException("Manifeste sans univers de synchronisation");
+        return racine + "/equipes/" + u + "/manifest.json";
+    }
+
     private void deposerManifeste(Long equipeId) throws IOException {
         Map<String, Object> man = serviceManifeste.construire(equipeId);
         Path tmp = Files.createTempFile("manifest", ".json");
         try {
             json.copy().enable(SerializationFeature.INDENT_OUTPUT).writeValue(tmp.toFile(), man);
-            csweb.deposerFichier(csweb.racine() + "/equipes/" + man.get("equipe") + "/manifest.json", tmp);
+            csweb.deposerFichier(cheminManifeste(csweb.racine(), man), tmp);
         } finally {
             Files.deleteIfExists(tmp);
         }
