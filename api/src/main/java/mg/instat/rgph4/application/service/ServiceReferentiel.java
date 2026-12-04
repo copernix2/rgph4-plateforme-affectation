@@ -172,6 +172,13 @@ public class ServiceReferentiel {
     /** Géométries en GeoJSON (FeatureCollection, WGS84) ; chaque entité porte la propriété « code ». */
     @Transactional
     public Map<String, Integer> importerGeometries(String niveau, InputStream geojson) throws IOException {
+        return importerGeometries(niveau, geojson, false);
+    }
+
+    /** seulementManquantes : ne remplit que les unités sans contour (chargement initial), sans remplacer un contour déjà importé. */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Map<String, Integer> importerGeometries(String niveau, InputStream geojson, boolean seulementManquantes) throws IOException {
         String table = switch (niveau) {
             case "commune" -> "communes";
             case "prezd" -> "pre_zd";
@@ -183,8 +190,8 @@ public class ServiceReferentiel {
             String code = f.path("properties").path("code").asText(null);
             JsonNode g = f.get("geometry");
             if (code == null || g == null || g.isNull()) { ignores++; continue; }
-            int n = jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)) WHERE code = ?",
-                    json.writeValueAsString(g), code);
+            int n = jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)) WHERE code = ?"
+                    + (seulementManquantes ? " AND geom IS NULL" : ""), json.writeValueAsString(g), code);
             if (n == 0) ignores++; else maj += n;
         }
         if ("commune".equals(niveau)) mg.instat.rgph4.infrastructure.seed.Amorcage.recalculerContoursSuperieurs(jdbc);

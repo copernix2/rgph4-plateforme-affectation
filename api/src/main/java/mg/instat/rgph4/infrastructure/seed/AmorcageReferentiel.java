@@ -19,8 +19,10 @@ import java.util.Map;
  * la liste INSTAT des communes (referentiel/communes_madagascar.csv : 23 régions, 115 districts, 1 727 communes avec leur point,
  * le nombre de fokontany et de ZD prévues) puis les contours des communes (referentiel/communes_cod_ab.geojson : limites
  * COD-AB de Madagascar, HDX/OCHA–BNGRC, CC BY-IGO, rapprochées des codes INSTAT ; voir docs/donnees/cod_ab/).
- * Les régions et districts prennent la fusion des contours de leurs communes. Idempotent : rien n'est refait quand la base
- * a déjà des communes (hors jeu de démonstration 99xx), et APP_REFERENTIEL_CHARGER=false le désactive (tests).
+ * Les régions et districts prennent la fusion des contours de leurs communes. Idempotent : la liste n'est chargée que si la base
+ * n'a aucune commune (hors jeu de démonstration 99xx) ; les contours ne sont posés qu'une fois (trace CONTOURS_COD_AB_CHARGES
+ * dans le journal) et seulement sur les communes qui n'en ont pas (un contour venu d'un dossier SIG est conservé).
+ * APP_REFERENTIEL_CHARGER=false le désactive (tests).
  */
 @Slf4j
 @Component
@@ -33,6 +35,7 @@ public class AmorcageReferentiel implements ApplicationRunner {
 
     private final ServiceReferentiel referentiel;
     private final JdbcTemplate jdbc;
+    private final mg.instat.rgph4.application.service.ServiceJournal journal;
 
     @Value("${app.referentiel.charger:true}") private boolean charger;
 
@@ -47,11 +50,12 @@ public class AmorcageReferentiel implements ApplicationRunner {
                     log.info("Référentiel national chargé : {} régions, {} districts, {} communes, {} points", r.get("regions"), r.get("districts"), r.get("communes"), r.get("points"));
                 }
             }
-            Integer avecContour = jdbc.queryForObject("SELECT count(*) FROM communes WHERE code NOT LIKE '99%' AND geom IS NOT NULL", Integer.class);
-            if (avecContour == null || avecContour == 0) {
+            Integer deja = jdbc.queryForObject("SELECT count(*) FROM journal WHERE action = 'CONTOURS_COD_AB_CHARGES'", Integer.class);
+            if (deja == null || deja == 0) {
                 try (InputStream in = new ClassPathResource(CONTOURS_COMMUNES).getInputStream()) {
-                    Map<String, Integer> r = referentiel.importerGeometries("commune", in);
-                    log.info("Contours COD-AB des communes chargés : {} communes, {} entités ignorées", r.get("misesAJour"), r.get("ignorees"));
+                    Map<String, Integer> r = referentiel.importerGeometries("commune", in, true);
+                    journal.tracer("CONTOURS_COD_AB_CHARGES", "REFERENTIEL", "commune", new java.util.HashMap<>(r));
+                    log.info("Contours COD-AB des communes chargés : {} communes, {} déjà pourvues ou inconnues", r.get("misesAJour"), r.get("ignorees"));
                 }
             }
         } catch (Exception e) {
