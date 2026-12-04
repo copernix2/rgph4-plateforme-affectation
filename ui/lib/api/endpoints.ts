@@ -148,6 +148,11 @@ export const api = {
     const q = new URLSearchParams(Object.entries(params ?? {}).filter(([, v]) => !!v) as [string, string][]).toString();
     return `/api/zd/${format === "csv" ? "correspondance.csv" : `export.${format}`}${q ? `?${q}` : ""}`;
   },
+  syntheseExportStructures: (params?: T.FiltreExportStructures) => g<T.SyntheseExportStructures>("/api/exports/structures", params),
+  urlExportStructures: (format: "csv" | "geojson", params?: T.FiltreExportStructures) => {
+    const q = new URLSearchParams(Object.entries(params ?? {}).filter(([, v]) => !!v) as [string, string][]).toString();
+    return `/api/exports/structures/export.${format}${q ? `?${q}` : ""}`;
+  },
   alertes: () => g<T.AlerteEnvoyee[]>("/api/alertes"),
   reglesAlertes: () => g<T.ReglesAlertes>("/api/alertes/regles"),
   verifierAlertes: () => p<T.BilanAlertes>("/api/alertes/verifier", {}),

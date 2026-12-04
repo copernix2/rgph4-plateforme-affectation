@@ -213,6 +213,16 @@ par `EcrivainShapefile` : polygones, DBF UTF-8, WGS 84) et table de correspondan
 (`correspondance.csv`), limités au périmètre de l'utilisateur et à la dernière version validée de chaque pré-ZD.
 Écran : menu ZD validées (exports). Journal : `ZD_EXPORTEES`, et `DECOUPAGE_VALIDE` porte les ZD dont la limite a été publiée.
 
+## 6 quater. Export des structures et ménages (sprint G13)
+
+`ServiceExportStructures` assemble, à partir du port `FournisseurConcessions` (breakout CSWeb, bâtis SIG ou
+démonstration), les structures relevées de toutes les pré-ZD du périmètre de l'utilisateur, enrichies de la région, du
+district et de la commune, avec filtre emboîté région / district / commune et période de relevé (dates locales
+`du`/`au`, fuseau `app.alertes.metier.fuseau`). `/api/exports/structures` donne la synthèse (structures, ménages,
+personnes, répartition par type, sources), `export.csv` le tableau (séparateur `;`, BOM UTF-8, 25 colonnes) et
+`export.geojson` un point par structure avec les mêmes attributs. Réservé aux superviseurs (national, régional,
+départemental) et à l'admin. Écran : menu Export des structures. Journal : `STRUCTURES_EXPORTEES`.
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat

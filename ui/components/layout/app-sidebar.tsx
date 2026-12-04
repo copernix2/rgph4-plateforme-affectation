@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks, Globe, MessageSquareWarning, BellRing, TabletSmartphone, Shapes } from "lucide-react";
+import { BarChart3, Boxes, ClipboardCheck, Layers, LogOut, Map, MapPinned, ScrollText, ShieldAlert, UserCog, Users, Upload, KeyRound, ListChecks, Globe, MessageSquareWarning, BellRing, TabletSmartphone, Shapes, FileDown } from "lucide-react";
 import {
   Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel, SidebarHeader,
   SidebarMenu, SidebarMenuButton, SidebarMenuItem,
@@ -24,6 +24,7 @@ const GROUPES: { titre: string; liens: Lien[] }[] = [
     { href: "/signalements", titre: "Signalements", icone: MessageSquareWarning, roles: [...NATIONAL, "CONTROLEUR", "GEOMATICIEN", "CHEF_EQUIPE", "AGENT"] },
     { href: "/appareils", titre: "Appareils", icone: TabletSmartphone, roles: [...NATIONAL, "CONTROLEUR"] },
     { href: "/alertes", titre: "Alertes envoyées", icone: BellRing, roles: CENTRAL },
+    { href: "/exports", titre: "Export des structures", icone: FileDown, roles: NATIONAL },
   ] },
   { titre: "Affectation", liens: [
     { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, roles: CENTRAL },

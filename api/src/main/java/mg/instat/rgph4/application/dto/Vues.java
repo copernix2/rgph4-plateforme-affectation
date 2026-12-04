@@ -177,5 +177,9 @@ public final class Vues {
     // ---------------------------------------------------------------- ZD validées (sprint G11)
     public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
                                String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
+    /** Sprint G13 : synthèse d'un export de structures (avant téléchargement). */
+    public record SyntheseExportStructures(long structures, long menages, long personnes, int communes, int preZd, Instant premierReleve, Instant dernierReleve,
+                                           Map<String, Long> parType, List<String> sources) {}
+
     public record SyntheseZd(int zd, int preZd, int communes, int sansGeometrie, long menages, long population, List<ZdValideeVue> lignes) {}
 }

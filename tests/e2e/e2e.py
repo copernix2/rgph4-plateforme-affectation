@@ -187,6 +187,17 @@ c,j=req("POST","/api/alertes/tester",adm); check("admin envoie un test (consign�
 # appareils (sprint G7)
 c,j=req("GET","/api/appareils",dep); check("appareils des tablettes du district (source synchro non branchée)",c==200 and j.get("tablettes",0)>=2 and all(l["equipeCode"] in ("EQ-D01","EQ-D02") for l in j.get("lignes",[])) and j.get("source") in ("NON_CONFIGUREE","DISPONIBLE","PANNE","VUE_ABSENTE"),j)
 c,j=req("GET","/api/appareils",ch); check("chef sans accès aux appareils",c==403,c)
+# export des structures (sprint G13)
+c,j=req("GET","/api/exports/structures",cen); check("synthèse nationale des structures (démo) : structures, ménages, par type, source",c==200 and j.get("structures",0)>0 and j.get("menages",0)>0 and j.get("preZd",0)>=1 and sum(j.get("parType",{}).values())==j["structures"] and j.get("sources")==["DEMO"],j)
+nat_total=j.get("structures",0) if c==200 else 0
+c,j=req("GET","/api/exports/structures?district=9901",dep); check("synthèse du district (départemental) = synthèse nationale sur la zone démo",c==200 and j.get("structures")==nat_total,j)
+c,j=req("GET","/api/exports/structures?commune=9999",dep); check("commune hors périmètre : aucune structure",c==200 and j.get("structures")==0,j)
+c,j=req("GET","/api/exports/structures?du=2030-01-01&au=2030-01-02",cen); check("filtre de dates hors période : aucune structure",c==200 and j.get("structures")==0,j)
+c,j=req("GET","/api/exports/structures?du=2026-12-03&au=2026-12-01",cen); check("dates inversées refusées",c==400,(c,j))
+c,csv=req("GET","/api/exports/structures/export.csv",cen); lignes=csv.decode("utf-8-sig").strip().split("\n") if isinstance(csv,bytes) else []
+check("export CSV national des structures : en-tête et une ligne par structure",c==200 and len(lignes)==1+nat_total and lignes[0].startswith("region;region_nom;district;district_nom;commune;commune_nom;pre_zd;ilot;numero;type;type_libelle;latitude;longitude") and lignes[1].split(";")[4]=="9901",lignes[:2])
+c,gj=req("GET","/api/exports/structures/export.geojson",cen); check("export GeoJSON national : un point par structure avec type_libelle",c==200 and isinstance(gj,dict) and len(gj.get("features",[]))==nat_total and all(f["geometry"]["type"]=="Point" and f["properties"]["type_libelle"] for f in gj["features"]),gj if not isinstance(gj,dict) else list(gj)[:3])
+c,j=req("GET","/api/exports/structures",ch); check("chef sans accès aux exports de structures",c==403,c)
 c,j=req("GET","/api/reporting/agents",cen); check("performance des agents",c==200 and any(a["login"]==ag[0]["login"] and a["nbIlots"]==3 and a["equipeCode"]=="EQ-D01" for a in j),j)
 c,j=req("GET","/api/reporting/agents",ch); check("chef ne voit que ses agents",c==200 and all(a["equipeId"]==e1 for a in j) and len(j)>=2,j)
 c,j=req("GET","/api/reporting/territoires",cen); check("territoires : ménages estimés et îlots", any(x["regionCode"]=="99" and not x["districtCode"] and x["menagesEstimes"]==1600 and x["nbIlots"]==48 for x in j), j)
