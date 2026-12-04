@@ -228,7 +228,7 @@ public class ServiceEquipe {
     }
 
     /** Supprime le compte de tablette d'un membre ; la personne reste (ou entre) dans le vivier, disponible. */
-    private void supprimerCompte(Utilisateur u) {
+    void supprimerCompte(Utilisateur u) {
         AgentTerrain a = agentsTerrain.findByUtilisateurId(u.getId()).orElseGet(() -> AgentTerrain.builder().nom(u.getNom()).prenom(u.getPrenom())
                 .telephone(u.getTelephone()).email(u.getEmail()).regionCode(u.getRegionCode()).districtCode(u.getDistrictCode()).build());
         a.setUtilisateurId(null);

@@ -177,6 +177,11 @@ public final class Vues {
     // ---------------------------------------------------------------- ZD validées (sprint G11)
     public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
                                String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
+    /** Sprint G4 : ce que la clôture de la phase de formation (phase 0) va toucher, puis ce qu'elle a fait. */
+    public record ApercuPhaseFormation(int equipes, int comptes, int communesAffectees, int preZdAffectees, int ilotsAffectes, int decoupages,
+                                       List<String> codesEquipes) {}
+    public record BilanPhaseFormation(ApercuPhaseFormation touche, String archive, Instant closLe, String closPar) {}
+
     /** Sprint G13 : synthèse d'un export de structures (avant téléchargement). */
     public record SyntheseExportStructures(long structures, long menages, long personnes, int communes, int preZd, Instant premierReleve, Instant dernierReleve,
                                            Map<String, Long> parType, List<String> sources) {}

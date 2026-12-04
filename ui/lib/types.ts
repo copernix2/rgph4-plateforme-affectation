@@ -253,5 +253,7 @@ export interface SyntheseExportStructures {
   structures: number; menages: number; personnes: number; communes: number; preZd: number; premierReleve?: string; dernierReleve?: string;
   parType: Record<string, number>; sources: string[];
 }
+export interface ApercuPhaseFormation { equipes: number; comptes: number; communesAffectees: number; preZdAffectees: number; ilotsAffectes: number; decoupages: number; codesEquipes: string[] }
+export interface BilanPhaseFormation { touche: ApercuPhaseFormation; archive: string; closLe: string; closPar: string }
 export interface FiltreExportStructures { region?: string; district?: string; commune?: string; du?: string; au?: string }
 export interface SyntheseZd { zd: number; preZd: number; communes: number; sansGeometrie: number; menages: number; population: number; lignes: ZdValidee[] }

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Pencil, Plus, Trash2, Upload, UserPlus } from "lucide-react";
+import { Archive, Pencil, Plus, Trash2, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
@@ -19,6 +19,7 @@ import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LIBELLES_PHASE, LIBELLES_ROLE, type AgentTerrain, type CompteGenere } from "@/lib/types";
+import { DialogueCloturePhase } from "@/components/commun/cloture-phase";
 
 export default function PageEquipes() {
   const { a } = useAuth();
@@ -32,6 +33,8 @@ export default function PageEquipes() {
   const [creation, setCreation] = useState(false);
   const [agent, setAgent] = useState<{ ouvert: boolean; a: AgentTerrain | null }>({ ouvert: false, a: null });
   const [comptes, setComptes] = useState<{ titre: string; c: CompteGenere[] } | null>(null);
+  const [cloture, setCloture] = useState(false);
+  const nbFormation = (q.data ?? []).filter((e) => e.phase === 0).length;
 
   const tableEquipes = (
     <Card><CardContent className="space-y-3">
@@ -63,6 +66,7 @@ export default function PageEquipes() {
         actions={gerer && <>
           <Button asChild variant="outline"><Link href="/equipes/import"><Upload className="size-4" />Importer des agents</Link></Button>
           <Button variant="outline" onClick={() => setAgent({ ouvert: true, a: null })}><UserPlus className="size-4" />Ajouter un agent</Button>
+          {admin && nbFormation > 0 && <Button variant="outline" onClick={() => setCloture(true)}><Archive className="size-4" />Clore la phase 0</Button>}
           {admin && <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button>}</>} />
       {gerer ? (
         <Tabs defaultValue="equipes">
@@ -73,6 +77,7 @@ export default function PageEquipes() {
       ) : tableEquipes}
       <DialogueAgent ouvert={agent.ouvert} agent={agent.a} onOpenChange={(o) => setAgent({ ouvert: o, a: o ? agent.a : null })} />
       <DialogueCreation ouvert={creation} onOpenChange={setCreation} onCree={(t, c) => setComptes({ titre: t, c })} />
+      {admin && <DialogueCloturePhase ouvert={cloture} onOpenChange={setCloture} />}
       <DialogueComptes titre={comptes?.titre ?? ""} comptes={comptes?.c ?? null} onClose={() => setComptes(null)} />
     </>
   );

@@ -68,6 +68,8 @@ export const api = {
   modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean; phase?: number }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   supprimerEquipe: (id: number) => apiClient.delete(`/api/equipes/${id}`),
+  apercuPhaseFormation: () => g<T.ApercuPhaseFormation>("/api/phases/formation"),
+  clorePhaseFormation: () => apiClient.post<T.BilanPhaseFormation>("/api/phases/formation/clore", {}).then((r) => r.data),
   membres: (id: number) => g<T.Membre[]>(`/api/equipes/${id}/membres`),
   ajouterMembres: (id: number, agentIds: number[]) => p<T.EquipeComposee>(`/api/equipes/${id}/membres`, { agentIds }),
   retirerMembre: (id: number, utilisateurId: number) => apiClient.delete(`/api/equipes/${id}/membres/${utilisateurId}`),

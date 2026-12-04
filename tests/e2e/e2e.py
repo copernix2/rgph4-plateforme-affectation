@@ -326,6 +326,15 @@ c,f=req("GET","/api/carte/pre-zd/9902_004/fond",cen); check("pré-ZD sans raster
 c,j=req("GET","/api/carte/regions",sup); check("régional : sa région seulement", c==200 and [u["code"] for u in j["unites"]]==["99"], j if c!=200 else [u["code"] for u in j["unites"]])
 c,j=req("GET","/api/carte/communes?district=9901",dep); check("départemental voit les communes de son district", c==200 and len(j["unites"])==2, j if c!=200 else len(j["unites"]))
 c,j=req("GET","/api/carte/regions",ch); check("chef d'équipe : pas d'accès à la carte", c==403, c)
+# --- clôture de la phase de formation (sprint G4)
+c,j=req("GET","/api/phases/formation",cen); check("aperçu de la phase 0 réservé à l'admin",c==403,c)
+c,ap=req("GET","/api/phases/formation",adm); check("aperçu de la phase 0 : 1 équipe de formation (001) et son compte",c==200 and ap.get("equipes")==1 and ap.get("codesEquipes")==["001"] and ap.get("comptes")>=1,ap)
+c,b=req("POST","/api/phases/formation/clore",adm); check("clôture de la phase 0 : bilan et archive",c==200 and b.get("touche",{}).get("equipes")==1 and str(b.get("archive","")).startswith("archives/phase0_") and b.get("closPar")=="admin",b)
+c,j=req("GET","/api/equipes",cen); check("plus aucune équipe de formation après clôture",c==200 and not any(e.get("phase")==0 for e in j),[(e["code"],e.get("phase")) for e in j])
+c,j=req("GET","/api/utilisateurs",adm); check("compte 000100 supprimé",c==200 and not any(u["login"]=="000100" for u in j),[u["login"] for u in j if u["login"].startswith("0")])
+c,j=req("GET","/api/agents-terrain",cen); check("la personne de l'équipe 001 est rendue au vivier (disponible)",c==200 and any(x.get("nom")=="RASOA" and x.get("disponible") for x in j),[(x.get("nom"),x.get("disponible")) for x in j][:6] if isinstance(j,list) else j)
+c,j=req("POST","/api/phases/formation/clore",adm); check("seconde clôture refusée : rien à clore",c==409,(c,j))
+c,j=req("GET","/api/journal?taille=100",adm); check("journal : PHASE_FORMATION_CLOSE",c==200 and any(x.get("action")=="PHASE_FORMATION_CLOSE" for x in j.get("content",[])),[x.get("action") for x in j.get("content",[])][:10])
 # --- Dossier SIG d'une commune (shapefiles réels de Masindray, 11614) ---
 S=DONNEES
 zipc=open(S+"/SHP_COM_MASINDRAY.zip","rb").read()

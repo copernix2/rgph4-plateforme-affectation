@@ -223,6 +223,16 @@ personnes, répartition par type, sources), `export.csv` le tableau (séparateur
 `export.geojson` un point par structure avec les mêmes attributs. Réservé aux superviseurs (national, régional,
 départemental) et à l'admin. Écran : menu Export des structures. Journal : `STRUCTURES_EXPORTEES`.
 
+## 6 quinquies. Clôture de la phase de formation (sprint G4)
+
+Les logins de tablette portent la phase (0 formation, 1 terrain). Quand la formation est finie, l'admin clôt la phase 0
+(`POST /api/phases/formation/clore`, bouton « Clore la phase 0 » du menu Équipes, précédé de l'aperçu
+`GET /api/phases/formation`) : `ServiceCloturePhase` archive en JSON (`archives/phase0_<horodatage>.json` dans le
+stockage) les équipes de formation, leurs membres, communes, pré-ZD, îlots et découpages, puis libère les communes,
+pré-ZD (`A_AFFECTER`) et îlots (`A_FAIRE`, sans agent), efface les découpages d'exercice, supprime les comptes de tablette
+(plateforme et CSWeb, personnes rendues au vivier) et les équipes, et journalise `PHASE_FORMATION_CLOSE`. Les équipes de
+terrain ne sont pas touchées ; les fichiers de cartes publiés restent en place.
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat
