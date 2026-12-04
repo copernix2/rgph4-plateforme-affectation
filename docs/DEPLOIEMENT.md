@@ -211,7 +211,12 @@ GRANT SELECT ON v_concessions TO lecture_rgph4;
 ```
 
 Les noms de tables dépendent du breakout généré par CSWeb pour le dictionnaire ; seules les colonnes de la vue
-comptent. Sans cette vue, la carte reste disponible et le tableau de bord d'une pré-ZD indique que les données
+comptent. Avec CARTO2027 refondue (04/12/2026), la clé de chaque cas commence par l'univers de synchronisation
+`ZXXX` (phase + numéro d'équipe) : `REF_PREZD` = ZXXX + pré-ZD (8), `BATI` = ZXXX + pré-ZD + îlot (5) + n° (3),
+`UD` = ZXXX + pré-ZD + îlot + agent (6) + n° (4). Les items `*_PHASE` et `*_EQUIPE` sont donc disponibles dans les tables
+du breakout : exposer `s.ud_phase AS phase` et `s.ud_equipe AS equipe` dans les vues (colonnes facultatives, utiles pour
+distinguer la formation du terrain et pour purger les cas d'une équipe réaffectée), et dériver `pre_zd_code` de l'item
+pré-ZD plutôt que des codes géographiques. Sans cette vue, la carte reste disponible et le tableau de bord d'une pré-ZD indique que les données
 terrain ne sont pas branchées (en démonstration, `APP_DEMO=true`, des points de démonstration sont générés dans
 les contours des pré-ZD affectées).
 
