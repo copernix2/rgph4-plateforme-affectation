@@ -1,0 +1,18 @@
+# Sprint G15 : serveur PRINCIPAL en réplication vers un second site.
+#   docker compose -f docker-compose.yml -f docker-compose.csweb.yml -f docker-compose.primaire.yml up -d
+# PostgreSQL accepte les connexions de réplication du secondaire (rôle « replicateur », mot de passe REPLICATION_PASSWORD) sur
+# le port REPLICATION_PORT, à n'ouvrir QUE vers l'adresse du secondaire (pare-feu ou tunnel WireGuard/SSH : jamais public).
+services:
+  postgis:
+    command: ["postgres", "-c", "wal_level=replica", "-c", "max_wal_senders=5", "-c", "max_replication_slots=5", "-c", "wal_keep_size=512MB", "-c", "hot_standby=on"]
+    environment:
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?REPLICATION_PASSWORD obligatoire (rôle replicateur)}
+      REPLICATION_SECONDAIRE: ${REPLICATION_SECONDAIRE:-0.0.0.0/0}
+    volumes:
+      - ./postgres/primaire-init.sh:/docker-entrypoint-initdb.d/90-replication.sh:ro
+      - ./postgres/primaire-init.sh:/usr/local/bin/rgph4-replication-init:ro
+    ports:
+      - "${REPLICATION_PORT:-5432}:5432"
+  api:
+    environment:
+      APP_SURVEILLANCE_REPLICATION_ATTENDUE: ${APP_SURVEILLANCE_REPLICATION_ATTENDUE:-true}

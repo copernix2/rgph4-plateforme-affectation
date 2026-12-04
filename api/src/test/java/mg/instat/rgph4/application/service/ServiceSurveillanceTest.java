@@ -39,9 +39,29 @@ class ServiceSurveillanceTest {
     };
     final Instant t0 = Instant.parse("2026-12-04T10:00:00Z");
 
+    java.util.Optional<mg.instat.rgph4.application.dto.EtatReplication> replication = java.util.Optional.empty();
+    boolean replicationAttendue = false;
+
     private ServiceSurveillance service(Instant maintenant, boolean sauvegardeAttendue) {
         return new ServiceSurveillance(sources, csweb, depot, (StockageFichiers) () -> dossier, journal, List.of(emetteur), new ObjectMapper().findAndRegisterModules(),
-                Clock.fixed(maintenant, ZoneOffset.UTC), 1, "", 14, sauvegardeAttendue, 26, "it@instat.mg");
+                Clock.fixed(maintenant, ZoneOffset.UTC), 1, "", 14, sauvegardeAttendue, 26, "it@instat.mg", () -> replication, replicationAttendue, 64);
+    }
+
+    @Test
+    void replication_absente_en_retard_ou_secondaire() {
+        replicationAttendue = true;
+        var s = service(t0, false);
+        assertThat(s.constater(t0)).extracting(p -> p.code()).contains("REPLICATION_ILLISIBLE");
+        replication = java.util.Optional.of(new mg.instat.rgph4.application.dto.EtatReplication(true, List.of()));
+        assertThat(s.constater(t0)).extracting(p -> p.code()).contains("REPLICATION_ABSENTE").doesNotContain("REPLICATION_ILLISIBLE");
+        replication = java.util.Optional.of(new mg.instat.rgph4.application.dto.EtatReplication(true, List.of(new mg.instat.rgph4.application.dto.EtatReplication.Secondaire("10.0.0.2", "streaming", 200L * 1024 * 1024, 30.0))));
+        assertThat(s.constater(t0)).extracting(p -> p.code()).contains("REPLICATION_EN_RETARD").doesNotContain("REPLICATION_ABSENTE");
+        replication = java.util.Optional.of(new mg.instat.rgph4.application.dto.EtatReplication(true, List.of(new mg.instat.rgph4.application.dto.EtatReplication.Secondaire("10.0.0.2", "streaming", 1024L, 0.1))));
+        assertThat(s.constater(t0)).extracting(p -> p.code()).doesNotContain("REPLICATION_EN_RETARD", "REPLICATION_ABSENTE");
+        replication = java.util.Optional.of(new mg.instat.rgph4.application.dto.EtatReplication(false, List.of()));
+        assertThat(s.constater(t0)).extracting(p -> p.code()).contains("REPLICATION_SECONDAIRE");
+        replicationAttendue = false;
+        assertThat(service(t0, false).constater(t0)).extracting(p -> p.code()).noneMatch(c -> c.startsWith("REPLICATION"));
     }
 
     @Test

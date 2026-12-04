@@ -17,7 +17,9 @@ export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 export type EtatDepot = "SANS_OBJET" | "EN_ATTENTE" | "DEPOSE" | "ECHEC";
 export interface SituationSource { etat: "NON_CONFIGUREE" | "DISPONIBLE" | "VUE_ABSENTE" | "PANNE"; message?: string | null }
 export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean; depotsEnAttente: number; depotsEnEchec: number; derniereErreurDepot?: string;
-  breakout?: SituationSource; synchroCsweb?: SituationSource; sauvegarde?: EtatSauvegarde; problemes: Probleme[] }
+  breakout?: SituationSource; synchroCsweb?: SituationSource; sauvegarde?: EtatSauvegarde; problemes: Probleme[]; replication?: EtatReplication | null }
+/** Réplication PostgreSQL vers le second site (sprint G15). */
+export interface EtatReplication { primaire: boolean; secondaires: { adresse: string; etat: string; retardOctets?: number | null; retardSecondes?: number | null }[] }
 /** Dernière sauvegarde (script deploy/scripts/sauvegarder.sh). */
 export interface EtatSauvegarde { date?: string; ok: boolean; taille?: string; horsSite: boolean; chiffree: boolean; message?: string }
 /** Problème technique constaté par la surveillance (sprint G16). */

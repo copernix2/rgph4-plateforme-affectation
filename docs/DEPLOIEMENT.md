@@ -299,6 +299,25 @@ n'est nécessaire. Si une version antérieure de l'image Nginx est encore en ser
   les archives sont illisibles. L'état de la dernière sauvegarde (`/app/paquets/.sauvegarde.json`) est repris par
   `/api/systeme/etat`, par la sonde et par le bandeau de l'interface (absente, en retard de plus de 26 h, en échec, sur
   place seulement).
+- Réplication et bascule (sprint G15, recommandation BCR) : un second serveur garde une copie à jour de la base.
+  - **Principal** : `.env` avec `REPLICATION_PASSWORD`, `REPLICATION_SECONDAIRE` (adresse CIDR du secondaire) et
+    `REPLICATION_FICHIERS_DESTINATION` ; relancer avec `-f docker-compose.primaire.yml` (rôle `replicateur`, `wal_level=replica`,
+    port 5432 publié : **l'ouvrir seulement vers le secondaire**, pare-feu ou tunnel WireGuard). Sur une base déjà créée,
+    exécuter une fois `docker compose … exec postgis rgph4-replication-init`. Cron : `replication.sh fichiers` (rsync du volume
+    des paquets et des fichiers CSWeb, par exemple toutes les 15 minutes).
+  - **Secondaire** : même dépôt, `.env` avec `PRIMAIRE_HOTE`, `PRIMAIRE_PORT`, le même `REPLICATION_PASSWORD` et les
+    secrets de la plateforme ; `docker compose -f docker-compose.yml -f docker-compose.secondaire.yml up -d postgis` copie la base
+    (`pg_basebackup`) puis la suit en flux (secours chaud, lecture seule). Rien d'autre ne tourne tant qu'il n'y a pas de bascule.
+  - **Suivi** : `bash deploy/scripts/replication.sh etat` sur l'un ou l'autre ; avec `APP_SURVEILLANCE_REPLICATION_ATTENDUE=true`
+    (posé par `docker-compose.primaire.yml`), la surveillance signale `REPLICATION_ABSENTE` (aucun secondaire) et
+    `REPLICATION_EN_RETARD` (plus de `APP_SURVEILLANCE_REPLICATION_RETARD_MAX_MO`, 64 Mo) ; `/api/systeme/etat.replication`.
+  - **Bascule** (principal perdu) : sur le secondaire, `bash deploy/scripts/replication.sh basculer` : promotion de la base
+    (`pg_promote`), restauration des fichiers rsyncés dans le volume, démarrage d'`api`, `ui`, `nginx` ; puis pointer le DNS
+    (`DOMAINE`, `CSWEB_DOMAINE`) vers le secondaire (TTL court, 300 s, conseillé) et renouveler le certificat. CSWeb suit la
+    même logique avec sa propre base (MySQL) : sauvegarde `sauvegarder.sh` restaurée sur le second site, ou réplication MySQL.
+  - **Retour** : l'ancien principal, réparé, devient secondaire du nouveau : `PRIMAIRE_HOTE` dans son `.env`, puis
+    `replication.sh retour` (sa base locale est réinitialisée par copie). La procédure a été répétée sur deux conteneurs
+    PostGIS le 04/12/2026 (copie initiale, écriture répliquée, promotion, écriture sur le promu).
 - Restauration : `bash deploy/scripts/restaurer.sh /opt/rgph4/sauvegardes/<horodatage> [--csweb]` (`SAUVEGARDE_CLE`
   posée). **Test de restauration conseillé chaque mois** sur la machine de secours : installer la plateforme avec
   `installer-vps.sh`, copier un dossier de sauvegarde, lancer `restaurer.sh`, se connecter et ouvrir la page Paquets.

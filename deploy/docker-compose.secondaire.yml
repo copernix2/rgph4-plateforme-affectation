@@ -1,0 +1,20 @@
+# Sprint G15 : serveur SECONDAIRE (second site) : PostgreSQL en secours chaud (hot standby), copié depuis le principal.
+#   Réplication seule :  docker compose -f docker-compose.yml -f docker-compose.secondaire.yml up -d postgis
+#   Après bascule :      bash deploy/scripts/replication.sh basculer   (promeut la base puis démarre api, ui, nginx)
+# Le volume postgis_data est initialisé par pg_basebackup depuis PRIMAIRE_HOTE:PRIMAIRE_PORT (rôle replicateur).
+services:
+  postgis:
+    entrypoint: ["bash", "/usr/local/bin/rgph4-secondaire"]
+    command: ["postgres", "-c", "hot_standby=on"]
+    environment:
+      PRIMAIRE_HOTE: ${PRIMAIRE_HOTE:?PRIMAIRE_HOTE obligatoire (adresse du serveur principal)}
+      PRIMAIRE_PORT: ${PRIMAIRE_PORT:-5432}
+      REPLICATION_PASSWORD: ${REPLICATION_PASSWORD:?REPLICATION_PASSWORD obligatoire (rôle replicateur)}
+    volumes:
+      - ./postgres/secondaire-entrypoint.sh:/usr/local/bin/rgph4-secondaire:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-rgph4} -d ${POSTGRES_DB:-rgph4}"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 120s

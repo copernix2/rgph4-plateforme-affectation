@@ -49,6 +49,9 @@ public class ServiceSurveillance {
     private final int certificatJoursMin;
     private final boolean sauvegardeAttendue;
     private final Duration sauvegardeMax;
+    private final mg.instat.rgph4.application.port.SourceReplication replication;
+    private final boolean replicationAttendue;
+    private final long replicationRetardMaxOctets;
     private final List<String> destinataires;
     private volatile Map<String, Probleme> courants = new LinkedHashMap<>();
     private volatile Instant derniereVerification;
@@ -60,7 +63,10 @@ public class ServiceSurveillance {
                                @Value("${app.surveillance.certificat-jours-min:14}") int certificatJoursMin,
                                @Value("${app.surveillance.sauvegarde-attendue:false}") boolean sauvegardeAttendue,
                                @Value("${app.surveillance.sauvegarde-max-heures:26}") int sauvegardeMaxHeures,
-                               @Value("${app.alertes.destinataires:}") String destinataires) {
+                               @Value("${app.alertes.destinataires:}") String destinataires,
+                               mg.instat.rgph4.application.port.SourceReplication replication,
+                               @Value("${app.surveillance.replication-attendue:false}") boolean replicationAttendue,
+                               @Value("${app.surveillance.replication-retard-max-mo:64}") long replicationRetardMaxMo) {
         this.sources = sources; this.csweb = csweb; this.depot = depot; this.stockage = stockage; this.journal = journal;
         this.emetteurs = emetteurs; this.json = json; this.horloge = horloge;
         this.disqueMinOctets = disqueMinMo * 1024 * 1024;
@@ -68,6 +74,7 @@ public class ServiceSurveillance {
         this.certificatJoursMin = certificatJoursMin;
         this.sauvegardeAttendue = sauvegardeAttendue;
         this.sauvegardeMax = Duration.ofHours(sauvegardeMaxHeures);
+        this.replication = replication; this.replicationAttendue = replicationAttendue; this.replicationRetardMaxOctets = replicationRetardMaxMo * 1024 * 1024;
         this.destinataires = Arrays.stream(destinataires.split("[,;\\s]+")).map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 
@@ -145,8 +152,21 @@ public class ServiceSurveillance {
                 else if (!e.horsSite()) l.add(new Probleme("SAUVEGARDE_SUR_PLACE", Gravite.AVERTISSEMENT, "La sauvegarde reste sur le serveur (aucune destination hors site)", maintenant));
             }
         } catch (Exception e) { log.warn("Surveillance de la sauvegarde : {}", e.getMessage()); }
+        try {
+            if (replicationAttendue) {
+                Optional<mg.instat.rgph4.application.dto.EtatReplication> r = replication.etat();
+                if (r.isEmpty()) l.add(new Probleme("REPLICATION_ILLISIBLE", Gravite.AVERTISSEMENT, "État de la réplication PostgreSQL illisible", maintenant));
+                else if (!r.get().primaire()) l.add(new Probleme("REPLICATION_SECONDAIRE", Gravite.AVERTISSEMENT, "Cette base est un secondaire en réplication (lecture seule) : la plateforme ne devrait pas tourner ici sans bascule", maintenant));
+                else if (r.get().secondaires().isEmpty()) l.add(new Probleme("REPLICATION_ABSENTE", Gravite.CRITIQUE, "Aucun serveur secondaire raccordé à la réplication PostgreSQL (deploy/scripts/replication.sh etat)", maintenant));
+                else r.get().secondaires().stream().filter(x -> x.retardOctets() != null && x.retardOctets() > replicationRetardMaxOctets).findFirst()
+                        .ifPresent(x -> l.add(new Probleme("REPLICATION_EN_RETARD", Gravite.AVERTISSEMENT, "Secondaire " + x.adresse() + " en retard de " + (x.retardOctets() / 1024 / 1024) + " Mo", maintenant)));
+            }
+        } catch (Exception e) { log.warn("Surveillance de la réplication : {}", e.getMessage()); }
         return l;
     }
+
+    /** État de la réplication pour l'écran Système (vide si non lisible). */
+    public Optional<mg.instat.rgph4.application.dto.EtatReplication> replication() { return replication.etat(); }
 
     private void signaler(String prefixe, List<Probleme> liste, String action) {
         String texte = liste.stream().map(p -> "- [" + p.gravite() + "] " + p.code() + " : " + p.message()).collect(Collectors.joining("\n"));

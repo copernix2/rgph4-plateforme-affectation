@@ -467,6 +467,7 @@ c,j=req("GET","/api/systeme/etat",ch); check("état système lisible par tout pr
 c,j=req("GET","/api/systeme/etat"); check("état système refusé sans jeton", c==401, c)
 c,j=req("GET","/api/systeme/sonde"); check("sonde publique sans jeton : OK ou DEGRADE avec codes seulement",c in (200,503) and j.get("etat") in ("OK","DEGRADE") and isinstance(j.get("problemes"),list) and all(isinstance(x,str) for x in j["problemes"]),(c,j))
 c,j=req("GET","/api/systeme/etat",ch); check("état système : problèmes de surveillance et sauvegarde exposés", "problemes" in j and isinstance(j["problemes"],list) and "sauvegarde" in j,{k:j.get(k) for k in ("problemes","sauvegarde")})
+check("état système : réplication lue sur la base (principale, sans secondaire)", j.get("replication") is not None and j["replication"].get("primaire") is True and j["replication"].get("secondaires")==[] and not any(p.get("code","").startswith("REPLICATION") for p in j["problemes"]), j.get("replication"))
 for pth in ["/","/login","/tableau-de-bord","/carte"]:
     r=urllib.request.Request(B+pth)
     try:
