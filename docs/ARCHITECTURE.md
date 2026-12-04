@@ -245,6 +245,19 @@ central et le géomaticien. Le manifeste d'équipe reprend la liste sous `pre_zd
 changement. Écran : colonne Localités du menu Affectation des pré-ZD (volet de saisie, bouton « Proposer depuis le
 SIG ») et bouton « Importer des localités ». Journal : `LOCALITES_MODIFIEES`, `LOCALITES_IMPORTEES`.
 
+## 6 septies. Suivi du matériel (sprint G2)
+
+Registre des équipements (migration V17 : `equipements`, `mouvements_equipement`) : tablettes, power banks, GPS, cartes
+SIM, chargeurs, avec numéro de série unique, modèle, identifiant d'appareil (le « device » que CSWeb enregistre à chaque
+synchronisation, pour retrouver une tablette depuis le menu Appareils), état (en stock, remis, en panne, perdu, retiré)
+et détenteur du moment (personne du vivier et/ou équipe). `ServiceMateriel` applique les mouvements (remise, retour,
+panne, réparation, perte, retrait) avec leurs règles d'état, tient l'historique, importe le CSV
+`type;numero_serie;modele;identifiant_appareil;zone` (modèle `modeles/materiel`) et limite la vue à la zone de
+l'équipement (région / district, mise à jour à la remise). `/api/materiel` : lecture pour les superviseurs et le
+contrôleur, gestion pour les superviseurs. Écran : menu Matériel (tuiles par état, filtres, mouvements, historique,
+import) ; le menu Appareils renvoie vers la tablette du registre. Journal : `EQUIPEMENT_CREE`, `EQUIPEMENT_MODIFIE`,
+`EQUIPEMENT_MOUVEMENT`, `MATERIEL_IMPORTE`.
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat

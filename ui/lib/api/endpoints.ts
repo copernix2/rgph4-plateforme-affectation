@@ -68,6 +68,16 @@ export const api = {
   modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean; phase?: number }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   supprimerEquipe: (id: number) => apiClient.delete(`/api/equipes/${id}`),
+  materiel: (params?: { type?: string; etat?: string; equipe?: number; appareil?: string }) => g<T.SyntheseMateriel>("/api/materiel", params),
+  mouvementsEquipement: (id: number) => g<T.MouvementEquipement[]>(`/api/materiel/${id}/mouvements`),
+  creerEquipement: (e: T.EquipementSaisi) => apiClient.post<T.Equipement>("/api/materiel", e).then((r) => r.data),
+  modifierEquipement: (id: number, e: T.EquipementSaisi) => apiClient.put<T.Equipement>(`/api/materiel/${id}`, e).then((r) => r.data),
+  mouvementEquipement: (id: number, m: T.MouvementSaisi) => apiClient.post<T.Equipement>(`/api/materiel/${id}/mouvements`, m).then((r) => r.data),
+  importerMateriel: (fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportMateriel>("/api/materiel/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
   localites: (preZd: string) => g<T.Localite[]>(`/api/pre-zd/${preZd}/localites`),
   propositionLocalites: (preZd: string) => g<T.Localite[]>(`/api/pre-zd/${preZd}/localites/proposition`),
   enregistrerLocalites: (preZd: string, l: T.Localite[]) => apiClient.put<T.Localite[]>(`/api/pre-zd/${preZd}/localites`, l).then((r) => r.data),

@@ -13,6 +13,10 @@ public final class Requetes {
 
     public record Connexion(@NotBlank String login, @NotBlank String motDePasse) {}
     public record Rafraichir(String jetonRafraichissement) {}
+    /** Sprint G2 : équipement du registre et mouvement. */
+    public record Equipement(@NotNull mg.instat.rgph4.domain.entity.Equipement.Type type, @NotBlank @Size(max = 80) String numeroSerie, @Size(max = 120) String modele,
+                             @Size(max = 64) String identifiantAppareil, String regionCode, String districtCode, String commentaire) {}
+    public record MouvementEquipement(@NotNull mg.instat.rgph4.domain.entity.MouvementEquipement.Type type, Long agentTerrainId, Long equipeId, String commentaire) {}
     /** Sprint G3 : localité saisie à la main (liste complète remplacée à chaque enregistrement). */
     public record LocaliteSaisie(@NotBlank @Size(max = 120) String nom, mg.instat.rgph4.domain.entity.Localite.Type type, Integer menagesEstimes, Double longitude, Double latitude) {}
     public record ChangerMotDePasse(@NotBlank String ancien, @NotBlank @Size(min = 8, max = 72) String nouveau) {}

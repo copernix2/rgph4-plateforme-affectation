@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Badge } from "@/components/ui/badge";
@@ -46,7 +48,7 @@ export default function PageAppareils() {
                 <TableCell>{l.nom}</TableCell>
                 <TableCell>{LIBELLES_ROLE[l.role]}</TableCell>
                 <TableCell>{l.equipeCode ?? "—"}</TableCell>
-                <TableCell className="font-mono text-xs">{l.appareilCourant ?? <span className="font-sans text-muted-foreground">inconnu</span>}</TableCell>
+                <TableCell className="font-mono text-xs">{l.appareilCourant ? <Link href={`/materiel?appareil=${encodeURIComponent(l.appareilCourant)}`} className="underline-offset-4 hover:underline" title="Retrouver la tablette au registre du matériel">{l.appareilCourant}</Link> : <span className="font-sans text-muted-foreground">inconnu</span>}</TableCell>
                 <TableCell><span className="inline-flex flex-wrap gap-1">
                   {!l.derniereSynchro && <Badge variant="destructive">jamais synchronisée</Badge>}
                   {l.nbAppareils > 1 && <Badge variant="outline" className="border-orange-300 text-orange-800" title={l.appareils.join(", ")}>{l.nbAppareils} appareils</Badge>}

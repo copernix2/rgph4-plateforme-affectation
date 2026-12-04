@@ -177,6 +177,15 @@ public final class Vues {
     // ---------------------------------------------------------------- ZD validées (sprint G11)
     public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
                                String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
+    /** Sprint G2 : équipement du registre, avec son détenteur du moment. */
+    public record EquipementVue(Long id, Equipement.Type type, String numeroSerie, String modele, String identifiantAppareil, Equipement.Etat etat,
+                                Long agentTerrainId, String detenteur, String detenteurLogin, Long equipeId, String equipeCode, String regionCode, String districtCode,
+                                Instant remisLe, String commentaire, Instant creeLe, String creePar) {}
+    public record MouvementVue(Long id, MouvementEquipement.Type type, Long agentTerrainId, String agent, Long equipeId, String equipeCode, Instant faitLe, String faitPar, String commentaire) {}
+    public record SyntheseMateriel(int total, Map<String, Long> parType, Map<String, Long> parEtat, int tablettesSansIdentifiant, List<EquipementVue> lignes) {}
+    public record EquipementImporte(int ligne, String etat, String numeroSerie, String message) {}
+    public record ResultatImportMateriel(int crees, int existants, int erreurs, List<EquipementImporte> lignes) {}
+
     /** Sprint G3 : localité attendue dans une pré-ZD. */
     public record LocaliteVue(Long id, String preZdCode, String nom, Localite.Type type, Integer menagesEstimes, Double longitude, Double latitude,
                               Localite.Source source, int ordre) {

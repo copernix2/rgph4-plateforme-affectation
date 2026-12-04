@@ -236,6 +236,7 @@ public class ServiceReferentiel {
                     + "11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15\n";
             case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
+            case "materiel" -> "type;numero_serie;modele;identifiant_appareil;zone\nTABLETTE;SN-2026-0001;Samsung Tab A9;a1b2c3d4e5f6;116\nPOWER_BANK;PB-0001;Anker 20000;;116\nGPS;GPS-0001;Garmin eTrex 10;;\nCARTE_SIM;8926100000000000001;Telma;;\n";
             case "localites" -> "pre_zd_code;nom;type;menages_estimes;longitude;latitude\n110101_001;Ambohimanga;VILLAGE;120;47.5201;-18.9012\n110101_001;Ankadibe;HAMEAU;15;;\n";
             case "equipes-agents", "agents", "comptes" -> "nom;prenom;telephone;email;zone\n"
                     + "RAKOTO;Jean;0340000001;;116\nRABE;Marie;0340000002;;116\nRANDRIA;Paul;0340000003;;116\n"

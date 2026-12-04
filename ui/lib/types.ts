@@ -253,6 +253,23 @@ export interface SyntheseExportStructures {
   structures: number; menages: number; personnes: number; communes: number; preZd: number; premierReleve?: string; dernierReleve?: string;
   parType: Record<string, number>; sources: string[];
 }
+export type TypeEquipement = "TABLETTE" | "POWER_BANK" | "GPS" | "CARTE_SIM" | "CHARGEUR" | "AUTRE";
+export type EtatEquipement = "EN_STOCK" | "REMIS" | "EN_PANNE" | "PERDU" | "RETIRE";
+export type TypeMouvement = "ENTREE" | "REMISE" | "RETOUR" | "PANNE" | "REPARATION" | "PERTE" | "RETRAIT";
+export const LIBELLES_TYPE_EQUIPEMENT: Record<TypeEquipement, string> = { TABLETTE: "Tablette", POWER_BANK: "Power bank", GPS: "GPS", CARTE_SIM: "Carte SIM", CHARGEUR: "Chargeur", AUTRE: "Autre" };
+export const LIBELLES_ETAT_EQUIPEMENT: Record<EtatEquipement, string> = { EN_STOCK: "En stock", REMIS: "Remis", EN_PANNE: "En panne", PERDU: "Perdu", RETIRE: "Retiré" };
+export const LIBELLES_MOUVEMENT: Record<TypeMouvement, string> = { ENTREE: "Entrée au registre", REMISE: "Remise", RETOUR: "Retour", PANNE: "Panne", REPARATION: "Réparation", PERTE: "Perte", RETRAIT: "Retrait" };
+export interface Equipement {
+  id: number; type: TypeEquipement; numeroSerie: string; modele?: string; identifiantAppareil?: string; etat: EtatEquipement;
+  agentTerrainId?: number; detenteur?: string; detenteurLogin?: string; equipeId?: number; equipeCode?: string; regionCode?: string; districtCode?: string;
+  remisLe?: string; commentaire?: string; creeLe: string; creePar?: string;
+}
+export interface EquipementSaisi { type: TypeEquipement; numeroSerie: string; modele?: string; identifiantAppareil?: string; regionCode?: string; districtCode?: string; commentaire?: string }
+export interface MouvementSaisi { type: TypeMouvement; agentTerrainId?: number | null; equipeId?: number | null; commentaire?: string }
+export interface MouvementEquipement { id: number; type: TypeMouvement; agentTerrainId?: number; agent?: string; equipeId?: number; equipeCode?: string; faitLe: string; faitPar: string; commentaire?: string }
+export interface SyntheseMateriel { total: number; parType: Record<string, number>; parEtat: Record<string, number>; tablettesSansIdentifiant: number; lignes: Equipement[] }
+export interface EquipementImporte { ligne: number; etat: "CREE" | "EXISTANT" | "ERREUR"; numeroSerie: string; message?: string }
+export interface ResultatImportMateriel { crees: number; existants: number; erreurs: number; lignes: EquipementImporte[] }
 export type TypeLocalite = "VILLAGE" | "HAMEAU" | "QUARTIER" | "AUTRE";
 export const LIBELLES_TYPE_LOCALITE: Record<TypeLocalite, string> = { VILLAGE: "Village", HAMEAU: "Hameau", QUARTIER: "Quartier", AUTRE: "Autre" };
 export interface Localite { id?: number; preZdCode?: string; nom: string; type: TypeLocalite; menagesEstimes?: number | null; longitude?: number | null; latitude?: number | null; source?: "SAISIE" | "IMPORT" | "SIG"; ordre?: number }
