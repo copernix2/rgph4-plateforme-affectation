@@ -86,6 +86,27 @@ Profils **mobiles** (comptes tablette créés dans CSWeb, accès web limité) :
 | `CHEF_EQUIPE` | Son équipe | Affectation 3, soumission 4, lecture de son équipe |
 | `AGENT` | Ses îlots | Ses îlots. Pas d'accès web d'administration |
 
+### Menu de l'interface (réorganisé le 04/12/2026)
+
+Le plan du menu vit dans `ui/lib/navigation.ts` (données pures, sans React) : la barre latérale l'affiche et le
+layout s'en sert comme garde par route (une sous-page hérite des rôles de sa page). Les rubriques suivent le
+déroulé du travail ; chaque profil ne voit que les liens qu'il peut ouvrir, et une rubrique vide disparaît.
+
+| Rubrique | Pages |
+|---|---|
+| Mon travail | Mon équipe (chef), Mes îlots (agent) |
+| Vue d'ensemble | Tableau de bord, Carte de situation, Communes |
+| Référentiels et cartes | Référentiel (imports), Paquets de cartes |
+| Équipes et affectation | Équipes, Communes → équipes, Pré-ZD → équipes |
+| Contrôle qualité | Découpages en ZD, Contrôles (anomalies), ZD validées |
+| Terrain et logistique | Signalements, Appareils, Matériel |
+| Rapports et exports | Rapports, Export des structures |
+| Administration | Comptes et profils, Alertes envoyées, Journal |
+
+Au-delà de trois rubriques, elles se replient : Mon travail, Vue d'ensemble et la rubrique de la page ouverte sont
+dépliées par défaut, et le choix de l'utilisateur est gardé dans le navigateur. Le test `ui/tests/navigation.test.ts`
+fige les droits de chaque page et vérifie que toute page de `app/(app)` est au menu.
+
 La vue **Détail d'une commune** (`/communes/{code}`) montre, pré-ZD par pré-ZD : l'équipe et ses agents,
 la carte raster publiée (version), l'arrivée des données dans CSWeb (vue de breakout), la dernière
 synchronisation et le retard (> 48 h). Le bouton « Récupérer les données CSWeb » exporte ces données en CSV
@@ -211,7 +232,7 @@ fichiers : version, empreintes, dépôt CSWeb, manifeste d'équipe sous `pre_zd[
 donne la synthèse et les exports : GeoJSON (`export.geojson`), shapefile (`export.zip`, écrit sans bibliothèque SIG
 par `EcrivainShapefile` : polygones, DBF UTF-8, WGS 84) et table de correspondance pré-ZD → ZD → îlot
 (`correspondance.csv`), limités au périmètre de l'utilisateur et à la dernière version validée de chaque pré-ZD.
-Écran : menu ZD validées (exports). Journal : `ZD_EXPORTEES`, et `DECOUPAGE_VALIDE` porte les ZD dont la limite a été publiée.
+Écran : menu Contrôle qualité → ZD validées. Journal : `ZD_EXPORTEES`, et `DECOUPAGE_VALIDE` porte les ZD dont la limite a été publiée.
 
 ## 6 quater. Export des structures et ménages (sprint G13)
 
