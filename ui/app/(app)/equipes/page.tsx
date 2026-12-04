@@ -4,80 +4,180 @@ import Link from "next/link";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2, Upload, UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
 import { Chargement, Choix, EnTete, Erreur, Vide } from "@/components/commun/commun";
+import { DialogueAgent, DialogueComptes, libelleZone, nomComplet, SelecteurAgents } from "@/components/commun/equipes";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_PHASE } from "@/lib/types";
+import { LIBELLES_PHASE, LIBELLES_ROLE, type AgentTerrain, type CompteGenere } from "@/lib/types";
 
 export default function PageEquipes() {
   const { a } = useAuth();
-  const qc = useQueryClient();
+  // l'administrateur crée les équipes ; les coordonnateurs tiennent le vivier de leur territoire
+  const admin = a("ADMIN");
+  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
   const q = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
-  const [ouvert, setOuvert] = useState(false);
+  const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
   const [phase, setPhase] = useState("");
-  const [f, setF] = useState({ code: "", nom: "", regionCode: "", districtCode: "", phase: "1" });
-  const districts = useQuery({ queryKey: ["districts", f.regionCode], queryFn: () => api.districts(f.regionCode || undefined), enabled: !!f.regionCode });
+  const [creation, setCreation] = useState(false);
+  const [agent, setAgent] = useState<{ ouvert: boolean; a: AgentTerrain | null }>({ ouvert: false, a: null });
+  const [comptes, setComptes] = useState<{ titre: string; c: CompteGenere[] } | null>(null);
+
+  const tableEquipes = (
+    <Card><CardContent className="space-y-3">
+      <Choix value={phase} onChange={setPhase} aria-label="Phase"><option value="">Formation et terrain</option><option value="0">Formation (Z = 0)</option><option value="1">Terrain (Z = 1)</option></Choix>
+      {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune équipe. Ajoutez des agents au vivier puis créez la première équipe en choisissant son chef et ses agents.</Vide> : (
+        <div className="overflow-x-auto"><Table>
+          <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Phase</TableHead><TableHead>Équipe (chef)</TableHead><TableHead>Zone</TableHead>
+            <TableHead className="text-right">Agents</TableHead><TableHead>Communes</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>État</TableHead></TableRow></TableHeader>
+          <TableBody>{q.data.filter((e) => !phase || String(e.phase) === phase).map((e) => (
+            <TableRow key={e.id}>
+              <TableCell className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/equipes/${e.id}`}>{e.code}</Link></TableCell>
+              <TableCell><Badge variant={e.phase === 1 ? "secondary" : "outline"}>{LIBELLES_PHASE[e.phase] ?? e.phase}</Badge></TableCell>
+              <TableCell><Link className="hover:underline underline-offset-4" href={`/equipes/${e.id}`}>{e.nom}</Link>{!e.chef && <span className="ms-2 text-xs text-destructive">sans chef</span>}</TableCell>
+              <TableCell>{libelleZone(e.regionCode, e.districtCode, regions.data, districts.data)}</TableCell>
+              <TableCell className="text-right tabular-nums">{e.nbAgents}</TableCell>
+              <TableCell>{e.communes.join(", ") || "—"}</TableCell>
+              <TableCell className="text-right tabular-nums">{e.nbPreZd}</TableCell>
+              <TableCell>{e.actif ? <Badge variant="secondary">Active</Badge> : <Badge variant="outline">Désactivée</Badge>}</TableCell>
+            </TableRow>))}
+          </TableBody>
+        </Table></div>
+      )}
+    </CardContent></Card>
+  );
+
+  return (
+    <>
+      <EnTete titre="Équipes" description="On constitue d'abord le vivier des agents (import ou saisie), puis on crée chaque équipe en choisissant son chef et ses agents. Le code, le nom (celui du chef), les identifiants tablette et les mots de passe à 4 chiffres sont attribués automatiquement."
+        actions={gerer && <>
+          <Button asChild variant="outline"><Link href="/equipes/import"><Upload className="size-4" />Importer des agents</Link></Button>
+          <Button variant="outline" onClick={() => setAgent({ ouvert: true, a: null })}><UserPlus className="size-4" />Ajouter un agent</Button>
+          {admin && <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button>}</>} />
+      {gerer ? (
+        <Tabs defaultValue="equipes">
+          <TabsList><TabsTrigger value="equipes">Équipes</TabsTrigger><TabsTrigger value="vivier">Vivier des agents</TabsTrigger></TabsList>
+          <TabsContent value="equipes">{tableEquipes}</TabsContent>
+          <TabsContent value="vivier"><Vivier onModifier={(x) => setAgent({ ouvert: true, a: x })} /></TabsContent>
+        </Tabs>
+      ) : tableEquipes}
+      <DialogueAgent ouvert={agent.ouvert} agent={agent.a} onOpenChange={(o) => setAgent({ ouvert: o, a: o ? agent.a : null })} />
+      <DialogueCreation ouvert={creation} onOpenChange={setCreation} onCree={(t, c) => setComptes({ titre: t, c })} />
+      <DialogueComptes titre={comptes?.titre ?? ""} comptes={comptes?.c ?? null} onClose={() => setComptes(null)} />
+    </>
+  );
+}
+
+/** Personnes importées ou saisies : disponibles, ou membres d'une équipe. */
+function Vivier({ onModifier }: { onModifier: (a: AgentTerrain) => void }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["agents-terrain"], queryFn: () => api.agentsTerrain() });
+  const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
+  const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
+  const [etat, setEtat] = useState("disponibles");
+  const [texte, setTexte] = useState("");
+  const [aSupprimer, setASupprimer] = useState<AgentTerrain | null>(null);
+  const suppr = useMutation({
+    mutationFn: (x: AgentTerrain) => api.supprimerAgentTerrain(x.id),
+    onSuccess: (_, x) => { toast.success(`${nomComplet(x)} retiré du vivier`); setASupprimer(null); qc.invalidateQueries({ queryKey: ["agents-terrain"] }); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  const liste = (q.data ?? []).filter((x) => etat === "tous" || (etat === "disponibles" ? x.disponible : !x.disponible))
+    .filter((x) => !texte || `${x.nom} ${x.prenom ?? ""} ${x.telephone ?? ""} ${x.login ?? ""} ${x.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase()));
+  const nbDispo = (q.data ?? []).filter((x) => x.disponible).length;
+  return (
+    <Card><CardContent className="space-y-3">
+      <div className="flex flex-wrap gap-2">
+        <Choix value={etat} onChange={setEtat} aria-label="Disponibilité"><option value="disponibles">Disponibles ({nbDispo})</option><option value="membres">Membres d&apos;une équipe ({(q.data?.length ?? 0) - nbDispo})</option><option value="tous">Tous ({q.data?.length ?? 0})</option></Choix>
+        <Input placeholder="Nom, téléphone, identifiant, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Rechercher dans le vivier" />
+      </div>
+      {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>{q.data.length === 0 ? "Le vivier est vide : importez la liste des agents recrutés ou ajoutez-les un par un." : "Aucune personne ne correspond aux filtres."}</Vide> : (
+        <div className="overflow-x-auto"><Table>
+          <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Téléphone</TableHead><TableHead>Zone</TableHead><TableHead>Équipe</TableHead><TableHead>Identifiant</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{liste.map((x) => (
+            <TableRow key={x.id}>
+              <TableCell className="font-medium">{nomComplet(x)}</TableCell><TableCell>{x.telephone ?? "—"}</TableCell>
+              <TableCell>{libelleZone(x.regionCode, x.districtCode, regions.data, districts.data)}</TableCell>
+              <TableCell>{x.disponible ? <Badge variant="outline">Disponible</Badge> : <Link className="text-primary underline-offset-4 hover:underline" href={`/equipes/${x.equipeId}`}>{x.equipeCode} · {x.role ? LIBELLES_ROLE[x.role] : ""}</Link>}</TableCell>
+              <TableCell className="font-mono">{x.login ?? "—"}</TableCell>
+              <TableCell className="text-right whitespace-nowrap">
+                <Button size="icon" variant="ghost" aria-label={`Modifier ${nomComplet(x)}`} title="Modifier" onClick={() => onModifier(x)}><Pencil className="size-4" /></Button>
+                {x.disponible && <Button size="icon" variant="ghost" aria-label={`Retirer ${nomComplet(x)} du vivier`} title="Retirer du vivier" onClick={() => setASupprimer(x)}><Trash2 className="size-4" /></Button>}
+              </TableCell>
+            </TableRow>))}
+          </TableBody></Table></div>)}
+      <Dialog open={!!aSupprimer} onOpenChange={(o) => { if (!o) setASupprimer(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Retirer {aSupprimer ? nomComplet(aSupprimer) : ""} du vivier ?</DialogTitle>
+            <DialogDescription>La personne ne pourra plus être choisie pour une équipe. Vous pourrez la réimporter ou l&apos;ajouter de nouveau.</DialogDescription></DialogHeader>
+          <DialogFooter><Button variant="outline" onClick={() => setASupprimer(null)}>Annuler</Button>
+            <Button variant="destructive" disabled={suppr.isPending} onClick={() => aSupprimer && suppr.mutate(aSupprimer)}>Retirer {aSupprimer ? nomComplet(aSupprimer) : ""}</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </CardContent></Card>
+  );
+}
+
+/** Création d'une équipe : phase, chef, agents (et zone, déduite du chef par défaut). */
+function DialogueCreation({ ouvert, onOpenChange, onCree }: { ouvert: boolean; onOpenChange: (o: boolean) => void; onCree: (titre: string, c: CompteGenere[]) => void }) {
+  const qc = useQueryClient();
+  const dispo = useQuery({ queryKey: ["agents-terrain", "disponibles"], queryFn: () => api.agentsTerrain(true), enabled: ouvert });
+  const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
+  const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
+  const equipes = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
+  const [phase, setPhase] = useState("1");
+  const [chef, setChef] = useState<number[]>([]);
+  const [agents, setAgents] = useState<number[]>([]);
+  const [region, setRegion] = useState(""); const [district, setDistrict] = useState("");
+  const chefChoisi = dispo.data?.find((x) => x.id === chef[0]);
+  const prochain = String(Math.max(0, ...(equipes.data ?? []).filter((e) => String(e.phase) === phase).map((e) => Number(e.code.replace(/\D/g, "")) || 0)) + 1).padStart(3, "0");
+  const reinitialiser = () => { setChef([]); setAgents([]); setRegion(""); setDistrict(""); };
   const creer = useMutation({
-    mutationFn: () => api.creerEquipe({ code: f.code.trim().toUpperCase(), nom: f.nom.trim(), regionCode: f.regionCode || undefined, districtCode: f.districtCode || undefined, phase: Number(f.phase) }),
-    onSuccess: (e) => { toast.success(`Équipe ${e.code} créée`); setOuvert(false); setF({ code: "", nom: "", regionCode: "", districtCode: "", phase: "1" }); qc.invalidateQueries({ queryKey: ["equipes"] }); },
+    mutationFn: () => api.creerEquipe({ phase: Number(phase), chefId: chef[0], agentIds: agents, regionCode: region || undefined, districtCode: district || undefined }),
+    onSuccess: (r) => {
+      toast.success(`Équipe ${r.equipe.code} (${r.equipe.nom}) créée avec ${r.comptes.length} compte(s) tablette`);
+      qc.invalidateQueries({ queryKey: ["equipes"] }); qc.invalidateQueries({ queryKey: ["agents-terrain"] });
+      onOpenChange(false); reinitialiser();
+      onCree(`Équipe ${r.equipe.code} · ${r.equipe.nom} : comptes tablette`, r.comptes);
+    },
     onError: (e) => toast.error(messageErreur(e)),
   });
   return (
-    <>
-      <EnTete titre="Équipes" description="Chaque équipe a un chef et des agents cartographes. Les communes et les pré-ZD sont affectées à l'équipe."
-        actions={a("ADMIN", "SUPERVISEUR_NATIONAL") && <><Button asChild variant="outline"><Link href="/equipes/import">Importer équipes et agents</Link></Button><Button onClick={() => setOuvert(true)}><Plus className="size-4" />Créer une équipe</Button></>} />
-      <Card><CardContent className="space-y-3">
-        <Choix value={phase} onChange={setPhase} aria-label="Phase"><option value="">Formation et terrain</option><option value="0">Formation (Z = 0)</option><option value="1">Terrain (Z = 1)</option></Choix>
-        {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune équipe. Créez la première équipe pour commencer les affectations.</Vide> : (
-          <div className="overflow-x-auto"><Table>
-            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Phase</TableHead><TableHead>Nom</TableHead><TableHead>Zone</TableHead><TableHead>Chef</TableHead>
-              <TableHead className="text-right">Agents</TableHead><TableHead>Communes</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>État</TableHead></TableRow></TableHeader>
-            <TableBody>{q.data.filter((e) => !phase || String(e.phase) === phase).map((e) => (
-              <TableRow key={e.id}>
-                <TableCell className="font-medium"><Link className="hover:underline underline-offset-4" href={`/equipes/${e.id}`}>{e.code}</Link></TableCell>
-                <TableCell><Badge variant={e.phase === 1 ? "secondary" : "outline"}>{LIBELLES_PHASE[e.phase] ?? e.phase}</Badge></TableCell>
-                <TableCell>{e.nom}</TableCell><TableCell>{e.districtCode ? `district ${e.districtCode}` : e.regionCode ? `région ${e.regionCode}` : "—"}</TableCell>
-                <TableCell>{e.chef ?? <span className="text-destructive">Sans chef</span>}</TableCell>
-                <TableCell className="text-right tabular-nums">{e.nbAgents}</TableCell>
-                <TableCell>{e.communes.join(", ") || "—"}</TableCell>
-                <TableCell className="text-right tabular-nums">{e.nbPreZd}</TableCell>
-                <TableCell>{e.actif ? <Badge variant="secondary">Active</Badge> : <Badge variant="outline">Désactivée</Badge>}</TableCell>
-              </TableRow>))}
-            </TableBody>
-          </Table></div>
-        )}
-      </CardContent></Card>
-      <Dialog open={ouvert} onOpenChange={setOuvert}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Créer une équipe</DialogTitle></DialogHeader>
-          <form id="f-equipe" className="space-y-4" onSubmit={(e) => { e.preventDefault(); creer.mutate(); }}>
-            <div className="space-y-2"><Label htmlFor="code">Code</Label><Input id="code" value={f.code} onChange={(e) => setF({ ...f, code: e.target.value })} required pattern="[A-Za-z0-9_-]{2,20}" />
-              <p className="text-xs text-muted-foreground">Exemple : EQ-01. Lettres, chiffres, tiret ; 2 à 20 caractères.</p></div>
-            <div className="space-y-2"><Label htmlFor="nom">Nom</Label><Input id="nom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} required /></div>
-            <div className="space-y-2"><Label htmlFor="phase">Phase</Label><Choix id="phase" className="w-full" value={f.phase} onChange={(v) => setF({ ...f, phase: v })}><option value="1">Terrain (Z = 1)</option><option value="0">Formation (Z = 0)</option></Choix></div>
-            <div className="space-y-2"><Label htmlFor="region">Zone : région</Label>
-              <Choix id="region" className="w-full" value={f.regionCode} onChange={(v) => setF({ ...f, regionCode: v, districtCode: "" })}>
-                <option value="">Choisir…</option>{regions.data?.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}
-              </Choix></div>
-            {f.regionCode && <div className="space-y-2"><Label htmlFor="district">District (facultatif : l&apos;équipe peut rester rattachée à la région)</Label>
-              <Choix id="district" className="w-full" value={f.districtCode} onChange={(v) => setF({ ...f, districtCode: v })}>
-                <option value="">Choisir…</option>{districts.data?.map((d) => <option key={d.code} value={d.code}>{d.nom}</option>)}
-              </Choix></div>}
-          </form>
-          <DialogFooter><Button variant="outline" onClick={() => setOuvert(false)}>Annuler</Button>
-            <Button type="submit" form="f-equipe" disabled={creer.isPending}>{creer.isPending ? "Création…" : "Créer l'équipe"}</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
+    <Dialog open={ouvert} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-2xl">
+        <DialogHeader><DialogTitle>Créer une équipe</DialogTitle>
+          <DialogDescription>Code attribué : <b className="font-mono">{prochain}</b> · nom : <b>{chefChoisi ? nomComplet(chefChoisi) : "celui du chef"}</b> · identifiants {phase}{prochain}00 (chef), {phase}{prochain}01, {phase}{prochain}02… (agents).</DialogDescription></DialogHeader>
+        <div className="max-h-[65vh] space-y-4 overflow-y-auto pe-1">
+          <div className="flex flex-wrap gap-2">{[["1", "Terrain (Z = 1)"], ["0", "Formation (Z = 0)"]].map(([v, l]) => (
+            <label key={v} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${phase === v ? "border-primary bg-primary/5" : ""}`}>
+              <input type="radio" name="phase" checked={phase === v} onChange={() => setPhase(v)} />{l}</label>))}</div>
+          <div className="space-y-1"><Label>1. Chef d&apos;équipe</Label>
+            {!dispo.data ? <Chargement lignes={2} /> : <SelecteurAgents agents={dispo.data} multiple={false} choisis={chef} onChange={(ids) => { setChef(ids); setAgents(agents.filter((x) => !ids.includes(x))); }} regions={regions.data} districts={districts.data} />}</div>
+          <div className="space-y-1"><Label>2. Agents cartographes <span className="font-normal text-muted-foreground">({agents.length} choisi{agents.length > 1 ? "s" : ""})</span></Label>
+            {!dispo.data ? <Chargement lignes={2} /> : <SelecteurAgents agents={dispo.data} multiple choisis={agents} onChange={setAgents} exclus={chef} regions={regions.data} districts={districts.data} />}</div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="space-y-1"><Label htmlFor="c-region">Zone de l&apos;équipe : région</Label>
+              <Choix id="c-region" className="w-full" value={region} onChange={(v) => { setRegion(v); setDistrict(""); }}>
+                <option value="">{chefChoisi ? `Celle du chef (${libelleZone(chefChoisi.regionCode, chefChoisi.districtCode, regions.data, districts.data)})` : "Celle du chef"}</option>
+                {regions.data?.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix></div>
+            <div className="space-y-1"><Label htmlFor="c-district">District</Label>
+              <Choix id="c-district" className="w-full" value={district} onChange={setDistrict} disabled={!region}>
+                <option value="">Toute la région</option>{districts.data?.filter((d) => d.regionCode === region).map((d) => <option key={d.code} value={d.code}>{d.nom}</option>)}</Choix></div>
+          </div>
+        </div>
+        <DialogFooter><Button variant="outline" onClick={() => onOpenChange(false)}>Annuler</Button>
+          <Button disabled={!chef.length || creer.isPending} onClick={() => creer.mutate()}>{creer.isPending ? "Création…" : `Créer l'équipe ${prochain}${agents.length ? ` avec ${agents.length} agent${agents.length > 1 ? "s" : ""}` : ""}`}</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

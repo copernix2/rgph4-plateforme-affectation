@@ -14,9 +14,6 @@ deploy/donnees/
 .idea/
 .vscode/
 *.tsbuildinfo
-<<<<<<< HEAD
 __pycache__/
 *.pyc
-=======
 deploy/nginx/acme/
->>>>>>> origin/claude/project-thread-0bgd2x

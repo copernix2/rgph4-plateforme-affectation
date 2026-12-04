@@ -40,6 +40,8 @@ public class ServiceReferentiel {
     private final IlotRepository ilots;
     private final AffectationCommuneRepository affectations;
     private final EquipeRepository equipes;
+    private final PaquetCarteRepository paquets;
+    private final ServiceCarteCommune carteCommune;
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
     private final JdbcTemplate jdbc;
@@ -65,13 +67,33 @@ public class ServiceReferentiel {
         List<PreZd> toutes = preZds.findAll();
         Map<String, Long> nbPreZd = toutes.stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
         Map<String, Long> affectees = toutes.stream().filter(p -> p.getEquipeId() != null).collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
+        Map<String, Long> completes = preZdIntrantsComplets(toutes);
+        Set<String> avecCarte = carteCommune.communesAvecCarte();
         return liste.stream().map(c -> {
             District d = ds.get(c.getDistrictCode());
             return new Vues.CommuneVue(c.getCode(), c.getNom(), c.getDistrictCode(), d == null ? null : d.getNom(),
                     d == null ? null : d.getRegionCode(), d == null ? null : rs.get(d.getRegionCode()), c.getMilieu(),
                     eqParCommune.getOrDefault(c.getCode(), List.of()).stream().sorted().toList(), nbPreZd.getOrDefault(c.getCode(), 0L),
-                    affectees.getOrDefault(c.getCode(), 0L));
+                    affectees.getOrDefault(c.getCode(), 0L), completes.getOrDefault(c.getCode(), 0L), avecCarte.contains(c.getCode()));
         }).toList();
+    }
+
+    /** Nombre de pré-ZD par commune dont la carte, la limite et toutes les limites d'îlots sont publiées dans CSWeb. */
+    private Map<String, Long> preZdIntrantsComplets(List<PreZd> toutes) {
+        Set<String> cartes = new HashSet<>(), limites = new HashSet<>();
+        for (PaquetCarte x : paquets.findByStatut(StatutPaquet.PUBLIE)) {
+            if (x.getPreZdCode() == null) continue;
+            if (x.getType() == TypePaquet.RASTER_PREZD) cartes.add(x.getPreZdCode());
+            if (x.getType() == TypePaquet.LIMITE_PREZD) limites.add(x.getPreZdCode());
+        }
+        Map<String, long[]> parPreZd = new HashMap<>();
+        for (Object[] r : ilots.compterParPreZd()) {
+            parPreZd.put((String) r[0], new long[]{((Number) r[1]).longValue(), r[2] == null ? 0 : ((Number) r[2]).longValue()});
+        }
+        return toutes.stream().filter(p -> {
+            long[] n = parPreZd.getOrDefault(p.getCode(), new long[2]);
+            return mg.instat.rgph4.domain.service.IntrantsPreZd.complets(cartes.contains(p.getCode()), limites.contains(p.getCode()), (int) n[0], (int) n[1]);
+        }).collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
     }
 
     @Transactional
@@ -190,9 +212,9 @@ public class ServiceReferentiel {
                     + "11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15\n";
             case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
-            case "equipes-agents", "agents", "comptes" -> "equipe;zone;role;nom;prenom;telephone;email\n"
-                    + "1;1901;CHEF;RAKOTO;Jean;0340000001;\n1;;AGENT;RABE;Marie;0340000002;\n1;;AGENT;RANDRIA;Paul;0340000003;\n"
-                    + "2;19;CHEF;RASOA;Lala;0340000004;\n2;;AGENT;RAZAFY;Hery;0340000005;\n";
+            case "equipes-agents", "agents", "comptes" -> "nom;prenom;telephone;email;zone\n"
+                    + "RAKOTO;Jean;0340000001;;116\nRABE;Marie;0340000002;;116\nRANDRIA;Paul;0340000003;;116\n"
+                    + "RASOA;Lala;0340000004;;11\nRAZAFY;Hery;0340000005;;\n";
             case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";
             case "geometries-prezd", "limite-prezd" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101_001\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.52,-18.90],[47.52,-18.92],[47.50,-18.92],[47.50,-18.90]]]}}]}\n";
             case "limite-ilot" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"110101_001\",\"ilot\":\"01\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.51,-18.90],[47.51,-18.91],[47.50,-18.91],[47.50,-18.90]]]}}]}\n";

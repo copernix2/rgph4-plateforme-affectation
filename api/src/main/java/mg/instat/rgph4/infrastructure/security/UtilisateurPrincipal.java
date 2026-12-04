@@ -25,8 +25,10 @@ public record UtilisateurPrincipal(Long id, String login, String motDePasse, Rol
     @Override public String getUsername() { return login; }
     @Override public boolean isEnabled() { return actif; }
 
-    /** Voit tout le pays. */
+    /** Agit sur tout le pays (équipes, affectations). */
     public boolean estNational() { return role == Role.ADMIN || role == Role.SUPERVISEUR_NATIONAL; }
+    /** Voit tout le pays : les profils nationaux et le géomaticien (lecture seule hors cartes). */
+    public boolean voitToutLePays() { return estNational() || role == Role.GEOMATICIEN; }
     /** Profil de tablette : contrôleur, chef d'équipe, agent cartographe. */
     public boolean estTablette() { return role == Role.CONTROLEUR || role == Role.CHEF_EQUIPE || role == Role.AGENT; }
 }

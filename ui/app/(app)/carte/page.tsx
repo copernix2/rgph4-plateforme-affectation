@@ -30,6 +30,8 @@ function Carte() {
   const region = params.get("region"), district = params.get("district"), commune = params.get("commune");
   const niveau: NiveauCarte = commune ? "prezd" : district ? "commune" : region ? "district" : "region";
   const [survol, setSurvol] = useState<UniteCarte | null>(null);
+  const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
+  const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
   const [selection, setSelection] = useState<string | null>(null);
 
   const q = useQuery({
@@ -51,9 +53,12 @@ function Carte() {
     else if (u.niveau === "prezd") router.push(`/carte/pre-zd/${code}`);
   };
 
+  // fil d'Ariane : noms des entités (Analamanga, Antananarivo Avaradrano…) plutôt que leurs codes
+  const nomRegion = (regions.data ?? []).find((r) => r.code === region)?.nom ?? (niveau === "district" ? q.data?.parentNom : undefined);
+  const nomDistrict = (districts.data ?? []).find((d) => d.code === district)?.nom ?? (niveau === "commune" ? q.data?.parentNom : undefined);
   const fil: { libelle: string; href: string }[] = [{ libelle: "Madagascar", href: "/carte" }];
-  if (region) fil.push({ libelle: niveau === "district" ? q.data?.parentNom ?? region : `Région ${region}`, href: `/carte?region=${region}` });
-  if (district) fil.push({ libelle: niveau === "commune" ? q.data?.parentNom ?? district : `District ${district}`, href: `/carte?region=${region}&district=${district}` });
+  if (region) fil.push({ libelle: nomRegion ?? region, href: `/carte?region=${region}` });
+  if (district) fil.push({ libelle: nomDistrict ?? district, href: `/carte?region=${region}&district=${district}` });
   if (commune) fil.push({ libelle: q.data?.parentNom ?? commune, href: `/carte?region=${region}&district=${district}&commune=${commune}` });
   const sansGeom = geojson ? unites.length - geojson.features.length : 0;
   const enPoint = geojson ? geojson.features.filter((f) => f.geometry?.type === "Point").length : 0;

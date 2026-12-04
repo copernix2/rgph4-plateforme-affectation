@@ -31,13 +31,29 @@ public class ControleurEquipes {
     @GetMapping("/{id}")
     public Vues.EquipeVue lire(@PathVariable Long id) { return service.lire(id); }
 
+    /** Compose une équipe : chef puis agents choisis dans le vivier ; renvoie les comptes de tablette (mots de passe montrés une fois). */
     @PostMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
-    public Vues.EquipeVue creer(@Valid @RequestBody Requetes.Equipe r) { return service.creer(r); }
+    @PreAuthorize("hasRole('ADMIN')")
+    public Vues.EquipeComposee creer(@Valid @RequestBody Requetes.CreerEquipe r) { return service.creer(r); }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
-    public Vues.EquipeVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.Equipe r) { return service.modifier(id, r); }
+    @PreAuthorize("hasRole('ADMIN')")
+    public Vues.EquipeVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.ModifierEquipe r) { return service.modifier(id, r); }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public void supprimer(@PathVariable Long id) { service.supprimer(id); }
+
+    @GetMapping("/{id}/membres")
+    public List<Vues.MembreVue> membres(@PathVariable Long id) { return service.membres(id); }
+
+    @PostMapping("/{id}/membres")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    public Vues.EquipeComposee ajouterMembres(@PathVariable Long id, @Valid @RequestBody Requetes.AjouterMembres r) { return service.ajouterMembres(id, r); }
+
+    @DeleteMapping("/{id}/membres/{utilisateurId}")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    public void retirerMembre(@PathVariable Long id, @PathVariable Long utilisateurId) { service.retirerMembre(id, utilisateurId); }
 
     /** Manifeste tel que l'application CSPro du chef le lit dans CSWeb. */
     @GetMapping("/{id}/manifeste")

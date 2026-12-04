@@ -38,6 +38,7 @@ public class ServiceReporting {
     private final SourcesReporting sources;
     private final DistrictRepository districts;
     private final RegionRepository regions;
+    private final ServiceCarteCommune carteCommune;
     @Value("${app.test.debut:}") private String testDebut;
     @Value("${app.test.duree-jours:30}") private int testDureeJours;
     @Value("${app.controles.zd-menages-min:60}") private int zdMenagesMin;
@@ -301,6 +302,22 @@ public class ServiceReporting {
                         null, (long) z.getMenages(), "ZD " + z.getNumero() + " · " + z.getIlots().length + " îlots"));
             }
         }
+
+        // Communes découpées en pré-ZD : carte de la commune (map_ccccc.mbtiles) et affectation à une équipe
+        Set<String> avecCarte = carteCommune.communesAvecCarte();
+        Set<String> communesAffectees = affectations.findAll().stream().map(AffectationCommune::getCommuneCode).collect(Collectors.toSet());
+        Map<String, Long> preZdParCommune = pz.stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, TreeMap::new, Collectors.counting()));
+        preZdParCommune.forEach((code, nb) -> {
+            Commune c = cs.get(code); if (c == null) return;
+            District d = ds.get(c.getDistrictCode());
+            String region = d == null ? null : d.getRegionCode();
+            if (!avecCarte.contains(code))
+                res.add(new Vues.Anomalie("COMMUNE_SANS_CARTE", "Commune sans carte (map_ccccc.mbtiles)", region, c.getDistrictCode(), code, c.getNom(),
+                        null, null, null, null, "map/" + mg.instat.rgph4.domain.service.NommageCsweb.nomCarteCommune(code) + " absent de CSWeb"));
+            if (!communesAffectees.contains(code))
+                res.add(new Vues.Anomalie("COMMUNE_NON_AFFECTEE", "Commune découpée en pré-ZD sans équipe", region, c.getDistrictCode(), code, c.getNom(),
+                        null, null, null, nb, "pré-ZD à affecter"));
+        });
 
         // Tablettes sans synchronisation
         if (!synchros.isEmpty()) {

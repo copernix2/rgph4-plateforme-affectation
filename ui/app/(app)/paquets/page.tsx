@@ -8,7 +8,7 @@ import { Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -16,9 +16,9 @@ import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, 
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import type { EtatDepot, PreZd, TypePaquet } from "@/lib/types";
+import type { Commune, EtatDepot, PreZd, TypePaquet } from "@/lib/types";
 
-const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)" };
+const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)", CARTE_COMMUNE: "Carte de commune (map)" };
 
 /** État des fichiers d'une pré-ZD pour la tablette : complet, incomplet, critique (affectée sans carte). */
 function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; ton: string; texte: string } {
@@ -31,7 +31,8 @@ function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; 
 
 export default function PagePaquets() {
   const { a } = useAuth();
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  // dépôt des cartes : administrateur et géomaticien seulement
+  const gerer = a("ADMIN", "GEOMATICIEN");
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["pre-zd", "toutes"], queryFn: () => api.preZd() });
   const [region, setRegion] = useState(""); const [district, setDistrict] = useState(""); const [commune, setCommune] = useState(""); const [fEtat, setFEtat] = useState(""); const [texte, setTexte] = useState("");
@@ -59,6 +60,7 @@ export default function PagePaquets() {
         <Tuile titre="Affectées sans carte" valeur={n("critique")} ton={n("critique") ? TONS.critique : undefined} detail="la tablette n'aura pas de fond de carte" onClick={() => bascule("critique")} actif={fEtat === "critique"} />
         <Tuile titre="Sans aucun fichier" valeur={n("vide")} onClick={() => bascule("vide")} actif={fEtat === "vide"} />
       </CardContent></Card>}
+      <CartesCommunes gerer={gerer} region={region} district={district} commune={commune} />
       <Card><CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); setCommune(""); }} aria-label="Région"><option value="">Toutes les régions</option>{regions.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
@@ -160,6 +162,67 @@ function DialogueHistorique({ p, onClose }: { p: PreZd; onClose: () => void }) {
                 <TableCell>{x.statut !== "PUBLIE" ? <span className="text-muted-foreground">—</span> : <DepotCsweb etat={x.depotCsweb} erreur={x.depotErreur} le={x.deposeLe} />}</TableCell>
                 <TableCell>{dateHeure(x.creeLe)}<div className="text-xs text-muted-foreground">{x.creePar}{x.commentaire ? ` · ${x.commentaire}` : ""}</div></TableCell></TableRow>))}
             </TableBody></Table></div>)}
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Carte de chaque commune découpée en pré-ZD : files/map/map_ccccc.mbtiles (ccccc = code de la commune). */
+function CartesCommunes({ gerer, region, district, commune }: { gerer: boolean; region: string; district: string; commune: string }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["communes"], queryFn: () => api.communes() });
+  const [cible, setCible] = useState<Commune | null>(null);
+  const [voirTout, setVoirTout] = useState(false);
+  const decoupees = (q.data ?? []).filter((c) => c.nbPreZd > 0 && (!region || c.regionCode === region) && (!district || c.districtCode === district) && (!commune || c.code === commune));
+  const absentes = decoupees.filter((c) => !c.carteCommune);
+  const liste = voirTout ? decoupees : absentes;
+  if (q.error) return <Erreur erreur={q.error} />;
+  if (!q.data || decoupees.length === 0) return null;
+  return (
+    <Card>
+      <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2"><div className="space-y-1.5">
+        <CardTitle className="text-base">Cartes des communes <span className="font-normal text-muted-foreground">({decoupees.length - absentes.length} / {decoupees.length} présentes)</span></CardTitle>
+        <CardDescription>Fichier files/map/map_ccccc.mbtiles de chaque commune découpée en pré-ZD. Une carte absente n&apos;empêche pas l&apos;affectation, mais elle est signalée dans les communes et le tableau de bord. Un fichier copié directement dans le dossier map/ de CSWeb est aussi reconnu.</CardDescription></div>
+        <Button size="sm" variant="ghost" onClick={() => setVoirTout(!voirTout)}>{voirTout ? "Voir les absentes seulement" : "Voir toutes les communes"}</Button></CardHeader>
+      <CardContent>{liste.length === 0 ? <Vide>Toutes les communes découpées ont leur carte.</Vide> : (
+        <div className="overflow-x-auto"><Table>
+          <TableHeader><TableRow><TableHead>Commune</TableHead><TableHead>Région / district</TableHead><TableHead>Fichier attendu</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
+          <TableBody>{liste.map((c) => (
+            <TableRow key={c.code} style={{ boxShadow: `inset 3px 0 0 ${c.carteCommune ? TONS.ok : TONS.critique}` }}>
+              <TableCell><Link href={`/communes/${c.code}`} className="font-medium underline-offset-4 hover:underline">{c.nom}</Link><div className="text-xs text-muted-foreground">{c.code} · {c.nbPreZd} pré-ZD{c.equipes.length ? ` · ${c.equipes.join(", ")}` : ""}</div></TableCell>
+              <TableCell><div>{c.regionNom ?? c.regionCode}</div><div className="text-xs text-muted-foreground">{c.districtNom}</div></TableCell>
+              <TableCell className="font-mono text-xs">map/map_{c.code}.mbtiles</TableCell>
+              <TableCell>{c.carteCommune ? <Badge style={{ background: TONS.ok }}>Présente</Badge> : <Badge variant="outline" style={{ color: TONS.critique, borderColor: TONS.critique }}>Absente</Badge>}</TableCell>
+              <TableCell className="text-right">{gerer && <Button size="sm" variant={c.carteCommune ? "outline" : "default"} onClick={() => setCible(c)}><Upload className="size-4" />{c.carteCommune ? "Remplacer" : "Déposer"}</Button>}</TableCell>
+            </TableRow>))}
+          </TableBody></Table></div>)}
+      </CardContent>
+      {cible && <DialogueCarteCommune c={cible} onClose={() => setCible(null)} onDone={() => { setCible(null); ["communes", "anomalies", "territoires"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} />}
+    </Card>
+  );
+}
+
+function DialogueCarteCommune({ c, onClose, onDone }: { c: Commune; onClose: () => void; onDone: () => void }) {
+  const [fichier, setFichier] = useState<File | null>(null);
+  const [pct, setPct] = useState(0);
+  const attendu = `map_${c.code}.mbtiles`;
+  const conforme = !!fichier && fichier.name.toLowerCase() === attendu.toLowerCase();
+  const envoyer = useMutation({
+    mutationFn: () => api.deposerCarteCommune(c.code, fichier!, setPct),
+    onSuccess: (r) => { toast.success(`Carte de ${c.nom} publiée dans CSWeb : ${r.cheminCsweb} (v${r.version})`); onDone(); },
+    onError: (e) => { toast.error(messageErreur(e)); setPct(0); },
+  });
+  return (
+    <Dialog open onOpenChange={(o) => !o && onClose()}>
+      <DialogContent className="sm:max-w-lg">
+        <DialogHeader><DialogTitle>Carte de la commune {c.nom}</DialogTitle>
+          <DialogDescription>Le fichier doit s&apos;appeler <span className="font-mono">{attendu}</span>. Il est publié aussitôt dans CSWeb (map/{attendu}) et remplace la version en vigueur.</DialogDescription></DialogHeader>
+        <div className="space-y-1"><Label htmlFor="carte-commune">Fichier MBTiles</Label>
+          <Input id="carte-commune" type="file" accept=".mbtiles" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} />
+          {fichier && !conforme && <p className="text-xs text-destructive">Nom reçu : {fichier.name}. Renommez le fichier en {attendu}.</p>}
+          {fichier && conforme && <p className="text-xs text-muted-foreground">{taille(fichier.size)}</p>}</div>
+        <DialogFooter><Button variant="outline" onClick={onClose}>Annuler</Button>
+          <Button disabled={!conforme || envoyer.isPending} onClick={() => envoyer.mutate()}><Upload className="size-4" />{envoyer.isPending ? `Envoi ${pct} %` : "Publier la carte"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

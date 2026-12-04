@@ -67,5 +67,6 @@ export function accueil(role: Role): string {
   if (role === "CHEF_EQUIPE") return "/mon-equipe";
   if (role === "AGENT") return "/mes-ilots";
   if (role === "CONTROLEUR") return "/decoupages";
+  if (role === "GEOMATICIEN") return "/paquets";
   return "/tableau-de-bord";
 }

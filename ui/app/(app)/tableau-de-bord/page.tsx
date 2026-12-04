@@ -9,17 +9,66 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BoutonExport, Chargement, Choix, dateCourte, dateHeure, EnTete, Erreur, nombre, Vide } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth";
-import type { AvancementTerritoire } from "@/lib/types";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import type { Anomalie, AvancementTerritoire, TypeAnomalie } from "@/lib/types";
 
-function Indicateur({ titre, valeur, detail, part, ton }: { titre: string; valeur: string; detail?: string; part?: number; ton?: string }) {
+/** Problèmes relevés par les contrôles automatiques derrière chaque indicateur (vide = tous les problèmes). */
+const PROBLEMES: Record<string, TypeAnomalie[]> = {
+  jour: [],
+  menages: ["MENAGES_SUPERIEURS", "MENAGES_INFERIEURS", "DOUBLONS"],
+  rythme: ["PREZD_SANS_DONNEES", "TABLETTE_SANS_SYNCHRO"],
+  terminees: ["ILOT_TERMINE_SANS_STRUCTURE", "MENAGES_INFERIEURS", "ZD_HORS_FOURCHETTE"],
+  communes: ["COMMUNE_NON_AFFECTEE", "COMMUNE_SANS_CARTE"],
+  carteCommune: ["COMMUNE_SANS_CARTE"],
+  cartes: ["PREZD_SANS_CARTE"],
+  donnees: ["PREZD_SANS_DONNEES", "STRUCTURES_SANS_GPS", "STRUCTURES_HORS_PREZD", "DOUBLONS"],
+  tablettes: ["TABLETTE_SANS_SYNCHRO"],
+};
+
+function Indicateur({ titre, valeur, detail, part, ton, problemes, onClick }: {
+  titre: string; valeur: string; detail?: string; part?: number; ton?: string; problemes?: number; onClick?: () => void;
+}) {
   return (
-    <Card className="gap-1 py-4">
-      <CardHeader className="px-4"><CardDescription>{titre}</CardDescription><CardTitle className={`text-2xl tabular-nums ${ton ?? ""}`}>{valeur}</CardTitle></CardHeader>
+    <Card className={`gap-1 py-4 ${onClick ? "cursor-pointer transition-colors hover:border-primary/60 focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none" : ""}`}
+      role={onClick ? "button" : undefined} tabIndex={onClick ? 0 : undefined} onClick={onClick}
+      onKeyDown={(e) => { if (onClick && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onClick(); } }}>
+      <CardHeader className="px-4"><CardDescription className="flex items-start justify-between gap-2"><span>{titre}</span>
+        {problemes !== undefined && <span className={`shrink-0 rounded-full px-1.5 text-xs font-medium tabular-nums ${problemes ? "bg-orange-100 text-orange-800" : "bg-muted text-muted-foreground"}`}
+          title={`${problemes} problème(s) relevé(s)`}>{problemes ? `${problemes} pb` : "0 pb"}</span>}</CardDescription>
+        <CardTitle className={`text-2xl tabular-nums ${ton ?? ""}`}>{valeur}</CardTitle></CardHeader>
       <CardContent className="px-4">
         {part !== undefined && <div className="mb-1 h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-primary" style={{ width: `${Math.min(100, part)}%` }} /></div>}
         {detail && <div className="text-xs text-muted-foreground">{detail}</div>}
       </CardContent>
     </Card>
+  );
+}
+
+/** Liste des problèmes relevés derrière un indicateur, dans le périmètre et les filtres en cours. */
+function ListeProblemes({ titre, liste, onClose }: { titre: string | null; liste: Anomalie[]; onClose: () => void }) {
+  return (
+    <Sheet open={titre !== null} onOpenChange={(o) => !o && onClose()}>
+      <SheetContent className="w-full overflow-y-auto sm:max-w-2xl">
+        <SheetHeader><SheetTitle>{titre}</SheetTitle>
+          <SheetDescription>{liste.length === 0 ? "Aucun problème relevé pour cet indicateur." : `${liste.length} problème${liste.length > 1 ? "s" : ""} relevé${liste.length > 1 ? "s" : ""} par les contrôles automatiques.`}</SheetDescription></SheetHeader>
+        {liste.length > 0 && <div className="space-y-3 px-4 pb-4">
+          <div className="flex justify-end"><BoutonExport nomFichier="problemes" colonnes={["Problème", "Commune", "Code commune", "Pré-ZD", "Équipe", "Agent", "Valeur", "Détail"]}
+            lignes={() => liste.map((a) => [a.libelle, a.communeNom ?? "", a.communeCode ?? "", a.preZdCode ?? "", a.equipeCode ?? "", a.agent ?? "", a.valeur ?? "", a.detail ?? ""])} /></div>
+          <div className="overflow-x-auto"><Table>
+            <TableHeader><TableRow><TableHead>Problème</TableHead><TableHead>Où</TableHead><TableHead>Qui</TableHead><TableHead>Détail</TableHead></TableRow></TableHeader>
+            <TableBody>{liste.map((a, i) => (
+              <TableRow key={`${a.type}-${a.communeCode ?? ""}-${a.preZdCode ?? ""}-${a.agent ?? ""}-${i}`}>
+                <TableCell className="text-sm whitespace-normal">{a.libelle}</TableCell>
+                <TableCell className="text-sm">{a.communeCode ? <Link href={`/communes/${a.communeCode}`} className="underline-offset-4 hover:underline">{a.communeNom ?? a.communeCode}</Link> : "—"}
+                  {a.preZdCode && <div className="text-xs text-muted-foreground">pré-ZD {a.preZdCode}</div>}</TableCell>
+                <TableCell className="text-sm">{a.equipeCode ?? "—"}{a.agent && <div className="font-mono text-xs text-muted-foreground">{a.agent}</div>}</TableCell>
+                <TableCell className="text-xs whitespace-normal text-muted-foreground">{a.valeur != null ? <span className="font-medium text-foreground">{nombre(a.valeur)} </span> : null}{a.detail}</TableCell>
+              </TableRow>))}
+            </TableBody></Table></div>
+          <Link href="/controles" className="inline-block text-sm font-medium text-primary underline-offset-4 hover:underline">Ouvrir tous les contrôles →</Link>
+        </div>}
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -38,6 +87,8 @@ export default function TableauDeBord() {
   const [region, setRegion] = useState("");
   const [district, setDistrict] = useState("");
   const [phase, setPhase] = useState("1");
+  const [ouvert, setOuvert] = useState<{ cle: string; titre: string } | null>(null);
+  const communes = useQuery({ queryKey: ["communes"], queryFn: () => api.communes() });
   const regions = (t.data ?? []).filter((l) => !l.districtCode);
   const districts = (t.data ?? []).filter((l) => l.districtCode && (!region || l.regionCode === region));
   const lignes = (t.data ?? []).filter((l) => (!region || l.regionCode === region) && (!district || l.districtCode === district || (!l.districtCode && !district)));
@@ -59,6 +110,11 @@ export default function TableauDeBord() {
   const finProjetee = rythmeConnu && total.menagesEstimes > total.menagesListes ? new Date(maintenant + 86_400_000 * Math.ceil((total.menagesEstimes - total.menagesListes) / total.rythme)) : null;
   const equipes = (eq.data ?? []).filter((e) => (!region || e.regionCode === region) && (!district || e.districtCode === district) && (!phase || String(e.phase) === phase));
   const anomalies = (an.data ?? []).filter((a) => (!region || a.regionCode === region) && (!district || a.districtCode === district));
+  const problemes = (cle: string) => { const types = PROBLEMES[cle]; return anomalies.filter((a) => types.length === 0 || types.includes(a.type)); };
+  const nbPb = (cle: string) => (an.data ? problemes(cle).length : undefined);
+  const ouvrir = (cle: string, titre: string) => () => setOuvert({ cle, titre });
+  const decoupees = (communes.data ?? []).filter((c) => c.nbPreZd > 0 && (!region || c.regionCode === region) && (!district || c.districtCode === district));
+  const avecCarte = decoupees.filter((c) => c.carteCommune).length;
   const titre = utilisateur?.role === "SUPERVISEUR_DEPARTEMENTAL" ? "Tableau de bord du district" : utilisateur?.role === "SUPERVISEUR_REGIONAL" ? "Tableau de bord régional" : "Tableau de bord national";
   const jour = cal.data?.jourN;
   const jourTexte = cal.data?.dateDebut ? (jour == null ? `Début prévu le ${dateCourte(cal.data.dateDebut)}` : jour > cal.data.dureeJours ? `Jour ${jour} : au-delà des ${cal.data.dureeJours} jours prévus` : `sur ${cal.data.dureeJours} jours · fin prévue le ${dateCourte(cal.data.dateFinPrevue)}`) : "date de début non renseignée (APP_TEST_DEBUT)";
@@ -72,21 +128,33 @@ export default function TableauDeBord() {
           {districts.length > 1 && <Choix value={district} onChange={setDistrict} aria-label="Filtrer par district"><option value="">Tous les districts</option>{districts.map((d) => <option key={d.districtCode} value={d.districtCode!}>{d.districtNom}</option>)}</Choix>}
         </>} />
       {t.error ? <Erreur erreur={t.error} /> : !t.data ? <Chargement lignes={2} /> : (
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          <Indicateur titre="Jour du test" valeur={jour == null ? "—" : `J${jour}`} detail={jourTexte} part={jour != null && cal.data ? (100 * jour) / cal.data.dureeJours : undefined} />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3">
+          <Indicateur titre="Jour du test" valeur={jour == null ? "—" : `J${jour}`} detail={jourTexte} part={jour != null && cal.data ? (100 * jour) / cal.data.dureeJours : undefined}
+            problemes={nbPb("jour")} onClick={ouvrir("jour", "Tous les problèmes relevés")} />
           <Indicateur titre="Ménages listés / estimés" valeur={breakout ? `${nombre(total.menagesListes)} / ${nombre(total.menagesEstimes)}` : `— / ${nombre(total.menagesEstimes)}`}
             part={breakout ? pct(total.menagesListes, total.menagesEstimes) : undefined}
-            detail={breakout ? `${pct(total.menagesListes, total.menagesEstimes) ?? 0} % de couverture · ${nombre(total.structuresListees)} structures` : "base de breakout CSWeb non branchée"} />
+            detail={breakout ? `${pct(total.menagesListes, total.menagesEstimes) ?? 0} % de couverture · ${nombre(total.structuresListees)} structures` : "base de breakout CSWeb non branchée"}
+            problemes={nbPb("menages")} onClick={ouvrir("menages", "Ménages listés / estimés : problèmes relevés")} />
           <Indicateur titre="Rythme et fin projetée" valeur={rythmeConnu ? `${nombre(Math.round(total.rythme))} mén./jour` : "—"}
-            detail={rythmeConnu ? (finProjetee ? `fin projetée le ${finProjetee.toLocaleDateString("fr-FR", { dateStyle: "medium" })}` : "estimation atteinte") : breakout ? "vue v_avancement_jour absente" : "moyenne des 3 derniers jours"} />
-          <Indicateur titre="Pré-ZD terminées" valeur={`${nombre(total.preZdValidees)} / ${nombre(total.nbPreZd)}`} part={pct(total.preZdValidees, total.nbPreZd)} detail={`${nombre(total.ilotsTermines)} îlots terminés sur ${nombre(total.nbIlots)}`} />
-          <Indicateur titre="Communes affectées" valeur={`${nombre(total.communesAffectees)} / ${nombre(total.nbCommunes)}`} part={pct(total.communesAffectees, total.nbCommunes)} detail={`${nombre(total.nbEquipes)} équipes`} />
-          <Indicateur titre="Pré-ZD avec carte publiée" valeur={`${nombre(total.preZdAvecCarte)} / ${nombre(total.nbPreZd)}`} part={pct(total.preZdAvecCarte, total.nbPreZd)} />
-          <Indicateur titre="Pré-ZD avec données dans CSWeb" valeur={`${nombre(total.preZdAvecDonnees)} / ${nombre(total.nbPreZd)}`} part={pct(total.preZdAvecDonnees, total.nbPreZd)} />
+            detail={rythmeConnu ? (finProjetee ? `fin projetée le ${finProjetee.toLocaleDateString("fr-FR", { dateStyle: "medium" })}` : "estimation atteinte") : breakout ? "vue v_avancement_jour absente" : "moyenne des 3 derniers jours"}
+            problemes={nbPb("rythme")} onClick={ouvrir("rythme", "Rythme : pré-ZD et tablettes à la traîne")} />
+          <Indicateur titre="Pré-ZD terminées" valeur={`${nombre(total.preZdValidees)} / ${nombre(total.nbPreZd)}`} part={pct(total.preZdValidees, total.nbPreZd)} detail={`${nombre(total.ilotsTermines)} îlots terminés sur ${nombre(total.nbIlots)}`}
+            problemes={nbPb("terminees")} onClick={ouvrir("terminees", "Pré-ZD terminées : problèmes relevés")} />
+          <Indicateur titre="Communes affectées" valeur={`${nombre(total.communesAffectees)} / ${nombre(total.nbCommunes)}`} part={pct(total.communesAffectees, total.nbCommunes)} detail={`${nombre(total.nbEquipes)} équipes`}
+            problemes={nbPb("communes")} onClick={ouvrir("communes", "Communes : non affectées ou sans carte")} />
+          <Indicateur titre="Communes avec carte (map_xxxxx)" valeur={communes.data ? `${nombre(avecCarte)} / ${nombre(decoupees.length)}` : "—"} part={pct(avecCarte, decoupees.length)}
+            ton={communes.data && avecCarte < decoupees.length ? "text-red-700" : undefined} detail="communes découpées en pré-ZD"
+            problemes={nbPb("carteCommune")} onClick={ouvrir("carteCommune", "Communes sans carte map_xxxxx.mbtiles")} />
+          <Indicateur titre="Pré-ZD avec carte publiée" valeur={`${nombre(total.preZdAvecCarte)} / ${nombre(total.nbPreZd)}`} part={pct(total.preZdAvecCarte, total.nbPreZd)}
+            problemes={nbPb("cartes")} onClick={ouvrir("cartes", "Pré-ZD affectées sans carte")} />
+          <Indicateur titre="Pré-ZD avec données dans CSWeb" valeur={`${nombre(total.preZdAvecDonnees)} / ${nombre(total.nbPreZd)}`} part={pct(total.preZdAvecDonnees, total.nbPreZd)}
+            problemes={nbPb("donnees")} onClick={ouvrir("donnees", "Données reçues : problèmes relevés")} />
           <Indicateur titre="Tablettes sans synchro depuis 48 h" valeur={synchroConnue ? nombre(total.tablettesSansSynchro) : "—"} ton={synchroConnue && total.tablettesSansSynchro ? "text-orange-700" : undefined}
-            detail={synchroConnue ? `sur ${nombre(total.nbTablettes)} tablettes` : "historique CSWeb non branché"} />
+            detail={synchroConnue ? `sur ${nombre(total.nbTablettes)} tablettes` : "historique CSWeb non branché"}
+            problemes={nbPb("tablettes")} onClick={ouvrir("tablettes", "Tablettes sans synchronisation")} />
         </div>
       )}
+      <ListeProblemes titre={ouvert?.titre ?? null} liste={ouvert ? problemes(ouvert.cle) : []} onClose={() => setOuvert(null)} />
       {an.data && anomalies.length > 0 && (
         <Card className="border-orange-200 bg-orange-50/40 py-4"><CardContent className="flex flex-wrap items-center gap-2 px-4 text-sm">
           <span className="font-medium">{anomalies.length} anomalie{anomalies.length > 1 ? "s" : ""} détectée{anomalies.length > 1 ? "s" : ""}</span>

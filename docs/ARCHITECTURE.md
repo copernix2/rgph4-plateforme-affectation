@@ -10,7 +10,7 @@ Cadrage technique de la plateforme web qui pilote la cartographie censitaire num
 5. la sécurité (HTTPS, comptes nominatifs, rôles, journalisation).
 
 Comptes de tablette : mêmes identifiant et mot de passe dans la plateforme et dans CSWeb (rôle CSWeb transmis en chaîne,
-exigence du schéma JSON de CSWeb). Un profil web exige 8 caractères ; un compte de tablette accepte le code à 6 chiffres de la
+exigence du schéma JSON de CSWeb). Un profil web exige 8 caractères ; un compte de tablette accepte le code à 4 chiffres de la
 convention. `POST /api/utilisateurs/{id}/compte-tablette` recrée le compte dans CSWeb avec un nouveau code rendu une seule fois
 (compte jamais synchronisé, en erreur ou réactivé).
 
@@ -135,6 +135,15 @@ précédente est retirée mais conservée (historique, MD5, SHA-256). `xxxxxxx` 
 | n'importe quel `.mbtiles` (base SQLite vérifiée) | carte raster de la pré-ZD, zone tampon demandée | `map/map_xxxxxxx.mbtiles` |
 | `lim_*.geojson` (ou tout `.geojson` sans préfixe `ilot_`) | limite de la pré-ZD (géométrie stockée dans `pre_zd.geom`) | `lim/lim_xxxxxxx.geojson` |
 | `ilot_*_zzzz.geojson` | limite d'un îlot (créé s'il n'existe pas ; géométrie dans `ilots.geom`) | `lim/ilot_xxxxxxx_zzzz.geojson` |
+| `map_ccccc.mbtiles` (écran Paquets, carte « Cartes des communes », `POST /api/paquets/commune/{code}`) | carte de la commune (`ccccc` = code de la commune) | `map/map_ccccc.mbtiles` |
+
+Carte de la commune (03/12/2026) : son absence **n'empêche pas** l'affectation, mais elle est signalée (badge « Carte
+map_ccccc absente » dans les communes et l'affectation, tuile et filtre dans Communes, indicateur du tableau de bord,
+contrôle `COMMUNE_SANS_CARTE`). Une commune n'a ses intrants complets qu'avec sa carte. Un fichier copié à la main dans le
+dossier `map/` du volume CSWeb est aussi reconnu (mode `volume`). En revanche une commune **sans pré-ZD** ne s'affecte pas.
+Chaque indicateur du tableau de bord s'ouvre, au clic, sur la liste des problèmes relevés qui le concernent.
+Changer la phase d'une équipe (`PUT /api/equipes/{id}` avec `phase`) renomme les identifiants ZXXXYY de ses membres,
+leur donne un nouveau code et remplace leurs comptes CSWeb ; refusé si un agent a déjà des îlots.
 
 La mosaïque vectorielle de la commune (`CCCC_vNN_vect.mbtiles`, `RGPH4/cartes/{CCCC}/`) reste disponible par l'API
 historique `POST /api/paquets`. Les écrans Pré-ZD et Paquets font ressortir, par pré-ZD : carte présente ou non,
@@ -142,15 +151,20 @@ limite présente ou non, nombre d'îlots avec leur GeoJSON, avec un code couleur
 
 ### Comptes de tablette : login ZXXXYY (convention du 01/12/2026)
 
-L'import CSV **Import des agents** (`equipe;zone;role;nom;prenom;telephone;email`) ne contient que les agents : les
-équipes sont créées automatiquement, numérotées de 1 à N (code `001`…), nommées par la plateforme et rattachées à une
-**zone** (code de région ou de district ; une équipe n'est pas forcément liée à une région). La **phase** est choisie à
-l'import : `0` formation, `1` terrain (domaine `Phase`) ; équipes et comptes de formation sont distincts de ceux du
-terrain (code d'équipe unique par phase, colonne `phase` sur `equipes` et `utilisateurs`). Login numérique à 6 positions
-`Z` (phase) + `XXX` (numéro d'équipe sur 3 positions) + `YY` (`00` pour le chef, `01`… pour les agents dans l'ordre du
-fichier) ; mot de passe de 6 chiffres tiré au hasard, créé dans CSWeb et affiché une seule fois dans le compte rendu
-(exportable). Règle domaine `IdentifiantsTablette`. L'import est rejouable (comptes reconnus par login ou par nom et
-prénom dans l'équipe). Chaque import propose son modèle (`GET /api/referentiel/modeles/{type}`).
+Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
+1. **Vivier des agents de terrain** (table `agents_terrain`, partie Équipes) : les personnes recrutées sont importées
+   (CSV `nom;prenom;telephone;email;zone`, modèle `GET /api/referentiel/modeles/agents`) ou saisies une à une. La zone
+   (code de région ou de district) est facultative ; elle filtre les personnes à la composition et donne la zone de
+   l'équipe par défaut. L'import est rejouable (même nom, prénom et téléphone = mise à jour).
+2. **Création d'une équipe** (`POST /api/equipes`) : on choisit la phase (`0` formation, `1` terrain), le chef puis les
+   agents parmi les personnes disponibles. Le code est attribué (numéro suivant dans la phase, `001`…), le nom de
+   l'équipe est celui du chef. Chaque membre reçoit son compte de tablette : login `Z` + `XXX` + `YY` (`00` chef,
+   `01`… agents) et mot de passe numérique à **4 chiffres** tiré au hasard, créé dans CSWeb ; le code est conservé (`utilisateurs.mot_de_passe_tablette`, V8) et relisible par l'admin et les superviseurs dans le détail de l'équipe
+   (exportable). Règle domaine `IdentifiantsTablette`.
+3. **Gestion** : détail d'un membre (`GET /api/equipes/{id}/membres`), ajout d'agents (numéros YY à la suite, jamais
+   réemployés), retrait d'un agent (compte supprimé dans la plateforme et CSWeb, la personne redevient disponible ;
+   refusé s'il a encore des îlots ; le chef ne se retire pas seul), suppression de l'équipe (refusée tant qu'elle a des
+   communes, des pré-ZD ou des îlots). Les chefs et agents ne se créent plus depuis la page Comptes.
 
 ## 6. Intégration avec CSWeb Community
 

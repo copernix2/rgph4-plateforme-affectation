@@ -1,10 +1,14 @@
-export type Role = "ADMIN" | "SUPERVISEUR_NATIONAL" | "SUPERVISEUR_REGIONAL" | "SUPERVISEUR_DEPARTEMENTAL" | "CONTROLEUR" | "CHEF_EQUIPE" | "AGENT";
+export type Role = "ADMIN" | "SUPERVISEUR_NATIONAL" | "SUPERVISEUR_REGIONAL" | "SUPERVISEUR_DEPARTEMENTAL" | "CONTROLEUR" | "CHEF_EQUIPE" | "AGENT" | "GEOMATICIEN";
 /** Profils qui voient le pays entier. */
 export const ROLES_NATIONAUX: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL"];
 /** Profils de supervision (web). */
 export const ROLES_SUPERVISION: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL"];
 /** Profils de tablette (compte CSWeb). */
 export const ROLES_TABLETTE: Role[] = ["CONTROLEUR", "CHEF_EQUIPE", "AGENT"];
+/** Profils qui recomposent les équipes de leur territoire (vivier, ajout et retrait d'agents). */
+export const ROLES_COORDINATION: Role[] = ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL"];
+/** Profils qui déposent les cartes, dossiers SIG et pré-ZD. */
+export const ROLES_CARTES: Role[] = ["ADMIN", "GEOMATICIEN"];
 export type StatutPreZd = "A_AFFECTER" | "AFFECTEE" | "EN_COURS" | "DECOUPAGE_SOUMIS" | "VALIDEE";
 export type StatutIlot = "A_FAIRE" | "EN_COURS" | "TERMINE";
 export type StatutPaquet = "BROUILLON" | "PUBLIE" | "RETIRE";
@@ -18,6 +22,8 @@ export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
   role: Role; equipeId?: number; equipeCode?: string; phase?: number; regionCode?: string; districtCode?: string; actif: boolean;
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
+  /** Code à 4 chiffres de la tablette (visible des superviseurs) ; absent pour les comptes antérieurs au 03/12/2026. */
+  motDePasseTablette?: string | null;
 }
 /** Compte de tablette recréé dans CSWeb : le code n'est montré qu'une fois. */
 export interface CompteTablette { utilisateur: Utilisateur; motDePasse: string }
@@ -34,6 +40,10 @@ export type SituationCommune = "NON_AFFECTEE" | "PARTIELLE" | "COMPLETE";
 export interface Commune {
   code: string; nom: string; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
   milieu?: string; equipes: string[]; nbPreZd: number; preZdAffectees: number; situation: SituationCommune;
+  /** Pré-ZD dont la carte, la limite et les limites d'îlots sont publiées. */
+  preZdIntrantsComplets: number; intrantsComplets: boolean;
+  /** Carte de la commune map_ccccc.mbtiles présente dans CSWeb. */
+  carteCommune: boolean;
 }
 export interface PreZd {
   code: string; codeCsweb: string; communeCode: string; communeNom?: string; districtCode?: string; districtNom?: string;
@@ -42,13 +52,24 @@ export interface PreZd {
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
   carte?: Carte; limite?: Carte;
 }
-export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT";
+export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "CARTE_COMMUNE";
 export interface FichierDepose { id: number; nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string; depotCsweb: EtatDepot; depotErreur?: string }
-export interface CompteImporte {
-  ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; equipeCode?: string; zone?: string; role?: Role; login?: string; motDePasse?: string;
-  nom?: string; prenom?: string; telephone?: string; message?: string;
+/** Personne du vivier des agents de terrain ; disponible tant qu'elle n'est membre d'aucune équipe. */
+export interface AgentTerrain {
+  id: number; nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string;
+  disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string;
 }
-export interface ResultatImportComptes { equipesCreees: number; comptesCrees: number; comptesExistants: number; erreurs: number; comptes: CompteImporte[] }
+export interface AgentImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; nom?: string; prenom?: string; telephone?: string; zone?: string; message?: string }
+export interface ResultatImportAgents { crees: number; existants: number; erreurs: number; lignes: AgentImporte[] }
+/** Compte de tablette créé à l'entrée dans l'équipe : le mot de passe n'est montré qu'une fois. */
+export interface CompteGenere { utilisateurId: number; login: string; motDePasse: string; role: Role; nom: string; prenom?: string; telephone?: string; cswebErreur?: string }
+export interface EquipeComposee { equipe: Equipe; comptes: CompteGenere[] }
+export interface Membre {
+  utilisateurId: number; agentTerrainId?: number; login: string; role: Role; nom: string; prenom?: string; telephone?: string; email?: string;
+  actif: boolean; cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string; creeLe: string; nbIlots: number;
+  /** Code à 4 chiffres de la tablette : renvoyé aux superviseurs seulement ; absent pour un compte créé avant sa conservation. */
+  motDePasse?: string | null;
+}
 export interface Ilot {
   id: number; preZdCode: string; numero: string; agentId?: number; agentLogin?: string; agentNom?: string;
   statut: StatutIlot; structuresAttendues?: number; affecteLe?: string;
@@ -80,7 +101,8 @@ export interface Calendrier {
   zdMenagesMin: number; zdMenagesMax: number; joursSansDonnees: number; sourceBreakout: boolean; sourceJour: boolean;
 }
 export type TypeAnomalie = "PREZD_SANS_CARTE" | "PREZD_SANS_DONNEES" | "ILOT_TERMINE_SANS_STRUCTURE" | "MENAGES_SUPERIEURS" | "MENAGES_INFERIEURS"
-  | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO";
+  | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO"
+  | "COMMUNE_SANS_CARTE" | "COMMUNE_NON_AFFECTEE";
 export interface Anomalie {
   type: TypeAnomalie; libelle: string; regionCode?: string; districtCode?: string; communeCode?: string; communeNom?: string;
   preZdCode?: string; equipeCode?: string; agent?: string; valeur?: number; detail?: string;
@@ -99,6 +121,7 @@ export interface Page<T> { content: T[]; totalElements: number; totalPages: numb
 export const LIBELLES_ROLE: Record<Role, string> = {
   ADMIN: "Administrateur", SUPERVISEUR_NATIONAL: "Superviseur national", SUPERVISEUR_REGIONAL: "Superviseur régional",
   SUPERVISEUR_DEPARTEMENTAL: "Superviseur départemental", CONTROLEUR: "Contrôleur", CHEF_EQUIPE: "Chef d'équipe", AGENT: "Agent cartographe",
+  GEOMATICIEN: "Géomaticien",
 };
 export interface Carte { id: number; nomFichier: string; version: number; tailleOctets: number; statut: StatutPaquet; publieLe?: string; zoneTamponM?: number }
 export interface EquipeAffectee { id: number; code: string; nom: string; chef?: string; nbAgents: number; preZd: string[] }

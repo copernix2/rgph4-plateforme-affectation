@@ -35,12 +35,15 @@ import java.util.stream.Collectors;
 public class ServiceUtilisateur {
 
     private static final Set<Role> ROLES_TABLETTE = EnumSet.of(Role.CONTROLEUR, Role.CHEF_EQUIPE, Role.AGENT);
+    /** Comptes créés et supprimés par la composition des équipes (partie Équipes), pas depuis la gestion des comptes. */
+    private static final Set<Role> ROLES_EQUIPE = EnumSet.of(Role.CHEF_EQUIPE, Role.AGENT);
 
     private final UtilisateurRepository utilisateurs;
     private final EquipeRepository equipes;
     private final RegionRepository regions;
     private final mg.instat.rgph4.domain.repository.DistrictRepository districts;
     private final JetonRafraichissementRepository jetons;
+    private final mg.instat.rgph4.domain.repository.AgentTerrainRepository agentsTerrain;
     private final PasswordEncoder encodeur;
     private final ClientCsweb csweb;
     private final ServiceJournal journal;
@@ -67,15 +70,17 @@ public class ServiceUtilisateur {
     @Transactional
     public Vues.UtilisateurVue creer(Requetes.CreerUtilisateur r) {
         verifierDroitSurRole(r.role());
+        if (ROLES_EQUIPE.contains(r.role())) throw ErreurMetier.invalide("Les chefs d'équipe et les agents se créent dans la partie Équipes : ajoutez la personne au vivier puis composez l'équipe");
         String login = r.login().toLowerCase();
         if (utilisateurs.existsByLoginIgnoreCase(login)) throw ErreurMetier.conflit("Le login " + login + " existe déjà");
         verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), null);
         verifierMotDePasse(r.role(), r.motDePasse());
-        Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(r.telephone())
+        Utilisateur u = Utilisateur.builder().login(login).nom(r.nom()).prenom(r.prenom()).telephone(telephone(r.telephone()))
                 .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
                 .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
                 .phase(r.equipeId() == null ? null : equipes.findById(r.equipeId()).map(Equipe::getPhase).orElse(null))
-                .motDePasse(encodeur.encode(r.motDePasse())).build();
+                .motDePasse(encodeur.encode(r.motDePasse()))
+                .motDePasseTablette(ROLES_TABLETTE.contains(r.role()) ? r.motDePasse() : null).build();
         utilisateurs.save(u);
         synchroniserCsweb(u, r.motDePasse());
         journal.tracer("UTILISATEUR_CREE", "UTILISATEUR", u.getId(), Map.of("login", login, "role", r.role().name()));
@@ -87,12 +92,19 @@ public class ServiceUtilisateur {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
         verifierDroitSurRole(u.getRole());
         verifierDroitSurRole(r.role());
+        if ((ROLES_EQUIPE.contains(u.getRole()) || ROLES_EQUIPE.contains(r.role()))
+                && (u.getRole() != r.role() || !Objects.equals(u.getEquipeId(), r.equipeId()))) {
+            throw ErreurMetier.invalide("Le rôle et l'équipe d'un chef ou d'un agent se gèrent dans la partie Équipes (composition de l'équipe)");
+        }
         verifierRattachement(r.role(), r.equipeId(), r.regionCode(), r.districtCode(), u.getId());
         boolean etaitActif = u.isActif();
-        u.setNom(r.nom()); u.setPrenom(r.prenom()); u.setTelephone(r.telephone()); u.setEmail(r.email());
+        u.setNom(r.nom()); u.setPrenom(r.prenom()); u.setTelephone(telephone(r.telephone())); u.setEmail(r.email());
         u.setRole(r.role()); u.setEquipeId(r.equipeId()); u.setRegionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()));
         u.setDistrictCode(districtDe(r.role(), r.equipeId(), r.districtCode()));
         if (r.actif() != null) u.setActif(r.actif());
+        agentsTerrain.findByUtilisateurId(u.getId()).ifPresent(a -> {
+            a.setNom(u.getNom()); a.setPrenom(u.getPrenom()); a.setTelephone(u.getTelephone()); a.setEmail(u.getEmail());
+        });
         if (u.getId().equals(Courant.utilisateur().id()) && !u.isActif()) throw ErreurMetier.invalide("Vous ne pouvez pas désactiver votre propre compte");
         if (!u.isActif()) jetons.revoquerTous(u.getId());
 
@@ -108,7 +120,7 @@ public class ServiceUtilisateur {
     @Transactional
     public Vues.UtilisateurVue reinitialiserMotDePasse(Long id, String motDePasse) {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
-        verifierDroitSurRole(u.getRole());
+        verifierDroitSur(u);
         verifierMotDePasse(u.getRole(), motDePasse);
         appliquerMotDePasse(u, motDePasse);
         jetons.revoquerTous(u.getId());
@@ -117,13 +129,13 @@ public class ServiceUtilisateur {
     }
 
     /**
-     * Recrée le compte de tablette dans CSWeb avec un nouveau code à 6 chiffres (compte jamais synchronisé, en erreur,
+     * Recrée le compte de tablette dans CSWeb avec un nouveau code à 4 chiffres (compte jamais synchronisé, en erreur,
      * ou réactivé). Le code est renvoyé une seule fois ; la synchronisation doit réussir, sinon rien n'est changé.
      */
     @Transactional
     public Vues.CompteTablette recreerCompteTablette(Long id) {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
-        verifierDroitSurRole(u.getRole());
+        verifierDroitSur(u);
         if (!ROLES_TABLETTE.contains(u.getRole())) throw ErreurMetier.invalide("Ce profil n'a pas de compte de tablette");
         if (!u.isActif()) throw ErreurMetier.invalide("Compte désactivé : réactivez-le d'abord");
         if (!csweb.actif()) throw ErreurMetier.invalide("CSWeb n'est pas branché sur la plateforme");
@@ -135,6 +147,7 @@ public class ServiceUtilisateur {
             throw new ErreurMetier(HttpStatus.BAD_GATEWAY, "CSWeb a refusé le compte tablette : " + e.getMessage());
         }
         u.setMotDePasse(encodeur.encode(mdp));
+        u.setMotDePasseTablette(mdp);
         u.setCswebSynchroLe(Instant.now());
         u.setCswebErreur(null);
         jetons.revoquerTous(u.getId());
@@ -142,7 +155,7 @@ public class ServiceUtilisateur {
         return new Vues.CompteTablette(vue(u), mdp);
     }
 
-    /** Profil web : 8 caractères au moins. Compte de tablette : le code à 6 chiffres de la convention suffit. */
+    /** Profil web : 8 caractères au moins. Compte de tablette : le code à 4 chiffres de la convention suffit. */
     private static void verifierMotDePasse(Role role, String mdp) {
         int min = ROLES_TABLETTE.contains(role) ? IdentifiantsTablette.LONGUEUR_MOT_DE_PASSE : 8;
         if (mdp == null || mdp.length() < min) throw ErreurMetier.invalide("Mot de passe trop court : " + min + " caractères au moins");
@@ -152,6 +165,7 @@ public class ServiceUtilisateur {
     @Transactional
     public void appliquerMotDePasse(Utilisateur u, String motDePasse) {
         u.setMotDePasse(encodeur.encode(motDePasse));
+        u.setMotDePasseTablette(ROLES_TABLETTE.contains(u.getRole()) ? motDePasse : null);
         if (u.isActif()) synchroniserCsweb(u, motDePasse);
     }
 
@@ -167,6 +181,17 @@ public class ServiceUtilisateur {
         }
     }
 
+    /** Suppression définitive d'un compte de tablette (membre retiré d'une équipe) : un échec CSWeb est journalisé, pas bloquant. */
+    void supprimerCompteCsweb(Utilisateur u) {
+        if (!ROLES_TABLETTE.contains(u.getRole()) || !csweb.actif()) return;
+        try {
+            csweb.supprimerCompte(u.getLogin());
+        } catch (RuntimeException e) {
+            log.warn("Suppression du compte tablette {} dans CSWeb impossible : {}", u.getLogin(), e.getMessage());
+            journal.tracer("CSWEB_SUPPRESSION_ECHEC", "UTILISATEUR", u.getId(), Map.of("login", u.getLogin(), "erreur", tronquer(e.getMessage())));
+        }
+    }
+
     private void supprimerCsweb(Utilisateur u) {
         try {
             csweb.supprimerCompte(u.getLogin());
@@ -177,12 +202,23 @@ public class ServiceUtilisateur {
         }
     }
 
-    /** ADMIN gère tous les comptes ; le superviseur national gère tous les comptes sauf ADMIN et superviseur national. */
+    /** Création et modification des comptes (coordonnateurs, contrôleurs, géomaticiens…) : l'administrateur seul (03/12/2026). */
     private void verifierDroitSurRole(Role cible) {
-        Role moi = Courant.utilisateur().role();
-        if (moi == Role.ADMIN) return;
-        if (moi == Role.SUPERVISEUR_NATIONAL && cible != Role.ADMIN && cible != Role.SUPERVISEUR_NATIONAL) return;
-        throw ErreurMetier.interdit("Votre rôle ne permet pas de gérer un compte " + cible);
+        if (Courant.utilisateur().role() == Role.ADMIN) return;
+        throw ErreurMetier.interdit("Seul l'administrateur gère les comptes " + cible);
+    }
+
+    /**
+     * Mot de passe d'un compte existant : l'administrateur pour tous ; un coordonnateur (national, régional, de district) pour les
+     * chefs et agents des équipes de son territoire.
+     */
+    private void verifierDroitSur(Utilisateur cible) {
+        if (Courant.utilisateur().role() == Role.ADMIN) return;
+        if (ROLES_EQUIPE.contains(cible.getRole()) && cible.getEquipeId() != null) {
+            perimetre.equipeGeree(cible.getEquipeId());
+            return;
+        }
+        throw ErreurMetier.interdit("Seul l'administrateur gère le compte " + cible.getLogin());
     }
 
     private void verifierRattachement(Role role, Long equipeId, String regionCode, String districtCode, Long idExistant) {
@@ -226,7 +262,17 @@ public class ServiceUtilisateur {
     private Vues.UtilisateurVue vue(Utilisateur u, Map<Long, String> codes) {
         return new Vues.UtilisateurVue(u.getId(), u.getLogin(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(),
                 u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getPhase(), u.getRegionCode(), u.getDistrictCode(),
-                u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion());
+                u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion(), voitCodesTablette() ? u.getMotDePasseTablette() : null);
+    }
+
+    private static String telephone(String saisi) {
+        try { return mg.instat.rgph4.domain.service.TelephoneMalgache.normaliser(saisi); }
+        catch (IllegalArgumentException e) { throw ErreurMetier.invalide(e.getMessage()); }
+    }
+
+    /** Les superviseurs (et l'administrateur) voient les codes des tablettes ; les chefs, agents et contrôleurs non. */
+    public static boolean voitCodesTablette() {
+        return EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL, Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL).contains(Courant.roleOuNull());
     }
 
     private static String tronquer(String s) { return s == null ? null : s.substring(0, Math.min(s.length(), 500)); }

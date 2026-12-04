@@ -46,6 +46,9 @@ public class ServiceAffectation {
         if (!communes.existsById(r.communeCode())) throw ErreurMetier.introuvable("Commune inconnue : " + r.communeCode());
         Equipe e = equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
         if (!e.isActif()) throw ErreurMetier.invalide("L'équipe " + e.getCode() + " est désactivée");
+        if (preZds.findByCommuneCodeOrderByCode(r.communeCode()).isEmpty()) {
+            throw ErreurMetier.invalide("La commune " + r.communeCode() + " n'a pas encore de pré-ZD : importez son dossier SIG (ou ses pré-ZD) avant de l'affecter");
+        }
         if (!affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) {
             affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
                     .affectePar(Courant.utilisateur().login()).build());
@@ -80,10 +83,13 @@ public class ServiceAffectation {
     public List<Vues.PreZdVue> listerPreZd(String commune, Long equipeId, StatutPreZd statut) {
         UtilisateurPrincipal u = Courant.utilisateur();
         List<PreZd> liste;
-        if (equipeId != null) {
+        if (u.role() == Role.AGENT) {
+            // l'agent ne voit que les pré-ZD où il a des îlots
+            liste = preZds.findAllById(perimetre.preZdDeLAgent(u)).stream().sorted(Comparator.comparing(PreZd::getCode)).toList();
+        } else if (equipeId != null) {
             perimetre.equipeVisible(equipeId);
             liste = preZds.findByEquipeIdOrderByCode(equipeId);
-        } else if (u.estNational()) {
+        } else if (u.voitToutLePays()) {
             liste = commune != null ? preZds.findByCommuneCodeOrderByCode(commune) : preZds.findAllByOrderByCode();
         } else {
             // territoire (région, district, communes de l'équipe) : pré-ZD affectées ou non
@@ -135,7 +141,9 @@ public class ServiceAffectation {
     @Transactional(readOnly = true)
     public List<Vues.IlotVue> listerIlots(String preZdCode) {
         perimetre.preZdVisible(preZdCode);
-        return vuesIlots(ilots.findByPreZdCodeOrderByNumero(preZdCode));
+        UtilisateurPrincipal u = Courant.utilisateur();
+        return vuesIlots(ilots.findByPreZdCodeOrderByNumero(preZdCode).stream()
+                .filter(i -> u.role() != Role.AGENT || u.id().equals(i.getAgentId())).toList());
     }
 
     @Transactional(readOnly = true)

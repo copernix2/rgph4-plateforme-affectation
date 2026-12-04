@@ -18,7 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { LIBELLES_ROLE, ROLES_TABLETTE, type CompteTablette, type Role, type Utilisateur } from "@/lib/types";
 
 type Form = { login: string; nom: string; prenom: string; telephone: string; email: string; role: Role; equipeId: string; regionCode: string; districtCode: string; motDePasse: string; actif: boolean };
-const VIDE: Form = { login: "", nom: "", prenom: "", telephone: "", email: "", role: "AGENT", equipeId: "", regionCode: "", districtCode: "", motDePasse: "", actif: true };
+const VIDE: Form = { login: "", nom: "", prenom: "", telephone: "", email: "", role: "CONTROLEUR", equipeId: "", regionCode: "", districtCode: "", motDePasse: "", actif: true };
 
 export default function PageUtilisateurs() {
   const { a, utilisateur: moi } = useAuth();
@@ -32,7 +32,7 @@ export default function PageUtilisateurs() {
   const [mdp, setMdp] = useState<{ u: Utilisateur; v: string } | null>(null);
   const [tabletteRecree, setTabletteRecree] = useState<CompteTablette | null>(null);
   const [filtre, setFiltre] = useState("");
-  const rolesPermis = (Object.keys(LIBELLES_ROLE) as Role[]).filter((r) => a("ADMIN") || !["ADMIN", "SUPERVISEUR_NATIONAL"].includes(r));
+  const rolesPermis = (Object.keys(LIBELLES_ROLE) as Role[]);
   const maj = () => qc.invalidateQueries({ queryKey: ["utilisateurs"] });
 
   const ouvrir = (u: Utilisateur | "nouveau") => {
@@ -68,12 +68,15 @@ export default function PageUtilisateurs() {
   });
   const liste = (q.data ?? []).filter((u) => !filtre || `${u.login} ${u.nom} ${u.prenom ?? ""} ${u.equipeCode ?? ""}`.toLowerCase().includes(filtre.toLowerCase()));
   const tablette = (r: Role) => ROLES_TABLETTE.includes(r);
-  const minMdp = (r: Role) => (tablette(r) ? 6 : 8);
+  const minMdp = (r: Role) => (tablette(r) ? 4 : 8);
+  // chefs et agents : créés, déplacés et retirés depuis la partie Équipes
+  const membreEquipe = edition !== null && edition !== "nouveau" && ["CHEF_EQUIPE", "AGENT"].includes(edition.role);
+  const rolesFormulaire = membreEquipe ? rolesPermis.filter((r) => r === f.role) : rolesPermis.filter((r) => !["CHEF_EQUIPE", "AGENT"].includes(r));
 
   return (
     <>
-      <EnTete titre="Comptes et profils" description="Comptes nominatifs uniquement. Quatre profils web (administrateur, superviseurs national, régional, départemental) et trois profils tablette (contrôleur, chef d'équipe, agent). Les profils tablette reçoivent le même identifiant et le même mot de passe dans CSWeb pour se connecter à l'application de la tablette."
-        actions={<Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button>} />
+      <EnTete titre="Comptes et profils" description="Comptes nominatifs uniquement. Les chefs d'équipe et les agents sont créés depuis la page Équipes (vivier puis composition des équipes). Seul l'administrateur crée et modifie les comptes. Cinq profils web (administrateur, superviseurs national, régional, départemental, géomaticien : seul avec l'administrateur à déposer les cartes) et trois profils tablette (contrôleur, chef d'équipe, agent). Les profils tablette reçoivent le même identifiant et le même mot de passe dans CSWeb pour se connecter à l'application de la tablette."
+        actions={a("ADMIN") && <Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button>} />
       <Card><CardContent className="space-y-4">
         <Input className="max-w-sm" placeholder="Identifiant, nom ou équipe" aria-label="Filtrer les comptes" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucun compte pour ce filtre.</Vide> : (
@@ -85,15 +88,16 @@ export default function PageUtilisateurs() {
                 <TableCell className="font-medium">{u.login}</TableCell><TableCell>{u.prenom} {u.nom}</TableCell><TableCell>{LIBELLES_ROLE[u.role]}</TableCell>
                 <TableCell>{u.equipeCode ?? u.regionCode ?? "—"}</TableCell>
                 <TableCell>{!tablette(u.role) ? "—" : u.cswebErreur ? <span className="text-destructive" title={u.cswebErreur}>À corriger</span>
-                  : u.cswebSynchroLe ? <span title={dateHeure(u.cswebSynchroLe)}>Synchronisé</span> : <span className="text-muted-foreground">CSWeb non branché</span>}</TableCell>
+                  : u.cswebSynchroLe ? <span title={dateHeure(u.cswebSynchroLe)}>Synchronisé</span> : <span className="text-muted-foreground">CSWeb non branché</span>}
+                  {tablette(u.role) && u.motDePasseTablette && <span className="block font-mono text-xs" title="Code de la tablette">code {u.motDePasseTablette}</span>}</TableCell>
                 <TableCell>{dateHeure(u.derniereConnexion)}</TableCell>
                 <TableCell>{u.actif ? <Badge variant="secondary">Actif</Badge> : <Badge variant="outline">Désactivé</Badge>}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
-                  {(a("ADMIN") || !["ADMIN", "SUPERVISEUR_NATIONAL"].includes(u.role)) && <>
+                  {a("ADMIN") && <>
                     <Button size="sm" variant="ghost" onClick={() => ouvrir(u)}>Modifier</Button>
                     <Button size="sm" variant="ghost" onClick={() => setMdp({ u, v: "" })}>Mot de passe</Button>
                     {tablette(u.role) && u.actif && (u.cswebErreur || !u.cswebSynchroLe) && (
-                      <Button size="sm" variant="ghost" title="Recrée le compte dans CSWeb avec un nouveau code à 6 chiffres" disabled={recreer.isPending}
+                      <Button size="sm" variant="ghost" title="Recrée le compte dans CSWeb avec un nouveau code à 4 chiffres" disabled={recreer.isPending}
                         onClick={() => recreer.mutate(u)}><TabletSmartphone className="size-4" />Recréer dans CSWeb</Button>)}</>}
                 </TableCell>
               </TableRow>))}
@@ -110,12 +114,12 @@ export default function PageUtilisateurs() {
               <p className="text-xs text-muted-foreground">Exemple : rakoto.jean. Minuscules, chiffres, point ou tiret.</p></div>}
             <div className="space-y-1"><Label htmlFor="prenom">Prénom</Label><Input id="prenom" value={f.prenom} onChange={(e) => setF({ ...f, prenom: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="nom">Nom</Label><Input id="nom" value={f.nom} onChange={(e) => setF({ ...f, nom: e.target.value })} required /></div>
-            <div className="space-y-1"><Label htmlFor="tel">Téléphone</Label><Input id="tel" type="tel" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} /></div>
+            <div className="space-y-1"><Label htmlFor="tel">Téléphone</Label><Input id="tel" type="tel" placeholder="034 12 345 67" pattern="\s*0(3[2-9]|20)([\s.\-]*[0-9]){7}\s*" title="Numéro malgache sans indicatif : 10 chiffres commençant par 032 à 039 (ou 020)" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="email">Email</Label><Input id="email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
             <div className="space-y-1"><Label htmlFor="role">Rôle</Label>
-              <Choix id="role" className="w-full" value={f.role} onChange={(v) => setF({ ...f, role: v as Role })}>{rolesPermis.map((r) => <option key={r} value={r}>{LIBELLES_ROLE[r]}</option>)}</Choix></div>
+              <Choix id="role" className="w-full" value={f.role} disabled={membreEquipe} onChange={(v) => setF({ ...f, role: v as Role })}>{rolesFormulaire.map((r) => <option key={r} value={r}>{LIBELLES_ROLE[r]}</option>)}</Choix></div>
             {(f.role === "CHEF_EQUIPE" || f.role === "AGENT") && <div className="space-y-1"><Label htmlFor="eq">Équipe</Label>
-              <Choix id="eq" className="w-full" required value={f.equipeId} onChange={(v) => setF({ ...f, equipeId: v })}><option value="">Choisir…</option>{equipes.data?.map((e) => <option key={e.id} value={e.id}>{e.code}</option>)}</Choix></div>}
+              <Choix id="eq" className="w-full" required disabled={membreEquipe} value={f.equipeId} onChange={(v) => setF({ ...f, equipeId: v })}><option value="">Choisir…</option>{equipes.data?.map((e) => <option key={e.id} value={e.id}>{e.code}</option>)}</Choix></div>}
             {["SUPERVISEUR_DEPARTEMENTAL", "CONTROLEUR"].includes(f.role) && <div className="space-y-1"><Label htmlFor="dist">District</Label>
               <Choix id="dist" className="w-full" required value={f.districtCode} onChange={(v) => setF({ ...f, districtCode: v })}><option value="">Choisir…</option>{districts.data?.map((d) => <option key={d.code} value={d.code}>{d.nom} ({d.code})</option>)}</Choix></div>}
             {f.role === "SUPERVISEUR_REGIONAL" && <div className="space-y-1"><Label htmlFor="reg">Région</Label>
@@ -135,7 +139,7 @@ export default function PageUtilisateurs() {
         <DialogContent>
           <DialogHeader><DialogTitle>Nouveau mot de passe pour {mdp?.u.login}</DialogTitle>
             <DialogDescription>Ses sessions ouvertes sont fermées. Pour un chef d&apos;équipe ou un agent, le mot de passe de la tablette change aussi
-              {mdp && tablette(mdp.u.role) ? " (code à 6 chiffres au moins)." : " (8 caractères au moins)."}</DialogDescription></DialogHeader>
+              {mdp && tablette(mdp.u.role) ? " (code à 4 chiffres au moins)." : " (8 caractères au moins)."}</DialogDescription></DialogHeader>
           <div className="space-y-1"><Label htmlFor="nmdp">Mot de passe</Label>
             <Input id="nmdp" type="password" autoComplete="new-password" minLength={mdp ? minMdp(mdp.u.role) : 8} value={mdp?.v ?? ""} onChange={(e) => mdp && setMdp({ ...mdp, v: e.target.value })} /></div>
           <DialogFooter><Button variant="outline" onClick={() => setMdp(null)}>Annuler</Button>

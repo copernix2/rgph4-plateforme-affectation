@@ -63,7 +63,7 @@ public class ControleurReporting {
     @GetMapping("/reporting/agents")
     public List<Vues.AvancementAgent> agents() {
         Set<Long> visibles = perimetre.equipesVisibles().stream().map(Equipe::getId).collect(Collectors.toSet());
-        return reporting.avancementAgents().stream().filter(a -> visibles.contains(a.equipeId())).toList();
+        return reporting.avancementAgents().stream().filter(a -> visibles.contains(a.equipeId())).filter(this::concerne).toList();
     }
 
     @GetMapping("/reporting/equipes")
@@ -75,7 +75,13 @@ public class ControleurReporting {
     @GetMapping("/reporting/equipes/{id}/agents")
     public List<Vues.AvancementAgent> agents(@PathVariable Long id) {
         perimetre.equipeVisible(id);
-        return reporting.avancementAgents(id);
+        return reporting.avancementAgents(id).stream().filter(this::concerne).toList();
+    }
+
+    /** Un agent ne voit que sa propre ligne. */
+    private boolean concerne(Vues.AvancementAgent a) {
+        var u = mg.instat.rgph4.infrastructure.security.Courant.utilisateur();
+        return u.role() != mg.instat.rgph4.domain.entity.Role.AGENT || u.id().equals(a.agentId());
     }
 
     @GetMapping("/journal")
