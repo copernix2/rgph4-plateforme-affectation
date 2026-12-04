@@ -228,6 +228,9 @@ ou publication de carte :
                             "chemin": "map/map_0101001.mbtiles" },
                 "limite": { "fichier": "lim_0101001_v01.geojson", "version": 1, "taille": 2345, "md5": "...",
                             "chemin": "lim/lim_0101001.geojson" },
+                "zds": [ { "numero": "1", "limite": { "fichier": "zd_0101001_1_v01.geojson", "version": 1, "taille": 2345, "md5": "...",
+                                                      "chemin": "lim/zd_0101001_1.geojson" } } ],
+                "localites": [ { "nom": "Ambohimanga", "type": "VILLAGE", "menages_estimes": 120, "longitude": 47.52, "latitude": -18.9 } ],
                 "ilots": [ { "numero": "001", "agent": "100101", "statut": "A_FAIRE",
                              "limite": { "fichier": "ilot_0101001_001_v01.geojson", "version": 1, "taille": 1234, "md5": "...",
                                          "chemin": "lim/ilot_0101001_001.geojson" } } ] } ] }

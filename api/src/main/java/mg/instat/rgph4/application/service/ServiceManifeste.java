@@ -28,6 +28,7 @@ public class ServiceManifeste {
     private final UtilisateurRepository utilisateurs;
     private final PaquetCarteRepository paquets;
     private final PasserelleCsweb csweb;
+    private final LocaliteRepository localites;
 
     @Transactional(readOnly = true)
     public Map<String, Object> construire(Long equipeId) {
@@ -60,6 +61,12 @@ public class ServiceManifeste {
                     .findFirst().map(x -> paquet(x, racine)).orElse(null));
             m.put("zds", publies.stream().filter(x -> x.getType() == TypePaquet.LIMITE_ZD && p.getCode().equals(x.getPreZdCode()))
                     .sorted(Comparator.comparing(PaquetCarte::getIlotNumero)).map(x -> { Map<String, Object> mz = new LinkedHashMap<>(); mz.put("numero", x.getIlotNumero()); mz.put("limite", paquet(x, racine)); return mz; }).toList());
+            m.put("localites", localites.findByPreZdCodeOrderByOrdreAscNomAsc(p.getCode()).stream().map(l -> {
+                Map<String, Object> ml = new LinkedHashMap<>();
+                ml.put("nom", l.getNom()); ml.put("type", l.getType().name()); ml.put("menages_estimes", l.getMenagesEstimes());
+                ml.put("longitude", l.getLongitude()); ml.put("latitude", l.getLatitude());
+                return ml;
+            }).toList());
             m.put("ilots", ilots.findByPreZdCodeOrderByNumero(p.getCode()).stream().map(i -> {
                 Map<String, Object> mi = new LinkedHashMap<>();
                 mi.put("numero", i.getNumero());

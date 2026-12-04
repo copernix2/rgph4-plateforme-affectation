@@ -68,6 +68,14 @@ export const api = {
   modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean; phase?: number }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   supprimerEquipe: (id: number) => apiClient.delete(`/api/equipes/${id}`),
+  localites: (preZd: string) => g<T.Localite[]>(`/api/pre-zd/${preZd}/localites`),
+  propositionLocalites: (preZd: string) => g<T.Localite[]>(`/api/pre-zd/${preZd}/localites/proposition`),
+  enregistrerLocalites: (preZd: string, l: T.Localite[]) => apiClient.put<T.Localite[]>(`/api/pre-zd/${preZd}/localites`, l).then((r) => r.data),
+  importerLocalites: (fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportLocalites>("/api/localites/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
   apercuPhaseFormation: () => g<T.ApercuPhaseFormation>("/api/phases/formation"),
   clorePhaseFormation: () => apiClient.post<T.BilanPhaseFormation>("/api/phases/formation/clore", {}).then((r) => r.data),
   membres: (id: number) => g<T.Membre[]>(`/api/equipes/${id}/membres`),

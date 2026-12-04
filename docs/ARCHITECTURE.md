@@ -233,6 +233,18 @@ pré-ZD (`A_AFFECTER`) et îlots (`A_FAIRE`, sans agent), efface les découpages
 (plateforme et CSWeb, personnes rendues au vivier) et les équipes, et journalise `PHASE_FORMATION_CLOSE`. Les équipes de
 terrain ne sont pas touchées ; les fichiers de cartes publiés restent en place.
 
+## 6 sexies. Localités attendues par pré-ZD (sprint G3)
+
+Réponse au manque relevé par le PIGOR (« absence de listes de localités ») : la table `localites` (migration V16) porte,
+par pré-ZD, les villages, hameaux ou quartiers que l'agent doit trouver (nom, type, ménages estimés, position
+facultative, source SAISIE / IMPORT / SIG). `ServiceLocalites` offre la saisie (liste remplacée,
+`PUT /api/pre-zd/{code}/localites`), l'import CSV (`POST /api/localites/import`, modèle `modeles/localites`, la liste de
+chaque pré-ZD présente dans le fichier est remplacée) et la proposition depuis le SIG (fokontany dont le contour croise
+la pré-ZD, `GET …/localites/proposition`). Lecture pour tous les profils du périmètre (dont le chef), modification pour le
+central et le géomaticien. Le manifeste d'équipe reprend la liste sous `pre_zd[].localites[]` et est republié à chaque
+changement. Écran : colonne Localités du menu Affectation des pré-ZD (volet de saisie, bouton « Proposer depuis le
+SIG ») et bouton « Importer des localités ». Journal : `LOCALITES_MODIFIEES`, `LOCALITES_IMPORTEES`.
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat

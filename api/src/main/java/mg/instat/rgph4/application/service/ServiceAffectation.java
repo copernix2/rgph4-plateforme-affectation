@@ -38,6 +38,7 @@ public class ServiceAffectation {
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
+    private final LocaliteRepository localites;
 
     // ---------- 1. Commune -> équipe ----------
 
@@ -222,6 +223,7 @@ public class ServiceAffectation {
             Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
             Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
             List<String> codes = liste.stream().map(PreZd::getCode).toList();
+            Map<String, Long> nbLocalites = localites.compterParPreZd().stream().collect(Collectors.toMap(o -> (String) o[0], o -> (Long) o[1]));
             Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(codes).stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
             List<PaquetCarte> publies = codes.isEmpty() ? List.of() : paquets.findByStatutAndPreZdCodeIn(StatutPaquet.PUBLIE, codes);
             Map<String, PaquetCarte> cartes = new HashMap<>(), limites = new HashMap<>();
@@ -242,7 +244,8 @@ public class ServiceAffectation {
                         (int) is.stream().filter(i -> i.getAgentId() != null).count(),
                         (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
                         (int) is.stream().filter(i -> Boolean.TRUE.equals(i.getAvecGeometrie())).count(),
-                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())));
+                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())),
+                        nbLocalites.getOrDefault(p.getCode(), 0L).intValue());
             }).toList();
         });
     }

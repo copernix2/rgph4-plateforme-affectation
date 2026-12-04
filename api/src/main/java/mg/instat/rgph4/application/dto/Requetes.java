@@ -13,6 +13,8 @@ public final class Requetes {
 
     public record Connexion(@NotBlank String login, @NotBlank String motDePasse) {}
     public record Rafraichir(String jetonRafraichissement) {}
+    /** Sprint G3 : localité saisie à la main (liste complète remplacée à chaque enregistrement). */
+    public record LocaliteSaisie(@NotBlank @Size(max = 120) String nom, mg.instat.rgph4.domain.entity.Localite.Type type, Integer menagesEstimes, Double longitude, Double latitude) {}
     public record ChangerMotDePasse(@NotBlank String ancien, @NotBlank @Size(min = 8, max = 72) String nouveau) {}
 
     public record CreerUtilisateur(

@@ -37,7 +37,7 @@ public final class Vues {
                            String regionCode, String regionNom, String numero, Integer populationEstimee,
                            Integer menagesEstimes, Long equipeId, String equipeCode, StatutPreZd statut,
                            int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, int nbIlotsAvecGeojson, Integer versionRaster,
-                           CarteVue carte, CarteVue limite) {}
+                           CarteVue carte, CarteVue limite, int nbLocalites) {}
 
     /** Résultat d'un dépôt de fichiers pour une pré-ZD. */
     /** depotCsweb : DEPOSE si le fichier a atteint CSWeb pendant la requête, sinon EN_ATTENTE/ECHEC (relance automatique). */
@@ -177,6 +177,14 @@ public final class Vues {
     // ---------------------------------------------------------------- ZD validées (sprint G11)
     public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
                                String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
+    /** Sprint G3 : localité attendue dans une pré-ZD. */
+    public record LocaliteVue(Long id, String preZdCode, String nom, Localite.Type type, Integer menagesEstimes, Double longitude, Double latitude,
+                              Localite.Source source, int ordre) {
+        public static LocaliteVue de(Localite l) { return new LocaliteVue(l.getId(), l.getPreZdCode(), l.getNom(), l.getType(), l.getMenagesEstimes(), l.getLongitude(), l.getLatitude(), l.getSource(), l.getOrdre()); }
+    }
+    public record LocaliteImportee(int ligne, String etat, String preZd, String nom, String message) {}
+    public record ResultatImportLocalites(int preZd, int localites, int erreurs, List<LocaliteImportee> lignes) {}
+
     /** Sprint G4 : ce que la clôture de la phase de formation (phase 0) va toucher, puis ce qu'elle a fait. */
     public record ApercuPhaseFormation(int equipes, int comptes, int communesAffectees, int preZdAffectees, int ilotsAffectes, int decoupages,
                                        List<String> codesEquipes) {}

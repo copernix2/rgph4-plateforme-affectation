@@ -16,10 +16,15 @@ import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LIBELLES_PREZD, type PreZd, type StatutPreZd } from "@/lib/types";
 import { BadgesProblemes, problemes } from "@/components/commun/pre-zd";
+import { DialogueLocalites, DialogueImportLocalites } from "@/components/commun/localites";
+import { MapPin, Upload } from "lucide-react";
 
 export default function PagePreZd() {
   const { a } = useAuth();
   const peutAffecter = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  const gereLocalites = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL", "GEOMATICIEN");
+  const [localites, setLocalites] = useState<PreZd | null>(null);
+  const [importLoc, setImportLoc] = useState(false);
   const qc = useQueryClient();
   const [region, setRegion] = useState(""); const [district, setDistrict] = useState(""); const [commune, setCommune] = useState("");
   const [statut, setStatut] = useState(""); const [equipeF, setEquipeF] = useState(""); const [probleme, setProbleme] = useState(""); const [texte, setTexte] = useState("");
@@ -52,8 +57,8 @@ export default function PagePreZd() {
   return (
     <>
       <EnTete titre="Affectation des pré-ZD" description="Étape 2 : chaque pré-ZD est confiée à une seule équipe, déjà affectée à sa commune. Les badges signalent ce qui manque pour la tablette : carte (map), limite (lim) et limites d'îlots."
-        actions={<BoutonExport nomFichier="pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Population est.", "Ménages est.", "Équipe", "Statut", "Îlots", "Îlots confiés", "Îlots avec GeoJSON", "Carte", "Limite", "Problèmes"]}
-          lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.populationEstimee, p.menagesEstimes, p.equipeCode, p.statut, p.nbIlots, p.nbIlotsAffectes, p.nbIlotsAvecGeojson, p.carte ? `v${p.carte.version}` : "", p.limite ? `v${p.limite.version}` : "", problemes(p).map((x) => x.texte).join(", ")])} />} />
+        actions={<>{gereLocalites && <Button variant="outline" size="sm" onClick={() => setImportLoc(true)}><Upload className="size-4" />Importer des localités</Button>}<BoutonExport nomFichier="pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Population est.", "Ménages est.", "Équipe", "Statut", "Îlots", "Îlots confiés", "Îlots avec GeoJSON", "Carte", "Limite", "Problèmes"]}
+          lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.populationEstimee, p.menagesEstimes, p.equipeCode, p.statut, p.nbIlots, p.nbIlotsAffectes, p.nbIlotsAvecGeojson, p.carte ? `v${p.carte.version}` : "", p.limite ? `v${p.limite.version}` : "", problemes(p).map((x) => x.texte).join(", ")])} /></>} />
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-4 lg:grid-cols-8">
         <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => { setStatut(""); setProbleme(""); }} actif={!statut && !probleme} />
         <Tuile titre="À affecter" valeur={n((p) => p.statut === "A_AFFECTER")} ton={n((p) => p.statut === "A_AFFECTER") ? TONS.alerte : undefined} onClick={() => basculeStatut("A_AFFECTER")} actif={statut === "A_AFFECTER"} />
@@ -96,7 +101,7 @@ export default function PagePreZd() {
               {peutAffecter && <TableHead className="w-8"><Checkbox aria-label="Tout sélectionner" checked={sel.size === liste.length && liste.length > 0}
                 onCheckedChange={(v) => setSel(v ? new Set(liste.map((p) => p.code)) : new Set())} /></TableHead>}
               <TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead className="text-right">Ménages est.</TableHead>
-              <TableHead>Équipe</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Îlots confiés</TableHead><TableHead>Carte</TableHead><TableHead>Limite GeoJSON</TableHead><TableHead className="text-right">Îlots GeoJSON</TableHead><TableHead>À corriger</TableHead>
+              <TableHead>Équipe</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Îlots confiés</TableHead><TableHead>Carte</TableHead><TableHead>Limite GeoJSON</TableHead><TableHead className="text-right">Îlots GeoJSON</TableHead><TableHead>Localités</TableHead><TableHead>À corriger</TableHead>
             </TableRow></TableHeader>
             <TableBody>{liste.map((p) => (
               <TableRow key={p.code} data-state={sel.has(p.code) ? "selected" : undefined} className={problemes(p).some((x) => x.grave) ? "bg-red-50/60" : undefined}>
@@ -111,11 +116,14 @@ export default function PagePreZd() {
                 <TableCell data-label="Carte">{p.carte ? <Badge variant="secondary" title={p.carte.nomFichier}>map v{String(p.carte.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell data-label="Limite GeoJSON">{p.limite ? <Badge variant="secondary" title={p.limite.nomFichier}>lim v{String(p.limite.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell data-label="Îlots GeoJSON" className="text-right tabular-nums" style={p.nbIlots && p.nbIlotsAvecGeojson < p.nbIlots ? { color: TONS.alerte } : undefined}>{p.nbIlotsAvecGeojson} / {p.nbIlots}</TableCell>
+                <TableCell data-label="Localités"><Button variant="ghost" size="sm" className="h-7 px-2" title={gereLocalites ? "Voir ou saisir les localités attendues" : "Voir les localités attendues"} onClick={() => setLocalites(p)}><MapPin className="size-3.5" />{p.nbLocalites || (gereLocalites ? "saisir" : "—")}</Button></TableCell>
                 <TableCell data-label="À corriger"><BadgesProblemes p={p} /></TableCell>
               </TableRow>))}
             </TableBody></Table></div>
         )}
       </CardContent></Card>
+      <DialogueLocalites preZd={localites} onOpenChange={(o) => { if (!o) setLocalites(null); }} modifiable={gereLocalites} />
+      {gereLocalites && <DialogueImportLocalites ouvert={importLoc} onOpenChange={setImportLoc} />}
     </>
   );
 }

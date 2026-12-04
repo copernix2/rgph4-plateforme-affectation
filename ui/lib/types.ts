@@ -56,7 +56,7 @@ export interface PreZd {
   regionCode?: string; regionNom?: string; numero: string; populationEstimee?: number;
   menagesEstimes?: number; equipeId?: number; equipeCode?: string; statut: StatutPreZd;
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
-  carte?: Carte; limite?: Carte;
+  carte?: Carte; limite?: Carte; nbLocalites: number;
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "CARTE_COMMUNE" | "LIMITE_ZD";
 export interface FichierDepose { id: number; nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string; depotCsweb: EtatDepot; depotErreur?: string }
@@ -253,6 +253,11 @@ export interface SyntheseExportStructures {
   structures: number; menages: number; personnes: number; communes: number; preZd: number; premierReleve?: string; dernierReleve?: string;
   parType: Record<string, number>; sources: string[];
 }
+export type TypeLocalite = "VILLAGE" | "HAMEAU" | "QUARTIER" | "AUTRE";
+export const LIBELLES_TYPE_LOCALITE: Record<TypeLocalite, string> = { VILLAGE: "Village", HAMEAU: "Hameau", QUARTIER: "Quartier", AUTRE: "Autre" };
+export interface Localite { id?: number; preZdCode?: string; nom: string; type: TypeLocalite; menagesEstimes?: number | null; longitude?: number | null; latitude?: number | null; source?: "SAISIE" | "IMPORT" | "SIG"; ordre?: number }
+export interface LocaliteImportee { ligne: number; etat: "OK" | "ERREUR"; preZd: string; nom: string; message?: string }
+export interface ResultatImportLocalites { preZd: number; localites: number; erreurs: number; lignes: LocaliteImportee[] }
 export interface ApercuPhaseFormation { equipes: number; comptes: number; communesAffectees: number; preZdAffectees: number; ilotsAffectes: number; decoupages: number; codesEquipes: string[] }
 export interface BilanPhaseFormation { touche: ApercuPhaseFormation; archive: string; closLe: string; closPar: string }
 export interface FiltreExportStructures { region?: string; district?: string; commune?: string; du?: string; au?: string }

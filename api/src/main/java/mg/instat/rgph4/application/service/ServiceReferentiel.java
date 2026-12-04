@@ -236,6 +236,7 @@ public class ServiceReferentiel {
                     + "11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15\n";
             case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
+            case "localites" -> "pre_zd_code;nom;type;menages_estimes;longitude;latitude\n110101_001;Ambohimanga;VILLAGE;120;47.5201;-18.9012\n110101_001;Ankadibe;HAMEAU;15;;\n";
             case "equipes-agents", "agents", "comptes" -> "nom;prenom;telephone;email;zone\n"
                     + "RAKOTO;Jean;0340000001;;116\nRABE;Marie;0340000002;;116\nRANDRIA;Paul;0340000003;;116\n"
                     + "RASOA;Lala;0340000004;;11\nRAZAFY;Hery;0340000005;;\n";

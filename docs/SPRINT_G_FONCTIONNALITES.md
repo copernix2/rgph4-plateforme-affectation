@@ -62,4 +62,5 @@ Légende effort : F = moins d'un jour, M = 1 à 2 jours, G = 3 jours et plus.
 | 3 | G11, G12 | Livrés le 04/12/2026 : à la validation d'un découpage, limite de chaque ZD publiée dans CSWeb (`lim/zd_<pré-ZD>_<ZD>.geojson`, manifeste) ; menu ZD validées avec exports GeoJSON, shapefile (zip) et table de correspondance pré-ZD → ZD → îlots, par commune ou district. |
 | 4 | G13 | Livré le 04/12/2026 : menu Export des structures : structures et ménages relevés, national / région / district / commune, filtre de dates de relevé, CSV et GeoJSON (points). |
 | 5 | G4 | Livré le 04/12/2026 : bouton « Clore la phase 0 » (admin, menu Équipes) : archive JSON, libération des zones, suppression des comptes de formation (plateforme et CSWeb), journal `PHASE_FORMATION_CLOSE`. |
-| 6 | G2, G3, G8, G9, G10, G15, G17 | À faire, selon les retours du pilote. |
+| 6 | G3 | Livré le 04/12/2026 : localités attendues par pré-ZD (saisie, import CSV avec modèle, proposition depuis les fokontany du SIG), reprises dans le manifeste des tablettes ; colonne Localités du menu Affectation des pré-ZD. |
+| 7 | G2, G8, G9, G10, G15, G17 | À faire, selon les retours du pilote. |

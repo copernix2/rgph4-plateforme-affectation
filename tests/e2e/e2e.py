@@ -21,7 +21,7 @@ def req(m,p,tok=None,body=None,raw=None,ct=None):
         with op.open(r) as x: c=x.status; t=x.read()
     except urllib.error.HTTPError as e: c=e.code; t=e.read()
     try: j=json.loads(t)
-    except Exception: j=t[:200]
+    except Exception: j=t
     return c,j
 def check(lbl,cond,info=""):
     global ok,ko
@@ -95,6 +95,18 @@ c,mi=req("GET","/api/mes-ilots",a); check("agent voit ses 3 îlots",c==200 and l
 c,j=req("GET","/api/utilisateurs",a); check("agent n'accède pas aux comptes",c==403,c)
 c,j=req("PATCH",f"/api/ilots/{ids[0]}/statut",a,{"statut":"TERMINE"}); check("agent ne modifie pas le statut (chef seulement)",c==403,(c,j))
 nums=[i["numero"] for i in il]
+# localités attendues par pré-ZD (sprint G3)
+c,j=req("GET",f"/api/pre-zd/{codes[0]}/localites",cen); check("localités d'une pré-ZD : vide au départ",c==200 and j==[],j)
+c,j=req("PUT",f"/api/pre-zd/{codes[0]}/localites",cen,[{"nom":"Ambohimanga","type":"VILLAGE","menagesEstimes":120,"longitude":47.52,"latitude":-18.9},{"nom":"Ankadibe","type":"HAMEAU"}]); check("saisie de 2 localités (national)",c==200 and [x["nom"] for x in j]==["Ambohimanga","Ankadibe"] and j[0]["source"]=="SAISIE",j)
+c,j=req("PUT",f"/api/pre-zd/{codes[0]}/localites",cen,[{"nom":"A"},{"nom":"a"}]); check("localité en double refusée",c==400,(c,j))
+c,j=req("PUT",f"/api/pre-zd/{codes[0]}/localites",ch,[{"nom":"X"}]); check("le chef ne modifie pas les localités",c==403,c)
+c,j=req("GET",f"/api/pre-zd/{codes[0]}/localites",ch); check("le chef lit les localités de sa pré-ZD",c==200 and len(j)==2,j)
+c,j=req("GET",f"/api/pre-zd/{codes[0]}/localites/proposition",cen); check("proposition depuis le SIG (liste, vide sans contours de fokontany)",c==200 and isinstance(j,list),j)
+c,j=req("GET","/api/pre-zd?commune=9901",cen); check("la pré-ZD porte le nombre de localités",c==200 and any(p["code"]==codes[0] and p.get("nbLocalites")==2 for p in j),[(p["code"],p.get("nbLocalites")) for p in j][:4])
+c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); check("manifeste : localités de la pré-ZD",c==200 and any(x["code"]==codes[0] and [l["nom"] for l in x.get("localites",[])]==["Ambohimanga","Ankadibe"] for x in man.get("pre_zd",[])),[(x["code"],x.get("localites")) for x in man.get("pre_zd",[])][:3])
+csvl=("pre_zd_code;nom;type;menages_estimes;longitude;latitude\n"+f"{codes[1]};Soamahamanina;village;40;;\n{codes[1]};Mauvais;CHATEAU;;;\n9999_999;Ailleurs;;;;\n").encode("utf-8")
+body,ct=multipart("localites.csv",csvl); c,j=req("POST","/api/localites/import",cen,raw=body,ct=ct); check("import CSV des localités : 1 pré-ZD, 1 localité, 2 erreurs",c==200 and j.get("preZd")==1 and j.get("localites")==1 and j.get("erreurs")==2,j)
+c,m=req("GET","/api/referentiel/modeles/localites",cen); check("modèle CSV des localités",c==200 and "pre_zd_code;nom;type;menages_estimes;longitude;latitude" in str(m),(c,str(m)[:100]))
 c,j=req("POST","/api/decoupages",ch,{"preZdCode":codes[0],"zds":[{"numero":"1","ilots":nums[:2],"menages":120},{"numero":"2","ilots":nums[3:],"menages":110}]})
 check("découpage incomplet refusé",c>=400,(c,j))
 c,d=req("POST","/api/decoupages",ch,{"preZdCode":codes[0],"zds":[{"numero":"1","ilots":nums[:3],"menages":120},{"numero":"2","ilots":nums[3:],"menages":110}],"commentaire":"test"})
