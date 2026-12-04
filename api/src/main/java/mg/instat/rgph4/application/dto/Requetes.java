@@ -13,6 +13,9 @@ public final class Requetes {
 
     public record Connexion(@NotBlank String login, @NotBlank String motDePasse) {}
     public record Rafraichir(String jetonRafraichissement) {}
+    /** Sprint G10 : fiche de visite de contrôle. */
+    public record Visite(@NotNull Long equipeId, String preZdCode, @NotNull java.time.LocalDate dateVisite, List<String> ilotsVerifies, Integer structuresVerifiees,
+                         Boolean conforme, @NotBlank @Size(max = 4000) String constats, @Size(max = 4000) String recommandations) {}
     /** Sprint G2 : équipement du registre et mouvement. */
     public record Equipement(@NotNull mg.instat.rgph4.domain.entity.Equipement.Type type, @NotBlank @Size(max = 80) String numeroSerie, @Size(max = 120) String modele,
                              @Size(max = 64) String identifiantAppareil, String regionCode, String districtCode, String commentaire) {}

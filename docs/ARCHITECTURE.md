@@ -258,6 +258,15 @@ contrôleur, gestion pour les superviseurs. Écran : menu Matériel (tuiles par 
 import) ; le menu Appareils renvoie vers la tablette du registre. Journal : `EQUIPEMENT_CREE`, `EQUIPEMENT_MODIFIE`,
 `EQUIPEMENT_MOUVEMENT`, `MATERIEL_IMPORTE`.
 
+## 6 octies. Visites de contrôle (sprint G10)
+
+Le contrôleur (ou un superviseur) consigne ses visites de terrain dans la fiche équipe (table `visites_controle`,
+migration V18) : date, pré-ZD visitée, îlots vérifiés sur la carte (contrôlés contre les îlots importés), structures
+recomptées, conformité, constats et recommandations. `/api/visites` : lecture pour tout le périmètre, chef d'équipe
+compris ; création par le contrôleur et les superviseurs ; modification ou suppression par l'auteur ou l'admin.
+Journal : `VISITE_CREEE`, `VISITE_MODIFIEE`, `VISITE_SUPPRIMEE`. La saisie depuis la tablette passera par l'application
+CSPro du contrôleur quand elle existera ; le web suffit pour le pilote.
+
 ## 7. Sécurité
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat

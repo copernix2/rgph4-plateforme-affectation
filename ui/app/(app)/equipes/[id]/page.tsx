@@ -17,6 +17,7 @@ import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LIBELLES_PHASE, LIBELLES_ROLE, type AgentTerrain, type CompteGenere, type Membre } from "@/lib/types";
+import { VisitesEquipe } from "@/components/commun/visites";
 
 export default function DetailEquipe({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
@@ -101,6 +102,7 @@ export default function DetailEquipe({ params }: { params: Promise<{ id: string 
                 <TableCell>{p.versionRaster ? `v${String(p.versionRaster).padStart(2, "0")}` : <span className="text-destructive">Aucun</span>}</TableCell></TableRow>))}
             </TableBody></Table>)}
       </CardContent></Card>
+      <VisitesEquipe equipeId={id} preZd={pz.data ?? []} />
       <Card><CardHeader><CardTitle className="text-base">Manifeste de l&apos;équipe</CardTitle>
         <CardDescription>Fichier lu par l&apos;application CSPro du chef d&apos;équipe dans CSWeb (RGPH4/equipes/{eq.code}/manifest.json).</CardDescription></CardHeader>
         <CardContent>{man.data ? <pre className="max-h-96 overflow-auto rounded-md bg-muted p-3 text-xs">{JSON.stringify(man.data, null, 2)}</pre> : <Chargement lignes={2} />}</CardContent></Card>

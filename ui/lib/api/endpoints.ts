@@ -68,6 +68,10 @@ export const api = {
   modifierEquipe: (id: number, b: { regionCode?: string; districtCode?: string; actif?: boolean; phase?: number }) =>
     apiClient.put<T.Equipe>(`/api/equipes/${id}`, b).then((r) => r.data),
   supprimerEquipe: (id: number) => apiClient.delete(`/api/equipes/${id}`),
+  visites: (equipe?: number) => g<T.Visite[]>("/api/visites", { equipe }),
+  creerVisite: (v: T.VisiteSaisie) => apiClient.post<T.Visite>("/api/visites", v).then((r) => r.data),
+  modifierVisite: (id: number, v: T.VisiteSaisie) => apiClient.put<T.Visite>(`/api/visites/${id}`, v).then((r) => r.data),
+  supprimerVisite: (id: number) => apiClient.delete(`/api/visites/${id}`),
   materiel: (params?: { type?: string; etat?: string; equipe?: number; appareil?: string }) => g<T.SyntheseMateriel>("/api/materiel", params),
   mouvementsEquipement: (id: number) => g<T.MouvementEquipement[]>(`/api/materiel/${id}/mouvements`),
   creerEquipement: (e: T.EquipementSaisi) => apiClient.post<T.Equipement>("/api/materiel", e).then((r) => r.data),

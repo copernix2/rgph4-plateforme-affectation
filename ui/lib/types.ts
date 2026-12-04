@@ -253,6 +253,11 @@ export interface SyntheseExportStructures {
   structures: number; menages: number; personnes: number; communes: number; preZd: number; premierReleve?: string; dernierReleve?: string;
   parType: Record<string, number>; sources: string[];
 }
+export interface Visite {
+  id: number; equipeId: number; equipeCode?: string; preZdCode?: string | null; dateVisite: string; controleurLogin: string; controleurNom?: string;
+  ilotsVerifies: string[]; structuresVerifiees?: number | null; conforme?: boolean | null; constats: string; recommandations?: string | null; creeLe: string; modifieLe?: string;
+}
+export interface VisiteSaisie { equipeId: number; preZdCode?: string | null; dateVisite: string; ilotsVerifies: string[]; structuresVerifiees?: number | null; conforme?: boolean | null; constats: string; recommandations?: string | null }
 export type TypeEquipement = "TABLETTE" | "POWER_BANK" | "GPS" | "CARTE_SIM" | "CHARGEUR" | "AUTRE";
 export type EtatEquipement = "EN_STOCK" | "REMIS" | "EN_PANNE" | "PERDU" | "RETIRE";
 export type TypeMouvement = "ENTREE" | "REMISE" | "RETOUR" | "PANNE" | "REPARATION" | "PERTE" | "RETRAIT";

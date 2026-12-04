@@ -177,6 +177,10 @@ public final class Vues {
     // ---------------------------------------------------------------- ZD validées (sprint G11)
     public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
                                String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
+    /** Sprint G10 : fiche de visite de contrôle. */
+    public record VisiteVue(Long id, Long equipeId, String equipeCode, String preZdCode, java.time.LocalDate dateVisite, String controleurLogin, String controleurNom,
+                            List<String> ilotsVerifies, Integer structuresVerifiees, Boolean conforme, String constats, String recommandations, Instant creeLe, Instant modifieLe) {}
+
     /** Sprint G2 : équipement du registre, avec son détenteur du moment. */
     public record EquipementVue(Long id, Equipement.Type type, String numeroSerie, String modele, String identifiantAppareil, Equipement.Etat etat,
                                 Long agentTerrainId, String detenteur, String detenteurLogin, Long equipeId, String equipeCode, String regionCode, String districtCode,
