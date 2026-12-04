@@ -10,7 +10,9 @@ export type StatutIlot = "A_FAIRE" | "EN_COURS" | "TERMINE";
 export type StatutPaquet = "BROUILLON" | "PUBLIE" | "RETIRE";
 export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 
-export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean }
+export type EtatDepot = "SANS_OBJET" | "EN_ATTENTE" | "DEPOSE" | "ECHEC";
+export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean; depotsEnAttente: number; depotsEnEchec: number; derniereErreurDepot?: string }
+export interface BilanDepots { cswebActif: boolean; paquetsDeposes: number; manifestesDeposes: number; echecs: number; enAttente: number; messages: string[] }
 
 export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
@@ -41,7 +43,7 @@ export interface PreZd {
   carte?: Carte; limite?: Carte;
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT";
-export interface FichierDepose { nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string }
+export interface FichierDepose { id: number; nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string; depotCsweb: EtatDepot; depotErreur?: string }
 export interface CompteImporte {
   ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; equipeCode?: string; zone?: string; role?: Role; login?: string; motDePasse?: string;
   nom?: string; prenom?: string; telephone?: string; message?: string;
@@ -55,6 +57,7 @@ export interface Paquet {
   id: number; type: TypePaquet; communeCode: string; preZdCode?: string; ilotNumero?: string; version: number;
   nomFichier: string; tailleOctets: number; md5: string; sha256: string; zoneTamponM?: number; statut: StatutPaquet;
   cheminCsweb?: string; commentaire?: string; creePar: string; creeLe: string; publiePar?: string; publieLe?: string;
+  depotCsweb: EtatDepot; depotErreur?: string; deposeLe?: string;
 }
 export interface Zd { numero: string; ilots: string[]; menages?: number; population?: number }
 export interface Decoupage {

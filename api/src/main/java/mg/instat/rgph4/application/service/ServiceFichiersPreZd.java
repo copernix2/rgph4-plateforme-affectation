@@ -10,7 +10,6 @@ import mg.instat.rgph4.domain.repository.PaquetCarteRepository;
 import mg.instat.rgph4.domain.repository.PreZdRepository;
 import mg.instat.rgph4.domain.service.NommageCsweb;
 import mg.instat.rgph4.infrastructure.config.StockageProperties;
-import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
 import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -47,8 +46,7 @@ public class ServiceFichiersPreZd {
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
     private final StockageProperties stockage;
-    private final ClientCsweb csweb;
-    private final ServiceManifeste manifeste;
+    private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
     private final JdbcTemplate jdbc;
@@ -65,14 +63,22 @@ public class ServiceFichiersPreZd {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public List<Vues.FichierDepose> deposer(String codePreZd, List<MultipartFile> fichiers, Integer zoneTamponM) throws IOException {
         PreZd p = preZds.findById(codePreZd).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD inconnue : " + codePreZd));
+        perimetre.preZdVisible(codePreZd);
         if (fichiers == null || fichiers.isEmpty()) throw ErreurMetier.invalide("Aucun fichier reçu");
         List<Vues.FichierDepose> res = new ArrayList<>();
         for (MultipartFile f : fichiers) {
             String nom = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
             try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM)); }
         }
-        if (p.getEquipeId() != null) manifeste.publierPourEquipes(Set.of(p.getEquipeId()));
+        if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
+        else depot.traiterApresValidation();
         return res;
+    }
+
+    /** Recharge l'état de dépôt CSWeb des fichiers déposés, après la passe de dépôt qui suit la validation. */
+    @Transactional(readOnly = true)
+    public List<Vues.FichierDepose> rafraichir(List<Vues.FichierDepose> deposes) {
+        return deposes.stream().map(f -> paquets.findById(f.id()).map(f::avec).orElse(f)).toList();
     }
 
     /**
@@ -126,21 +132,21 @@ public class ServiceFichiersPreZd {
         Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 
         String chemin = NommageCsweb.chemin(type, p.getCode(), ilot);
-        if (csweb.actif()) csweb.deposerFichier(chemin, cible);
         List<PaquetCarte> anciens = type == TypePaquet.LIMITE_ILOT
                 ? paquets.findByTypeAndPreZdCodeAndIlotNumeroAndStatut(type, p.getCode(), ilot, StatutPaquet.PUBLIE)
                 : paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(type, p.getCommuneCode(), p.getCode(), StatutPaquet.PUBLIE);
-        anciens.forEach(a -> a.setStatut(StatutPaquet.RETIRE));
+        anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
+        paquets.flush(); // l'index unique « un seul publié » exige le retrait avant l'insertion du nouveau
         String moi = Courant.utilisateur().login();
         PaquetCarte n = paquets.save(PaquetCarte.builder().type(type).communeCode(p.getCommuneCode()).preZdCode(p.getCode()).ilotNumero(ilot)
                 .version(version).nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest()))
                 .sha256(HexFormat.of().formatHex(sha.digest())).zoneTamponM(type == TypePaquet.RASTER_PREZD ? zoneTamponM : null)
-                .statut(StatutPaquet.PUBLIE).cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire("Déposé sous le nom " + nomOrigine)
-                .creePar(moi).publiePar(moi).publieLe(Instant.now()).build());
+                .statut(StatutPaquet.PUBLIE).depotCsweb(EtatDepot.EN_ATTENTE).cheminStockage(cible.toString()).cheminCsweb(chemin)
+                .commentaire("Déposé sous le nom " + nomOrigine).creePar(moi).publiePar(moi).publieLe(Instant.now()).build());
         journal.tracer("FICHIER_PREZD_DEPOSE", "PAQUET", n.getId(), Map.of("preZd", p.getCode(), "type", type.name(), "csweb", chemin,
                 "origine", nomOrigine, "md5", n.getMd5(), "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
-        return new Vues.FichierDepose(nomOrigine, type, ilot, chemin, version, taille, n.getMd5(),
-                anciens.isEmpty() ? null : anciens.get(0).getNomFichier());
+        return new Vues.FichierDepose(n.getId(), nomOrigine, type, ilot, chemin, version, taille, n.getMd5(),
+                anciens.isEmpty() ? null : anciens.get(0).getNomFichier(), n.getDepotCsweb(), null);
     }
 
     /** Numéro d'îlot tel qu'il existe dans la plateforme (correspondance exacte, puis numérique) ; créé s'il n'existe pas. */

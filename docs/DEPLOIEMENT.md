@@ -63,8 +63,11 @@ docker compose -f docker-compose.yml -f docker-compose.csweb.yml up -d --build
 ```
 
 > Toute relance ultérieure d'un conteneur (`up -d --build api ui`, `up -d api`) doit reprendre **les deux fichiers** `-f` : sans
-> `docker-compose.csweb.yml`, l'API tourne avec `CSWEB_ACTIF=false`, les dépôts sont marqués publiés sans atteindre CSWeb, et
-> l'interface affiche le bandeau « CSWeb non branché » (`GET /api/systeme/etat`).
+> `docker-compose.csweb.yml`, l'API tourne avec `CSWEB_ACTIF=false` : les fichiers publiés restent **en attente de dépôt**
+> (état `depotCsweb = EN_ATTENTE`, visible dans l'historique d'une pré-ZD et dans le bandeau « CSWeb non branché : n fichier(s)
+> en attente », `GET /api/systeme/etat`). Dès que l'API est relancée avec CSWeb, la file d'attente est rejouée toute seule
+> (toutes les minutes), ou tout de suite avec le bouton « Relancer » du bandeau (`POST /api/systeme/depots/relancer`).
+> Un dépôt en échec (volume CSWeb absent, droits) passe en `ECHEC` avec son message et est retenté de la même façon.
 
 Au premier démarrage, le compte `APP_ADMIN_LOGIN` est créé avec `APP_ADMIN_MOT_DE_PASSE` (12 caractères minimum).
 Changer ce mot de passe à la première connexion, puis retirer `APP_ADMIN_MOT_DE_PASSE` du `.env`.

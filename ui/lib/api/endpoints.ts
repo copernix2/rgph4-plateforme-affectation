@@ -9,6 +9,7 @@ export const api = {
   logout: (jetonRafraichissement: string | null) => p<void>("/api/auth/logout", { jetonRafraichissement }),
   moi: () => g<T.Utilisateur>("/api/auth/me"),
   etatSysteme: () => g<T.EtatSysteme>("/api/systeme/etat"),
+  relancerDepots: () => p<T.BilanDepots>("/api/systeme/depots/relancer"),
   changerMotDePasse: (ancien: string, nouveau: string) => p<void>("/api/auth/mot-de-passe", { ancien, nouveau }),
 
   synthese: () => g<T.Synthese>("/api/reporting/synthese"),

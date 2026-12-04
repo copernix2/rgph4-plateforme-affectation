@@ -22,6 +22,7 @@ public class ControleurEquipes {
 
     private final ServiceEquipe service;
     private final ServiceManifeste manifeste;
+    private final mg.instat.rgph4.application.service.ServiceDepotCsweb depot;
     private final ServicePerimetre perimetre;
 
     @GetMapping
@@ -48,7 +49,8 @@ public class ControleurEquipes {
     @PostMapping("/{id}/manifeste/publier")
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public Map<String, Object> republier(@PathVariable Long id) {
-        manifeste.publierPourEquipes(List.of(id));
+        depot.demanderManifestes(List.of(id));
+        depot.traiter();
         return manifeste.construire(id);
     }
 }

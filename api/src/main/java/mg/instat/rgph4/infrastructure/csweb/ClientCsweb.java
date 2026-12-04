@@ -21,7 +21,7 @@ import java.util.Map;
 /** Appels à CSWeb Community : jeton OAuth du compte de service, comptes des tablettes, fichiers (cartes et manifestes). */
 @Slf4j
 @Component
-public class ClientCsweb {
+public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleCsweb {
 
     private final CswebProperties props;
     private final RestClient http;
@@ -39,7 +39,7 @@ public class ClientCsweb {
                 .requestFactory(new org.springframework.http.client.BufferingClientHttpRequestFactory(fabrique)).build();
     }
 
-    public boolean actif() { return props.actif(); }
+    @Override public boolean actif() { return props.actif(); }
 
     private synchronized String jeton() {
         if (jeton != null && Instant.now().isBefore(jetonExpire)) return jeton;
@@ -89,7 +89,7 @@ public class ClientCsweb {
     }
 
     /** Dépose un fichier dans l'arborescence CSWeb (chemin relatif à la racine des fichiers CSWeb). */
-    public void deposerFichier(String cheminRelatif, Path source) {
+    @Override public void deposerFichier(String cheminRelatif, Path source) {
         try {
             if ("api".equalsIgnoreCase(props.modeFichiers())) {
                 byte[] contenu = Files.readAllBytes(source);
@@ -117,5 +117,5 @@ public class ClientCsweb {
         }
     }
 
-    public String racine() { return props.racine() == null ? "RGPH4" : props.racine(); }
+    @Override public String racine() { return props.racine() == null ? "RGPH4" : props.racine(); }
 }

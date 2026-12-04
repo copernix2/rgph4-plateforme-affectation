@@ -26,7 +26,7 @@ public class ServiceDecoupage {
     private final EquipeRepository equipes;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
-    private final ServiceManifeste manifeste;
+    private final ServiceDepotCsweb depot;
 
     @Transactional(readOnly = true)
     public List<Vues.DecoupageVue> lister(StatutDecoupage statut, String preZd) {
@@ -74,7 +74,7 @@ public class ServiceDecoupage {
         decoupages.save(d);
         p.setStatut(StatutPreZd.DECOUPAGE_SOUMIS);
         journal.tracer("DECOUPAGE_SOUMIS", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion(), "nbZd", r.zds().size()));
-        manifeste.publierPourEquipes(Set.of(p.getEquipeId()));
+        depot.demanderManifestes(Set.of(p.getEquipeId()));
         return vue(d, p);
     }
 
@@ -88,7 +88,7 @@ public class ServiceDecoupage {
         d.setDecideLe(Instant.now());
         p.setStatut(StatutPreZd.VALIDEE);
         journal.tracer("DECOUPAGE_VALIDE", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion()));
-        manifeste.publierPourEquipes(Set.of(p.getEquipeId()));
+        depot.demanderManifestes(Set.of(p.getEquipeId()));
         return vue(d, p);
     }
 
@@ -103,7 +103,7 @@ public class ServiceDecoupage {
         d.setDecideLe(Instant.now());
         p.setStatut(StatutPreZd.EN_COURS);
         journal.tracer("DECOUPAGE_REJETE", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion(), "motif", motif));
-        manifeste.publierPourEquipes(Set.of(p.getEquipeId()));
+        depot.demanderManifestes(Set.of(p.getEquipeId()));
         return vue(d, p);
     }
 

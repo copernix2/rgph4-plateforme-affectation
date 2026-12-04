@@ -42,11 +42,16 @@ public class ServiceImportSig {
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
     private final ServiceFichiersPreZd fichiers;
-    private final ServiceManifeste manifeste;
+    private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
     private final JdbcTemplate jdbc;
 
-    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {}
+    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {
+        public Resultat avecAvertissements(List<String> supplement) {
+            List<String> l = new ArrayList<>(avertissements); l.addAll(supplement);
+            return new Resultat(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, l);
+        }
+    }
 
     /** Couches reconnues par le préfixe de leur nom de fichier. */
     private record Couche(String prefixe, boolean obligatoire) {}
@@ -162,7 +167,8 @@ public class ServiceImportSig {
             }
             if (p.getEquipeId() != null) equipesTouchees.add(p.getEquipeId());
         }
-        if (!equipesTouchees.isEmpty()) manifeste.publierPourEquipes(equipesTouchees);
+        if (!equipesTouchees.isEmpty()) depot.demanderManifestes(equipesTouchees);
+        else if (publiees > 0) depot.traiterApresValidation();
 
         Resultat r = new Resultat(codeCommune, commune.getNom(), nFkt, nPzd, nIlots, nBati, publiees, avertissements);
         journal.tracer("IMPORT_SIG_COMMUNE", "REFERENTIEL", codeCommune, Map.of("fokontany", nFkt, "preZd", nPzd, "ilots", nIlots, "batiments", nBati,

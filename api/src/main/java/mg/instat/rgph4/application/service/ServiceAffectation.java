@@ -36,7 +36,7 @@ public class ServiceAffectation {
     private final RegionRepository regions;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
-    private final ServiceManifeste manifeste;
+    private final ServiceDepotCsweb depot;
 
     // ---------- 1. Commune -> équipe ----------
 
@@ -126,7 +126,7 @@ public class ServiceAffectation {
                     e == null ? Map.of() : Map.of("equipe", e.getCode()));
         }
         if (e != null) touchees.add(e.getId());
-        manifeste.publierPourEquipes(touchees);
+        depot.demanderManifestes(touchees);
         return modifiees.stream().collect(vuesPreZd());
     }
 
@@ -184,7 +184,7 @@ public class ServiceAffectation {
         journal.tracer(agent == null ? "ILOTS_RETIRES" : "ILOTS_AFFECTES", "ILOT", null, Map.of(
                 "ilots", liste.stream().map(i -> i.getPreZdCode() + "/" + i.getNumero()).toList(),
                 "agent", agent == null ? "-" : agent.getLogin()));
-        manifeste.publierPourEquipes(Set.of(chef.equipeId()));
+        depot.demanderManifestes(Set.of(chef.equipeId()));
         return vuesIlots(liste);
     }
 

@@ -1,5 +1,6 @@
 package mg.instat.rgph4.domain.repository;
 
+import mg.instat.rgph4.domain.entity.EtatDepot;
 import mg.instat.rgph4.domain.entity.PaquetCarte;
 import mg.instat.rgph4.domain.entity.StatutPaquet;
 import mg.instat.rgph4.domain.entity.TypePaquet;
@@ -17,6 +18,8 @@ public interface PaquetCarteRepository extends JpaRepository<PaquetCarte, Long> 
     List<PaquetCarte> findByStatutAndCommuneCodeIn(StatutPaquet statut, Collection<String> communes);
     List<PaquetCarte> findByStatutAndPreZdCodeIn(StatutPaquet statut, Collection<String> preZds);
     List<PaquetCarte> findByPreZdCodeOrderByCreeLeDesc(String preZdCode);
+    List<PaquetCarte> findByStatutAndDepotCswebInOrderByPublieLe(StatutPaquet statut, Collection<EtatDepot> depots);
+    long countByStatutAndDepotCsweb(StatutPaquet statut, EtatDepot depot);
     List<PaquetCarte> findByTypeAndPreZdCodeAndIlotNumeroAndStatut(TypePaquet type, String preZd, String ilot, StatutPaquet statut);
 
     @Query("select coalesce(max(p.version), 0) from PaquetCarte p where p.type = :type and p.preZdCode = :preZd "

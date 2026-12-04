@@ -1,18 +1,12 @@
 package mg.instat.rgph4.application.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
+import mg.instat.rgph4.application.port.PasserelleCsweb;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -22,7 +16,6 @@ import java.util.stream.Collectors;
  * avec syncfile : pré-ZD de l'équipe, lots d'îlots par agent, paquets de cartes en vigueur (version, taille, MD5).
  * L'application ne télécharge que les paquets dont la version a changé, puis les relaie aux agents en Bluetooth.
  */
-@Slf4j
 @Service
 @RequiredArgsConstructor
 public class ServiceManifeste {
@@ -34,8 +27,7 @@ public class ServiceManifeste {
     private final IlotRepository ilots;
     private final UtilisateurRepository utilisateurs;
     private final PaquetCarteRepository paquets;
-    private final ClientCsweb csweb;
-    private final ObjectMapper json;
+    private final PasserelleCsweb csweb;
 
     @Transactional(readOnly = true)
     public Map<String, Object> construire(Long equipeId) {
@@ -90,25 +82,7 @@ public class ServiceManifeste {
         return man;
     }
 
-    /** Régénère et dépose les manifestes. Une panne de CSWeb n'annule pas l'affectation : elle est journalisée. */
-    public void publierPourEquipes(Collection<Long> equipeIds) {
-        if (!csweb.actif()) return;
-        for (Long id : new TreeSet<>(equipeIds)) {
-            if (id == null) continue;
-            try {
-                Map<String, Object> man = construire(id);
-                Path tmp = Files.createTempFile("manifest", ".json");
-                try {
-                    json.copy().enable(SerializationFeature.INDENT_OUTPUT).writeValue(tmp.toFile(), man);
-                    csweb.deposerFichier(csweb.racine() + "/equipes/" + man.get("equipe") + "/manifest.json", tmp);
-                } finally {
-                    Files.deleteIfExists(tmp);
-                }
-            } catch (IOException | RuntimeException ex) {
-                log.error("Manifeste de l'équipe {} non déposé : {}", id, ex.getMessage());
-            }
-        }
-    }
+    /** Le dépôt des manifestes passe par la file d'attente de {@link ServiceDepotCsweb} (après validation de la transaction, puis relances). */
 
     public Set<Long> equipesDeLaCommune(String commune) {
         return affectations.findByCommuneCode(commune).stream().map(AffectationCommune::getEquipeId).collect(Collectors.toSet());

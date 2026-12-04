@@ -5,18 +5,38 @@ import { useRouter } from "next/navigation";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { useQuery } from "@tanstack/react-query";
-import { AlertTriangle } from "lucide-react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { AlertTriangle, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { messageErreur } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import { useAuth } from "@/lib/auth";
 
-/** Avertit quand l'API tourne sans CSWeb : les dépôts seraient marqués publiés sans atteindre les tablettes. */
+/** Avertit quand les fichiers publiés n'ont pas atteint CSWeb : API sans CSWeb, dépôts en attente ou en échec. */
 function AvertissementCsweb() {
-  const q = useQuery({ queryKey: ["systeme", "etat"], queryFn: api.etatSysteme, staleTime: 60_000, retry: false });
-  if (!q.data || q.data.cswebActif) return null;
-  return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900" title="Relancer l'API avec docker-compose.csweb.yml (CSWEB_ACTIF=true) : voir docs/DEPLOIEMENT.md">
-    <AlertTriangle className="size-3.5" />CSWeb non branché : les cartes et limites déposées n&apos;atteignent pas les tablettes
+  const { a } = useAuth();
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["systeme", "etat"], queryFn: api.etatSysteme, staleTime: 30_000, refetchInterval: 60_000, retry: false });
+  const relancer = useMutation({
+    mutationFn: api.relancerDepots,
+    onSuccess: (b) => { (b.echecs ? toast.warning : toast.success)(`${b.paquetsDeposes} fichier(s) et ${b.manifestesDeposes} manifeste(s) déposés, ${b.echecs} échec(s), ${b.enAttente} en attente${b.messages.length ? " : " + b.messages[0] : ""}`); qc.invalidateQueries({ queryKey: ["systeme"] }); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  if (q.error) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-900"><AlertTriangle className="size-3.5" />État du système injoignable : {messageErreur(q.error)}</span>;
+  if (!q.data) return null;
+  const e = q.data;
+  const bouton = a("ADMIN", "SUPERVISEUR_NATIONAL") && e.cswebActif && <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs" disabled={relancer.isPending} onClick={() => relancer.mutate()} aria-label="Relancer les dépôts CSWeb"><RefreshCw className={`size-3 ${relancer.isPending ? "animate-spin" : ""}`} />Relancer</Button>;
+  if (!e.cswebActif) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900" title="Relancer l'API avec docker-compose.csweb.yml (CSWEB_ACTIF=true) : voir docs/DEPLOIEMENT.md">
+    <AlertTriangle className="size-3.5" />CSWeb non branché : {e.depotsEnAttente} fichier(s) publié(s) en attente de dépôt, les tablettes ne les reçoivent pas
   </span>;
+  if (e.depotsEnEchec > 0) return <span role="alert" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-900" title={e.derniereErreurDepot}>
+    <AlertTriangle className="size-3.5" />{e.depotsEnEchec} dépôt(s) CSWeb en échec{e.derniereErreurDepot ? ` : ${e.derniereErreurDepot}` : ""}{bouton}
+  </span>;
+  if (e.depotsEnAttente > 0) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900">
+    <AlertTriangle className="size-3.5" />{e.depotsEnAttente} dépôt(s) CSWeb en attente{bouton}
+  </span>;
+  return null;
 }
 
 export default function LayoutApp({ children }: { children: React.ReactNode }) {

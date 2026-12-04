@@ -26,4 +26,9 @@ public class PaquetCarte {
     @Builder.Default @Column(name = "cree_le", nullable = false) private Instant creeLe = Instant.now();
     @Column(name = "publie_par") private String publiePar;
     @Column(name = "publie_le") private Instant publieLe;
+    /** Dépôt effectif du fichier dans CSWeb, distinct du statut : un paquet PUBLIE peut être EN_ATTENTE si CSWeb n'est pas joignable. */
+    @Builder.Default @Enumerated(EnumType.STRING) @Column(name = "depot_csweb", nullable = false) private EtatDepot depotCsweb = EtatDepot.SANS_OBJET;
+    @Column(name = "depot_erreur") private String depotErreur;
+    @Builder.Default @Column(name = "depot_tentatives", nullable = false) private int depotTentatives = 0;
+    @Column(name = "depose_le") private Instant deposeLe;
 }

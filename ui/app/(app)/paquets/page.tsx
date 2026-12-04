@@ -16,7 +16,7 @@ import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, 
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import type { PreZd, TypePaquet } from "@/lib/types";
+import type { EtatDepot, PreZd, TypePaquet } from "@/lib/types";
 
 const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)" };
 
@@ -110,7 +110,12 @@ function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; 
   const valides = fichiers.every((f) => /\.(mbtiles|geojson|json)$/i.test(f.name));
   const envoyer = useMutation({
     mutationFn: () => api.deposerFichiersPreZd(p.code, fichiers, aCarte ? Number(tampon) : undefined, setPct),
-    onSuccess: (r) => { toast.success(`${r.length} fichier(s) publié(s) dans CSWeb pour ${p.code} : ${r.map((x) => x.cheminCsweb).join(", ")}`); onDone(); },
+    onSuccess: (r) => {
+      const nonDeposes = r.filter((x) => x.depotCsweb !== "DEPOSE");
+      if (nonDeposes.length === 0) toast.success(`${r.length} fichier(s) déposé(s) dans CSWeb pour ${p.code} : ${r.map((x) => x.cheminCsweb).join(", ")}`);
+      else toast.warning(`${r.length} fichier(s) enregistré(s) pour ${p.code}, mais ${nonDeposes.length} n'ont pas atteint CSWeb (${nonDeposes[0].depotErreur ?? "CSWeb non branché"}) ; la plateforme réessaiera automatiquement.`, { duration: 10_000 });
+      onDone();
+    },
     onError: (e) => { toast.error(messageErreur(e)); setPct(0); },
   });
   return (
@@ -132,6 +137,13 @@ function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; 
   );
 }
 
+/** État du fichier côté CSWeb : la tablette ne le reçoit que s'il est bien déposé. */
+function DepotCsweb({ etat, erreur, le }: { etat: EtatDepot; erreur?: string; le?: string }) {
+  if (etat === "DEPOSE") return <span className="text-sm" style={{ color: TONS.ok }}>déposé<div className="text-xs text-muted-foreground">{dateHeure(le)}</div></span>;
+  if (etat === "ECHEC") return <span className="text-sm font-medium" style={{ color: TONS.critique }} title={erreur}>échec, relance automatique<div className="max-w-56 truncate text-xs font-normal">{erreur}</div></span>;
+  return <span className="text-sm font-medium" style={{ color: TONS.alerte }}>en attente<div className="text-xs font-normal text-muted-foreground">CSWeb pas encore à jour</div></span>;
+}
+
 function DialogueHistorique({ p, onClose }: { p: PreZd; onClose: () => void }) {
   const q = useQuery({ queryKey: ["historique", p.code], queryFn: () => api.historiquePreZd(p.code) });
   return (
@@ -140,11 +152,12 @@ function DialogueHistorique({ p, onClose }: { p: PreZd; onClose: () => void }) {
         <DialogHeader><DialogTitle>Historique des fichiers · {p.code}</DialogTitle><DialogDescription>Toutes les versions déposées, avec leur empreinte MD5 (celle que la tablette vérifie).</DialogDescription></DialogHeader>
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucun fichier déposé pour cette pré-ZD.</Vide> : (
           <div className="max-h-[60vh] overflow-auto"><Table>
-            <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Chemin CSWeb</TableHead><TableHead>Version</TableHead><TableHead className="text-right">Taille</TableHead><TableHead>MD5</TableHead><TableHead>Statut</TableHead><TableHead>Déposé</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Type</TableHead><TableHead>Chemin CSWeb</TableHead><TableHead>Version</TableHead><TableHead className="text-right">Taille</TableHead><TableHead>MD5</TableHead><TableHead>Statut</TableHead><TableHead>Dans CSWeb</TableHead><TableHead>Déposé</TableHead></TableRow></TableHeader>
             <TableBody>{q.data.map((x) => (
               <TableRow key={x.id}><TableCell>{LIBELLE_TYPE[x.type]}{x.ilotNumero ? ` ${x.ilotNumero}` : ""}</TableCell><TableCell className="font-mono text-xs">{x.cheminCsweb ?? x.nomFichier}</TableCell>
                 <TableCell>v{String(x.version).padStart(2, "0")}</TableCell><TableCell className="text-right tabular-nums">{taille(x.tailleOctets)}</TableCell>
                 <TableCell className="font-mono text-xs" title={x.md5}>{x.md5.slice(0, 10)}…</TableCell><TableCell><Statut valeur={x.statut} /></TableCell>
+                <TableCell>{x.statut !== "PUBLIE" ? <span className="text-muted-foreground">—</span> : <DepotCsweb etat={x.depotCsweb} erreur={x.depotErreur} le={x.deposeLe} />}</TableCell>
                 <TableCell>{dateHeure(x.creeLe)}<div className="text-xs text-muted-foreground">{x.creePar}{x.commentaire ? ` · ${x.commentaire}` : ""}</div></TableCell></TableRow>))}
             </TableBody></Table></div>)}
       </DialogContent>

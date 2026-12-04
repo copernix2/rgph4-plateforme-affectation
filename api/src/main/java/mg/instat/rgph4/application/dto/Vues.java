@@ -35,7 +35,13 @@ public final class Vues {
                            CarteVue carte, CarteVue limite) {}
 
     /** Résultat d'un dépôt de fichiers pour une pré-ZD. */
-    public record FichierDepose(String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5, String remplace) {}
+    /** depotCsweb : DEPOSE si le fichier a atteint CSWeb pendant la requête, sinon EN_ATTENTE/ECHEC (relance automatique). */
+    public record FichierDepose(Long id, String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5,
+                                String remplace, EtatDepot depotCsweb, String depotErreur) {
+        public FichierDepose avec(PaquetCarte p) {
+            return new FichierDepose(id, nomOrigine, type, ilotNumero, cheminCsweb, version, tailleOctets, md5, remplace, p.getDepotCsweb(), p.getDepotErreur());
+        }
+    }
 
     /** Une ligne du compte rendu d'import des chefs et agents. Le mot de passe en clair n'apparaît qu'ici, une seule fois. */
     public record CompteImporte(int ligne, String statut, String equipeCode, String zone, Role role, String login, String motDePasse, String nom, String prenom,
@@ -49,11 +55,12 @@ public final class Vues {
     public record PaquetVue(Long id, TypePaquet type, String communeCode, String preZdCode, int version, String nomFichier,
                             long tailleOctets, String md5, String sha256, Integer zoneTamponM, StatutPaquet statut,
                             String cheminCsweb, String commentaire, String creePar, Instant creeLe,
-                            String publiePar, Instant publieLe) {
+                            String publiePar, Instant publieLe, EtatDepot depotCsweb, String depotErreur, Instant deposeLe) {
         public static PaquetVue de(PaquetCarte p) {
             return new PaquetVue(p.getId(), p.getType(), p.getCommuneCode(), p.getPreZdCode(), p.getVersion(),
                     p.getNomFichier(), p.getTailleOctets(), p.getMd5(), p.getSha256(), p.getZoneTamponM(), p.getStatut(),
-                    p.getCheminCsweb(), p.getCommentaire(), p.getCreePar(), p.getCreeLe(), p.getPubliePar(), p.getPublieLe());
+                    p.getCheminCsweb(), p.getCommentaire(), p.getCreePar(), p.getCreeLe(), p.getPubliePar(), p.getPublieLe(),
+                    p.getDepotCsweb(), p.getDepotErreur(), p.getDeposeLe());
         }
     }
 

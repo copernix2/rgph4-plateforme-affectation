@@ -113,7 +113,8 @@ pre_zd(code PK 'CCCC_PPP', commune_code FK, numero, population_estimee, menages_
        equipe_id FK NULL, statut, affecte_par, affecte_le, geom MultiPolygon 4326)
 ilots(id PK, pre_zd_code FK, numero, agent_id FK NULL, statut, affecte_par, affecte_le,
       structures_attendues, UNIQUE(pre_zd_code, numero))
-paquets_cartes(id PK, type RASTER_PREZD|VECTEUR_COMMUNE, commune_code, pre_zd_code NULL, version,
+paquets_cartes(id PK, type RASTER_PREZD|VECTEUR_COMMUNE|LIMITE_PREZD|LIMITE_ILOT, commune_code, pre_zd_code NULL, ilot_numero NULL, version,
+               depot_csweb SANS_OBJET|EN_ATTENTE|DEPOSE|ECHEC, depot_erreur, depose_le (V7 ; index uniques : une version par clé, un seul PUBLIE par clé),
                nom_fichier UNIQUE, taille_octets, md5, sha256, zone_tampon_m, statut BROUILLON|PUBLIE|RETIRE,
                chemin_stockage, chemin_csweb, cree_par, cree_le, publie_par, publie_le, commentaire)
 decoupages(id PK, pre_zd_code FK, version, statut SOUMIS|VALIDE|REJETE, soumis_par, soumis_le,
@@ -157,7 +158,12 @@ prénom dans l'équipe). Chaque import propose son modèle (`GET /api/referentie
    l'API obtient un jeton OAuth (`POST /api/token`, compte de service CSWeb) puis crée ou met à jour le compte
    (`POST /api/users`, `PUT /api/users/{login}`). Le chef et l'agent se connectent à l'application CSPro avec
    le même identifiant et le même mot de passe. Le mot de passe en clair n'est jamais stocké par la plateforme.
-2. **Cartes et manifestes.** Au dépôt, le fichier est copié dans l'arborescence des fichiers CSWeb :
+2. **Cartes et manifestes.** La publication (base) et le dépôt (CSWeb) sont deux étapes distinctes depuis la V7 :
+   la transaction métier marque le paquet `PUBLIE` avec `depot_csweb = EN_ATTENTE` et le manifeste de l'équipe à régénérer
+   (table `manifestes_equipe`) ; `ServiceDepotCsweb` rejoue la file d'attente **après validation de la transaction**
+   (`afterCommit`, en arrière-plan), pendant la requête de dépôt (pour que la réponse dise `DEPOSE` ou `ECHEC`) et toutes les
+   minutes (`csweb.relance-ms`). Aucune écriture CSWeb n'a donc lieu dans une transaction PostgreSQL, et un fichier qui n'a pas
+   atteint CSWeb ne passe jamais pour distribué. Au dépôt, le fichier est copié dans l'arborescence des fichiers CSWeb :
    `map/map_xxxxxxx.mbtiles`, `lim/lim_xxxxxxx.geojson`, `lim/ilot_xxxxxxx_zzzz.geojson` (mosaïque de commune :
    `RGPH4/cartes/{CCCC}/`). Pour chaque équipe concernée, la plateforme régénère
    `RGPH4/equipes/{CODE_EQUIPE}/manifest.json` : pré-ZD de l'équipe, îlots et agents, carte et limites en vigueur

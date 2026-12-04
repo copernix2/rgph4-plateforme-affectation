@@ -5,7 +5,7 @@ import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.infrastructure.config.StockageProperties;
-import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
+import mg.instat.rgph4.application.port.PasserelleCsweb;
 import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
@@ -42,8 +42,9 @@ public class ServicePaquet {
     private final CommuneRepository communes;
     private final PreZdRepository preZds;
     private final StockageProperties stockage;
-    private final ClientCsweb csweb;
+    private final PasserelleCsweb csweb;
     private final ServiceManifeste manifeste;
+    private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
 
     public List<Vues.PaquetVue> lister(String commune) {
@@ -115,19 +116,21 @@ public class ServicePaquet {
         PaquetCarte p = paquets.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Paquet introuvable"));
         if (p.getStatut() == StatutPaquet.PUBLIE) return Vues.PaquetVue.de(p);
         String chemin = cheminCsweb(p, csweb.racine());
-        if (csweb.actif()) csweb.deposerFichier(chemin, Paths.get(p.getCheminStockage()));
         List<PaquetCarte> anciens = p.getType() == TypePaquet.RASTER_PREZD
                 ? paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(p.getType(), p.getCommuneCode(), p.getPreZdCode(), StatutPaquet.PUBLIE)
                 : paquets.findByTypeAndCommuneCodeAndStatut(p.getType(), p.getCommuneCode(), StatutPaquet.PUBLIE);
-        anciens.forEach(a -> a.setStatut(StatutPaquet.RETIRE));
+        anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
+        paquets.flush(); // l'index unique « un seul publié » exige le retrait avant la publication
         p.setStatut(StatutPaquet.PUBLIE);
         p.setCheminCsweb(chemin);
         p.setPubliePar(Courant.utilisateur().login());
         p.setPublieLe(Instant.now());
+        p.setDepotCsweb(EtatDepot.EN_ATTENTE);
+        p.setDepotErreur(null);
         paquets.flush();
         journal.tracer("PAQUET_PUBLIE", "PAQUET", id, Map.of("fichier", p.getNomFichier(),
                 "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
-        manifeste.publierPourEquipes(manifeste.equipesDeLaCommune(p.getCommuneCode()));
+        depot.demanderManifestes(manifeste.equipesDeLaCommune(p.getCommuneCode()));
         return Vues.PaquetVue.de(p);
     }
 
@@ -136,9 +139,10 @@ public class ServicePaquet {
     public Vues.PaquetVue retirer(Long id) {
         PaquetCarte p = paquets.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Paquet introuvable"));
         p.setStatut(StatutPaquet.RETIRE);
+        p.setDepotCsweb(EtatDepot.SANS_OBJET);
         paquets.flush();
         journal.tracer("PAQUET_RETIRE", "PAQUET", id, Map.of("fichier", p.getNomFichier()));
-        manifeste.publierPourEquipes(manifeste.equipesDeLaCommune(p.getCommuneCode()));
+        depot.demanderManifestes(manifeste.equipesDeLaCommune(p.getCommuneCode()));
         return Vues.PaquetVue.de(p);
     }
 
@@ -148,6 +152,9 @@ public class ServicePaquet {
         if (p.getType() == TypePaquet.VECTEUR_COMMUNE) return racine + "/cartes/" + p.getCommuneCode() + "/" + p.getNomFichier();
         return mg.instat.rgph4.domain.service.NommageCsweb.chemin(p.getType(), p.getPreZdCode(), p.getIlotNumero());
     }
+
+    /** Vue d'un paquet relue hors transaction, après la passe de dépôt. */
+    public Vues.PaquetVue vue(Long id) { return Vues.PaquetVue.de(lire(id)); }
 
     public PaquetCarte lire(Long id) {
         return paquets.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Paquet introuvable"));

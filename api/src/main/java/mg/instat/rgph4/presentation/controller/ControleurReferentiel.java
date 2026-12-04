@@ -3,6 +3,7 @@ package mg.instat.rgph4.presentation.controller;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.application.service.ServiceDepotCsweb;
 import mg.instat.rgph4.application.service.ServiceImportSig;
 import mg.instat.rgph4.application.service.ServiceReferentiel;
 import mg.instat.rgph4.domain.entity.District;
@@ -24,6 +25,7 @@ public class ControleurReferentiel {
 
     private final ServiceReferentiel service;
     private final ServiceImportSig importSig;
+    private final ServiceDepotCsweb depot;
 
     @GetMapping("/regions")
     public List<Region> regions() { return service.regions(); }
@@ -52,7 +54,10 @@ public class ControleurReferentiel {
     @PostMapping(value = "/import/sig-commune", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
     public ServiceImportSig.Resultat importerSig(@RequestParam("fichier") MultipartFile f) throws IOException {
-        try (java.io.InputStream in = f.getInputStream()) { return importSig.importer(in); }
+        ServiceImportSig.Resultat r;
+        try (java.io.InputStream in = f.getInputStream()) { r = importSig.importer(in); }
+        ServiceDepotCsweb.Bilan b = depot.traiter();
+        return b.echecs() == 0 && b.cswebActif() ? r : r.avecAvertissements(b.messages());
     }
 
     @PostMapping(value = "/import/{type}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
