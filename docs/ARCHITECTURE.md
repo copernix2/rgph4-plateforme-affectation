@@ -265,7 +265,7 @@ api/      Spring Boot (Maven) ; src/test : unitaires et intégration PostGIS (Te
 ui/       Next.js (pnpm) ; tests/ : Vitest + Testing Library
 deploy/   docker-compose.yml, nginx/, .env.example, scripts de chargement
 tests/e2e Scénario de bout en bout (e2e.py, CSWeb simulé, données SIG de test) rejoué par la CI
-docs/     ce document, guide de déploiement
+docs/     ce document, guide de déploiement, SPRINT_G_FONCTIONNALITES.md (fonctionnalités à planifier)
 .github/  workflows/ci.yml : API, interface, bout en bout
 ```
 
