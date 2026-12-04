@@ -2,6 +2,7 @@ package mg.instat.rgph4.application.service;
 
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
+import mg.instat.rgph4.domain.entity.EtatDepot;
 import mg.instat.rgph4.domain.entity.PaquetCarte;
 import mg.instat.rgph4.domain.entity.StatutPaquet;
 import mg.instat.rgph4.domain.entity.TypePaquet;
@@ -43,6 +44,7 @@ public class ServiceCarteCommune {
     private final StockageProperties stockage;
     private final ClientCsweb csweb;
     private final ServiceJournal journal;
+    private final ServiceDepotCsweb depot;
 
     /** Communes dont la carte est présente : déposée par la plateforme, ou copiée directement dans le dossier map/ de CSWeb. */
     @Transactional(readOnly = true)
@@ -85,18 +87,19 @@ public class ServiceCarteCommune {
         Path cible = dossier.resolve(nomInterne);
         Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
         String chemin = NommageCsweb.cheminCarteCommune(codeCommune);
-        if (csweb.actif()) csweb.deposerFichier(chemin, cible);
 
         List<PaquetCarte> anciens = paquets.findByTypeAndCommuneCodeAndStatut(TypePaquet.CARTE_COMMUNE, codeCommune, StatutPaquet.PUBLIE);
-        anciens.forEach(a -> a.setStatut(StatutPaquet.RETIRE));
+        anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
+        paquets.flush(); // l'index unique « un seul publié » exige le retrait avant l'insertion du nouveau
         String moi = Courant.utilisateur().login();
         PaquetCarte n = paquets.save(PaquetCarte.builder().type(TypePaquet.CARTE_COMMUNE).communeCode(codeCommune).version(version)
                 .nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest())).sha256(HexFormat.of().formatHex(sha.digest()))
-                .statut(StatutPaquet.PUBLIE).cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire("Déposé sous le nom " + nomOrigine)
+                .statut(StatutPaquet.PUBLIE).depotCsweb(EtatDepot.EN_ATTENTE).cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire("Déposé sous le nom " + nomOrigine)
                 .creePar(moi).publiePar(moi).publieLe(Instant.now()).build());
         journal.tracer("CARTE_COMMUNE_DEPOSEE", "PAQUET", n.getId(), Map.of("commune", codeCommune, "csweb", chemin, "md5", n.getMd5(),
                 "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
-        return new Vues.FichierDepose(nomOrigine, TypePaquet.CARTE_COMMUNE, null, chemin, version, taille, n.getMd5(),
-                anciens.isEmpty() ? null : anciens.get(0).getNomFichier());
+        depot.traiterApresValidation(); // le dépôt dans CSWeb est rejoué par la file après validation
+        return new Vues.FichierDepose(n.getId(), nomOrigine, TypePaquet.CARTE_COMMUNE, null, chemin, version, taille, n.getMd5(),
+                anciens.isEmpty() ? null : anciens.get(0).getNomFichier(), EtatDepot.EN_ATTENTE, null);
     }
 }

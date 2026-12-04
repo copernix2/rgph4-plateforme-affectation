@@ -66,18 +66,18 @@ def mbt(path):
     d.execute("insert into tiles values(?,?,?,?)",(14,TUILE[0],(2**14-1)-TUILE[1],PNG)); d.commit(); d.close(); return open(path,"rb").read()
 S=TMP
 r=f"{codes[0]}_v01.mbtiles"; body,ct=multipart(r,mbt(os.path.join(S,r)),{"zoneTamponM":"200"})
-c,p1=req("POST","/api/paquets",cen,raw=body,ct=ct); check("dépôt raster "+r,c in(200,201),p1)
+c,p1=req("POST","/api/paquets",adm,raw=body,ct=ct); check("dépôt raster "+r,c in(200,201),p1)
 body,ct=multipart("9901_v01_vect.mbtiles",mbt(os.path.join(S,"v.mbtiles")))
-c,p2=req("POST","/api/paquets",cen,raw=body,ct=ct); check("dépôt vecteur 9901_v01_vect",c in(200,201),p2)
+c,p2=req("POST","/api/paquets",adm,raw=body,ct=ct); check("dépôt vecteur 9901_v01_vect",c in(200,201),p2)
 body,ct=multipart("mauvais_nom.mbtiles",b"SQLite format 3\x00"+b"0"*100)
-c,j=req("POST","/api/paquets",cen,raw=body,ct=ct); check("nom de fichier invalide refusé",c>=400,(c,j))
+c,j=req("POST","/api/paquets",adm,raw=body,ct=ct); check("nom de fichier invalide refusé",c>=400,(c,j))
 body,ct=multipart(f"{codes[0]}_v02.mbtiles",b"pas une base sqlite"*10)
-c,j=req("POST","/api/paquets",cen,raw=body,ct=ct); check("fichier non SQLite refusé",c>=400,(c,j))
+c,j=req("POST","/api/paquets",adm,raw=body,ct=ct); check("fichier non SQLite refusé",c>=400,(c,j))
 for p in (p1,p2):
     if isinstance(p,dict) and "id" in p:
-        c,j=req("POST",f"/api/paquets/{p['id']}/publier",cen); check("publier "+p.get("nomFichier","")+" : déposé dans CSWeb pendant la requête",c==200 and j.get("depotCsweb")=="DEPOSE" and j.get("deposeLe"),j)
+        c,j=req("POST",f"/api/paquets/{p['id']}/publier",adm); check("publier "+p.get("nomFichier","")+" : déposé dans CSWeb pendant la requête",c==200 and j.get("depotCsweb")=="DEPOSE" and j.get("deposeLe"),j)
 body,ct=multipart(r,mbt(os.path.join(S,"x.mbtiles")))
-c,j=req("POST","/api/paquets",cen,raw=body,ct=ct); check("même version refusée",c>=400,(c,j))
+c,j=req("POST","/api/paquets",adm,raw=body,ct=ct); check("même version refusée",c>=400,(c,j))
 c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); check("manifeste EQ-D01",c==200 and len(man.get("pre_zd",[]))>=2,man)
 check("manifeste contient raster publié", any(x.get("raster") for x in man.get("pre_zd",[])), man.get("pre_zd"))
 # chef
@@ -141,9 +141,9 @@ c,j=req("GET","/api/reporting/territoires",cen); check("territoires : ménages e
 c,j=req("GET","/api/reporting/equipes",cen); check("équipes : district", all(e.get("districtCode")=="9901" for e in j), j)
 c,j=req("GET","/api/journal?taille=100",adm); check("journal",c==200 and j.get("totalElements",0)>5,j)
 print("  actions:",sorted({x["action"] for x in j.get("content",[])}))
-c,j=req("POST","/api/utilisateurs",cen,{"login":"agent.test","nom":"Test","role":"AGENT","equipeId":e1,"motDePasse":"MotDePasse123"}); check("créer un agent (hérite région/district)",c in(200,201) and j.get("districtCode")=="9901",j)
-c,j=req("POST","/api/utilisateurs",cen,{"login":"dep.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","districtCode":"9901","motDePasse":"MotDePasse123"}); check("créer un superviseur départemental",c in(200,201) and j.get("regionCode")=="99",j)
-c,j=req("POST","/api/utilisateurs",cen,{"login":"dep2.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","motDePasse":"MotDePasse123"}); check("départemental sans district refusé",c==400,(c,j))
+c,j=req("POST","/api/utilisateurs",adm,{"login":"agent.test","nom":"Test","role":"AGENT","equipeId":e1,"motDePasse":"MotDePasse123"}); check("un agent ne se crée pas directement : vivier puis équipe",c==400,(c,j))
+c,j=req("POST","/api/utilisateurs",adm,{"login":"dep.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","districtCode":"9901","motDePasse":"MotDePasse123"}); check("créer un superviseur départemental",c in(200,201) and j.get("regionCode")=="99",j)
+c,j=req("POST","/api/utilisateurs",adm,{"login":"dep2.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","motDePasse":"MotDePasse123"}); check("départemental sans district refusé",c==400,(c,j))
 c,j=req("POST","/api/utilisateurs",cen,{"login":"admin2","nom":"X","role":"ADMIN","motDePasse":"MotDePasse123"}); check("national ne crée pas d'ADMIN",c==403 or c==400,(c,j))
 
 # ---- retours du 01/12 : situation des communes, fichiers par pré-ZD, import des comptes, modèles ----
@@ -162,17 +162,17 @@ check("pré-ZD : carte publiée visible (carte.version)", pzd[codes[0]].get("car
 poly=lambda d: json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[47.5,-18.9],[47.5+d,-18.9],[47.5+d,-18.9-d],[47.5,-18.9-d],[47.5,-18.9]]]}}]}).encode()
 cible=codes[1]; c7=cible.replace("_","")
 body,ct=multiparts([("carte_quelconque.mbtiles",mbt(os.path.join(S,"m2.mbtiles"))),("lim_"+c7+".geojson",poly(0.02)),("ilot_"+c7+"_01.geojson",poly(0.01)),("ilot_"+c7+"_2.geojson",poly(0.005))],{"zoneTamponM":"150"})
-c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible,c==200 and len(depo)==4,depo)
+c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible,c==200 and len(depo)==4,depo)
 if c==200:
     chemins={d["cheminCsweb"] for d in depo}
     check("les 4 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
     check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson"}, chemins)
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); pzd={p["code"]:p for p in pz}
 check("pré-ZD "+cible+" : carte, limite, 6 îlots avec GeoJSON (contours démo + 2 déposés)", pzd[cible].get("carte") and pzd[cible].get("limite") and pzd[cible]["nbIlotsAvecGeojson"]==6 and pzd[cible]["nbIlots"]==6, {k:pzd[cible][k] for k in ("carte","limite","nbIlotsAvecGeojson","nbIlots")})
-body,ct=multiparts([("lim_"+c7+".geojson",poly(0.03))]); c,dep2=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct)
+body,ct=multiparts([("lim_"+c7+".geojson",poly(0.03))]); c,dep2=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct)
 check("remplacement de la limite → v2, ancienne retirée", c==200 and dep2[0]["version"]==2 and dep2[0]["remplace"], dep2)
-body,ct=multiparts([("lim_"+c7+".geojson",b"pas du json")]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct); check("GeoJSON invalide refusé",c>=400,(c,j))
-body,ct=multiparts([("x.mbtiles",b"pas sqlite"*5)]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct); check("MBTiles invalide refusé (dépôt pré-ZD)",c>=400,(c,j))
+body,ct=multiparts([("lim_"+c7+".geojson",b"pas du json")]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("GeoJSON invalide refusé",c>=400,(c,j))
+body,ct=multiparts([("x.mbtiles",b"pas sqlite"*5)]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("MBTiles invalide refusé (dépôt pré-ZD)",c>=400,(c,j))
 body,ct=multiparts([("lim.geojson",poly(0.01))]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",dep,raw=body,ct=ct); check("départemental ne dépose pas",c==403,c)
 c,h=req("GET",f"/api/paquets/pre-zd/{cible}",dep); check("historique des fichiers (départemental)",c==200 and len(h)>=5 and sum(1 for x in h if x["statut"]=="RETIRE")==1,(c,len(h) if isinstance(h,list) else h))
 check("historique : les publiés sont DEPOSE, le retiré SANS_OBJET", all((x["depotCsweb"]=="DEPOSE") if x["statut"]=="PUBLIE" else (x["depotCsweb"]=="SANS_OBJET") for x in h), [(x["nomFichier"],x["statut"],x["depotCsweb"]) for x in h])
@@ -188,43 +188,49 @@ for t in ["communes","pre-zd","ilots","agents","geometries-prezd","limite-ilot"]
         with op.open(r) as x: c=x.status; cd=x.headers.get("Content-Disposition",""); t2=x.read()
     except urllib.error.HTTPError as e: c=e.code; cd=""; t2=b""
     check("modèle "+t, c==200 and "modele_" in cd and len(t2)>20, (c,cd))
-# import des agents (équipes automatiques 1..N, phase, zone)
-csv=("equipe;zone;role;nom;prenom;telephone;email\n"
-     "1;9901;CHEF;RAKOTO;Jean;0340000001;\n1;;AGENT;RABE;Marie;0340000002;\n1;;AGENT;RANDRIA;Paul;;\n"
-     "1;;CHEF;AUTRE;Chef;;\n;99;CHEF;RASOA;Lala;;\n;;AGENT;RAZAFY;Hery;;\n7;9999;AGENT;X;Y;;\n").encode("utf-8")
-body,ct=multipart("agents.csv",csv,{"phase":"TERRAIN"}); c,imp=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct)
-check("import agents : 2 équipes créées, 5 comptes, 2 erreurs", c==200 and imp["equipesCreees"]==2 and imp["comptesCrees"]==5 and imp["erreurs"]==2, imp if c!=200 else {k:imp[k] for k in ("equipesCreees","comptesCrees","comptesExistants","erreurs")})
-if c==200:
-    cp={x["ligne"]:x for x in imp["comptes"]}
-    check("logins : chef 100100, agents 100101, 100102 ; équipe suivante automatique = 3 (EQ-D02 occupe le n° 2) : 100300, 100301", cp[2]["login"]=="100100" and cp[3]["login"]=="100101" and cp[4]["login"]=="100102" and cp[6]["login"]=="100300" and cp[7]["login"]=="100301", [(k,v.get("login")) for k,v in cp.items()])
-    check("mot de passe 6 chiffres rendu une fois", cp[2]["motDePasse"] and len(cp[2]["motDePasse"])==6 and cp[2]["motDePasse"].isdigit(), cp[2])
-    check("2e chef refusé ; zone inconnue refusée", cp[5]["statut"]=="ERREUR" and cp[8]["statut"]=="ERREUR", (cp[5]["message"],cp[8]["message"]))
-    c,j=req("POST","/api/auth/login",body={"login":cp[2]["login"],"motDePasse":cp[2]["motDePasse"]}); check("le chef importé se connecte avec son mot de passe généré",c==200 and j.get("utilisateur",{}).get("role")=="CHEF_EQUIPE" and j["utilisateur"].get("phase")==1,(c,j if c!=200 else j["utilisateur"]))
-    c,imp2=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct); check("import rejoué : comptes existants, aucun doublon", c==200 and imp2["comptesCrees"]==0 and imp2["comptesExistants"]==5 and imp2["equipesCreees"]==0, imp2 if c!=200 else {k:imp2[k] for k in ("equipesCreees","comptesCrees","comptesExistants","erreurs")})
-    c,eqs2=req("GET","/api/equipes",cen); e01=[e for e in eqs2 if e["code"]=="001" and e["phase"]==1]; e02=[e for e in eqs2 if e["code"]=="003" and e["phase"]==1]
-    check("équipe 001 rattachée au district 9901 (région déduite), 003 à la région 99 seule", e01 and e01[0]["districtCode"]=="9901" and e01[0]["regionCode"]=="99" and e02 and e02[0]["regionCode"]=="99" and not e02[0]["districtCode"], (e01,e02))
-    body,ct=multipart("agents.csv",csv,{"phase":"FORMATION"}); c,imp3=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct)
-    check("même fichier en phase formation : équipes 001/002 distinctes, logins 0XXXYY", c==200 and imp3["equipesCreees"]==2 and imp3["comptesCrees"]==5 and all(x["login"].startswith("0") for x in imp3["comptes"] if x["login"]), imp3 if c!=200 else [x.get("login") for x in imp3["comptes"]])
-    c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes porte la phase", c==200 and any(e["equipeCode"]=="001" and e["phase"]==0 for e in j) and any(e["equipeCode"]=="001" and e["phase"]==1 for e in j), [(e["equipeCode"],e.get("phase")) for e in j])
-body,ct=multipart("agents.csv",csv,{"phase":"TERRAIN"}); c,j=req("POST","/api/utilisateurs/import",dep,raw=body,ct=ct); check("départemental n'importe pas de comptes",c==403,c)
-c,j=req("POST","/api/equipes",cen,{"code":"001","nom":"Doublon","phase":1}); check("code 001 déjà pris en phase terrain",c==409 or c==400,(c,j))
-c,j=req("POST","/api/equipes",cen,{"code":"EQ-X","nom":"Région seule","regionCode":"99"}); check("équipe rattachée à une région seule (sans district)",c in(200,201) and j.get("regionCode")=="99" and not j.get("districtCode"),j)
+# vivier des agents de terrain (CSV nom;prenom;telephone;email;zone), puis composition des équipes par l'admin
+csv=("nom;prenom;telephone;email;zone\n"
+     "RAKOTO;Jean;0340000001;;9901\nRABE;Marie;0340000002;;9901\nRANDRIA;Paul;;;9901\n"
+     "RASOA;Lala;;;99\nRAZAFY;Hery;;;\n;SansNom;;;\nX;Y;;;9999\n").encode("utf-8")
+body,ct=multipart("agents.csv",csv); c,imp=req("POST","/api/agents-terrain/import",cen,raw=body,ct=ct)
+check("import du vivier : 5 agents créés, 2 erreurs (nom manquant, zone inconnue)", c==200 and imp["crees"]==5 and imp["erreurs"]==2, imp if c!=200 else {k:imp[k] for k in ("crees","existants","erreurs")})
+c,imp2=req("POST","/api/agents-terrain/import",cen,raw=body,ct=ct); check("import rejoué : 5 existants, aucun doublon", c==200 and imp2["crees"]==0 and imp2["existants"]==5, imp2 if c!=200 else {k:imp2[k] for k in ("crees","existants","erreurs")})
+body,ct=multipart("agents.csv",csv); c,j=req("POST","/api/agents-terrain/import",ch,raw=body,ct=ct); check("chef d'équipe n'importe pas le vivier",c==403,c)
+c,viv=req("GET","/api/agents-terrain?disponibles=true",cen); check("vivier : agents disponibles listés", c==200 and len(viv)>=5, viv if c!=200 else len(viv))
+vid={(a["nom"],a["prenom"]):a["id"] for a in (viv if c==200 else [])}
+chefT=None
+if len(vid)>=5:
+    c,eqc=req("POST","/api/equipes",cen,{"phase":1,"chefId":vid[("RAKOTO","Jean")],"agentIds":[vid[("RABE","Marie")],vid[("RANDRIA","Paul")]]}); check("national ne compose pas d'équipe (réservé à l'admin)",c==403,c)
+    c,eqc=req("POST","/api/equipes",adm,{"phase":1,"chefId":vid[("RAKOTO","Jean")],"agentIds":[vid[("RABE","Marie")],vid[("RANDRIA","Paul")]]})
+    check("équipe terrain composée : code 003 (EQ-D01/EQ-D02 occupent 1 et 2), zone du chef 9901", c in(200,201) and eqc["equipe"]["code"]=="003" and eqc["equipe"]["districtCode"]=="9901" and eqc["equipe"]["regionCode"]=="99", eqc)
+    if c in(200,201):
+        cp={x["login"]:x for x in eqc["comptes"]}
+        check("logins ZXXXYY : chef 100300, agents 100301 et 100302", set(cp)=={"100300","100301","100302"} and cp["100300"]["role"]=="CHEF_EQUIPE", list(cp))
+        check("code tablette à 4 chiffres rendu une fois", len(cp["100300"]["motDePasse"])==4 and cp["100300"]["motDePasse"].isdigit(), cp["100300"])
+        check("comptes synchronisés dans CSWeb (rôle accepté)", all(not x.get("cswebErreur") for x in cp.values()), [(k,v.get("cswebErreur")) for k,v in cp.items()])
+        c,j=req("POST","/api/auth/login",body={"login":"100300","motDePasse":cp["100300"]["motDePasse"]}); check("le chef composé se connecte avec son code",c==200 and j.get("utilisateur",{}).get("role")=="CHEF_EQUIPE" and j["utilisateur"].get("phase")==1,(c,j if c!=200 else j["utilisateur"]))
+        e3=eqc["equipe"]["id"]
+        c,j=req("POST",f"/api/equipes/{e3}/membres",cen,{"agentIds":[vid[("RAZAFY","Hery")]]}); check("national ajoute un agent du vivier : login 100303 à la suite", c in(200,201) and [x["login"] for x in j["comptes"]]==["100303"], j)
+        c,j=req("POST","/api/equipes",adm,{"phase":1,"chefId":vid[("RAKOTO","Jean")]}); check("chef déjà membre d'une équipe refusé",c==409,c)
+        c,j=req("POST","/api/equipes",adm,{"phase":0,"chefId":vid[("RASOA","Lala")]}); check("équipe de formation (phase 0) : code 001 et login 000100, région 99 seule", c in(200,201) and j["equipe"]["code"]=="001" and j["comptes"][0]["login"]=="000100" and j["equipe"]["regionCode"]=="99" and not j["equipe"].get("districtCode"), j)
+        c,m=req("GET",f"/api/equipes/{e3}/membres",cen); check("membres : le superviseur relit les codes tablette", c==200 and len(m)==4 and all(len(x.get("motDePasse") or "")==4 for x in m), m)
+        c,m2=req("GET",f"/api/equipes/{e3}/membres",ch); check("un chef ne voit pas les codes tablette", c==403 or (c==200 and all(not x.get("motDePasse") for x in m2)), (c,m2))
+        c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes porte la phase", c==200 and any(e["equipeCode"]=="003" and e["phase"]==1 for e in j), [(e["equipeCode"],e.get("phase")) for e in j])
+        c,us=req("GET","/api/utilisateurs",cen); chefT=[u for u in us if u["login"]=="100300"]; chefT=chefT[0] if chefT else None
 
-# --- comptes tablette : rôle CSWeb en chaîne, code à 6 chiffres, recréation dans CSWeb
-c,us=req("GET","/api/utilisateurs",cen); chef=[u for u in us if u["login"]=="100100"]; chef=chef[0] if chef else None
-check("chef importé synchronisé dans CSWeb (rôle accepté)", chef and chef.get("cswebSynchroLe") and not chef.get("cswebErreur"), chef)
-if chef:
-    c,j=req("POST",f"/api/utilisateurs/{chef['id']}/mot-de-passe",cen,{"motDePasse":"12345"}); check("code tablette à 5 chiffres refusé",c==400,(c,j))
-    c,j=req("POST",f"/api/utilisateurs/{chef['id']}/mot-de-passe",cen,{"motDePasse":"654321"}); check("code tablette à 6 chiffres accepté et poussé dans CSWeb",c==200 and j.get("cswebSynchroLe") and not j.get("cswebErreur"),(c,j))
-    c,j=req("POST","/api/auth/login",body={"login":"100100","motDePasse":"654321"}); check("le chef se connecte avec le code à 6 chiffres",c==200,c)
-    c,rc=req("POST",f"/api/utilisateurs/{chef['id']}/compte-tablette",cen,{}); check("recréation du compte tablette : nouveau code à 6 chiffres rendu une fois",c==200 and len(rc.get("motDePasse",""))==6 and rc["motDePasse"].isdigit() and rc["utilisateur"]["cswebSynchroLe"],(c,rc))
+# --- comptes tablette : rôle CSWeb en chaîne, code à 4 chiffres, recréation dans CSWeb
+if chefT:
+    c,j=req("POST",f"/api/utilisateurs/{chefT['id']}/mot-de-passe",cen,{"motDePasse":"123"}); check("code tablette à 3 chiffres refusé",c==400,(c,j))
+    c,j=req("POST",f"/api/utilisateurs/{chefT['id']}/mot-de-passe",cen,{"motDePasse":"6543"}); check("code tablette à 4 chiffres accepté et poussé dans CSWeb",c==200 and j.get("cswebSynchroLe") and not j.get("cswebErreur"),(c,j))
+    c,j=req("POST","/api/auth/login",body={"login":"100300","motDePasse":"6543"}); check("le chef se connecte avec le code à 4 chiffres",c==200,c)
+    c,rc=req("POST",f"/api/utilisateurs/{chefT['id']}/compte-tablette",cen,{}); check("recréation du compte tablette : nouveau code à 4 chiffres rendu une fois",c==200 and len(rc.get("motDePasse",""))==4 and rc["motDePasse"].isdigit() and rc["utilisateur"]["cswebSynchroLe"],(c,rc))
     if c==200:
-        c,j=req("POST","/api/auth/login",body={"login":"100100","motDePasse":rc["motDePasse"]}); check("le chef se connecte avec le code recréé",c==200,c)
-    c,j=req("POST",f"/api/utilisateurs/{chef['id']}/compte-tablette",dep,{}); check("départemental ne recrée pas de compte tablette",c==403,c)
-web=[u for u in us if u["login"]=="regional.demo"]
+        c,j=req("POST","/api/auth/login",body={"login":"100300","motDePasse":rc["motDePasse"]}); check("le chef se connecte avec le code recréé",c==200,c)
+    c,j=req("POST",f"/api/utilisateurs/{chefT['id']}/compte-tablette",ch,{}); check("un chef ne recrée pas de compte tablette",c==403,c)
+c,us=req("GET","/api/utilisateurs",cen); web=[u for u in us if u["login"]=="regional.demo"]
 if web:
-    c,j=req("POST",f"/api/utilisateurs/{web[0]['id']}/mot-de-passe",cen,{"motDePasse":"1234567"}); check("mot de passe web de 7 caractères refusé",c==400,(c,j))
-    c,j=req("POST",f"/api/utilisateurs/{web[0]['id']}/compte-tablette",cen,{}); check("pas de compte tablette pour un profil web",c==400,(c,j))
+    c,j=req("POST",f"/api/utilisateurs/{web[0]['id']}/mot-de-passe",adm,{"motDePasse":"1234567"}); check("mot de passe web de 7 caractères refusé",c==400,(c,j))
+    c,j=req("POST",f"/api/utilisateurs/{web[0]['id']}/compte-tablette",adm,{}); check("pas de compte tablette pour un profil web",c==400,(c,j))
 
 # --- carte en cascade
 c,j=req("GET","/api/carte/regions",cen); check("carte régions : 1 région avec contour", c==200 and len(j["unites"])==1 and j["unites"][0]["code"]=="99" and len(json.loads(j["geojson"])["features"])==1, j if c!=200 else [(u["code"],u["situation"],u["nbPreZd"],u["preZdAffectees"]) for u in j["unites"]])
@@ -262,10 +268,10 @@ S=DONNEES
 zipc=open(S+"/SHP_COM_MASINDRAY.zip","rb").read()
 body,ct=multipart("SHP_COM_MASINDRAY.zip",zipc); c,r=req("POST","/api/referentiel/import/sig-commune",dep,raw=body,ct=ct)
 check("départemental n'importe pas de dossier SIG", c==403, c)
-c,r=req("POST","/api/referentiel/import/sig-commune",cen,raw=body,ct=ct)
+c,r=req("POST","/api/referentiel/import/sig-commune",adm,raw=body,ct=ct)
 check("import dossier SIG Masindray : 11 fokontany, 15 pré-ZD, 414 îlots, 9957 bâtis, 429 limites publiées",
       c==200 and r.get("commune")=="11614" and r.get("fokontany")==11 and r.get("preZd")==15 and r.get("ilots")==414 and r.get("batiments")==9957 and r.get("limitesPubliees")==429, r)
-c,r2=req("POST","/api/referentiel/import/sig-commune",cen,raw=body,ct=ct)
+c,r2=req("POST","/api/referentiel/import/sig-commune",adm,raw=body,ct=ct)
 check("import SIG rejoué : mêmes effectifs, pas de doublon", c==200 and r2.get("preZd")==15 and r2.get("ilots")==414 and r2.get("batiments")==9957, r2)
 c,regs=req("GET","/api/referentiel/regions",cen); check("région 11 Analamanga créée", any(x["code"]=="11" and x["nom"]=="Analamanga" for x in regs), regs)
 c,dis=req("GET","/api/referentiel/districts?region=11",cen); check("district 116 Antananarivo Avaradrano", [ (d["code"],d["nom"]) for d in dis]==[("116","Antananarivo Avaradrano")], dis)
@@ -283,7 +289,7 @@ cle=feats[0]["properties"]["cle"] if feats else "x"
 c,f=req("GET",f"/api/carte/pre-zd/11614_004/concessions/{cle}",cen); check("fiche bâti SIG : clé CODEBATI 16 chiffres, type bâtiment, îlot", c==200 and len(f["cle"])==16 and f["type"]==1 and f["ilotNumero"] and f["latitude"]<0, f if c!=200 else (f["cle"],f["ilotNumero"]))
 # dépôt d'un vrai MBTiles du labo (jpg, zoom 1-19)
 mbt=open("/mnt/user-data/uploads/mbtiles/map_11614004.mbtiles","rb").read()
-body,ct=multiparts([("map_11614004.mbtiles",mbt)],{"zoneTamponM":"150"}); c,dep4=req("POST","/api/paquets/pre-zd/11614_004",cen,raw=body,ct=ct)
+body,ct=multiparts([("map_11614004.mbtiles",mbt)],{"zoneTamponM":"150"}); c,dep4=req("POST","/api/paquets/pre-zd/11614_004",adm,raw=body,ct=ct)
 check("dépôt MBTiles réel map_11614004 → map/map_11614004.mbtiles", c==200 and dep4[0]["cheminCsweb"]=="map/map_11614004.mbtiles", dep4)
 c,f=req("GET","/api/carte/pre-zd/11614_004/fond",cen); check("fond réel : jpg, zoom max 19, emprise Masindray", c==200 and f["format"]=="jpg" and f["zoomMax"]==19 and 47.5<f["emprise"][0]<47.7, f)
 import math
@@ -297,7 +303,7 @@ check("tuile 16 réelle lue (image/jpeg)", c5==200 and ct5=="image/jpeg" and n5>
 c,m=req("GET","/api/referentiel/modeles/sig-commune",cen); check("modèle du dossier SIG téléchargeable", c==200 and "Dossier SIG" in str(m), (c,m))
 # --- Liste nationale des communes (xlsx du labo converti en CSV : 1727 communes, points, nb fokontany, nb ZD) ---
 csvc=open(S+"/communes_madagascar.csv","rb").read()
-body,ct=multipart("communes_madagascar.csv",csvc); c,r=req("POST","/api/referentiel/import/communes",cen,raw=body,ct=ct)
+body,ct=multipart("communes_madagascar.csv",csvc); c,r=req("POST","/api/referentiel/import/communes",adm,raw=body,ct=ct)
 check("import liste des communes : 22 régions, 114 districts, 1726 communes créées (Analamanga/116/Masindray existaient), 1727 points",
       c==200 and r.get("regions")==22 and r.get("districts")==114 and r.get("communes")==1726 and r.get("points")==1727, r)
 c,m=req("GET","/api/referentiel/modeles/communes",cen); check("modèle communes avec colonnes longitude;latitude;nb_fokontany;nb_zd", c==200 and "longitude;latitude;nb_fokontany;nb_zd" in str(m), (c,str(m)[:120]))
@@ -311,7 +317,7 @@ c,j=req("GET","/api/carte/communes?district=116",dep); check("départemental (di
 c,j=req("GET","/api/carte/regions",dep); check("départemental : une seule région listée", c==200 and [u["code"] for u in j["unites"]]==["99"], j if c!=200 else [u["code"] for u in j["unites"]])
 # --- Dossier SIG du 5e arrondissement (11105) : préfixe lim_zdp_ pour les pré-ZD ---
 zip5=open(S+"/SHP_5E_ARRONDISSEMENT.zip","rb").read()
-body,ct=multipart("SHP_5E_ARRONDISSEMENT.zip",zip5); c,r=req("POST","/api/referentiel/import/sig-commune",cen,raw=body,ct=ct)
+body,ct=multipart("SHP_5E_ARRONDISSEMENT.zip",zip5); c,r=req("POST","/api/referentiel/import/sig-commune",adm,raw=body,ct=ct)
 check("import dossier SIG 5e arrondissement (lim_zdp) : 1 fokontany, 15 pré-ZD, 423 îlots, 5149 bâtis", c==200 and r.get("commune")=="11105" and r.get("fokontany")==1 and r.get("preZd")==15 and r.get("ilots")==423 and r.get("batiments")==5149 and r.get("limitesPubliees")>=430, r)
 c,coms=req("GET","/api/referentiel/communes?district=111",cen); c5=next((x for x in coms if x["code"]=="11105"),{})
 check("commune 11105 5e Arrondissement, urbaine, 15 pré-ZD", c5.get("milieu")=="URBAIN" and c5.get("nbPreZd")==15, c5)

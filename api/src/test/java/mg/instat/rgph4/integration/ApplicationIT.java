@@ -65,6 +65,10 @@ class ApplicationIT {
         assertThat(jeton).isNotBlank();
         ResponseEntity<JsonNode> refus = http.postForEntity("/api/auth/login", Map.of("login", "national.demo", "motDePasse", "faux"), JsonNode.class);
         assertThat(refus.getStatusCode().value()).isIn(400, 401);
+        // les dépôts et publications de paquets sont réservés à l'administrateur et au géomaticien
+        ResponseEntity<JsonNode> admin = http.postForEntity("/api/auth/login", Map.of("login", "admin", "motDePasse", "AdminTest2026!"), JsonNode.class);
+        assertThat(admin.getStatusCode()).isEqualTo(HttpStatus.OK);
+        jeton = admin.getBody().get("jetonAcces").asText();
     }
 
     @Test @Order(2)

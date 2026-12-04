@@ -40,7 +40,7 @@ public class ServiceEquipe {
     private final JetonRafraichissementRepository jetons;
     private final PasswordEncoder encodeur;
     private final ServiceUtilisateur serviceUtilisateur;
-    private final ServiceManifeste manifeste;
+    private final ServiceDepotCsweb depot;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
 
@@ -246,7 +246,7 @@ public class ServiceEquipe {
 
     /** Le manifeste liste le chef et les agents : il est republié quand la composition change d'une équipe qui travaille déjà. */
     private void republier(Equipe e) {
-        if (!preZds.findByEquipeIdOrderByCode(e.getId()).isEmpty()) manifeste.publierPourEquipes(List.of(e.getId()));
+        if (!preZds.findByEquipeIdOrderByCode(e.getId()).isEmpty()) depot.demanderManifestes(List.of(e.getId()));
     }
 
     /** Zone : le district l'emporte et donne sa région. */

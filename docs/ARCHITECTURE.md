@@ -114,7 +114,7 @@ pre_zd(code PK 'CCCC_PPP', commune_code FK, numero, population_estimee, menages_
 ilots(id PK, pre_zd_code FK, numero, agent_id FK NULL, statut, affecte_par, affecte_le,
       structures_attendues, UNIQUE(pre_zd_code, numero))
 paquets_cartes(id PK, type RASTER_PREZD|VECTEUR_COMMUNE|LIMITE_PREZD|LIMITE_ILOT, commune_code, pre_zd_code NULL, ilot_numero NULL, version,
-               depot_csweb SANS_OBJET|EN_ATTENTE|DEPOSE|ECHEC, depot_erreur, depose_le (V7 ; index uniques : une version par clé, un seul PUBLIE par clé),
+               depot_csweb SANS_OBJET|EN_ATTENTE|DEPOSE|ECHEC, depot_erreur, depose_le (V11 ; index uniques : une version par clé, un seul PUBLIE par clé),
                nom_fichier UNIQUE, taille_octets, md5, sha256, zone_tampon_m, statut BROUILLON|PUBLIE|RETIRE,
                chemin_stockage, chemin_csweb, cree_par, cree_le, publie_par, publie_le, commentaire)
 decoupages(id PK, pre_zd_code FK, version, statut SOUMIS|VALIDE|REJETE, soumis_par, soumis_le,

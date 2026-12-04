@@ -48,7 +48,9 @@ public class ControleurPaquets {
     @PostMapping(value = "/commune/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
     public Vues.FichierDepose deposerCarteCommune(@PathVariable String code, @RequestParam("fichier") MultipartFile fichier) throws java.io.IOException {
-        return carteCommune.deposer(code, fichier);
+        Vues.FichierDepose res = carteCommune.deposer(code, fichier);
+        depot.traiter();
+        return fichiers.rafraichir(List.of(res)).get(0);
     }
 
     @GetMapping("/pre-zd/{code}")

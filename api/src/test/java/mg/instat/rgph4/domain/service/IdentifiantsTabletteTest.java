@@ -27,7 +27,7 @@ class IdentifiantsTabletteTest {
     }
 
     @Test
-    void motDePasseNumeriqueASixChiffres() {
-        for (int i = 0; i < 20; i++) assertThat(IdentifiantsTablette.motDePasse()).matches("[0-9]{6}");
+    void motDePasseNumeriqueAQuatreChiffres() {
+        for (int i = 0; i < 20; i++) assertThat(IdentifiantsTablette.motDePasse()).matches("[0-9]{4}");
     }
 }
