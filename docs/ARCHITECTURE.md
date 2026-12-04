@@ -242,7 +242,7 @@ docs/     ce document, guide de déploiement
 - **Domaine** (pur) : codes du labo SIG, nommage CSWeb, situation de carte, identifiants de tablette.
 - **Application** (Mockito, utilisateur placé dans le contexte de sécurité) : périmètre par rôle, publication des paquets
   (jamais d'écriture CSWeb dans la transaction), file de dépôt CSWeb (attente, dépôt, échec, relance).
-- **Intégration** (Testcontainers, `postgis/postgis:16-3.4-alpine`) : migrations V1 à V7 sur base vierge, index uniques des
+- **Intégration** (Testcontainers, `postgis/postgis:16-3.4-alpine`) : migrations V1 à V11 sur base vierge, index uniques des
   paquets, recalcul des points ; démarrage complet de l'application avec le jeu de démonstration et circuit de publication sans CSWeb.
 - **Interface** (Vitest, jsdom) : intercepteur 401 (un seul rafraîchissement, session gardée sur panne serveur), AuthProvider,
   emprise GeoJSON, composants communs.

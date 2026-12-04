@@ -7,7 +7,10 @@ COPY src ./src
 RUN mvn -q -B -DskipTests package && cp target/*.jar /src/app.jar
 
 FROM eclipse-temurin:21-jre-alpine
+# « spring » est aussi membre du groupe 33 (www-data de CSWeb) : CSWeb remet à chaque démarrage tout son volume en
+# www-data:www-data 775, ce qui retirait à la plateforme le droit d'écrire dans map/ et lim/ (« Dépôt dans CSWeb impossible »).
 RUN apk add --no-cache su-exec wget && addgroup -S spring && adduser -S spring -G spring \
+    && (getent group 33 >/dev/null || addgroup -S -g 33 csweb) && addgroup spring "$(getent group 33 | cut -d: -f1)" \
     && mkdir -p /app/paquets && chown -R spring:spring /app
 WORKDIR /app
 COPY --from=construction --chown=spring:spring /src/app.jar app.jar
@@ -18,9 +21,9 @@ RUN printf '%s\n' '#!/bin/sh' 'set -e' \
     '  chown -R spring:spring "${APP_STOCKAGE_DOSSIER:-/app/paquets}"' \
     '  # dossiers CSWeb écrits par la plateforme : racine des manifestes, map/ et lim/ (la racine du volume appartient à www-data, uid 33)' \
     '  if [ -d "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}" ]; then for d in "${CSWEB_RACINE:-RGPH4}" map lim; do' \
-    '    mkdir -p "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; chown 33:spring "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; chmod 2775 "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; done' \
+    '    mkdir -p "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; chown 33:33 "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; chmod 2775 "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/$d"; done' \
     '    chmod -R a+rwX "${CSWEB_DOSSIER_FICHIERS:-/csweb-files}/${CSWEB_RACINE:-RGPH4}"; fi' \
-    '  exec su-exec spring:spring "$0" "$@"' \
+    '  exec su-exec spring "$0" "$@"' \
     'fi' \
     'exec java $JAVA_OPTS -jar /app/app.jar "$@"' > /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 ENV JAVA_OPTS="-XX:+UseContainerSupport -XX:MaxRAMPercentage=75.0 -XX:+UseG1GC" \

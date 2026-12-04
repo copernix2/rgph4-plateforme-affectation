@@ -92,6 +92,7 @@ services:
       - "${HTTPS_PORT:-443}:443"
     volumes:
       - ./nginx/certs:/etc/nginx/certs
+      - ./nginx/acme:/var/www/acme:ro
     networks: [interne]
 
 volumes:

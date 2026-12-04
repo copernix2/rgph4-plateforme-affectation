@@ -2,6 +2,8 @@
 server {
     listen 80;
     server_name _;
+    # Validation Let's Encrypt (webroot partagé avec certbot, voir scripts/certificat-letsencrypt.sh)
+    location /.well-known/acme-challenge/ { root /var/www/acme; }
     location / { return 301 https://$host$request_uri; }
 }
 

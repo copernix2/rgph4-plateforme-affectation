@@ -14,7 +14,7 @@ import org.testcontainers.utility.DockerImageName;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-/** Les migrations Flyway V1 à V7 s'appliquent sur un PostGIS vierge, et les règles portées par la base tiennent. */
+/** Les migrations Flyway V1 à V11 s'appliquent sur un PostGIS vierge, et les règles portées par la base tiennent. */
 @Testcontainers
 class MigrationsIT {
 
