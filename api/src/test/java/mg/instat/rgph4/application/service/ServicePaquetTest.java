@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
@@ -32,7 +33,8 @@ class ServicePaquetTest {
     @Mock PaquetCarteRepository paquets;
     @Mock CommuneRepository communes;
     @Mock PreZdRepository preZds;
-    @Mock StockageProperties stockage;
+    @Mock mg.instat.rgph4.application.port.StockageFichiers stockage;
+    @Spy mg.instat.rgph4.application.port.UtilisateurCourant courant = new mg.instat.rgph4.infrastructure.security.CourantSpring();
     @Mock PasserelleCsweb csweb;
     @Mock ServiceManifeste manifeste;
     @Mock ServiceDepotCsweb depot;
@@ -61,7 +63,7 @@ class ServicePaquetTest {
         when(paquets.derniereVersion(TypePaquet.RASTER_PREZD, "11614", "11614_004")).thenReturn(2);
         MockMultipartFile f = new MockMultipartFile("fichier", "11614_004_v01.mbtiles", "application/octet-stream", "SQLite format 3\0".getBytes());
         assertThatThrownBy(() -> service.envoyer(f, 150, null)).isInstanceOf(ErreurMetier.class).hasMessageContaining("v01 refusée");
-        verify(stockage, never()).dossier();
+        verify(stockage, never()).racine();
     }
 
     @Test

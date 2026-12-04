@@ -23,6 +23,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ControleurReporting {
 
+    private final mg.instat.rgph4.application.port.UtilisateurCourant courant;
     private final ServiceReporting reporting;
     private final ServicePerimetre perimetre;
     private final EntreeJournalRepository journal;
@@ -35,7 +36,7 @@ public class ControleurReporting {
     @GetMapping("/reporting/territoires")
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
     public List<Vues.AvancementTerritoire> territoires() {
-        var u = mg.instat.rgph4.infrastructure.security.Courant.utilisateur();
+        var u = courant.utilisateur();
         return reporting.avancementTerritoires().stream().filter(t -> switch (u.role()) {
             case SUPERVISEUR_REGIONAL -> t.regionCode().equals(u.regionCode());
             case SUPERVISEUR_DEPARTEMENTAL -> t.districtCode() != null && t.districtCode().equals(u.districtCode());
@@ -51,7 +52,7 @@ public class ControleurReporting {
     @GetMapping("/reporting/anomalies")
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
     public List<Vues.Anomalie> anomalies() {
-        var u = mg.instat.rgph4.infrastructure.security.Courant.utilisateur();
+        var u = courant.utilisateur();
         return reporting.anomalies().stream().filter(a -> switch (u.role()) {
             case SUPERVISEUR_REGIONAL -> u.regionCode() != null && u.regionCode().equals(a.regionCode());
             case SUPERVISEUR_DEPARTEMENTAL, CONTROLEUR -> u.districtCode() != null && u.districtCode().equals(a.districtCode());
@@ -80,7 +81,7 @@ public class ControleurReporting {
 
     /** Un agent ne voit que sa propre ligne. */
     private boolean concerne(Vues.AvancementAgent a) {
-        var u = mg.instat.rgph4.infrastructure.security.Courant.utilisateur();
+        var u = courant.utilisateur();
         return u.role() != mg.instat.rgph4.domain.entity.Role.AGENT || u.id().equals(a.agentId());
     }
 

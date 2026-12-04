@@ -1,6 +1,6 @@
 package mg.instat.rgph4.application.port;
 
-import mg.instat.rgph4.infrastructure.config.SourcesReporting.LigneConcession;
+import mg.instat.rgph4.application.dto.LigneConcession;
 
 import java.util.List;
 import java.util.Map;

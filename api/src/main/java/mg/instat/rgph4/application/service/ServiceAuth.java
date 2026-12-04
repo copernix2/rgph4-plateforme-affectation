@@ -1,5 +1,6 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
@@ -8,7 +9,6 @@ import mg.instat.rgph4.domain.entity.Utilisateur;
 import mg.instat.rgph4.domain.repository.JetonRafraichissementRepository;
 import mg.instat.rgph4.domain.repository.UtilisateurRepository;
 import mg.instat.rgph4.infrastructure.config.JwtProperties;
-import mg.instat.rgph4.infrastructure.security.Courant;
 import mg.instat.rgph4.infrastructure.security.JwtTokenProvider;
 import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -33,6 +33,7 @@ public class ServiceAuth {
 
     private static final SecureRandom ALEA = new SecureRandom();
 
+    private final UtilisateurCourant courant;
     private final AuthenticationManager authManager;
     private final UtilisateurRepository utilisateurs;
     private final JetonRafraichissementRepository jetons;
@@ -88,12 +89,12 @@ public class ServiceAuth {
     @Transactional
     public void deconnecter(String jetonBrut) {
         if (jetonBrut != null) jetons.findByJetonHash(hacher(jetonBrut)).ifPresent(j -> j.setRevoque(true));
-        journal.tracer("DECONNEXION", "UTILISATEUR", Courant.utilisateur().id(), null);
+        journal.tracer("DECONNEXION", "UTILISATEUR", courant.utilisateur().id(), null);
     }
 
     @Transactional
     public void changerMotDePasse(Requetes.ChangerMotDePasse r) {
-        Utilisateur u = utilisateurs.findById(Courant.utilisateur().id()).orElseThrow();
+        Utilisateur u = utilisateurs.findById(courant.utilisateur().id()).orElseThrow();
         if (!encodeur.matches(r.ancien(), u.getMotDePasse())) throw ErreurMetier.invalide("Ancien mot de passe incorrect");
         serviceUtilisateur.appliquerMotDePasse(u, r.nouveau());
         journal.tracer("MOT_DE_PASSE_CHANGE", "UTILISATEUR", u.getId(), null);

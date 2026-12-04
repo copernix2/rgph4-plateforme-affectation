@@ -1,6 +1,6 @@
 package mg.instat.rgph4.infrastructure.carte;
 
-import mg.instat.rgph4.infrastructure.config.SourcesReporting.LigneConcession;
+import mg.instat.rgph4.application.dto.LigneConcession;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 

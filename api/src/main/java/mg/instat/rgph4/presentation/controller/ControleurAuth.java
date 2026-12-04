@@ -8,7 +8,6 @@ import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.application.service.ServiceAuth;
 import mg.instat.rgph4.application.service.ServiceUtilisateur;
 import mg.instat.rgph4.domain.repository.UtilisateurRepository;
-import mg.instat.rgph4.infrastructure.security.Courant;
 import jakarta.servlet.http.HttpServletRequest;
 import mg.instat.rgph4.application.service.ErreurMetier;
 import mg.instat.rgph4.infrastructure.config.JwtProperties;
@@ -23,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class ControleurAuth {
 
+    private final mg.instat.rgph4.application.port.UtilisateurCourant courant;
     private final ServiceAuth auth;
     private final ServiceUtilisateur serviceUtilisateur;
     private final UtilisateurRepository utilisateurs;
@@ -65,7 +65,7 @@ public class ControleurAuth {
 
     @GetMapping("/me")
     public Vues.UtilisateurVue moi() {
-        return serviceUtilisateur.vue(utilisateurs.findById(Courant.utilisateur().id()).orElseThrow());
+        return serviceUtilisateur.vue(utilisateurs.findById(courant.utilisateur().id()).orElseThrow());
     }
 
     @PostMapping("/mot-de-passe")

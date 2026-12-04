@@ -1,5 +1,6 @@
 package mg.instat.rgph4.infrastructure.security;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
 import mg.instat.rgph4.domain.entity.Role;
 import mg.instat.rgph4.domain.entity.Utilisateur;
 import org.springframework.security.core.GrantedAuthority;
@@ -25,10 +26,10 @@ public record UtilisateurPrincipal(Long id, String login, String motDePasse, Rol
     @Override public String getUsername() { return login; }
     @Override public boolean isEnabled() { return actif; }
 
-    /** Agit sur tout le pays (équipes, affectations). */
-    public boolean estNational() { return role == Role.ADMIN || role == Role.SUPERVISEUR_NATIONAL; }
-    /** Voit tout le pays : les profils nationaux et le géomaticien (lecture seule hors cartes). */
-    public boolean voitToutLePays() { return estNational() || role == Role.GEOMATICIEN; }
-    /** Profil de tablette : contrôleur, chef d'équipe, agent cartographe. */
-    public boolean estTablette() { return role == Role.CONTROLEUR || role == Role.CHEF_EQUIPE || role == Role.AGENT; }
+    /** Vue applicative de la session (sans mot de passe ni détail Spring). */
+    public UtilisateurSession session() { return new UtilisateurSession(id, login, role, equipeId, regionCode, districtCode); }
+
+    public boolean estNational() { return session().estNational(); }
+    public boolean voitToutLePays() { return session().voitToutLePays(); }
+    public boolean estTablette() { return session().estTablette(); }
 }

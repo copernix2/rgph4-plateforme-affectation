@@ -1,12 +1,12 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.security.Courant;
-import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServiceAffectation {
 
+    private final UtilisateurCourant courant;
     private final AffectationCommuneRepository affectations;
     private final CommuneRepository communes;
     private final EquipeRepository equipes;
@@ -51,7 +52,7 @@ public class ServiceAffectation {
         }
         if (!affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) {
             affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
-                    .affectePar(Courant.utilisateur().login()).build());
+                    .affectePar(courant.utilisateur().login()).build());
             journal.tracer("COMMUNE_AFFECTEE", "COMMUNE", r.communeCode(), Map.of("equipe", e.getCode()));
         }
         // toute la commune : toutes les pré-ZD encore libres ; une partie : les pré-ZD choisies
@@ -83,7 +84,7 @@ public class ServiceAffectation {
 
     @Transactional(readOnly = true)
     public List<Vues.PreZdVue> listerPreZd(String commune, Long equipeId, StatutPreZd statut) {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         List<PreZd> liste;
         if (u.role() == Role.AGENT) {
             // l'agent ne voit que les pré-ZD où il a des îlots
@@ -129,7 +130,7 @@ public class ServiceAffectation {
             if (p.getEquipeId() != null) touchees.add(p.getEquipeId());
             p.setEquipeId(r.equipeId());
             p.setStatut(e == null ? StatutPreZd.A_AFFECTER : StatutPreZd.AFFECTEE);
-            p.setAffectePar(Courant.utilisateur().login());
+            p.setAffectePar(courant.utilisateur().login());
             p.setAffecteLe(Instant.now());
             modifiees.add(p);
             journal.tracer(e == null ? "PREZD_DESAFFECTEE" : "PREZD_AFFECTEE", "PRE_ZD", code,
@@ -147,14 +148,14 @@ public class ServiceAffectation {
     @Transactional(readOnly = true)
     public List<Vues.IlotVue> listerIlots(String preZdCode) {
         perimetre.preZdVisible(preZdCode);
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         return vuesIlots(ilots.findByPreZdCodeOrderByNumero(preZdCode).stream()
                 .filter(i -> u.role() != Role.AGENT || u.id().equals(i.getAgentId())).toList());
     }
 
     @Transactional(readOnly = true)
     public List<Vues.IlotVue> mesIlots() {
-        return vuesIlots(ilots.findByAgentId(Courant.utilisateur().id()));
+        return vuesIlots(ilots.findByAgentId(courant.utilisateur().id()));
     }
 
     @Transactional
@@ -172,7 +173,7 @@ public class ServiceAffectation {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public List<Vues.IlotVue> affecterIlots(Requetes.AffecterIlots r) {
-        UtilisateurPrincipal chef = Courant.utilisateur();
+        UtilisateurSession chef = courant.utilisateur();
         if (chef.role() != Role.CHEF_EQUIPE) throw ErreurMetier.interdit("Seul le chef d'équipe confie les lots d'îlots aux agents");
         Utilisateur agent = null;
         if (r.agentId() != null) {

@@ -1,5 +1,7 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.EtatDepot;
@@ -9,9 +11,8 @@ import mg.instat.rgph4.domain.entity.TypePaquet;
 import mg.instat.rgph4.domain.repository.CommuneRepository;
 import mg.instat.rgph4.domain.repository.PaquetCarteRepository;
 import mg.instat.rgph4.domain.service.NommageCsweb;
-import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
-import mg.instat.rgph4.infrastructure.config.StockageProperties;
-import mg.instat.rgph4.infrastructure.security.Courant;
+import mg.instat.rgph4.application.port.PasserelleCsweb;
+import mg.instat.rgph4.application.port.StockageFichiers;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -39,10 +40,11 @@ public class ServiceCarteCommune {
 
     private static final byte[] ENTETE_SQLITE = "SQLite format 3\0".getBytes(StandardCharsets.US_ASCII);
 
+    private final UtilisateurCourant courant;
     private final PaquetCarteRepository paquets;
     private final CommuneRepository communes;
-    private final StockageProperties stockage;
-    private final ClientCsweb csweb;
+    private final StockageFichiers stockage;
+    private final PasserelleCsweb csweb;
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
     private final ServicePerimetre perimetre;
@@ -70,7 +72,7 @@ public class ServiceCarteCommune {
 
         int version = paquets.derniereVersion(TypePaquet.CARTE_COMMUNE, codeCommune, null) + 1;
         String nomInterne = attendu.replaceFirst("\\.mbtiles$", String.format("_v%02d.mbtiles", version));
-        Path dossier = Paths.get(stockage.dossier()).resolve(codeCommune);
+        Path dossier = stockage.racine().resolve(codeCommune);
         Files.createDirectories(dossier);
         ControleFichiers.verifierEspace(dossier, fichier.getSize());
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
@@ -100,7 +102,7 @@ public class ServiceCarteCommune {
         List<PaquetCarte> anciens = paquets.findByTypeAndCommuneCodeAndStatut(TypePaquet.CARTE_COMMUNE, codeCommune, StatutPaquet.PUBLIE);
         anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
         paquets.flush(); // l'index unique « un seul publié » exige le retrait avant l'insertion du nouveau
-        String moi = Courant.utilisateur().login();
+        String moi = courant.utilisateur().login();
         PaquetCarte n = paquets.save(PaquetCarte.builder().type(TypePaquet.CARTE_COMMUNE).communeCode(codeCommune).version(version)
                 .nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest())).sha256(HexFormat.of().formatHex(sha.digest()))
                 .statut(StatutPaquet.PUBLIE).depotCsweb(EtatDepot.EN_ATTENTE).cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire("Déposé sous le nom " + nomOrigine)

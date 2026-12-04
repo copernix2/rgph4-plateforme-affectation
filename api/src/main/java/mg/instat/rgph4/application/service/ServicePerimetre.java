@@ -1,13 +1,13 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.AffectationCommuneRepository;
 import mg.instat.rgph4.domain.repository.CommuneRepository;
 import mg.instat.rgph4.domain.repository.EquipeRepository;
 import mg.instat.rgph4.domain.repository.PreZdRepository;
-import mg.instat.rgph4.infrastructure.security.Courant;
-import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -28,6 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServicePerimetre {
 
+    private final UtilisateurCourant courant;
     private final EquipeRepository equipes;
     private final PreZdRepository preZds;
     private final CommuneRepository communes;
@@ -37,7 +38,7 @@ public class ServicePerimetre {
 
     /** Codes des communes visibles, ou vide (Optional) pour « toutes ». */
     public Optional<Set<String>> communesVisibles() {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         if (u.voitToutLePays()) return Optional.empty();
         if (u.role() == Role.AGENT) return Optional.of(preZds.findAllById(preZdDeLAgent(u)).stream().map(PreZd::getCommuneCode).collect(Collectors.toCollection(TreeSet::new)));
         List<Commune> liste = switch (u.role()) {
@@ -58,7 +59,7 @@ public class ServicePerimetre {
     }
 
     public List<Equipe> equipesVisibles() {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         if (u.voitToutLePays()) return equipes.findAllByOrderByCode();
         if (u.role() == Role.CHEF_EQUIPE || u.role() == Role.AGENT) {
             return u.equipeId() == null ? List.of() : equipes.findById(u.equipeId()).map(List::of).orElse(List.of());
@@ -81,7 +82,7 @@ public class ServicePerimetre {
 
     public Equipe equipeVisible(Long equipeId) {
         Equipe e = equipes.findById(equipeId).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         boolean ok = u.voitToutLePays() || equipeId.equals(u.equipeId())
                 || equipesVisibles().stream().anyMatch(x -> x.getId().equals(equipeId));
         if (!ok) throw ErreurMetier.interdit("Cette équipe n'est pas dans votre périmètre");
@@ -90,7 +91,7 @@ public class ServicePerimetre {
 
     public PreZd preZdVisible(String code) {
         PreZd p = preZds.findById(code).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + code));
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         if (u.voitToutLePays()) return p;
         if (u.role() == Role.AGENT && !preZdDeLAgent(u).contains(code)) throw ErreurMetier.interdit("Vous n'avez pas d'îlot dans cette pré-ZD");
         if (u.role() == Role.CHEF_EQUIPE || u.role() == Role.AGENT) {
@@ -102,7 +103,7 @@ public class ServicePerimetre {
     }
 
     /** Pré-ZD où l'agent connecté a des îlots. */
-    public Set<String> preZdDeLAgent(UtilisateurPrincipal u) {
+    public Set<String> preZdDeLAgent(UtilisateurSession u) {
         return ilots.findByAgentId(u.id()).stream().map(Ilot::getPreZdCode).collect(Collectors.toCollection(TreeSet::new));
     }
 
@@ -110,7 +111,7 @@ public class ServicePerimetre {
 
     /** La zone (région, district) est-elle dans le territoire que gère l'utilisateur ? null/null = sans zone (national seulement). */
     public boolean zoneGeree(String regionCode, String districtCode) {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         if (u.estNational()) return true;
         String region = regionCode != null ? regionCode : districtCode == null ? null : districts.findById(districtCode).map(District::getRegionCode).orElse(null);
         return switch (u.role()) {
@@ -122,7 +123,7 @@ public class ServicePerimetre {
 
     /** Zone imposée par défaut à une personne ajoutée par un coordonnateur : sa région ou son district. */
     public String[] zoneParDefaut() {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         return switch (u.role()) {
             case SUPERVISEUR_REGIONAL -> new String[]{u.regionCode(), null};
             case SUPERVISEUR_DEPARTEMENTAL -> new String[]{u.regionCode() != null ? u.regionCode()
@@ -141,7 +142,7 @@ public class ServicePerimetre {
 
     /** Le chef d'équipe n'agit que sur les pré-ZD de sa propre équipe. */
     public PreZd preZdDuChef(String code) {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         PreZd p = preZds.findById(code).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + code));
         if (u.role() != Role.CHEF_EQUIPE || p.getEquipeId() == null || !p.getEquipeId().equals(u.equipeId())) {
             throw ErreurMetier.interdit("Seul le chef de l'équipe affectée à cette pré-ZD peut faire cette action");

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 
@@ -28,6 +29,7 @@ class ServicePerimetreTest {
     @Mock PreZdRepository preZds;
     @Mock CommuneRepository communes;
     @Mock AffectationCommuneRepository affectations;
+    @Spy mg.instat.rgph4.application.port.UtilisateurCourant courant = new mg.instat.rgph4.infrastructure.security.CourantSpring();
     @InjectMocks ServicePerimetre perimetre;
 
     @AfterEach void fin() { SessionTest.deconnecter(); }

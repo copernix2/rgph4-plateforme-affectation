@@ -54,7 +54,7 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
     }
 
     /** Crée ou met à jour le compte de tablette. motDePasse peut être null pour une mise à jour sans changement. */
-    public void enregistrerCompte(String login, String prenom, String nom, String email, String telephone, String motDePasse) {
+    @Override public void enregistrerCompte(String login, String prenom, String nom, String email, String telephone, String motDePasse) {
         Map<String, Object> u = new LinkedHashMap<>();
         u.put("username", login);
         u.put("firstName", prenom == null || prenom.isBlank() ? "-" : prenom);
@@ -80,7 +80,7 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
     }
 
     /** CSWeb n'a pas d'état « désactivé » : le compte de tablette est supprimé ; il est recréé à la réactivation. */
-    public void supprimerCompte(String login) {
+    @Override public void supprimerCompte(String login) {
         try {
             http.delete().uri("/users/{login}", login).header("Authorization", "Bearer " + jeton()).retrieve().toBodilessEntity();
         } catch (HttpClientErrorException.NotFound ignore) {
@@ -121,7 +121,7 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
      * Noms des fichiers présents dans un dossier de l'arborescence CSWeb (mode « volume » : lecture directe du volume partagé).
      * Vide en mode « api » ou si le dossier est illisible : seuls les dépôts faits par la plateforme sont alors connus.
      */
-    public java.util.Set<String> fichiersPresents(String dossier) {
+    @Override public java.util.Set<String> fichiersPresents(String dossier) {
         if (!actif() || "api".equalsIgnoreCase(props.modeFichiers()) || props.dossierFichiers() == null) return java.util.Set.of();
         Path d = Paths.get(props.dossierFichiers()).resolve(dossier).normalize();
         if (!Files.isDirectory(d)) return java.util.Set.of();

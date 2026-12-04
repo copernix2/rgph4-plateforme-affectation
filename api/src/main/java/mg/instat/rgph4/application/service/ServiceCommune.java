@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.config.SourcesReporting;
+import mg.instat.rgph4.application.dto.LigneBreakout;
+import mg.instat.rgph4.application.dto.LigneJour;
+import mg.instat.rgph4.application.port.SourceAvancement;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,7 +35,7 @@ public class ServiceCommune {
     private final UtilisateurRepository utilisateurs;
     private final AffectationCommuneRepository affectations;
     private final PaquetCarteRepository paquets;
-    private final SourcesReporting sources;
+    private final SourceAvancement sources;
     private final ServicePerimetre perimetre;
 
     @Transactional(readOnly = true)
@@ -52,8 +54,8 @@ public class ServiceCommune {
         eqs.keySet().forEach(id -> membres.put(id, utilisateurs.findByEquipeIdOrderByNom(id)));
         Map<Long, Utilisateur> parId = membres.values().stream().flatMap(List::stream).collect(Collectors.toMap(Utilisateur::getId, u -> u, (a, b) -> a));
 
-        Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
-        Map<String, List<SourcesReporting.LigneBreakout>> boParPreZd = bo.map(l -> l.stream().collect(Collectors.groupingBy(SourcesReporting.LigneBreakout::preZd))).orElse(Map.of());
+        Optional<List<LigneBreakout>> bo = sources.avancementIlots();
+        Map<String, List<LigneBreakout>> boParPreZd = bo.map(l -> l.stream().collect(Collectors.groupingBy(LigneBreakout::preZd))).orElse(Map.of());
         Map<String, Instant> synchros = sources.dernieresSynchros();
         List<PaquetCarte> publies = paquets.findByStatutAndCommuneCodeIn(StatutPaquet.PUBLIE, List.of(code));
         Vues.CarteVue vecteur = publies.stream().filter(p -> p.getType() == TypePaquet.VECTEUR_COMMUNE).findFirst().map(Vues.CarteVue::de).orElse(null);
@@ -68,11 +70,11 @@ public class ServiceCommune {
             Equipe e = p.getEquipeId() == null ? null : eqs.get(p.getEquipeId());
             Vues.CarteVue raster = publies.stream().filter(x -> x.getType() == TypePaquet.RASTER_PREZD && p.getCode().equals(x.getPreZdCode()))
                     .findFirst().map(Vues.CarteVue::de).orElse(null);
-            List<SourcesReporting.LigneBreakout> lb = boParPreZd.getOrDefault(p.getCode(), List.of());
+            List<LigneBreakout> lb = boParPreZd.getOrDefault(p.getCode(), List.of());
             boolean recues = !lb.isEmpty();
-            Long st = bo.isPresent() ? lb.stream().mapToLong(SourcesReporting.LigneBreakout::structures).sum() : null;
-            Long me = bo.isPresent() ? lb.stream().mapToLong(SourcesReporting.LigneBreakout::menages).sum() : null;
-            Instant maj = lb.stream().map(SourcesReporting.LigneBreakout::derniereMaj).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
+            Long st = bo.isPresent() ? lb.stream().mapToLong(LigneBreakout::structures).sum() : null;
+            Long me = bo.isPresent() ? lb.stream().mapToLong(LigneBreakout::menages).sum() : null;
+            Instant maj = lb.stream().map(LigneBreakout::derniereMaj).filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
             Instant synchro = agents.stream().map(parId::get).filter(Objects::nonNull).map(u -> synchros.get(u.getLogin().toLowerCase()))
                     .filter(Objects::nonNull).max(Comparator.naturalOrder()).orElse(null);
             Instant derniere = maj != null ? maj : synchro;
@@ -111,13 +113,13 @@ public class ServiceCommune {
     @Transactional(readOnly = true)
     public String exporterDonneesCsv(String code) {
         perimetre.communeVisible(code);
-        List<SourcesReporting.LigneBreakout> bo = sources.avancementIlots()
+        List<LigneBreakout> bo = sources.avancementIlots()
                 .orElseThrow(() -> new ErreurMetier(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE,
                         "La base de breakout CSWeb n'est pas branchée : aucune donnée à récupérer"));
         Set<String> codes = preZds.findByCommuneCodeOrderByCode(code).stream().map(PreZd::getCode).collect(Collectors.toSet());
         StringBuilder sb = new StringBuilder("commune;pre_zd;ilot;agent;structures;menages;derniere_maj\n");
         bo.stream().filter(l -> codes.contains(l.preZd()))
-                .sorted(Comparator.comparing(SourcesReporting.LigneBreakout::preZd).thenComparing(l -> l.ilot() == null ? "" : l.ilot()))
+                .sorted(Comparator.comparing(LigneBreakout::preZd).thenComparing(l -> l.ilot() == null ? "" : l.ilot()))
                 .forEach(l -> sb.append(code).append(';').append(l.preZd()).append(';').append(n(l.ilot())).append(';').append(n(l.agent()))
                         .append(';').append(l.structures()).append(';').append(l.menages()).append(';')
                         .append(l.derniereMaj() == null ? "" : l.derniereMaj()).append('\n'));

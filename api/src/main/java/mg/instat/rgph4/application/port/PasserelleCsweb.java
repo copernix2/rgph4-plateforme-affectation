@@ -1,8 +1,9 @@
 package mg.instat.rgph4.application.port;
 
 import java.nio.file.Path;
+import java.util.Set;
 
-/** Ce que la couche application attend de CSWeb pour les fichiers ; l'implémentation HTTP ou volume est dans l'infrastructure. */
+/** Ce que la couche application attend de CSWeb (fichiers et comptes) ; l'implémentation HTTP ou volume est dans l'infrastructure. */
 public interface PasserelleCsweb {
     /** CSWeb est branché sur la plateforme (sinon les dépôts restent en attente). */
     boolean actif();
@@ -10,4 +11,10 @@ public interface PasserelleCsweb {
     String racine();
     /** Copie un fichier à un chemin relatif à la racine des fichiers CSWeb ; lève une exception en cas d'échec. */
     void deposerFichier(String cheminRelatif, Path source);
+    /** Noms des fichiers présents dans un dossier CSWeb (relatif à la racine), ou vide si CSWeb est injoignable. */
+    Set<String> fichiersPresents(String dossier);
+    /** Crée ou met à jour le compte de synchronisation CSWeb d'un utilisateur de tablette. */
+    void enregistrerCompte(String login, String prenom, String nom, String email, String telephone, String motDePasse);
+    /** Supprime le compte de synchronisation CSWeb (sans erreur s'il n'existe pas). */
+    void supprimerCompte(String login);
 }

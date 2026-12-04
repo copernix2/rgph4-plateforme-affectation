@@ -1,5 +1,7 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -9,8 +11,7 @@ import mg.instat.rgph4.domain.repository.IlotRepository;
 import mg.instat.rgph4.domain.repository.PaquetCarteRepository;
 import mg.instat.rgph4.domain.repository.PreZdRepository;
 import mg.instat.rgph4.domain.service.NommageCsweb;
-import mg.instat.rgph4.infrastructure.config.StockageProperties;
-import mg.instat.rgph4.infrastructure.security.Courant;
+import mg.instat.rgph4.application.port.StockageFichiers;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -42,10 +43,11 @@ public class ServiceFichiersPreZd {
     private static final Pattern NOM_ILOT = Pattern.compile("^ilot[_-].*?[_-]([0-9A-Za-z]{1,6})\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
     private static final byte[] ENTETE_SQLITE = "SQLite format 3\0".getBytes(StandardCharsets.US_ASCII);
 
+    private final UtilisateurCourant courant;
     private final PaquetCarteRepository paquets;
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
-    private final StockageProperties stockage;
+    private final StockageFichiers stockage;
     private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
@@ -69,7 +71,7 @@ public class ServiceFichiersPreZd {
         List<Vues.FichierDepose> res = new ArrayList<>();
         for (MultipartFile f : fichiers) {
             String nom = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
-            ControleFichiers.verifierEspace(Files.createDirectories(Paths.get(stockage.dossier())), f.getSize());
+            ControleFichiers.verifierEspace(Files.createDirectories(stockage.racine()), f.getSize());
             try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM)); }
         }
         if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
@@ -106,7 +108,7 @@ public class ServiceFichiersPreZd {
         int version = paquets.derniereVersionPreZd(type, p.getCode(), ilot) + 1;
         String nomCsweb = NommageCsweb.nomFichier(type, p.getCode(), ilot);
         String nomInterne = nomCsweb.replaceFirst("\\.(mbtiles|geojson)$", String.format("_v%02d.$1", version));
-        Path dossier = Paths.get(stockage.dossier()).resolve(p.getCommuneCode()).resolve(NommageCsweb.codeCsweb(p.getCode()));
+        Path dossier = stockage.racine().resolve(p.getCommuneCode()).resolve(NommageCsweb.codeCsweb(p.getCode()));
         Files.createDirectories(dossier);
         if (source instanceof java.io.ByteArrayInputStream b) ControleFichiers.verifierEspace(dossier, b.available());
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
@@ -141,7 +143,7 @@ public class ServiceFichiersPreZd {
                 : paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(type, p.getCommuneCode(), p.getCode(), StatutPaquet.PUBLIE);
         anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
         paquets.flush(); // l'index unique « un seul publié » exige le retrait avant l'insertion du nouveau
-        String moi = Courant.utilisateur().login();
+        String moi = courant.utilisateur().login();
         PaquetCarte n = paquets.save(PaquetCarte.builder().type(type).communeCode(p.getCommuneCode()).preZdCode(p.getCode()).ilotNumero(ilot)
                 .version(version).nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest()))
                 .sha256(HexFormat.of().formatHex(sha.digest())).zoneTamponM(type == TypePaquet.RASTER_PREZD ? zoneTamponM : null)

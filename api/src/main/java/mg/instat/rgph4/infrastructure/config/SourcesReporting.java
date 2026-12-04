@@ -4,14 +4,17 @@ import com.zaxxer.hikari.HikariConfig;
 import com.zaxxer.hikari.HikariDataSource;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import mg.instat.rgph4.application.dto.LigneBreakout;
+import mg.instat.rgph4.application.dto.LigneConcession;
+import mg.instat.rgph4.application.dto.LigneJour;
 import mg.instat.rgph4.application.dto.SituationSource;
+import mg.instat.rgph4.application.port.SourceAvancement;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -26,7 +29,7 @@ import java.util.Optional;
  */
 @Slf4j
 @Component
-public class SourcesReporting {
+public class SourcesReporting implements SourceAvancement {
 
     private final JdbcTemplate breakout;
     private final JdbcTemplate metadonnees;
@@ -56,15 +59,8 @@ public class SourcesReporting {
         return new JdbcTemplate(new HikariDataSource(c));
     }
 
-    /** Une ligne par (pré-ZD, îlot, agent). Les trois derniers compteurs sont facultatifs dans la vue (0 s'ils sont absents). */
-    public record LigneBreakout(String preZd, String ilot, String agent, long structures, long menages, Instant derniereMaj,
-                                long sansGps, long horsPreZd, long doublons) {}
-
-    /** Ménages et structures enregistrés un jour donné dans une pré-ZD (vue facultative v_avancement_jour). */
-    public record LigneJour(String preZd, LocalDate jour, long structures, long menages) {}
-
     /** Lignes de la vue d'avancement, ou vide si la vue n'existe pas encore ou si la base est injoignable. */
-    public Optional<List<LigneBreakout>> avancementIlots() {
+    @Override public Optional<List<LigneBreakout>> avancementIlots() {
         if (breakout == null) return Optional.empty();
         try {
             situationBreakout = SituationSource.DISPONIBLE;
@@ -81,7 +77,7 @@ public class SourcesReporting {
     }
 
     /** Volumes par jour et par pré-ZD (pour le rythme et la date de fin projetée), ou vide si la vue n'existe pas. */
-    public Optional<List<LigneJour>> avancementParJour() {
+    @Override public Optional<List<LigneJour>> avancementParJour() {
         if (breakout == null) return Optional.empty();
         try {
             return Optional.of(breakout.query("SELECT pre_zd_code, jour, structures, menages FROM v_avancement_jour",
@@ -92,24 +88,13 @@ public class SourcesReporting {
         }
     }
 
-    /**
-     * Une concession (unité de dénombrement) de la vue v_concessions (contrat documenté dans docs/DEPLOIEMENT.md) :
-     * pre_zd_code, ilot_numero, numero, type (1 bâtiment, 2 infrastructure hors structure, 3 site sans-abri, 4 point à supprimer),
-     * latitude, longitude, precision_gps, forme, etages, occupation, usage_local, nb_locaux, nb_menages, nb_personnes,
-     * agent_login, chef_login, date_releve, cle.
-     */
-    public record LigneConcession(String cle, String preZd, String ilot, Integer numero, int type, double latitude, double longitude,
-                                  Integer precisionGps, Integer forme, Integer etages, Integer occupation, String usageLocal,
-                                  Integer nbLocaux, Integer nbMenages, Integer nbPersonnes, String agentLogin, String chefLogin,
-                                  Instant dateReleve) {}
-
-    public boolean breakoutConfigure() { return breakout != null; }
+    @Override public boolean breakoutConfigure() { return breakout != null; }
 
     /** État de la base de breakout tel que constaté à la dernière lecture. */
-    public SituationSource situationBreakout() { return breakout == null ? SituationSource.NON_CONFIGUREE : situationBreakout; }
+    @Override public SituationSource situationBreakout() { return breakout == null ? SituationSource.NON_CONFIGUREE : situationBreakout; }
 
     /** État de l'historique de synchronisation CSWeb (base de métadonnées) tel que constaté à la dernière lecture. */
-    public SituationSource situationSynchros() { return metadonnees == null ? SituationSource.NON_CONFIGUREE : situationSynchros; }
+    @Override public SituationSource situationSynchros() { return metadonnees == null ? SituationSource.NON_CONFIGUREE : situationSynchros; }
 
     /** Concessions d'une pré-ZD, ou vide si la base de breakout n'est pas branchée ou si la vue v_concessions manque. */
     public Optional<List<LigneConcession>> concessions(String preZdCode) {
@@ -138,7 +123,7 @@ public class SourcesReporting {
     }
 
     /** Dernière synchronisation CSWeb par login (en minuscules). */
-    public Map<String, Instant> dernieresSynchros() {
+    @Override public Map<String, Instant> dernieresSynchros() {
         Map<String, Instant> res = new HashMap<>();
         if (metadonnees == null) return res;
         try {

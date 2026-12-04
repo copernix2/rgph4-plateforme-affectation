@@ -269,6 +269,23 @@ docs/     ce document, guide de déploiement
 .github/  workflows/ci.yml : API, interface, bout en bout
 ```
 
+**Couches et ports (sprint F de la revue du 04/12/2026).** La couche `application` ne dépend de l'infrastructure qu'à travers
+des ports (`application/port`) :
+
+| Port | Rôle | Implémentation |
+|---|---|---|
+| `UtilisateurCourant` | utilisateur connecté (`dto/UtilisateurSession` : id, login, rôle, équipe, région, district) | `infrastructure/security/CourantSpring` (contexte Spring Security) |
+| `StockageFichiers` | volume local des fichiers reçus | `infrastructure/config/StockageProperties` (`APP_STOCKAGE_DOSSIER`) |
+| `PasserelleCsweb` | fichiers et comptes CSWeb | `infrastructure/csweb/ClientCsweb` (API CSWeb ou volume partagé) |
+| `SourceAvancement` | breakout et historique de synchronisation (`dto/LigneBreakout`, `LigneJour`) | `infrastructure/config/SourcesReporting` (JDBC lecture seule) |
+| `FournisseurConcessions` | concessions de la carte de situation (`dto/LigneConcession`) | `FournisseurConcessionsCsweb`, `ConcessionsSig`, `ConcessionsDemo` |
+
+Trois services gardent volontairement un import d'infrastructure, documenté ici plutôt que masqué derrière un port sans
+second usage : `ServiceAuth` (JWT et `AuthenticationManager` Spring), `ServiceImportSig` (lecteur de shapefiles et
+amorçage des contours) et `ServiceCarte` (lecture des tuiles MBTiles). Le journal (`ServiceJournal.tracer`) attend la
+validation de la transaction en cours avant d'écrire : une action annulée ne laisse pas de trace trompeuse ; les échecs
+de connexion (`tracerPour`) sont écrits immédiatement dans leur propre transaction.
+
 ## 11. Tests
 
 - **Domaine** (pur) : codes du labo SIG, nommage CSWeb, situation de carte, identifiants de tablette.

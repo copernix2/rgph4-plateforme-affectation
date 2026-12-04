@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.config.SourcesReporting;
+import mg.instat.rgph4.application.dto.LigneBreakout;
+import mg.instat.rgph4.application.dto.LigneJour;
+import mg.instat.rgph4.application.port.SourceAvancement;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -35,7 +37,7 @@ public class ServiceReporting {
     private final IlotRepository ilots;
     private final DecoupageRepository decoupages;
     private final PaquetCarteRepository paquets;
-    private final SourcesReporting sources;
+    private final SourceAvancement sources;
     private final DistrictRepository districts;
     private final RegionRepository regions;
     private final ServiceCarteCommune carteCommune;
@@ -70,7 +72,7 @@ public class ServiceReporting {
     @Cacheable(cacheNames = "reporting", key = "'equipes'")
     @Transactional(readOnly = true)
     public ArrayList<Vues.AvancementEquipe> avancementEquipes() {
-        Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
+        Optional<List<LigneBreakout>> bo = sources.avancementIlots();
         Map<String, Instant> synchros = sources.dernieresSynchros();
         Map<Long, List<PreZd>> preZdParEquipe = preZds.findAll().stream().filter(p -> p.getEquipeId() != null).collect(Collectors.groupingBy(PreZd::getEquipeId));
         Map<String, Ilots> parPreZd = ilotsParPreZd();
@@ -110,7 +112,7 @@ public class ServiceReporting {
     @Cacheable(cacheNames = "reporting", key = "'agents'")
     @Transactional(readOnly = true)
     public ArrayList<Vues.AvancementAgent> avancementAgents() {
-        Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
+        Optional<List<LigneBreakout>> bo = sources.avancementIlots();
         Map<String, Instant> synchros = sources.dernieresSynchros();
         Map<Long, Equipe> eqs = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, e -> e));
         Map<Long, Object[]> parAgent = new HashMap<>();
@@ -158,8 +160,8 @@ public class ServiceReporting {
     @Cacheable(cacheNames = "reporting", key = "'territoires'")
     @Transactional(readOnly = true)
     public ArrayList<Vues.AvancementTerritoire> avancementTerritoires() {
-        Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
-        Set<String> preZdAvecDonnees = bo.map(l -> l.stream().map(SourcesReporting.LigneBreakout::preZd).collect(Collectors.toSet())).orElse(Set.of());
+        Optional<List<LigneBreakout>> bo = sources.avancementIlots();
+        Set<String> preZdAvecDonnees = bo.map(l -> l.stream().map(LigneBreakout::preZd).collect(Collectors.toSet())).orElse(Set.of());
         Map<String, long[]> volumes = volumesParPreZd(bo);
         Map<String, Long> recents = menagesRecentsParPreZd(3);
         Map<String, Instant> synchros = sources.dernieresSynchros();
@@ -229,10 +231,10 @@ public class ServiceReporting {
     }
 
     /** {structures, ménages} par pré-ZD, ou null si la base de breakout n'est pas branchée. */
-    private static Map<String, long[]> volumesParPreZd(Optional<List<SourcesReporting.LigneBreakout>> bo) {
+    private static Map<String, long[]> volumesParPreZd(Optional<List<LigneBreakout>> bo) {
         if (bo.isEmpty()) return null;
         Map<String, long[]> m = new HashMap<>();
-        for (SourcesReporting.LigneBreakout l : bo.get()) {
+        for (LigneBreakout l : bo.get()) {
             long[] v = m.computeIfAbsent(l.preZd(), k -> new long[2]); v[0] += l.structures(); v[1] += l.menages();
         }
         return m;
@@ -240,18 +242,18 @@ public class ServiceReporting {
 
     /** Ménages enregistrés sur les N derniers jours (aujourd'hui compris) par pré-ZD, ou null sans la vue v_avancement_jour. */
     private Map<String, Long> menagesRecentsParPreZd(int jours) {
-        Optional<List<SourcesReporting.LigneJour>> pj = sources.avancementParJour();
+        Optional<List<LigneJour>> pj = sources.avancementParJour();
         if (pj.isEmpty()) return null;
         LocalDate depuis = LocalDate.now(ZoneId.systemDefault()).minusDays(jours - 1L);
         return pj.get().stream().filter(l -> !l.jour().isBefore(depuis))
-                .collect(Collectors.groupingBy(SourcesReporting.LigneJour::preZd, Collectors.summingLong(SourcesReporting.LigneJour::menages)));
+                .collect(Collectors.groupingBy(LigneJour::preZd, Collectors.summingLong(LigneJour::menages)));
     }
 
     /** Contrôles automatiques : une ligne par anomalie, à filtrer par périmètre dans le contrôleur. */
     @Cacheable(cacheNames = "reporting", key = "'anomalies'")
     @Transactional(readOnly = true)
     public ArrayList<Vues.Anomalie> anomalies() {
-        Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
+        Optional<List<LigneBreakout>> bo = sources.avancementIlots();
         Map<String, Instant> synchros = sources.dernieresSynchros();
         Map<String, Commune> cs = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, c -> c));
         Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
@@ -267,7 +269,7 @@ public class ServiceReporting {
         ArrayList<Vues.Anomalie> res = new ArrayList<>();
 
         // Par pré-ZD : carte, données, écart de ménages, qualité GPS, doublons
-        Map<String, List<SourcesReporting.LigneBreakout>> boParPreZd = bo.map(l -> l.stream().collect(Collectors.groupingBy(SourcesReporting.LigneBreakout::preZd))).orElse(null);
+        Map<String, List<LigneBreakout>> boParPreZd = bo.map(l -> l.stream().collect(Collectors.groupingBy(LigneBreakout::preZd))).orElse(null);
         for (PreZd p : pz) {
             Commune c = cs.get(p.getCommuneCode()); if (c == null) continue;
             District d = ds.get(c.getDistrictCode());
@@ -279,14 +281,14 @@ public class ServiceReporting {
                 res.add(new Vues.Anomalie("PREZD_SANS_CARTE", "Pré-ZD affectée sans carte publiée", region, c.getDistrictCode(), c.getCode(), c.getNom(),
                         p.getCode(), eq, null, null, "Produire et publier le raster de la pré-ZD"));
             if (boParPreZd == null) continue;
-            List<SourcesReporting.LigneBreakout> lignes = boParPreZd.getOrDefault(p.getCode(), List.of());
-            long structures = lignes.stream().mapToLong(SourcesReporting.LigneBreakout::structures).sum();
-            long menages = lignes.stream().mapToLong(SourcesReporting.LigneBreakout::menages).sum();
+            List<LigneBreakout> lignes = boParPreZd.getOrDefault(p.getCode(), List.of());
+            long structures = lignes.stream().mapToLong(LigneBreakout::structures).sum();
+            long menages = lignes.stream().mapToLong(LigneBreakout::menages).sum();
             if (e != null && structures == 0 && p.getAffecteLe() != null && p.getAffecteLe().isBefore(limiteDonnees))
                 res.add(new Vues.Anomalie("PREZD_SANS_DONNEES", "Pré-ZD affectée sans aucune structure reçue", region, c.getDistrictCode(), c.getCode(), c.getNom(),
                         p.getCode(), eq, null, ChronoUnit.DAYS.between(p.getAffecteLe(), Instant.now()), "jours depuis l'affectation"));
             for (Ilot i : terminesParPreZd.getOrDefault(p.getCode(), List.of())) {
-                long st = lignes.stream().filter(l -> i.getNumero().equals(l.ilot())).mapToLong(SourcesReporting.LigneBreakout::structures).sum();
+                long st = lignes.stream().filter(l -> i.getNumero().equals(l.ilot())).mapToLong(LigneBreakout::structures).sum();
                 if (st == 0) {
                     Utilisateur a = i.getAgentId() == null ? null : us.get(i.getAgentId());
                     res.add(new Vues.Anomalie("ILOT_TERMINE_SANS_STRUCTURE", "Îlot terminé sans aucune structure reçue", region, c.getDistrictCode(),
@@ -303,9 +305,9 @@ public class ServiceReporting {
                 else if (finie && pct < 50) res.add(new Vues.Anomalie("MENAGES_INFERIEURS", "Pré-ZD terminée avec moins de la moitié des ménages estimés", region,
                         c.getDistrictCode(), c.getCode(), c.getNom(), p.getCode(), eq, null, pct, menages + " listés pour " + est + " estimés"));
             }
-            long sansGps = lignes.stream().mapToLong(SourcesReporting.LigneBreakout::sansGps).sum();
-            long hors = lignes.stream().mapToLong(SourcesReporting.LigneBreakout::horsPreZd).sum();
-            long doublons = lignes.stream().mapToLong(SourcesReporting.LigneBreakout::doublons).sum();
+            long sansGps = lignes.stream().mapToLong(LigneBreakout::sansGps).sum();
+            long hors = lignes.stream().mapToLong(LigneBreakout::horsPreZd).sum();
+            long doublons = lignes.stream().mapToLong(LigneBreakout::doublons).sum();
             if (sansGps > 0) res.add(new Vues.Anomalie("STRUCTURES_SANS_GPS", "Structures sans coordonnées GPS", region, c.getDistrictCode(), c.getCode(), c.getNom(),
                     p.getCode(), eq, null, sansGps, "sur " + structures + " structures"));
             if (hors > 0) res.add(new Vues.Anomalie("STRUCTURES_HORS_PREZD", "Structures géolocalisées hors du polygone de la pré-ZD", region, c.getDistrictCode(),

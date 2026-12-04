@@ -1,5 +1,7 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import mg.instat.rgph4.application.dto.Requetes;
@@ -12,9 +14,7 @@ import mg.instat.rgph4.domain.repository.JetonRafraichissementRepository;
 import mg.instat.rgph4.domain.repository.RegionRepository;
 import mg.instat.rgph4.domain.repository.UtilisateurRepository;
 import mg.instat.rgph4.domain.service.IdentifiantsTablette;
-import mg.instat.rgph4.infrastructure.csweb.ClientCsweb;
-import mg.instat.rgph4.infrastructure.security.Courant;
-import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
+import mg.instat.rgph4.application.port.PasserelleCsweb;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -38,6 +38,7 @@ public class ServiceUtilisateur {
     /** Comptes créés et supprimés par la composition des équipes (partie Équipes), pas depuis la gestion des comptes. */
     private static final Set<Role> ROLES_EQUIPE = EnumSet.of(Role.CHEF_EQUIPE, Role.AGENT);
 
+    private final UtilisateurCourant courant;
     private final UtilisateurRepository utilisateurs;
     private final EquipeRepository equipes;
     private final RegionRepository regions;
@@ -45,13 +46,13 @@ public class ServiceUtilisateur {
     private final JetonRafraichissementRepository jetons;
     private final mg.instat.rgph4.domain.repository.AgentTerrainRepository agentsTerrain;
     private final PasswordEncoder encodeur;
-    private final ClientCsweb csweb;
+    private final PasserelleCsweb csweb;
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
 
     @Transactional(readOnly = true)
     public List<Vues.UtilisateurVue> lister(Long equipeId) {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         List<Utilisateur> liste;
         if (equipeId != null) {
             perimetre.equipeVisible(equipeId);
@@ -105,7 +106,7 @@ public class ServiceUtilisateur {
         agentsTerrain.findByUtilisateurId(u.getId()).ifPresent(a -> {
             a.setNom(u.getNom()); a.setPrenom(u.getPrenom()); a.setTelephone(u.getTelephone()); a.setEmail(u.getEmail());
         });
-        if (u.getId().equals(Courant.utilisateur().id()) && !u.isActif()) throw ErreurMetier.invalide("Vous ne pouvez pas désactiver votre propre compte");
+        if (u.getId().equals(courant.utilisateur().id()) && !u.isActif()) throw ErreurMetier.invalide("Vous ne pouvez pas désactiver votre propre compte");
         if (!u.isActif()) jetons.revoquerTous(u.getId());
 
         if (ROLES_TABLETTE.contains(u.getRole()) && csweb.actif()) {
@@ -204,7 +205,7 @@ public class ServiceUtilisateur {
 
     /** Création et modification des comptes (coordonnateurs, contrôleurs, géomaticiens…) : l'administrateur seul (03/12/2026). */
     private void verifierDroitSurRole(Role cible) {
-        if (Courant.utilisateur().role() == Role.ADMIN) return;
+        if (courant.utilisateur().role() == Role.ADMIN) return;
         throw ErreurMetier.interdit("Seul l'administrateur gère les comptes " + cible);
     }
 
@@ -213,7 +214,7 @@ public class ServiceUtilisateur {
      * chefs et agents des équipes de son territoire.
      */
     private void verifierDroitSur(Utilisateur cible) {
-        if (Courant.utilisateur().role() == Role.ADMIN) return;
+        if (courant.utilisateur().role() == Role.ADMIN) return;
         if (ROLES_EQUIPE.contains(cible.getRole()) && cible.getEquipeId() != null) {
             perimetre.equipeGeree(cible.getEquipeId());
             return;
@@ -271,8 +272,8 @@ public class ServiceUtilisateur {
     }
 
     /** Les superviseurs (et l'administrateur) voient les codes des tablettes ; les chefs, agents et contrôleurs non. */
-    public static boolean voitCodesTablette() {
-        return EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL, Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL).contains(Courant.roleOuNull());
+    public boolean voitCodesTablette() {
+        return EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL, Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL).contains(courant.roleOuNull());
     }
 
     private static String tronquer(String s) { return s == null ? null : s.substring(0, Math.min(s.length(), 500)); }

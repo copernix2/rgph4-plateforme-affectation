@@ -12,7 +12,7 @@ import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.domain.service.SituationCarte;
 import mg.instat.rgph4.infrastructure.carte.LecteurMbtiles;
-import mg.instat.rgph4.infrastructure.config.SourcesReporting.LigneConcession;
+import mg.instat.rgph4.application.dto.LigneConcession;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

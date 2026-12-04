@@ -5,7 +5,7 @@ import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 
-/** Place un utilisateur connecté dans le contexte de sécurité, pour les tests des services qui lisent {@code Courant}. */
+/** Place un utilisateur connecté dans le contexte de sécurité, pour les tests des services qui lisent {@code UtilisateurCourant}. */
 final class SessionTest {
     private SessionTest() {}
 

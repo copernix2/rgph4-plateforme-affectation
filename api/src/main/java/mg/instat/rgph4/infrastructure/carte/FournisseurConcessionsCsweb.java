@@ -2,7 +2,7 @@ package mg.instat.rgph4.infrastructure.carte;
 
 import mg.instat.rgph4.application.port.FournisseurConcessions;
 import mg.instat.rgph4.infrastructure.config.SourcesReporting;
-import mg.instat.rgph4.infrastructure.config.SourcesReporting.LigneConcession;
+import mg.instat.rgph4.application.dto.LigneConcession;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 

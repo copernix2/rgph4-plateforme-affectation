@@ -1,5 +1,7 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
@@ -8,7 +10,6 @@ import mg.instat.rgph4.domain.entity.District;
 import mg.instat.rgph4.domain.entity.Equipe;
 import mg.instat.rgph4.domain.entity.Utilisateur;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +27,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServiceAgentsTerrain {
 
+    private final UtilisateurCourant courant;
     private final AgentTerrainRepository agents;
     private final UtilisateurRepository utilisateurs;
     private final EquipeRepository equipes;
@@ -43,7 +45,7 @@ public class ServiceAgentsTerrain {
     @Transactional(readOnly = true)
     public List<Vues.AgentTerrainVue> lister(Boolean disponibles) {
         List<AgentTerrain> liste = agents.findAllByOrderByNomAscPrenomAsc();
-        if (!Courant.utilisateur().estNational()) liste = liste.stream().filter(this::gere).toList();
+        if (!courant.utilisateur().estNational()) liste = liste.stream().filter(this::gere).toList();
         if (disponibles != null) liste = liste.stream().filter(a -> a.estDisponible() == disponibles).toList();
         return vues(liste);
     }
@@ -153,7 +155,7 @@ public class ServiceAgentsTerrain {
      * Seul l'administrateur (et le national) envoie une personne dans un autre district que le sien.
      */
     private String[] zoneAutorisee(String[] zone) {
-        if (zone[0] == null && zone[1] == null && !Courant.utilisateur().estNational()) zone = perimetre.zoneParDefaut();
+        if (zone[0] == null && zone[1] == null && !courant.utilisateur().estNational()) zone = perimetre.zoneParDefaut();
         if (!perimetre.zoneGeree(zone[0], zone[1]))
             throw ErreurMetier.interdit("Zone hors de votre territoire : seul l'administrateur peut envoyer un agent dans un autre district");
         return zone;

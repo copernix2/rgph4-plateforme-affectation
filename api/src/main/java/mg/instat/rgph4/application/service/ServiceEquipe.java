@@ -1,12 +1,13 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.domain.service.IdentifiantsTablette;
-import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,7 @@ public class ServiceEquipe {
     private static final Set<Role> ROLES_VOIENT_MOTS_DE_PASSE = EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL,
             Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL);
 
+    private final UtilisateurCourant courant;
     private final EquipeRepository equipes;
     private final RegionRepository regions;
     private final DistrictRepository districts;
@@ -106,10 +108,10 @@ public class ServiceEquipe {
     @Transactional(readOnly = true)
     public List<Vues.MembreVue> membres(Long id) {
         perimetre.equipeVisible(id);
-        boolean voitMotsDePasse = ROLES_VOIENT_MOTS_DE_PASSE.contains(Courant.utilisateur().role());
+        boolean voitMotsDePasse = ROLES_VOIENT_MOTS_DE_PASSE.contains(courant.utilisateur().role());
         List<Utilisateur> us = utilisateurs.findByEquipeIdOrderByNom(id);
         // un agent ne voit que lui-même
-        if (Courant.utilisateur().role() == Role.AGENT) us = us.stream().filter(x -> x.getId().equals(Courant.utilisateur().id())).toList();
+        if (courant.utilisateur().role() == Role.AGENT) us = us.stream().filter(x -> x.getId().equals(courant.utilisateur().id())).toList();
         Map<Long, AgentTerrain> parCompte = agentsTerrain.findByUtilisateurIdIn(us.stream().map(Utilisateur::getId).toList()).stream()
                 .collect(Collectors.toMap(AgentTerrain::getUtilisateurId, Function.identity()));
         return us.stream().sorted(Comparator.comparing((Utilisateur u) -> u.getRole() != Role.CHEF_EQUIPE).thenComparing(Utilisateur::getLogin))

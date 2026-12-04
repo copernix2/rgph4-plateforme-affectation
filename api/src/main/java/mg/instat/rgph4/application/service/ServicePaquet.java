@@ -1,12 +1,13 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.config.StockageProperties;
+import mg.instat.rgph4.application.port.StockageFichiers;
 import mg.instat.rgph4.application.port.PasserelleCsweb;
-import mg.instat.rgph4.infrastructure.security.Courant;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,10 +39,11 @@ public class ServicePaquet {
     public static final Pattern NOM_VECTEUR = Pattern.compile("^([0-9A-Za-z]{2,8})_v([0-9]{2})_vect\\.mbtiles$");
     private static final byte[] ENTETE_SQLITE = "SQLite format 3\0".getBytes(java.nio.charset.StandardCharsets.US_ASCII);
 
+    private final UtilisateurCourant courant;
     private final PaquetCarteRepository paquets;
     private final CommuneRepository communes;
     private final PreZdRepository preZds;
-    private final StockageProperties stockage;
+    private final StockageFichiers stockage;
     private final PasserelleCsweb csweb;
     private final ServiceManifeste manifeste;
     private final ServiceDepotCsweb depot;
@@ -80,7 +82,7 @@ public class ServicePaquet {
         if (version <= derniere) throw ErreurMetier.conflit("Version v" + String.format("%02d", version) + " refusée : la dernière est v" + String.format("%02d", derniere));
         if (type == TypePaquet.RASTER_PREZD && zoneTamponM == null) throw ErreurMetier.invalide("Indiquez la zone tampon (en mètres) du raster");
 
-        Path dossier = Paths.get(stockage.dossier()).resolve(commune);
+        Path dossier = stockage.racine().resolve(commune);
         Files.createDirectories(dossier);
         ControleFichiers.verifierEspace(dossier, fichier.getSize());
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
@@ -114,7 +116,7 @@ public class ServicePaquet {
         PaquetCarte p = paquets.save(PaquetCarte.builder().type(type).communeCode(commune).preZdCode(preZd).version(version)
                 .nomFichier(nom).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest()))
                 .sha256(HexFormat.of().formatHex(sha.digest())).zoneTamponM(type == TypePaquet.RASTER_PREZD ? zoneTamponM : null)
-                .cheminStockage(cible.toString()).commentaire(commentaire).creePar(Courant.utilisateur().login()).build());
+                .cheminStockage(cible.toString()).commentaire(commentaire).creePar(courant.utilisateur().login()).build());
         journal.tracer("PAQUET_ENVOYE", "PAQUET", p.getId(), Map.of("fichier", nom, "taille", taille, "md5", p.getMd5()));
         return Vues.PaquetVue.de(p);
     }
@@ -132,7 +134,7 @@ public class ServicePaquet {
         paquets.flush(); // l'index unique « un seul publié » exige le retrait avant la publication
         p.setStatut(StatutPaquet.PUBLIE);
         p.setCheminCsweb(chemin);
-        p.setPubliePar(Courant.utilisateur().login());
+        p.setPubliePar(courant.utilisateur().login());
         p.setPublieLe(Instant.now());
         p.setDepotCsweb(EtatDepot.EN_ATTENTE);
         p.setDepotErreur(null);

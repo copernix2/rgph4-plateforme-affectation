@@ -1,12 +1,12 @@
 package mg.instat.rgph4.application.service;
 
+import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.port.UtilisateurCourant;
 import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
-import mg.instat.rgph4.infrastructure.security.Courant;
-import mg.instat.rgph4.infrastructure.security.UtilisateurPrincipal;
 import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,6 +20,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServiceDecoupage {
 
+    private final UtilisateurCourant courant;
     private final DecoupageRepository decoupages;
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
@@ -30,7 +31,7 @@ public class ServiceDecoupage {
 
     @Transactional(readOnly = true)
     public List<Vues.DecoupageVue> lister(StatutDecoupage statut, String preZd) {
-        UtilisateurPrincipal u = Courant.utilisateur();
+        UtilisateurSession u = courant.utilisateur();
         List<Decoupage> liste = preZd != null ? decoupages.findByPreZdCodeOrderByVersionDesc(preZd)
                 : statut != null ? decoupages.findByStatutOrderBySoumisLe(statut) : decoupages.findAllByOrderBySoumisLeDesc();
         if (preZd != null) perimetre.preZdVisible(preZd);
@@ -66,7 +67,7 @@ public class ServiceDecoupage {
         if (!oublies.isEmpty()) throw ErreurMetier.invalide("Îlots non placés dans une ZD : " + String.join(", ", oublies));
 
         Decoupage d = Decoupage.builder().preZdCode(p.getCode()).version(decoupages.derniereVersion(p.getCode()) + 1)
-                .soumisPar(Courant.utilisateur().login()).commentaire(r.commentaire()).build();
+                .soumisPar(courant.utilisateur().login()).commentaire(r.commentaire()).build();
         for (Requetes.ZdSoumise z : r.zds()) {
             d.getZds().add(Zd.builder().decoupage(d).numero(z.numero()).ilots(z.ilots().toArray(String[]::new))
                     .menages(z.menages()).population(z.population()).build());
@@ -84,7 +85,7 @@ public class ServiceDecoupage {
         Decoupage d = enAttente(id);
         PreZd p = perimetre.preZdVisible(d.getPreZdCode());
         d.setStatut(StatutDecoupage.VALIDE);
-        d.setDecidePar(Courant.utilisateur().login());
+        d.setDecidePar(courant.utilisateur().login());
         d.setDecideLe(Instant.now());
         p.setStatut(StatutPreZd.VALIDEE);
         journal.tracer("DECOUPAGE_VALIDE", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion()));
@@ -99,7 +100,7 @@ public class ServiceDecoupage {
         PreZd p = perimetre.preZdVisible(d.getPreZdCode());
         d.setStatut(StatutDecoupage.REJETE);
         d.setMotifRejet(motif);
-        d.setDecidePar(Courant.utilisateur().login());
+        d.setDecidePar(courant.utilisateur().login());
         d.setDecideLe(Instant.now());
         p.setStatut(StatutPreZd.EN_COURS);
         journal.tracer("DECOUPAGE_REJETE", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion(), "motif", motif));
