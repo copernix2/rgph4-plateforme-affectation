@@ -206,6 +206,10 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
 
 Régions → districts → communes → pré-ZD → concessions → fiche d'une concession (demande du 02/12/2026).
 
+- `infrastructure/seed/AmorcageReferentiel` : au premier démarrage, charge la liste INSTAT des communes et les contours COD-AB
+  embarqués dans `src/main/resources/referentiel/` (rapprochement documenté dans `docs/donnees/cod_ab/`) ; régions et districts
+  = fusion des communes. Désactivable par `APP_REFERENTIEL_CHARGER=false` (scénario de bout en bout, qui teste l'import).
+
 - `domain/service/SituationCarte` : règles de situation d'une unité (non affectée, affectée sans données, en cours,
   terminée) et taux d'avancement, sans dépendance technique.
 - `application/service/ServiceCarte` : un niveau = ses unités (indicateurs agrégés depuis les pré-ZD visibles par le

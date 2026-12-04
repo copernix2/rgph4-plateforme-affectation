@@ -122,4 +122,19 @@ class ApplicationIT {
         assertThat(carte.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(carte.getBody().get("unites").size()).isGreaterThanOrEqualTo(1);
     }
+
+    @Test @Order(5)
+    void leReferentielNationalEstChargeAuDemarrage() {
+        // liste INSTAT des communes et contours COD-AB embarqués (AmorcageReferentiel) : visibles dans la carte en cascade
+        ResponseEntity<JsonNode> regions = http.exchange("/api/carte/regions", HttpMethod.GET, new HttpEntity<>(entetes()), JsonNode.class);
+        assertThat(regions.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(regions.getBody().get("unites").size()).isEqualTo(24); // 23 régions + région démo
+        long avecContour = 0;
+        for (JsonNode u : regions.getBody().get("unites")) if (u.path("avecGeometrie").asBoolean()) avecContour++;
+        assertThat(avecContour).isEqualTo(24);
+        ResponseEntity<JsonNode> communes = http.exchange("/api/carte/communes?district=116", HttpMethod.GET, new HttpEntity<>(entetes()), JsonNode.class);
+        assertThat(communes.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(communes.getBody().get("unites").size()).isEqualTo(16);
+        for (JsonNode u : communes.getBody().get("unites")) assertThat(u.path("avecGeometrie").asBoolean()).as(u.path("nom").asText()).isTrue();
+    }
 }

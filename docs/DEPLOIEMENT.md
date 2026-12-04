@@ -76,7 +76,13 @@ Vérification : `docker compose ps` (tous `healthy`/`running`), puis `https://DO
 
 ## 3. Chargement du référentiel
 
-Menu **Référentiel** (ADMIN ou SUPERVISEUR_NATIONAL), dans cet ordre :
+La liste nationale des communes (INSTAT : 23 régions, 115 districts, 1 727 communes avec leur point, nb de fokontany et de ZD)
+et les contours des communes (limites COD-AB de Madagascar, HDX/OCHA–BNGRC, rapprochées des codes INSTAT : 1 633 communes sur
+1 727, voir `docs/donnees/cod_ab/README.md`) sont **embarqués dans l'API et chargés au premier démarrage** quand la base n'a pas
+encore de commune (`APP_REFERENTIEL_CHARGER=true` par défaut). Les contours des districts et des régions en sont déduits. Les
+imports ci-dessous servent à mettre la liste à jour ou à compléter les contours manquants.
+
+Menu **Référentiel** (ADMIN ou GEOMATICIEN), dans cet ordre :
 
 | Fichier | Colonnes (CSV, séparateur `;` ou `,`, en-tête obligatoire) |
 |---|---|
