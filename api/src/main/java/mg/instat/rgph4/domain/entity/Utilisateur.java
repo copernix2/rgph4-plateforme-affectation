@@ -25,6 +25,9 @@ public class Utilisateur {
     @Column(name = "csweb_synchro_le") private Instant cswebSynchroLe;
     @Column(name = "csweb_erreur") private String cswebErreur;
     @Column(name = "derniere_connexion") private Instant derniereConnexion;
+    /** Mot de passe initial (créé ou réinitialisé par un administrateur) : à changer à la prochaine connexion, expire après quelques jours. */
+    @Builder.Default @Column(name = "mdp_a_changer", nullable = false) private boolean mdpAChanger = false;
+    @Column(name = "mdp_modifie_le") private Instant mdpModifieLe;
     @Builder.Default @Column(name = "cree_le", nullable = false) private Instant creeLe = Instant.now();
     @Builder.Default @Column(name = "modifie_le", nullable = false) private Instant modifieLe = Instant.now();
 

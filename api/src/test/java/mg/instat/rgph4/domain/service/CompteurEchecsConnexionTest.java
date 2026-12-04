@@ -36,4 +36,17 @@ class CompteurEchecsConnexionTest {
         c.succes("a");
         assertThat(c.blocage("a")).isEmpty();
     }
+
+    @Test
+    void deblocage_manuel_leve_le_login_et_les_adresses_liees() {
+        CompteurEchecsConnexion c = new CompteurEchecsConnexion(2, 2, Duration.ofMinutes(15), Clock.fixed(Instant.parse("2026-12-04T10:00:00Z"), ZoneOffset.UTC));
+        c.echec("sup", "@10.0.0.1"); c.echec("sup", "@10.0.0.1");
+        assertThat(c.blocage("sup")).isPresent();
+        assertThat(c.blocage("@10.0.0.1")).isPresent();
+        assertThat(c.verrous()).containsKeys("sup", "@10.0.0.1");
+        assertThat(c.debloquer("sup")).isTrue();
+        assertThat(c.blocage("sup")).isEmpty();
+        assertThat(c.blocage("@10.0.0.1")).isEmpty();
+        assertThat(c.debloquer("sup")).isFalse();
+    }
 }

@@ -75,7 +75,17 @@ Changer ce mot de passe à la première connexion, puis retirer `APP_ADMIN_MOT_D
 Réglages de sécurité du `.env` : `JWT_SECRET` (32 caractères au moins, sinon l'API ne démarre pas) ; `APP_DEMO_MOT_DE_PASSE`
 obligatoire dès que `APP_DEMO=true` (plus de valeur par défaut) ; `SWAGGER_ACTIF=false` en production ; `LIMITE_AUTH` et
 `LIMITE_AUTH_RAFALE` (connexions par adresse, 20 par minute et rafale de 40 par défaut ; à relever pour des tests automatisés).
-Après 10 échecs de connexion sur un login ou une adresse, l'API répond 429 pendant 15 minutes.
+Après 10 échecs de connexion sur un login (50 depuis une même adresse), l'API répond 429 pendant 15 minutes ; le compte apparaît
+« Verrouillé » dans le menu Comptes, où un superviseur peut le **débloquer** sans attendre (le login et les adresses qui ont
+échoué sur ce login sont libérés ; journal `COMPTE_DEVERROUILLE`).
+
+Mots de passe des comptes web (sprint G17) : un mot de passe fixé par l'administrateur ou un superviseur (création,
+réinitialisation) est **à changer** par l'intéressé à sa première connexion (l'interface l'y envoie, badge « Mot de passe
+initial » dans le menu Comptes) ; passé `APP_SECURITE_MDP_INITIAL_JOURS` (14 par défaut, 0 = jamais), la connexion est refusée
+jusqu'à une nouvelle réinitialisation. « Mot de passe oublié » sur la page de connexion envoie un lien à usage unique, valable
+`APP_SECURITE_REINITIALISATION_MINUTES` (60), à l'adresse du compte, si `SMTP_HOTE` est renseigné ; le lien pointe sur
+`APP_URL` (par défaut `https://$DOMAINE`). Sans SMTP, la page renvoie vers le superviseur. Les comptes de tablette (contrôleur,
+chef, agent) ne sont pas concernés : leur code à 4 chiffres est remis par le superviseur.
 
 Vérification : `docker compose ps` (tous `healthy`/`running`), puis `https://DOMAINE` dans un navigateur.
 

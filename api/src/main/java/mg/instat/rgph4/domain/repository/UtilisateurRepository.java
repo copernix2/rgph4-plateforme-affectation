@@ -8,6 +8,7 @@ import java.util.Optional;
 
 public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> {
     Optional<Utilisateur> findByLoginIgnoreCase(String login);
+    Optional<Utilisateur> findFirstByEmailIgnoreCase(String email);
     boolean existsByLoginIgnoreCase(String login);
     List<Utilisateur> findByEquipeIdOrderByNom(Long equipeId);
     List<Utilisateur> findByEquipeIdAndRole(Long equipeId, Role role);

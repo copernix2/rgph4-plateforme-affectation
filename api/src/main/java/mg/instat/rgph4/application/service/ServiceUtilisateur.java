@@ -49,6 +49,7 @@ public class ServiceUtilisateur {
     private final PasserelleCsweb csweb;
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
+    private final mg.instat.rgph4.domain.service.CompteurEchecsConnexion echecsConnexion;
 
     @Transactional(readOnly = true)
     public List<Vues.UtilisateurVue> lister(Long equipeId) {
@@ -80,7 +81,7 @@ public class ServiceUtilisateur {
                 .email(r.email()).role(r.role()).equipeId(r.equipeId()).regionCode(regionDe(r.role(), r.equipeId(), r.regionCode(), r.districtCode()))
                 .districtCode(districtDe(r.role(), r.equipeId(), r.districtCode()))
                 .phase(r.equipeId() == null ? null : equipes.findById(r.equipeId()).map(Equipe::getPhase).orElse(null))
-                .motDePasse(encodeur.encode(r.motDePasse()))
+                .motDePasse(encodeur.encode(r.motDePasse())).mdpAChanger(!ROLES_TABLETTE.contains(r.role()))
                 .motDePasseTablette(ROLES_TABLETTE.contains(r.role()) ? r.motDePasse() : null).build();
         utilisateurs.save(u);
         synchroniserCsweb(u, r.motDePasse());
@@ -124,6 +125,7 @@ public class ServiceUtilisateur {
         verifierDroitSur(u);
         verifierMotDePasse(u.getRole(), motDePasse);
         appliquerMotDePasse(u, motDePasse);
+        u.setMdpAChanger(!ROLES_TABLETTE.contains(u.getRole()));
         jetons.revoquerTous(u.getId());
         journal.tracer("MOT_DE_PASSE_REINITIALISE", "UTILISATEUR", u.getId(), null);
         return vue(u);
@@ -157,15 +159,26 @@ public class ServiceUtilisateur {
     }
 
     /** Profil web : 8 caractères au moins. Compte de tablette : le code à 4 chiffres de la convention suffit. */
-    private static void verifierMotDePasse(Role role, String mdp) {
+    static void verifierMotDePasse(Role role, String mdp) {
         int min = ROLES_TABLETTE.contains(role) ? IdentifiantsTablette.LONGUEUR_MOT_DE_PASSE : 8;
         if (mdp == null || mdp.length() < min) throw ErreurMetier.invalide("Mot de passe trop court : " + min + " caractères au moins");
+    }
+
+    /** Lève le blocage après trop d'échecs de connexion (G17) ; le blocage par adresse n'est pas concerné. */
+    @Transactional
+    public Vues.UtilisateurVue deverrouiller(Long id) {
+        Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));
+        verifierDroitSur(u);
+        boolean leve = echecsConnexion.debloquer(u.getLogin().toLowerCase());
+        journal.tracer("COMPTE_DEVERROUILLE", "UTILISATEUR", u.getId(), Map.of("login", u.getLogin(), "etaitBloque", leve));
+        return vue(u);
     }
 
     /** Change le mot de passe et le pousse vers CSWeb pour les comptes de tablette. */
     @Transactional
     public void appliquerMotDePasse(Utilisateur u, String motDePasse) {
         u.setMotDePasse(encodeur.encode(motDePasse));
+        u.setMdpModifieLe(Instant.now());
         u.setMotDePasseTablette(ROLES_TABLETTE.contains(u.getRole()) ? motDePasse : null);
         if (u.isActif()) synchroniserCsweb(u, motDePasse);
     }
@@ -263,7 +276,8 @@ public class ServiceUtilisateur {
     private Vues.UtilisateurVue vue(Utilisateur u, Map<Long, String> codes) {
         return new Vues.UtilisateurVue(u.getId(), u.getLogin(), u.getNom(), u.getPrenom(), u.getTelephone(), u.getEmail(),
                 u.getRole(), u.getEquipeId(), u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), u.getPhase(), u.getRegionCode(), u.getDistrictCode(),
-                u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion(), voitCodesTablette() ? u.getMotDePasseTablette() : null);
+                u.isActif(), u.getCswebSynchroLe(), u.getCswebErreur(), u.getDerniereConnexion(), voitCodesTablette() ? u.getMotDePasseTablette() : null,
+                u.isMdpAChanger(), echecsConnexion.verrous().get(u.getLogin().toLowerCase()));
     }
 
     private static String telephone(String saisi) {

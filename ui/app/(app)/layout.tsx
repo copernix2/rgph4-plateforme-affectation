@@ -73,8 +73,9 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
   const admis = !utilisateur || !roles || roles.includes(utilisateur.role);
   useEffect(() => {
     if (!chargement && !utilisateur) router.replace("/login");
+    else if (utilisateur?.motDePasseAChanger && chemin !== "/profil") { toast.info("Choisissez d'abord un nouveau mot de passe"); router.replace("/profil?initial=1"); }
     else if (utilisateur && !admis) { toast.warning("Cette page n'est pas ouverte à votre profil"); router.replace(accueil(utilisateur.role)); }
-  }, [chargement, utilisateur, admis, router]);
+  }, [chargement, utilisateur, admis, router, chemin]);
   if (chargement || !utilisateur || !admis) return <SqueletteApp />;
   return (
     <SidebarProvider>

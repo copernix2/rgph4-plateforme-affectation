@@ -77,7 +77,7 @@ public class SecurityConfig {
                 json.writeValue(rep.getOutputStream(), Map.of("message", "Authentification requise"));
             }))
             .authorizeHttpRequests(a -> a
-                .requestMatchers("/api/auth/login", "/api/auth/refresh", "/error", "/api/systeme/sonde",
+                .requestMatchers("/api/auth/login", "/api/auth/refresh", "/api/auth/mot-de-passe-oublie", "/api/auth/reinitialiser", "/api/auth/reinitialiser/*", "/error", "/api/systeme/sonde",
                         "/actuator/health", "/actuator/health/**",
                         "/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                 .anyRequest().authenticated())

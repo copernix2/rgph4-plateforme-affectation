@@ -42,9 +42,11 @@ public class ServiceAuth {
     private final PasswordEncoder encodeur;
     private final ServiceJournal journal;
     private final ServiceUtilisateur serviceUtilisateur;
-    /** 10 échecs par login ou par adresse en 15 minutes, puis refus (429) jusqu'à la fin de la fenêtre. */
-    private final mg.instat.rgph4.domain.service.CompteurEchecsConnexion echecs =
-            new mg.instat.rgph4.domain.service.CompteurEchecsConnexion(10, java.time.Duration.ofMinutes(15), java.time.Clock.systemUTC());
+    /** 10 échecs par login (50 par adresse) en 15 minutes, puis refus (429) jusqu'à la fin de la fenêtre (bean partagé avec la gestion des comptes). */
+    private final mg.instat.rgph4.domain.service.CompteurEchecsConnexion echecs;
+    /** Délai, en jours, pour changer un mot de passe initial (création ou réinitialisation par un superviseur) sur un compte web. */
+    @org.springframework.beans.factory.annotation.Value("${app.securite.mdp-initial-jours:14}")
+    private int mdpInitialJours = 14;
 
     @Transactional
     public Vues.Jetons connecter(Requetes.Connexion r, String appareil) { return connecter(r, appareil, null); }
@@ -63,13 +65,17 @@ public class ServiceAuth {
             var auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(login, r.motDePasse()));
             UtilisateurPrincipal p = (UtilisateurPrincipal) auth.getPrincipal();
             Utilisateur u = utilisateurs.findById(p.id()).orElseThrow();
+            if (motDePasseInitialExpire(u)) {
+                journal.tracerPour(login, "CONNEXION_MDP_EXPIRE", "UTILISATEUR", u.getId(), null);
+                throw new ErreurMetier(org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Mot de passe initial expiré : demandez une réinitialisation à votre superviseur ou utilisez « Mot de passe oublié »");
+            }
             u.setDerniereConnexion(Instant.now());
             echecs.succes(login);
             journal.tracerPour(login, "CONNEXION", "UTILISATEUR", u.getId(), null);
             return emettre(u, appareil);
         } catch (AuthenticationException e) {
-            int restants = echecs.echec(login);
-            if (cleAdresse != null) echecs.echec(cleAdresse);
+            int restants = echecs.echec(login, cleAdresse);
             journal.tracerPour(login, "CONNEXION_ECHEC", "UTILISATEUR", null, Map.of("motif", e.getClass().getSimpleName(), "essaisRestants", restants));
             throw e;
         }
@@ -97,7 +103,15 @@ public class ServiceAuth {
         Utilisateur u = utilisateurs.findById(courant.utilisateur().id()).orElseThrow();
         if (!encodeur.matches(r.ancien(), u.getMotDePasse())) throw ErreurMetier.invalide("Ancien mot de passe incorrect");
         serviceUtilisateur.appliquerMotDePasse(u, r.nouveau());
+        u.setMdpAChanger(false);
         journal.tracer("MOT_DE_PASSE_CHANGE", "UTILISATEUR", u.getId(), null);
+    }
+
+    /** Un mot de passe initial (drapeau « à changer ») non changé après le délai configuré bloque la connexion des comptes web. */
+    boolean motDePasseInitialExpire(Utilisateur u) {
+        if (!u.isMdpAChanger() || mdpInitialJours <= 0) return false;
+        Instant depuis = u.getMdpModifieLe() != null ? u.getMdpModifieLe() : u.getCreeLe();
+        return depuis != null && depuis.plus(java.time.Duration.ofDays(mdpInitialJours)).isBefore(Instant.now());
     }
 
     private Vues.Jetons emettre(Utilisateur u, String appareil) {

@@ -45,6 +45,11 @@ public class ControleurUtilisateurs {
         return service.reinitialiserMotDePasse(id, r.motDePasse());
     }
 
+    /** Lève le blocage après trop d'échecs de connexion (G17). */
+    @PostMapping("/{id}/deverrouiller")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    public Vues.UtilisateurVue deverrouiller(@PathVariable Long id) { return service.deverrouiller(id); }
+
     /** Recrée le compte de tablette dans CSWeb avec un nouveau code à 4 chiffres, renvoyé une seule fois. */
     @PostMapping("/{id}/compte-tablette")
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")

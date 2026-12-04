@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -25,7 +26,7 @@ function Formulaire() {
     setEnvoi(true);
     try {
       const u = await connecter(login.trim(), mdp);
-      router.replace(accueil(u.role));
+      router.replace(accueil(u.role, u));
     } catch (err) {
       setErreur(messageErreur(err));
       setEnvoi(false);
@@ -47,6 +48,7 @@ function Formulaire() {
         <Input id="mdp" type="password" autoComplete="current-password" value={mdp} onChange={(e) => { setMdp(e.target.value); setErreur(null); }} required />
       </div>
       <Button type="submit" className="w-full" disabled={envoi}>{envoi ? "Connexion…" : "Se connecter"}</Button>
+      <p className="text-center text-sm"><Link href="/mot-de-passe-oublie" className="text-muted-foreground underline-offset-4 hover:underline">Mot de passe oublié ?</Link></p>
     </form>
   );
 }

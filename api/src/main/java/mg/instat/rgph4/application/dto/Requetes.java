@@ -23,6 +23,9 @@ public final class Requetes {
     /** Sprint G3 : localité saisie à la main (liste complète remplacée à chaque enregistrement). */
     public record LocaliteSaisie(@NotBlank @Size(max = 120) String nom, mg.instat.rgph4.domain.entity.Localite.Type type, Integer menagesEstimes, Double longitude, Double latitude) {}
     public record ChangerMotDePasse(@NotBlank String ancien, @NotBlank @Size(min = 8, max = 72) String nouveau) {}
+    /** Sprint G17 : mot de passe oublié (login ou e-mail) puis réinitialisation par jeton. */
+    public record MotDePasseOublie(@NotBlank @Size(max = 160) String identifiant) {}
+    public record Reinitialiser(@NotBlank String jeton, @NotBlank @Size(min = 8, max = 72) String motDePasse) {}
 
     public record CreerUtilisateur(
             @NotBlank @Pattern(regexp = "[a-z0-9._-]{3,64}", message = "minuscules, chiffres, point, tiret ; 3 à 64 caractères") String login,

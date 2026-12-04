@@ -30,7 +30,13 @@ export interface Utilisateur {
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
   /** Code à 4 chiffres de la tablette (visible des superviseurs) ; absent pour les comptes antérieurs au 03/12/2026. */
   motDePasseTablette?: string | null;
+  /** Mot de passe initial (création ou réinitialisation par un superviseur) à changer par l'intéressé (comptes web). */
+  motDePasseAChanger?: boolean;
+  /** Connexion refusée jusqu'à cette heure après trop d'échecs ; levée par « Débloquer ». */
+  verrouilleJusquA?: string | null;
 }
+export interface DemandeReinitialisation { courrielDisponible: boolean; message: string }
+export interface JetonReinitialisation { valide: boolean; login?: string; expireLe?: string }
 /** Compte de tablette recréé dans CSWeb : le code n'est montré qu'une fois. */
 export interface CompteTablette { utilisateur: Utilisateur; motDePasse: string }
 export interface Jetons { jetonAcces: string; expireDans: number; utilisateur: Utilisateur }

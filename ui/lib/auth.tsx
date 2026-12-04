@@ -13,6 +13,8 @@ interface Contexte {
   chargement: boolean;
   connecter: (login: string, motDePasse: string) => Promise<Utilisateur>;
   deconnecter: () => Promise<void>;
+  /** Relit le compte courant (drapeaux de mot de passe, rattachement). */
+  rafraichirUtilisateur: () => Promise<void>;
   a: (...roles: Role[]) => boolean;
 }
 
@@ -50,9 +52,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     router.replace("/login");
   }, [qc, router]);
 
+  const rafraichirUtilisateur = useCallback(async () => { setUtilisateur(await api.moi()); }, []);
+
   const a = useCallback((...roles: Role[]) => !!utilisateur && roles.includes(utilisateur.role), [utilisateur]);
 
-  const valeur = useMemo(() => ({ utilisateur, chargement, connecter, deconnecter, a }), [utilisateur, chargement, connecter, deconnecter, a]);
+  const valeur = useMemo(() => ({ utilisateur, chargement, connecter, deconnecter, rafraichirUtilisateur, a }), [utilisateur, chargement, connecter, deconnecter, rafraichirUtilisateur, a]);
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }
 
@@ -62,8 +66,13 @@ export function useAuth() {
   return c;
 }
 
-/** Page d'accueil selon le rôle. */
-export function accueil(role: Role): string {
+/** Page d'accueil selon le rôle ; un mot de passe initial à changer envoie d'abord sur la page Mot de passe (G17). */
+export function accueil(role: Role, u?: Pick<Utilisateur, "motDePasseAChanger"> | null): string {
+  if (u?.motDePasseAChanger) return "/profil?initial=1";
+  return accueilRole(role);
+}
+
+function accueilRole(role: Role): string {
   if (role === "CHEF_EQUIPE") return "/mon-equipe";
   if (role === "AGENT") return "/mes-ilots";
   if (role === "CONTROLEUR") return "/decoupages";

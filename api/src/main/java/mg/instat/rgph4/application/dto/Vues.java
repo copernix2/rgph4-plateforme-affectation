@@ -13,7 +13,11 @@ public final class Vues {
 
     public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
                                  Role role, Long equipeId, String equipeCode, Integer phase, String regionCode, String districtCode, boolean actif,
-                                 Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion, String motDePasseTablette) {}
+                                 Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion, String motDePasseTablette,
+                                 boolean motDePasseAChanger, Instant verrouilleJusquA) {}
+    /** Sprint G17 : réponse à « mot de passe oublié » (jamais d'indication sur l'existence du compte). */
+    public record DemandeReinitialisation(boolean courrielDisponible, String message) {}
+    public record JetonReinitialisationVue(boolean valide, String login, Instant expireLe) {}
     /** Compte de tablette recréé dans CSWeb : le code à 4 chiffres n'est montré qu'une fois. */
     public record CompteTablette(UtilisateurVue utilisateur, String motDePasse) {}
 

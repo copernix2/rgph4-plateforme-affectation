@@ -24,6 +24,7 @@ public class ControleurAuth {
 
     private final mg.instat.rgph4.application.port.UtilisateurCourant courant;
     private final ServiceAuth auth;
+    private final mg.instat.rgph4.application.service.ServiceMotDePasse motsDePasse;
     private final ServiceUtilisateur serviceUtilisateur;
     private final UtilisateurRepository utilisateurs;
     private final JwtProperties jwt;
@@ -57,15 +58,32 @@ public class ControleurAuth {
         return ResponseCookie.from(COOKIE, valeur).httpOnly(true).secure(true).sameSite("Strict").path("/api/auth").maxAge(maxAgeSecondes).build();
     }
 
-    /** Adresse du client derrière Nginx (X-Forwarded-For), sinon adresse distante. */
+    /** Adresse du client derrière Nginx : dernier élément de X-Forwarded-For (ajouté par Nginx, non falsifiable), sinon adresse distante. */
     private static String adresse(HttpServletRequest req) {
         String xff = req.getHeader("X-Forwarded-For");
-        return xff != null && !xff.isBlank() ? xff.split(",")[0].trim() : req.getRemoteAddr();
+        if (xff == null || xff.isBlank()) return req.getRemoteAddr();
+        String[] parts = xff.split(",");
+        return parts[parts.length - 1].trim();
     }
 
     @GetMapping("/me")
     public Vues.UtilisateurVue moi() {
         return serviceUtilisateur.vue(utilisateurs.findById(courant.utilisateur().id()).orElseThrow());
+    }
+
+    /** Mot de passe oublié (G17) : réponse identique que le compte existe ou non. */
+    @PostMapping("/mot-de-passe-oublie")
+    public Vues.DemandeReinitialisation motDePasseOublie(@Valid @RequestBody Requetes.MotDePasseOublie r, HttpServletRequest req) {
+        return motsDePasse.demander(r.identifiant(), adresse(req));
+    }
+
+    @GetMapping("/reinitialiser/{jeton}")
+    public Vues.JetonReinitialisationVue verifierJeton(@PathVariable String jeton) { return motsDePasse.verifier(jeton); }
+
+    @PostMapping("/reinitialiser")
+    public ResponseEntity<Void> reinitialiser(@Valid @RequestBody Requetes.Reinitialiser r) {
+        motsDePasse.reinitialiser(r.jeton(), r.motDePasse());
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/mot-de-passe")

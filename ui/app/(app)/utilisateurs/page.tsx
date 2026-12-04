@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Plus, TabletSmartphone } from "lucide-react";
+import { LockOpen, Plus, TabletSmartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -61,6 +61,11 @@ export default function PageUtilisateurs() {
     onSuccess: (u) => { toast.success(`Mot de passe de ${u.login} réinitialisé${u.cswebErreur ? " (CSWeb : " + u.cswebErreur + ")" : ""}`); setMdp(null); maj(); },
     onError: (e) => toast.error(messageErreur(e)),
   });
+  const debloquer = useMutation({
+    mutationFn: (u: Utilisateur) => api.deverrouillerUtilisateur(u.id),
+    onSuccess: (u) => { toast.success(`Compte ${u.login} débloqué`); maj(); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
   const recreer = useMutation({
     mutationFn: (u: Utilisateur) => api.recreerCompteTablette(u.id),
     onSuccess: (r) => { setTabletteRecree(r); maj(); },
@@ -91,8 +96,12 @@ export default function PageUtilisateurs() {
                   : u.cswebSynchroLe ? <span title={dateHeure(u.cswebSynchroLe)}>Synchronisé</span> : <span className="text-muted-foreground">CSWeb non branché</span>}
                   {tablette(u.role) && u.motDePasseTablette && <span className="block font-mono text-xs" title="Code de la tablette">code {u.motDePasseTablette}</span>}</TableCell>
                 <TableCell>{dateHeure(u.derniereConnexion)}</TableCell>
-                <TableCell>{u.actif ? <Badge variant="secondary">Actif</Badge> : <Badge variant="outline">Désactivé</Badge>}</TableCell>
+                <TableCell className="space-x-1">{u.actif ? <Badge variant="secondary">Actif</Badge> : <Badge variant="outline">Désactivé</Badge>}
+                  {u.verrouilleJusquA && new Date(u.verrouilleJusquA) > new Date() && <Badge variant="destructive" title={`Trop d'échecs de connexion : refus jusqu'à ${dateHeure(u.verrouilleJusquA)}`}>Verrouillé</Badge>}
+                  {u.motDePasseAChanger && <Badge variant="outline" title="Mot de passe initial non encore changé par l'intéressé (14 jours)">Mot de passe initial</Badge>}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
+                  {u.verrouilleJusquA && new Date(u.verrouilleJusquA) > new Date() && a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL") && (
+                    <Button size="sm" variant="ghost" disabled={debloquer.isPending} onClick={() => debloquer.mutate(u)}><LockOpen className="size-4" />Débloquer</Button>)}
                   {a("ADMIN") && <>
                     <Button size="sm" variant="ghost" onClick={() => ouvrir(u)}>Modifier</Button>
                     <Button size="sm" variant="ghost" onClick={() => setMdp({ u, v: "" })}>Mot de passe</Button>

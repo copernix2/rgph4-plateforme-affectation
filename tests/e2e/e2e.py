@@ -220,6 +220,22 @@ c,j=req("POST","/api/utilisateurs",adm,{"login":"agent.test","nom":"Test","role"
 c,j=req("POST","/api/utilisateurs",adm,{"login":"dep.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","districtCode":"9901","motDePasse":"MotDePasse123"}); check("créer un superviseur départemental",c in(200,201) and j.get("regionCode")=="99",j)
 c,j=req("POST","/api/utilisateurs",adm,{"login":"dep2.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","motDePasse":"MotDePasse123"}); check("départemental sans district refusé",c==400,(c,j))
 c,j=req("POST","/api/utilisateurs",cen,{"login":"admin2","nom":"X","role":"ADMIN","motDePasse":"MotDePasse123"}); check("national ne crée pas d'ADMIN",c==403 or c==400,(c,j))
+# --- mots de passe des comptes web (sprint G17) : mot de passe initial à changer, mot de passe oublié, verrou visible et déblocage
+c,j=req("GET","/api/utilisateurs",adm); dt=[u for u in j if u["login"]=="dep.test"]; check("nouveau compte web : mot de passe initial à changer",bool(dt) and dt[0].get("motDePasseAChanger") is True,dt)
+dtt=login("dep.test","MotDePasse123")
+c,j=req("GET","/api/auth/me",dtt); check("/me signale le mot de passe initial",c==200 and j.get("motDePasseAChanger") is True,j)
+c,j=req("POST","/api/auth/mot-de-passe",dtt,{"ancien":"MotDePasse123","nouveau":"MotDePasse456"}); check("changement du mot de passe initial",c==204,(c,j))
+c,j=req("GET","/api/auth/me",dtt); check("drapeau levé après changement",c==200 and j.get("motDePasseAChanger") is False,j)
+c,j=req("POST","/api/auth/mot-de-passe-oublie",body={"identifiant":"dep.test"}); check("mot de passe oublié sans SMTP : réponse neutre",c==200 and j.get("courrielDisponible") is False and "superviseur" in j.get("message",""),j)
+c,j2=req("POST","/api/auth/mot-de-passe-oublie",body={"identifiant":"inconnu.xyz"}); check("mot de passe oublié : même réponse pour un compte inconnu",c==200 and j2==j,j2)
+c,j=req("GET","/api/auth/reinitialiser/jeton-bidon"); check("jeton de réinitialisation inconnu : invalide",c==200 and j.get("valide") is False,j)
+c,j=req("POST","/api/auth/reinitialiser",body={"jeton":"jeton-bidon","motDePasse":"MotDePasse789"}); check("réinitialisation avec un jeton inconnu refusée",c==400,(c,j))
+for _ in range(10): req("POST","/api/auth/login",body={"login":"dep.test","motDePasse":"faux"})
+c,j=req("POST","/api/auth/login",body={"login":"dep.test","motDePasse":"MotDePasse456"}); check("10 échecs : connexion bloquée (429)",c==429,(c,j))
+c,j=req("GET","/api/utilisateurs",adm); dt=[u for u in j if u["login"]=="dep.test"]; check("verrou visible dans la liste des comptes",bool(dt) and bool(dt[0].get("verrouilleJusquA")),dt)
+c,j=req("POST",f"/api/utilisateurs/{dt[0]['id']}/deverrouiller",adm,{}); check("déblocage par l'administrateur",c==200 and not j.get("verrouilleJusquA"),(c,j))
+dtt=login("dep.test","MotDePasse456"); check("connexion possible après déblocage (login et adresse libérés)",bool(dtt))
+c,j=req("GET","/api/journal?taille=50",adm); check("déblocage journalisé",c==200 and any(x.get("action")=="COMPTE_DEVERROUILLE" for x in (j.get("content",[]) if isinstance(j,dict) else [])),j if c!=200 else "")
 
 # ---- retours du 01/12 : situation des communes, fichiers par pré-ZD, import des comptes, modèles ----
 def multiparts(fichiers,fields={},champ="fichiers"):

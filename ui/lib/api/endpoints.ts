@@ -13,6 +13,9 @@ export const api = {
   etatSysteme: () => g<T.EtatSysteme>("/api/systeme/etat"),
   relancerDepots: () => p<T.BilanDepots>("/api/systeme/depots/relancer"),
   changerMotDePasse: (ancien: string, nouveau: string) => p<void>("/api/auth/mot-de-passe", { ancien, nouveau }),
+  motDePasseOublie: (identifiant: string) => p<T.DemandeReinitialisation>("/api/auth/mot-de-passe-oublie", { identifiant }),
+  verifierJetonReinitialisation: (jeton: string) => g<T.JetonReinitialisation>(`/api/auth/reinitialiser/${encodeURIComponent(jeton)}`),
+  reinitialiserParJeton: (jeton: string, motDePasse: string) => p<void>("/api/auth/reinitialiser", { jeton, motDePasse }),
 
   synthese: () => g<T.Synthese>("/api/reporting/synthese"),
   avancementEquipes: () => g<T.AvancementEquipe[]>("/api/reporting/equipes"),
@@ -152,6 +155,7 @@ export const api = {
   modifierUtilisateur: (id: number, b: Record<string, unknown>) => apiClient.put<T.Utilisateur>(`/api/utilisateurs/${id}`, b).then((r) => r.data),
   reinitialiserMotDePasse: (id: number, motDePasse: string) => p<T.Utilisateur>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse }),
   recreerCompteTablette: (id: number) => p<T.CompteTablette>(`/api/utilisateurs/${id}/compte-tablette`, {}),
+  deverrouillerUtilisateur: (id: number) => p<T.Utilisateur>(`/api/utilisateurs/${id}/deverrouiller`, {}),
 
   signalements: (params?: { statut?: string; responsable?: string; commune?: string }) => g<T.Signalement[]>("/api/signalements", params),
   signalement: (id: number) => g<T.Signalement>(`/api/signalements/${id}`),
