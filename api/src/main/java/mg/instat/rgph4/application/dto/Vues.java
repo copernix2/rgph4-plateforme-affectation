@@ -136,4 +136,13 @@ public final class Vues {
     public record Synthese(int nbEquipes, int nbCommunes, int nbCommunesAffectees, int nbPreZd, int preZdAffectees,
                            int preZdValidees, int decoupagesEnAttente, int nbIlots, int ilotsTermines,
                            int paquetsPublies, double tauxAvancement, boolean sourceBreakout) implements java.io.Serializable {}
+
+    // ---------------------------------------------------------------- prêt pour le terrain (sprint G1)
+    /** Feu de préparation d'une commune : VERT = tout est en place, ORANGE = réserves, ROUGE = un prérequis manque. */
+    public enum Feu { VERT, ORANGE, ROUGE }
+    public enum EtatControle { OK, ATTENTION, MANQUE }
+    /** Un prérequis vérifié : équipe, comptes CSWeb, cartes, limites, carte de commune, synchronisation des tablettes. */
+    public record ControlePreparation(String cle, String libelle, EtatControle etat, String detail, List<String> elements) {}
+    public record PreparationCommune(String code, String nom, String districtCode, String regionCode, Feu feu, int nbManques, int nbReserves,
+                                     List<ControlePreparation> controles) {}
 }

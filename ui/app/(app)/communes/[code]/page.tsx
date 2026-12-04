@@ -13,6 +13,7 @@ import { api } from "@/lib/api/endpoints";
 import { apiClient } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import type { DetailPreZd } from "@/lib/types";
+import { FEU, ListeControles } from "@/components/commun/communes";
 
 const COULEURS = { recues: "#1E5E42", encours: "#B4541A", sanscarte: "#9B2C2C", libre: "#5B6B7D", affectee: "#1F4E79" };
 
@@ -64,6 +65,7 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
   const { code } = use(params);
   const { a } = useAuth();
   const d = useQuery({ queryKey: ["commune", code], queryFn: () => api.detailCommune(code), refetchInterval: 120_000 });
+  const prep = useQuery({ queryKey: ["preparation", code], queryFn: () => api.preparationCommune(code), refetchInterval: 120_000 });
   const geo = useQuery({ queryKey: ["geojson", code], queryFn: async () => (await apiClient.get<{ features: Feature[] }>("/api/pre-zd/geojson", { params: { commune: code } })).data });
   const peutRecuperer = a("SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
   const central = a("ADMIN", "SUPERVISEUR_NATIONAL");
@@ -96,6 +98,12 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
         <Tuile titre="Ménages listés" valeur={nombre(c.menagesListes)} detail={c.menagesListes != null && c.menagesEstimes ? `${Math.round((100 * c.menagesListes) / c.menagesEstimes)} % de l'estimation` : undefined} />
         <Tuile titre="Pré-ZD en retard (> 48 h)" valeur={String(c.preZdEnRetard)} ton={c.preZdEnRetard ? COULEURS.encours : undefined} />
       </CardContent></Card>
+      <Card className="min-w-0" style={prep.data ? { borderColor: FEU[prep.data.feu].ton } : undefined}>
+        <CardHeader className="flex flex-row items-start justify-between gap-2"><div>
+          <CardTitle className="text-base flex items-center gap-2">{prep.data && <i className="inline-block size-3 rounded-full" style={{ background: FEU[prep.data.feu].ton }} aria-hidden />}Prêt pour le terrain{prep.data && <span className="text-sm font-normal" style={{ color: FEU[prep.data.feu].ton }}>· {FEU[prep.data.feu].libelle}</span>}</CardTitle>
+          <CardDescription>Avant le départ des équipes : tout ce que la tablette attend doit être en place. Rouge dès qu&apos;un prérequis manque, orange sur réserve seulement.</CardDescription></div></CardHeader>
+        <CardContent>{prep.error ? <Erreur erreur={prep.error} /> : !prep.data ? <Chargement lignes={3} /> : <ListeControles p={prep.data} />}</CardContent>
+      </Card>
       <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <Card className="min-w-0">
           <CardHeader><CardTitle className="text-base">Pré-ZD sur la carte</CardTitle>

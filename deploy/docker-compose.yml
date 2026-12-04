@@ -64,10 +64,21 @@ services:
       # Origine de l'interface (même domaine que l'API), avec ou sans port HTTPS explicite
       APP_CORS_ORIGINES: https://${DOMAINE:-localhost},https://${DOMAINE:-localhost}:${HTTPS_PORT:-443}
       SWAGGER_ACTIF: ${SWAGGER_ACTIF:-false}
+      # Surveillance technique (sprint G16) et alertes sortantes
+      APP_SURVEILLANCE_SAUVEGARDE_ATTENDUE: ${APP_SURVEILLANCE_SAUVEGARDE_ATTENDUE:-false}
+      APP_SURVEILLANCE_CERTIFICAT: /app/certs/fullchain.pem
+      APP_SURVEILLANCE_DISQUE_MIN_MO: ${APP_SURVEILLANCE_DISQUE_MIN_MO:-2048}
+      APP_ALERTES_WEBHOOK: ${APP_ALERTES_WEBHOOK:-}
+      APP_ALERTES_DESTINATAIRES: ${APP_ALERTES_DESTINATAIRES:-}
+      SMTP_HOTE: ${SMTP_HOTE:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_UTILISATEUR: ${SMTP_UTILISATEUR:-}
+      SMTP_MOT_DE_PASSE: ${SMTP_MOT_DE_PASSE:-}
       CSWEB_ACTIF: "false"
       TZ: ${TZ:-Indian/Antananarivo}
     volumes:
       - paquets:/app/paquets
+      - ./nginx/certs:/app/certs:ro
     networks: [interne]
 
   ui:

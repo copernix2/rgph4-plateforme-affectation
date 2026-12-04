@@ -214,6 +214,7 @@ fixer .env JWT_SECRET "$JWT_SECRET"
 fixer .env APP_ADMIN_LOGIN admin
 fixer .env APP_ADMIN_MOT_DE_PASSE "$APP_ADMIN_PASSWORD"
 fixer .env APP_DEMO "$DEMO"
+fixer .env APP_SURVEILLANCE_SAUVEGARDE_ATTENDUE true
 fixer .env CSWEB_COMPTE_SERVICE plateforme
 fixer .env CSWEB_MOT_DE_PASSE_SERVICE "$CSWEB_SERVICE_PASSWORD"
 fixer .env CSWEB_RESEAU csweb-community_csweb-network
@@ -241,6 +242,15 @@ if [ "$LETSENCRYPT" = 1 ]; then
 17 3 * * 1,4 root EMAIL="$EMAIL" bash $DEPLOY_DIR/scripts/certificat-letsencrypt.sh $DOMAINE $CSWEB_DOMAINE >> /var/log/rgph4-certificat.log 2>&1
 EOF
 fi
+
+etape "Sauvegarde quotidienne"
+[ -f "$DEPLOY_DIR/sauvegarde.env" ] || { cp "$DEPLOY_DIR/sauvegarde.env.example" "$DEPLOY_DIR/sauvegarde.env"; fixer "$DEPLOY_DIR/sauvegarde.env" SAUVEGARDE_DESTINATION ""; fixer "$DEPLOY_DIR/sauvegarde.env" SAUVEGARDE_CLE "$(openssl rand -base64 36)"; chmod 600 "$DEPLOY_DIR/sauvegarde.env"; }
+mkdir -p /opt/rgph4/sauvegardes
+cat > /etc/cron.d/rgph4-sauvegarde <<CRON
+# Sauvegarde quotidienne de la plateforme RGPH-4 et de CSWeb (deploy/sauvegarde.env : destination hors site, clé)
+30 2 * * * root bash $DEPLOY_DIR/scripts/sauvegarder.sh >> /var/log/rgph4-sauvegarde.log 2>&1
+CRON
+echo "Cron de sauvegarde posé (02 h 30). Renseigner SAUVEGARDE_DESTINATION dans $DEPLOY_DIR/sauvegarde.env pour la copie hors site, et garder SAUVEGARDE_CLE hors du serveur."
 
 etape "Vérifications"
 echo "Attente du démarrage de l'API (migrations Flyway)…"

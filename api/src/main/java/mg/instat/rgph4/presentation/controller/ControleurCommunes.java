@@ -22,6 +22,15 @@ public class ControleurCommunes {
 
     private final ServiceCommune service;
     private final ServiceJournal journal;
+    private final mg.instat.rgph4.application.service.ServicePreparation preparation;
+
+    /** Contrôle « prêt pour le terrain » de toutes les communes du périmètre (sprint G1). */
+    @GetMapping("/preparation")
+    public java.util.List<Vues.PreparationCommune> preparation() { return preparation.communes(); }
+
+    /** Contrôle « prêt pour le terrain » d'une commune : feu et liste des prérequis. */
+    @GetMapping("/{code}/preparation")
+    public Vues.PreparationCommune preparation(@PathVariable String code) { return preparation.commune(code); }
 
     @GetMapping("/{code}/detail")
     public Vues.DetailCommune detail(@PathVariable String code) { return service.detail(code); }

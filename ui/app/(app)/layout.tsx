@@ -43,6 +43,12 @@ function AvertissementCsweb() {
   if (source) return <span role="alert" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-900" title={source.s.message ?? undefined}>
     <AlertTriangle className="size-3.5" />{source.nom} : {source.s.etat === "VUE_ABSENTE" ? "vue SQL absente, données terrain non lues" : "en panne, les indicateurs terrain sont à zéro"}
   </span>;
+  // Surveillance technique (sauvegarde, disque, certificat) : montrée aux administrateurs et au national, qui peuvent agir
+  const critique = e.problemes?.find((p) => p.gravite === "CRITIQUE") ?? e.problemes?.[0];
+  if (critique && a("ADMIN", "SUPERVISEUR_NATIONAL")) return <span role={critique.gravite === "CRITIQUE" ? "alert" : "status"} className={`ms-auto inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${critique.gravite === "CRITIQUE" ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
+    title={e.problemes.map((p) => `${p.code} : ${p.message} (depuis ${new Date(p.depuis).toLocaleString("fr-FR")})`).join("\n")}>
+    <AlertTriangle className="size-3.5" />{critique.message}{e.problemes.length > 1 ? ` (+${e.problemes.length - 1})` : ""}
+  </span>;
   return null;
 }
 

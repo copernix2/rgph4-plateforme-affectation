@@ -118,6 +118,14 @@ check("détail : pré-ZD affectée avec carte publiée", pzd.get(codes[0],{}).ge
 check("détail : pré-ZD validée", pzd.get(codes[0],{}).get("statut")=="VALIDEE", pzd.get(codes[0]))
 check("détail : alertes et compteurs", det.get("preZdAvecCarte")>=1 and det.get("preZdAffectees")>=2 and "equipes" in det, {k:det[k] for k in ("preZdAvecCarte","preZdAffectees","preZdAvecDonnees","sourceBreakout")})
 c,j=req("GET","/api/communes/9901/donnees.csv",dep); check("export CSV sans breakout → 503",c==503,(c,j))
+# sprint G1 : prêt pour le terrain
+c,pr=req("GET","/api/communes/9901/preparation",dep); check("préparation commune 9901 : feu et 7 contrôles",c==200 and pr.get("feu") in ("VERT","ORANGE","ROUGE") and len(pr.get("controles",[]))==7,pr)
+ctl={x["cle"]:x for x in pr.get("controles",[])}
+check("préparation : pré-ZD non affectées → équipe MANQUE (feu rouge)", pr.get("feu")=="ROUGE" and ctl.get("equipe",{}).get("etat")=="MANQUE" and len(ctl["equipe"]["elements"])>0, ctl.get("equipe"))
+check("préparation : cartes publiées et déposées comptées", ctl.get("cartes",{}).get("etat") in ("OK","MANQUE","ATTENTION") and "detail" in ctl.get("cartes",{}), ctl.get("cartes"))
+check("préparation : synchro non vérifiable sans historique CSWeb (réserve)", ctl.get("synchro",{}).get("etat")=="ATTENTION", ctl.get("synchro"))
+c,lp=req("GET","/api/communes/preparation",dep); check("préparation de toutes les communes du district",c==200 and {x["code"] for x in lp}=={"9901","9902"} and all("feu" in x for x in lp),lp)
+c,j=req("GET","/api/communes/9999/preparation",dep); check("préparation commune hors périmètre refusée",c in (403,404),(c,j))
 c,j=req("GET","/api/communes/9901/detail",ch2); check("chef d'équipe sans accès au détail commune",c==403,(c,j))
 c,j=req("POST","/api/affectations/communes",dep,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("départemental n'affecte pas",c==403,(c,j))
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("affecter toute la commune 9902→EQ-D02",c in(200,201,204),j)
@@ -329,6 +337,8 @@ check("carte : 11105 passe en contour, 15 pré-ZD, 224 ZD prévues, NON_AFFECTEE
 c,t=req("GET","/api/carte/pre-zd/11105_004",cen); check("tableau pré-ZD 11105_004 : source SIG, bâtis 446 ≈ NBATI_AV", c==200 and t["source"]=="SIG" and t["concessions"]>400, {k:t.get(k) for k in ("source","concessions","menages")} if c==200 else t)
 c,j=req("GET","/api/systeme/etat",ch); check("état système lisible par tout profil : CSWeb branché (mock), pas de breakout, aucun dépôt en attente ni en échec", c==200 and j["cswebActif"] is True and j["sourceBreakout"] is False and j["depotsEnAttente"]==0 and j["depotsEnEchec"]==0, j)
 c,j=req("GET","/api/systeme/etat"); check("état système refusé sans jeton", c==401, c)
+c,j=req("GET","/api/systeme/sonde"); check("sonde publique sans jeton : OK ou DEGRADE avec codes seulement",c in (200,503) and j.get("etat") in ("OK","DEGRADE") and isinstance(j.get("problemes"),list) and all(isinstance(x,str) for x in j["problemes"]),(c,j))
+c,j=req("GET","/api/systeme/etat",ch); check("état système : problèmes de surveillance et sauvegarde exposés", "problemes" in j and isinstance(j["problemes"],list) and "sauvegarde" in j,{k:j.get(k) for k in ("problemes","sauvegarde")})
 for pth in ["/","/login","/tableau-de-bord","/carte"]:
     r=urllib.request.Request(B+pth)
     try:

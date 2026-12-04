@@ -243,8 +243,22 @@ Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la n
 n'est nécessaire. Si une version antérieure de l'image Nginx est encore en service, la reconstruire une fois :
 `docker compose up -d --build nginx`.
 
-- Sauvegarde : `docker compose exec postgis pg_dump -U rgph4 rgph4 | gzip > rgph4_$(date +%F).sql.gz` (quotidien,
-  copié hors serveur), plus le volume `paquets`.
+- Sauvegarde (sprint G14) : `bash deploy/scripts/sauvegarder.sh`, posé en cron quotidien (02 h 30) par `installer-vps.sh`.
+  Archive la base de la plateforme (`pg_dump --clean`), les fichiers reçus (volume `paquets`), les bases CSWeb (MySQL,
+  breakout PostgreSQL) et les fichiers CSWeb ; chiffre avec `SAUVEGARDE_CLE` (openssl AES-256) et copie hors site vers
+  `SAUVEGARDE_DESTINATION` (`user@hote:/chemin` par SSH, ou `rclone:remote:chemin`) ; garde 14 jours. Réglages dans
+  `deploy/sauvegarde.env` (modèle `sauvegarde.env.example`). **La clé doit être conservée hors du serveur** : sans elle,
+  les archives sont illisibles. L'état de la dernière sauvegarde (`/app/paquets/.sauvegarde.json`) est repris par
+  `/api/systeme/etat`, par la sonde et par le bandeau de l'interface (absente, en retard de plus de 26 h, en échec, sur
+  place seulement).
+- Restauration : `bash deploy/scripts/restaurer.sh /opt/rgph4/sauvegardes/<horodatage> [--csweb]` (`SAUVEGARDE_CLE`
+  posée). **Test de restauration conseillé chaque mois** sur la machine de secours : installer la plateforme avec
+  `installer-vps.sh`, copier un dossier de sauvegarde, lancer `restaurer.sh`, se connecter et ouvrir la page Paquets.
+- Surveillance (sprint G16) : l'API vérifie toutes les cinq minutes les sources CSWeb, les dépôts en échec, l'espace
+  disque du stockage (`APP_SURVEILLANCE_DISQUE_MIN_MO`, 2 Go), le certificat TLS (`nginx/certs/fullchain.pem`, alerte à
+  moins de 14 jours) et la sauvegarde. Chaque apparition ou disparition d'un problème est journalisée et envoyée par
+  webhook (`APP_ALERTES_WEBHOOK`) et par courriel (`SMTP_*`, `APP_ALERTES_DESTINATAIRES`). Sonde publique pour un
+  service d'uptime : `GET /api/systeme/sonde` répond 200 `{"etat":"OK"}` ou 503 `{"etat":"DEGRADE","problemes":[codes]}`.
 - Mise à jour : `git pull && docker compose ... up -d --build` (les migrations Flyway s'appliquent au démarrage).
 - Journal : menu **Journal** ; il est en ajout seul (aucune modification possible, y compris en base).
 - Journaux techniques : `docker compose logs -f api`.

@@ -2,7 +2,7 @@
 
 import { Badge } from "@/components/ui/badge";
 import { Choix, TONS } from "@/components/commun/commun";
-import type { Commune, District, Region } from "@/lib/types";
+import type { Commune, District, EtatControle, Feu, PreparationCommune, Region } from "@/lib/types";
 
 /** Badge de situation d'affectation d'une commune. */
 export function SituationCommune({ c }: { c: Commune }) {
@@ -64,4 +64,32 @@ function IntrantsPreZd({ c }: { c: Commune }) {
   if (c.intrantsComplets) return <Badge variant="outline" style={{ color: TONS.ok, borderColor: TONS.ok }}>Intrants complets</Badge>;
   if (c.preZdIntrantsComplets >= c.nbPreZd) return <Badge variant="outline" style={{ color: TONS.alerte, borderColor: TONS.alerte }}>Pré-ZD complètes</Badge>;
   return <Badge variant="outline" style={{ color: TONS.alerte, borderColor: TONS.alerte }}>Intrants {c.preZdIntrantsComplets} / {c.nbPreZd}</Badge>;
+}
+
+export const FEU: Record<Feu, { ton: string; libelle: string }> = {
+  VERT: { ton: TONS.ok, libelle: "Prête pour le terrain" }, ORANGE: { ton: TONS.alerte, libelle: "Prête avec réserves" }, ROUGE: { ton: TONS.critique, libelle: "Pas prête" },
+};
+
+/** Feu « prêt pour le terrain » d'une commune, avec le nombre de manques et de réserves. */
+export function FeuPreparation({ p, court }: { p?: PreparationCommune; court?: boolean }) {
+  if (!p) return <span className="text-muted-foreground">—</span>;
+  const f = FEU[p.feu];
+  const detail = [p.nbManques ? `${p.nbManques} manque${p.nbManques > 1 ? "s" : ""}` : "", p.nbReserves ? `${p.nbReserves} réserve${p.nbReserves > 1 ? "s" : ""}` : ""].filter(Boolean).join(", ");
+  const titre = p.controles.filter((c) => c.etat !== "OK").map((c) => `${c.etat === "MANQUE" ? "✗" : "!"} ${c.libelle} : ${c.detail ?? ""}`).join("\n") || "Tous les prérequis sont en place";
+  return <span className="inline-flex items-center gap-1.5 whitespace-nowrap" title={titre} aria-label={`${f.libelle}${detail ? ", " + detail : ""}`}>
+    <i className="inline-block size-2.5 rounded-full" style={{ background: f.ton }} aria-hidden />{court ? null : <span className="text-xs" style={{ color: f.ton }}>{f.libelle}{detail ? ` · ${detail}` : ""}</span>}</span>;
+}
+
+const ETAT: Record<EtatControle, { signe: string; ton: string }> = { OK: { signe: "✓", ton: TONS.ok }, ATTENTION: { signe: "!", ton: TONS.alerte }, MANQUE: { signe: "✗", ton: TONS.critique } };
+
+/** Liste des prérequis d'une commune, à l'image d'une liste de contrôle avant le départ des équipes. */
+export function ListeControles({ p }: { p: PreparationCommune }) {
+  return <ul className="divide-y text-sm" aria-label="Prérequis avant le terrain">
+    {p.controles.map((c) => <li key={c.cle} className="flex gap-3 py-2">
+      <span className="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white" style={{ background: ETAT[c.etat].ton }} aria-label={c.etat}>{ETAT[c.etat].signe}</span>
+      <div className="min-w-0"><div className="font-medium">{c.libelle}</div>
+        {c.detail && <div className="text-xs text-muted-foreground">{c.detail}</div>}
+        {c.elements.length > 0 && <div className="mt-1 flex flex-wrap gap-1">{c.elements.slice(0, 12).map((e) => <Badge key={e} variant="outline" className="font-mono text-[11px]">{e}</Badge>)}{c.elements.length > 12 && <span className="text-xs text-muted-foreground">+{c.elements.length - 12}</span>}</div>}
+      </div></li>)}
+  </ul>;
 }

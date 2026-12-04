@@ -17,7 +17,11 @@ export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 export type EtatDepot = "SANS_OBJET" | "EN_ATTENTE" | "DEPOSE" | "ECHEC";
 export interface SituationSource { etat: "NON_CONFIGUREE" | "DISPONIBLE" | "VUE_ABSENTE" | "PANNE"; message?: string | null }
 export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean; depotsEnAttente: number; depotsEnEchec: number; derniereErreurDepot?: string;
-  breakout?: SituationSource; synchroCsweb?: SituationSource }
+  breakout?: SituationSource; synchroCsweb?: SituationSource; sauvegarde?: EtatSauvegarde; problemes: Probleme[] }
+/** Dernière sauvegarde (script deploy/scripts/sauvegarder.sh). */
+export interface EtatSauvegarde { date?: string; ok: boolean; taille?: string; horsSite: boolean; chiffree: boolean; message?: string }
+/** Problème technique constaté par la surveillance (sprint G16). */
+export interface Probleme { code: string; gravite: "AVERTISSEMENT" | "CRITIQUE"; message: string; depuis: string }
 export interface BilanDepots { cswebActif: boolean; paquetsDeposes: number; manifestesDeposes: number; echecs: number; enAttente: number; messages: string[] }
 
 export interface Utilisateur {
@@ -137,6 +141,13 @@ export interface DetailCommune {
   equipes: EquipeAffectee[]; vecteur?: Carte; nbPreZd: number; preZdAffectees: number; preZdAvecCarte: number; preZdAvecDonnees: number;
   preZdValidees: number; preZdEnRetard: number; menagesEstimes?: number; menagesListes?: number; structuresListees?: number;
   sourceBreakout: boolean; sourceSynchro: boolean; preZd: DetailPreZd[];
+}
+export type Feu = "VERT" | "ORANGE" | "ROUGE";
+export type EtatControle = "OK" | "ATTENTION" | "MANQUE";
+export interface ControlePreparation { cle: string; libelle: string; etat: EtatControle; detail?: string; elements: string[] }
+/** Contrôle « prêt pour le terrain » d'une commune. */
+export interface PreparationCommune {
+  code: string; nom: string; districtCode: string; regionCode?: string; feu: Feu; nbManques: number; nbReserves: number; controles: ControlePreparation[];
 }
 export interface AvancementTerritoire {
   regionCode: string; regionNom: string; districtCode?: string; districtNom?: string; superviseur?: string; nbEquipes: number;

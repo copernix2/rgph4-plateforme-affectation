@@ -22,6 +22,14 @@ public class ControleurSysteme {
     private final ServiceEtatSysteme etat;
     private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
+    private final mg.instat.rgph4.application.service.ServiceSurveillance surveillance;
+
+    /** Sonde publique pour une supervision externe (uptime) : 200 si tout va bien, 503 avec les codes des problèmes critiques sinon. */
+    @GetMapping("/sonde")
+    public org.springframework.http.ResponseEntity<mg.instat.rgph4.application.service.ServiceSurveillance.Sonde> sonde() {
+        var s = surveillance.sonde();
+        return org.springframework.http.ResponseEntity.status("OK".equals(s.etat()) ? 200 : 503).cacheControl(org.springframework.http.CacheControl.noStore()).body(s);
+    }
 
     /** Branchements actifs (CSWeb, breakout) et dépôts en attente : tout utilisateur connecté, pour le bandeau de l'interface. */
     @GetMapping("/etat")
