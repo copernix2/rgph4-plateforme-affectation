@@ -262,6 +262,14 @@ syncfile(PUT, "/version_locale.txt", "RGPH4/versions/" + login + "_" + VERSION +
 
 La version attendue est `APP_VERSION_APPLI` dans `deploy/.env` ; vide, aucun contrôle n'est fait.
 
+### Rapport de coordination (sprint G9)
+
+Menu **Rapports** (administrateur, superviseur national ou régional) : « Générer le rapport de la semaine » produit un PDF
+(situation d'ensemble, points d'attention, avancement par région et district, équipes sans synchronisation depuis 48 h,
+anomalies des contrôles, signalements, rythme de listing et date de fin projetée) sur le périmètre du profil, l'archive dans
+le stockage (`rapports/rapport_hebdo_<national|région>_<horodatage>.pdf`, volume `paquets`) et le journalise
+(`RAPPORT_GENERE`). Les rapports archivés restent téléchargeables ; un régional ne voit que les siens et les nationaux.
+
 ## 6. Exploitation
 
 Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la nouvelle adresse des conteneurs

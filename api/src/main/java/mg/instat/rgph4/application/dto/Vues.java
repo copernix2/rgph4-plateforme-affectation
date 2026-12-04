@@ -143,6 +143,16 @@ public final class Vues {
                            int preZdValidees, int decoupagesEnAttente, int nbIlots, int ilotsTermines,
                            int paquetsPublies, double tauxAvancement, boolean sourceBreakout) implements java.io.Serializable {}
 
+    // ---------------------------------------------------------------- rapport de coordination (sprint G9)
+    public record RapportVue(Long id, String type, String titre, String regionCode, java.time.LocalDate periodeDu, java.time.LocalDate periodeAu,
+                             Instant genereLe, String generePar, long tailleOctets) {}
+    /** Contenu complet du rapport hebdomadaire, mis en page par le rédacteur PDF. */
+    public record RapportHebdo(String titre, String perimetre, java.time.LocalDate periodeDu, java.time.LocalDate periodeAu, Instant genereLe,
+                               String generePar, Calendrier calendrier, Synthese synthese, List<AvancementTerritoire> territoires,
+                               List<AvancementEquipe> equipesEnRetard, Map<String, Long> anomaliesParType, List<Anomalie> anomalies,
+                               SyntheseSignalements signalements, Double rythmeMenagesParJour, java.time.LocalDate dateFinProjetee,
+                               List<String> pointsAttention) {}
+
     // ---------------------------------------------------------------- prêt pour le terrain (sprint G1)
     /** Feu de préparation d'une commune : VERT = tout est en place, ORANGE = réserves, ROUGE = un prérequis manque. */
     public enum Feu { VERT, ORANGE, ROUGE }

@@ -290,3 +290,5 @@ export interface ApercuPhaseFormation { equipes: number; comptes: number; commun
 export interface BilanPhaseFormation { touche: ApercuPhaseFormation; archive: string; closLe: string; closPar: string }
 export interface FiltreExportStructures { region?: string; district?: string; commune?: string; du?: string; au?: string }
 export interface SyntheseZd { zd: number; preZd: number; communes: number; sansGeometrie: number; menages: number; population: number; lignes: ZdValidee[] }
+/** Rapport de coordination archivé (sprint G9). */
+export interface Rapport { id: number; type: "HEBDOMADAIRE"; titre: string; regionCode?: string | null; periodeDu: string; periodeAu: string; genereLe: string; generePar?: string; tailleOctets: number }

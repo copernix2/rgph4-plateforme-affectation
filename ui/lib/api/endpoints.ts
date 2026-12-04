@@ -155,6 +155,9 @@ export const api = {
   modifierUtilisateur: (id: number, b: Record<string, unknown>) => apiClient.put<T.Utilisateur>(`/api/utilisateurs/${id}`, b).then((r) => r.data),
   reinitialiserMotDePasse: (id: number, motDePasse: string) => p<T.Utilisateur>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse }),
   recreerCompteTablette: (id: number) => p<T.CompteTablette>(`/api/utilisateurs/${id}/compte-tablette`, {}),
+  rapports: () => g<T.Rapport[]>("/api/rapports"),
+  genererRapportHebdo: () => p<T.Rapport>("/api/rapports/hebdomadaire", {}),
+  urlRapport: (id: number) => `/api/rapports/${id}/fichier`,
   deverrouillerUtilisateur: (id: number) => p<T.Utilisateur>(`/api/utilisateurs/${id}/deverrouiller`, {}),
 
   signalements: (params?: { statut?: string; responsable?: string; commune?: string }) => g<T.Signalement[]>("/api/signalements", params),

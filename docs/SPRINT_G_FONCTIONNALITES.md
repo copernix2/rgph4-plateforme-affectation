@@ -66,4 +66,5 @@ Légende effort : F = moins d'un jour, M = 1 à 2 jours, G = 3 jours et plus.
 | 7 | G2 | Livré le 04/12/2026 : menu Matériel : registre des équipements (import CSV avec modèle), remise/retour par agent ou équipe, pannes, pertes, retraits, historique ; identifiant d'appareil relié au menu Appareils. |
 | 8 | G10 | Livré le 04/12/2026 : fiches de visite de contrôle dans la fiche équipe (pré-ZD, îlots vérifiés, structures recomptées, conformité, constats, recommandations), saisie web par le contrôleur et les superviseurs. |
 | 9 | G17 | Livré le 04/12/2026 : « Mot de passe oublié » par lien e-mail à usage unique (si SMTP configuré, sinon message vers le superviseur), mot de passe initial à changer à la première connexion (expiré après `APP_SECURITE_MDP_INITIAL_JOURS`), badges Verrouillé / Mot de passe initial et bouton Débloquer dans le menu Comptes. |
-| 10 | G8, G9, G15 | À faire, selon les retours du pilote. |
+| 10 | G9 | Livré le 04/12/2026 : menu Rapports : rapport de coordination hebdomadaire PDF (situation d'ensemble, points d'attention, avancement par région et district, équipes sans synchronisation, anomalies, signalements, rythme et fin projetée), généré à la demande sur le périmètre du profil, archivé dans le stockage (`rapports/`) et journalisé. |
+| 11 | G8, G15 | À faire, selon les retours du pilote. |

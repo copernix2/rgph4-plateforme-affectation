@@ -354,6 +354,13 @@ c,f=req("GET","/api/carte/pre-zd/9902_004/fond",cen); check("pré-ZD sans raster
 c,j=req("GET","/api/carte/regions",sup); check("régional : sa région seulement", c==200 and [u["code"] for u in j["unites"]]==["99"], j if c!=200 else [u["code"] for u in j["unites"]])
 c,j=req("GET","/api/carte/communes?district=9901",dep); check("départemental voit les communes de son district", c==200 and len(j["unites"])==2, j if c!=200 else len(j["unites"]))
 c,j=req("GET","/api/carte/regions",ch); check("chef d'équipe : pas d'accès à la carte", c==403, c)
+# --- rapport de coordination hebdomadaire (sprint G9)
+c,r=req("POST","/api/rapports/hebdomadaire",cen,{}); check("génération du rapport hebdomadaire national",c in(200,201) and r.get("id") and r.get("regionCode") is None and r.get("tailleOctets",0)>1000,r)
+c,pdf=req("GET",f"/api/rapports/{r['id']}/fichier",cen); check("téléchargement du PDF",c==200 and isinstance(pdf,bytes) and pdf[:4]==b"%PDF",(c,type(pdf)))
+c,rr=req("POST","/api/rapports/hebdomadaire",sup,{}); check("rapport régional limité à la région du superviseur",c in(200,201) and rr.get("regionCode")=="99" and "99" in rr.get("titre",""),rr)
+c,j=req("GET","/api/rapports",cen); check("archive : les deux rapports visibles du national",c==200 and {x["id"] for x in j}>={r["id"],rr["id"]},j if c!=200 else len(j))
+c,j=req("GET","/api/rapports",ch); check("chef d'équipe : pas d'accès aux rapports",c==403,c)
+c,j=req("GET","/api/journal?taille=20",adm); check("journal : RAPPORT_GENERE",c==200 and any(x.get("action")=="RAPPORT_GENERE" for x in j.get("content",[])),[x.get("action") for x in j.get("content",[])][:8])
 # --- fiches de visite de contrôle (sprint G10)
 import datetime as _dt
 hier=(_dt.date.today()-_dt.timedelta(days=1)).isoformat()
