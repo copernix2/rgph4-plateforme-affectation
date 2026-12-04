@@ -25,8 +25,12 @@ public class ControleurRapports {
     @GetMapping
     public List<Vues.RapportVue> lister() { return service.lister(); }
 
+    /** Période libre (du, au : yyyy-MM-dd) ; par défaut les 7 derniers jours. */
     @PostMapping("/hebdomadaire")
-    public Vues.RapportVue generer() { return service.genererHebdomadaire(); }
+    public Vues.RapportVue generer(@RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate du,
+                                   @RequestParam(required = false) @org.springframework.format.annotation.DateTimeFormat(iso = org.springframework.format.annotation.DateTimeFormat.ISO.DATE) java.time.LocalDate au) {
+        return service.genererHebdomadaire(du, au);
+    }
 
     @GetMapping("/{id}/fichier")
     public ResponseEntity<byte[]> fichier(@PathVariable Long id) {

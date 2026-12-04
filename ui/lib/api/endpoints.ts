@@ -156,7 +156,7 @@ export const api = {
   reinitialiserMotDePasse: (id: number, motDePasse: string) => p<T.Utilisateur>(`/api/utilisateurs/${id}/mot-de-passe`, { motDePasse }),
   recreerCompteTablette: (id: number) => p<T.CompteTablette>(`/api/utilisateurs/${id}/compte-tablette`, {}),
   rapports: () => g<T.Rapport[]>("/api/rapports"),
-  genererRapportHebdo: () => p<T.Rapport>("/api/rapports/hebdomadaire", {}),
+  genererRapportHebdo: (du?: string, au?: string) => (apiClient.post<T.Rapport>("/api/rapports/hebdomadaire", {}, { params: { du: du || undefined, au: au || undefined } })).then((r) => r.data),
   urlRapport: (id: number) => `/api/rapports/${id}/fichier`,
   deverrouillerUtilisateur: (id: number) => p<T.Utilisateur>(`/api/utilisateurs/${id}/deverrouiller`, {}),
 

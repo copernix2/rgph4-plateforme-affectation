@@ -119,6 +119,18 @@ class ServiceRapportsTest {
     }
 
     @Test
+    void periode_libre_par_defaut_sept_jours_et_bornes_verifiees() {
+        when(courant.utilisateur()).thenReturn(NATIONAL);
+        Vues.RapportHebdo r = service.composer(null, LocalDate.parse("2026-11-01"), LocalDate.parse("2026-11-30"));
+        assertThat(r.periodeDu()).isEqualTo(LocalDate.parse("2026-11-01"));
+        assertThat(r.titre()).contains("01/11/2026 au 30/11/2026");
+        assertThat(service.composer(null, LocalDate.parse("2026-11-10"), null).periodeAu()).isEqualTo(LocalDate.parse("2026-11-16"));
+        assertThat(service.composer(null, null, LocalDate.parse("2026-11-16")).periodeDu()).isEqualTo(LocalDate.parse("2026-11-10"));
+        assertThatThrownBy(() -> service.composer(null, LocalDate.parse("2026-12-03"), LocalDate.parse("2026-12-01"))).isInstanceOf(ErreurMetier.class);
+        assertThatThrownBy(() -> service.composer(null, null, LocalDate.parse("2026-12-10"))).isInstanceOf(ErreurMetier.class);
+    }
+
+    @Test
     void un_regional_ne_lit_pas_le_rapport_d_une_autre_region() {
         when(courant.utilisateur()).thenReturn(REGIONAL);
         Rapport autre = Rapport.builder().id(9L).type(Rapport.Type.HEBDOMADAIRE).titre("x").regionCode("11").periodeDu(LocalDate.now()).periodeAu(LocalDate.now()).chemin("rapports/x.pdf").build();

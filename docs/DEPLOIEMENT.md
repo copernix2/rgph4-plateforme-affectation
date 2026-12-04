@@ -271,7 +271,8 @@ enregistre l'image de la carte avec son titre et sa légende (rendu du navigateu
 
 ### Rapport de coordination (sprint G9)
 
-Menu **Rapports** (administrateur, superviseur national ou régional) : « Générer le rapport de la semaine » produit un PDF
+Menu **Rapports** (administrateur, superviseur national ou régional) : « Générer le rapport » produit un PDF sur la semaine
+écoulée par défaut, ou sur la période choisie (`du`, `au`, jusqu'à un an, pas au-delà d'aujourd'hui),
 (situation d'ensemble, points d'attention, avancement par région et district, équipes sans synchronisation depuis 48 h,
 anomalies des contrôles, signalements, rythme de listing et date de fin projetée) sur le périmètre du profil, l'archive dans
 le stockage (`rapports/rapport_hebdo_<national|région>_<horodatage>.pdf`, volume `paquets`) et le journalise

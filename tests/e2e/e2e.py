@@ -358,6 +358,8 @@ c,j=req("GET","/api/carte/regions",ch); check("chef d'équipe : pas d'accès à 
 # --- rapport de coordination hebdomadaire (sprint G9)
 c,r=req("POST","/api/rapports/hebdomadaire",cen,{}); check("génération du rapport hebdomadaire national",c in(200,201) and r.get("id") and r.get("regionCode") is None and r.get("tailleOctets",0)>1000,r)
 c,pdf=req("GET",f"/api/rapports/{r['id']}/fichier",cen); check("téléchargement du PDF",c==200 and isinstance(pdf,bytes) and pdf[:4]==b"%PDF",(c,type(pdf)))
+c,rp=req("POST","/api/rapports/hebdomadaire?du=2026-11-01&au=2026-11-30",cen,{}); check("rapport sur une période choisie",c in(200,201) and rp.get("periodeDu")=="2026-11-01" and rp.get("periodeAu")=="2026-11-30" and "01/11/2026" in rp.get("titre",""),rp)
+c,j=req("POST","/api/rapports/hebdomadaire?du=2026-12-03&au=2026-12-01",cen,{}); check("période inversée refusée",c==400,(c,j))
 c,rr=req("POST","/api/rapports/hebdomadaire",sup,{}); check("rapport régional limité à la région du superviseur",c in(200,201) and rr.get("regionCode")=="99" and "99" in rr.get("titre",""),rr)
 c,j=req("GET","/api/rapports",cen); check("archive : les deux rapports visibles du national",c==200 and {x["id"] for x in j}>={r["id"],rr["id"]},j if c!=200 else len(j))
 c,j=req("GET","/api/rapports",ch); check("chef d'équipe : pas d'accès aux rapports",c==403,c)

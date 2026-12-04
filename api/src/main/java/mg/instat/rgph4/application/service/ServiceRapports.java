@@ -62,10 +62,14 @@ public class ServiceRapports {
 
     /** Génère le rapport de la semaine écoulée (7 jours jusqu'à aujourd'hui) et l'archive. */
     @Transactional
-    public Vues.RapportVue genererHebdomadaire() {
+    public Vues.RapportVue genererHebdomadaire() { return genererHebdomadaire(null, null); }
+
+    /** Génère le rapport sur la période demandée (par défaut les 7 derniers jours) et l'archive. */
+    @Transactional
+    public Vues.RapportVue genererHebdomadaire(LocalDate du, LocalDate au) {
         UtilisateurSession u = courant.utilisateur();
         String region = u.role() == Role.SUPERVISEUR_REGIONAL ? u.regionCode() : null;
-        Vues.RapportHebdo contenu = composer(region);
+        Vues.RapportHebdo contenu = composer(region, du, au);
         byte[] pdf = redacteur.pdf(contenu);
         String nom = "rapport_hebdo_" + (region == null ? "national" : region) + "_" + DateTimeFormatter.ofPattern("yyyyMMdd_HHmm").withZone(fuseau).format(contenu.genereLe()) + ".pdf";
         String chemin;
@@ -84,10 +88,17 @@ public class ServiceRapports {
         return vue(r);
     }
 
-    /** Contenu du rapport, avant mise en page (testable sans PDF). */
-    public Vues.RapportHebdo composer(String regionCode) {
+    public Vues.RapportHebdo composer(String regionCode) { return composer(regionCode, null, null); }
+
+    /** Contenu du rapport, avant mise en page (testable sans PDF) ; période libre, 7 derniers jours par défaut. */
+    public Vues.RapportHebdo composer(String regionCode, LocalDate du, LocalDate au) {
         Instant maintenant = horloge.instant();
-        LocalDate au = LocalDate.ofInstant(maintenant, fuseau), du = au.minusDays(6);
+        LocalDate aujourdHui = LocalDate.ofInstant(maintenant, fuseau);
+        if (au == null) au = du == null ? aujourdHui : du.plusDays(6);
+        if (du == null) du = au.minusDays(6);
+        if (au.isBefore(du)) throw ErreurMetier.invalide("La fin de période précède son début");
+        if (au.isAfter(aujourdHui)) throw ErreurMetier.invalide("La période ne peut pas dépasser aujourd'hui");
+        if (java.time.temporal.ChronoUnit.DAYS.between(du, au) > 366) throw ErreurMetier.invalide("Période limitée à un an");
         String perimetre = regionCode == null ? "Ensemble du pays"
                 : "Région " + regions.findById(regionCode).map(r -> r.getNom() + " (" + regionCode + ")").orElse(regionCode);
         List<Vues.AvancementTerritoire> territoires = reporting.avancementTerritoires().stream()
