@@ -28,6 +28,7 @@ public class ServiceDecoupage {
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
+    private final ServiceZd zd;
 
     @Transactional(readOnly = true)
     public List<Vues.DecoupageVue> lister(StatutDecoupage statut, String preZd) {
@@ -88,7 +89,8 @@ public class ServiceDecoupage {
         d.setDecidePar(courant.utilisateur().login());
         d.setDecideLe(Instant.now());
         p.setStatut(StatutPreZd.VALIDEE);
-        journal.tracer("DECOUPAGE_VALIDE", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion()));
+        List<String> limites = zd.publierLimites(d, p); // sprint G12 : les limites des ZD validées redescendent vers les tablettes
+        journal.tracer("DECOUPAGE_VALIDE", "PRE_ZD", p.getCode(), Map.of("version", d.getVersion(), "limitesZd", limites));
         depot.demanderManifestes(Set.of(p.getEquipeId()));
         return vue(d, p);
     }

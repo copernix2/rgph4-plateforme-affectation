@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -120,6 +121,22 @@ public class SourcesReporting implements SourceAvancement {
 
     private static long optionnel(ResultSet rs, String colonne) {
         try { return rs.getLong(colonne); } catch (SQLException e) { return 0; }
+    }
+
+    /** Appareils par login : identifiant d'appareil CSPro (colonne device), première et dernière synchro, nombre de synchros. */
+    @Override public List<mg.instat.rgph4.application.dto.LigneAppareil> appareils() {
+        List<mg.instat.rgph4.application.dto.LigneAppareil> res = new ArrayList<>();
+        if (metadonnees == null) return res;
+        try {
+            metadonnees.query("SELECT LOWER(username), device, MIN(created_time), MAX(created_time), COUNT(*) FROM cspro_sync_history "
+                            + "WHERE username IS NOT NULL GROUP BY LOWER(username), device ORDER BY 1, 4 DESC",
+                    rs -> { res.add(new mg.instat.rgph4.application.dto.LigneAppareil(rs.getString(1), rs.getString(2), rs.getTimestamp(3).toInstant(), rs.getTimestamp(4).toInstant(), rs.getLong(5))); });
+            situationSynchros = SituationSource.DISPONIBLE;
+        } catch (Exception e) {
+            situationSynchros = SituationSource.depuis(e);
+            log.warn("Historique des appareils CSWeb indisponible ({}) : {}", situationSynchros.etat(), e.getMessage());
+        }
+        return res;
     }
 
     /** Dernière synchronisation CSWeb par login (en minuscules). */

@@ -2,6 +2,7 @@ package mg.instat.rgph4.application.dto;
 
 import mg.instat.rgph4.domain.entity.*;
 
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -158,4 +159,23 @@ public final class Vues {
     public record SyntheseSignalements(long aTraiter, long enCours, long resolus, long rejetes, long plusDe7Jours,
                                        Map<String, Long> parResponsable, List<CompteurDistrict> parDistrict) {}
     public record CompteurDistrict(String districtCode, String districtNom, String regionCode, long ouverts, long ancienneteMax) {}
+
+    // ---------------------------------------------------------------- alertes métier (sprint G6)
+    public record AlerteVue(Long id, String type, String regionCode, String districtCode, String districtNom, String sujet, String texte,
+                            String destinataires, String canaux, String statut, String erreur, int nbAnomalies, Instant envoyeLe) {}
+    public record ReglesAlertes(boolean actif, List<String> types, int rappelHeures, int resumeHeure, String fuseau, List<String> canauxActifs,
+                                List<String> destinatairesNationaux, int superviseursAvecCourriel, int superviseursSansCourriel) {}
+    public record BilanAlertes(int envoyees, int sansCanal, int echecs, List<AlerteVue> alertes) {}
+
+    // ---------------------------------------------------------------- appareils des tablettes (sprint G7)
+    public record AppareilVue(String login, String nom, Role role, String equipeCode, String districtCode, String regionCode, List<String> appareils,
+                              String appareilCourant, int nbAppareils, List<String> partageAvec, Instant premiereSynchro, Instant derniereSynchro,
+                              long nbSynchros, String version, Boolean aJour) {}
+    public record TableauAppareils(SituationSource.Etat source, String versionAttendue, int tablettes, int jamaisSynchronisees, int changementsAppareil,
+                                   int appareilsPartages, int versionsInconnues, int enRetardDeMiseAJour, List<AppareilVue> lignes) {}
+
+    // ---------------------------------------------------------------- ZD validées (sprint G11)
+    public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
+                               String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
+    public record SyntheseZd(int zd, int preZd, int communes, int sansGeometrie, long menages, long population, List<ZdValideeVue> lignes) {}
 }

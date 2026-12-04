@@ -11,7 +11,9 @@ public enum TypePaquet {
     /** Limite d'un îlot : lim/ilot_<code>_<ilot>.geojson */
     LIMITE_ILOT,
     /** Carte de la commune : map/map_<code commune>.mbtiles */
-    CARTE_COMMUNE;
+    CARTE_COMMUNE,
+    /** Limite d'une ZD validée (sprint G12) : lim/zd_<code>_<zd>.geojson ; ilotNumero porte le numéro de la ZD */
+    LIMITE_ZD;
 
-    public boolean geojson() { return this == LIMITE_PREZD || this == LIMITE_ILOT; }
+    public boolean geojson() { return this == LIMITE_PREZD || this == LIMITE_ILOT || this == LIMITE_ZD; }
 }

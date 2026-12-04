@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
 @RequiredArgsConstructor
 public class ServiceFichiersPreZd {
 
+    private static final Pattern NOM_ZD = Pattern.compile("^zd[_-].*?[_-]([0-9]{1,4})\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
     private static final Pattern NOM_ILOT = Pattern.compile("^ilot[_-].*?[_-]([0-9A-Za-z]{1,6})\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
     private static final byte[] ENTETE_SQLITE = "SQLite format 3\0".getBytes(StandardCharsets.US_ASCII);
 
@@ -100,8 +101,9 @@ public class ServiceFichiersPreZd {
         String ilot = null;
         if (minuscule.endsWith(".mbtiles")) type = TypePaquet.RASTER_PREZD;
         else if (minuscule.endsWith(".geojson") || minuscule.endsWith(".json")) {
-            Matcher m = NOM_ILOT.matcher(nomOrigine);
+            Matcher m = NOM_ILOT.matcher(nomOrigine), z = NOM_ZD.matcher(nomOrigine);
             if (m.matches()) { type = TypePaquet.LIMITE_ILOT; ilot = numeroIlot(p, m.group(1)); }
+            else if (z.matches()) { type = TypePaquet.LIMITE_ZD; ilot = z.group(1); }
             else type = TypePaquet.LIMITE_PREZD;
         } else throw ErreurMetier.invalide("Fichier « " + nomOrigine + " » : attendu .mbtiles (carte), lim_*.geojson (limite) ou ilot_*_zzzz.geojson (îlot)");
 
@@ -138,7 +140,7 @@ public class ServiceFichiersPreZd {
         Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
 
         String chemin = NommageCsweb.chemin(type, p.getCode(), ilot);
-        List<PaquetCarte> anciens = type == TypePaquet.LIMITE_ILOT
+        List<PaquetCarte> anciens = type == TypePaquet.LIMITE_ILOT || type == TypePaquet.LIMITE_ZD
                 ? paquets.findByTypeAndPreZdCodeAndIlotNumeroAndStatut(type, p.getCode(), ilot, StatutPaquet.PUBLIE)
                 : paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(type, p.getCommuneCode(), p.getCode(), StatutPaquet.PUBLIE);
         anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
@@ -179,7 +181,9 @@ public class ServiceFichiersPreZd {
         String union = "ST_Multi(ST_CollectionExtract(ST_Union(ARRAY[" + String.join(",", Collections.nCopies(geoms.size(), "ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)")) + "]), 3))";
         List<Object> args = new ArrayList<>(geoms);
         try {
-            if (type == TypePaquet.LIMITE_PREZD) {
+            if (type == TypePaquet.LIMITE_ZD) {
+                jdbc.queryForObject("SELECT ST_IsValid(" + union + ")", Boolean.class, args.toArray()); // vérifie seulement la lisibilité : la ZD n'a pas de table
+            } else if (type == TypePaquet.LIMITE_PREZD) {
                 args.add(p.getCode());
                 jdbc.update("UPDATE pre_zd SET geom = " + union + " WHERE code = ?", args.toArray());
             } else {

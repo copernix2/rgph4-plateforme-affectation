@@ -58,7 +58,7 @@ export interface PreZd {
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
   carte?: Carte; limite?: Carte;
 }
-export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "CARTE_COMMUNE";
+export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "CARTE_COMMUNE" | "LIMITE_ZD";
 export interface FichierDepose { id: number; nomOrigine: string; type: TypePaquet; ilotNumero?: string; cheminCsweb: string; version: number; tailleOctets: number; md5: string; remplace?: string; depotCsweb: EtatDepot; depotErreur?: string }
 /** Personne du vivier des agents de terrain ; disponible tant qu'elle n'est membre d'aucune équipe. */
 export interface AgentTerrain {
@@ -222,3 +222,24 @@ export interface SignalementSaisi {
   categorie: CategorieSignalement; titre: string; description?: string; communeCode?: string; preZdCode?: string; equipeId?: number; priorite?: PrioriteSignalement;
 }
 export interface TraitementSignalement { responsable?: ResponsableSignalement; statut?: StatutSignalement; priorite?: PrioriteSignalement; reponse?: string }
+
+// ---------------------------------------------------------------- alertes métier (sprint G6)
+export interface AlerteEnvoyee {
+  id: number; type: "RETARD_DISTRICT" | "RESUME_QUOTIDIEN" | "TEST"; regionCode?: string; districtCode?: string; districtNom?: string; sujet: string; texte: string;
+  destinataires?: string; canaux?: string; statut: "ENVOYEE" | "SANS_CANAL" | "ECHEC"; erreur?: string; nbAnomalies: number; envoyeLe: string;
+}
+export interface ReglesAlertes {
+  actif: boolean; types: string[]; rappelHeures: number; resumeHeure: number; fuseau: string; canauxActifs: string[]; destinatairesNationaux: string[];
+  superviseursAvecCourriel: number; superviseursSansCourriel: number;
+}
+export interface BilanAlertes { envoyees: number; sansCanal: number; echecs: number; alertes: AlerteEnvoyee[] }
+
+// ---------------------------------------------------------------- appareils des tablettes (sprint G7)
+export interface AppareilTablette {
+  login: string; nom: string; role: Role; equipeCode?: string; districtCode?: string; regionCode?: string; appareils: string[]; appareilCourant?: string;
+  nbAppareils: number; partageAvec: string[]; premiereSynchro?: string; derniereSynchro?: string; nbSynchros: number; version?: string; aJour?: boolean | null;
+}
+export interface TableauAppareils {
+  source: "NON_CONFIGUREE" | "DISPONIBLE" | "VUE_ABSENTE" | "PANNE"; versionAttendue?: string; tablettes: number; jamaisSynchronisees: number;
+  changementsAppareil: number; appareilsPartages: number; versionsInconnues: number; enRetardDeMiseAJour: number; lignes: AppareilTablette[];
+}

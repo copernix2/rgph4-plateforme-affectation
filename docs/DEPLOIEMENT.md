@@ -236,6 +236,19 @@ ou publication de carte :
 L'application télécharge le manifeste (`syncfile(GET, ...)`), compare les md5 avec les fichiers présents sur la
 tablette et ne télécharge que les cartes nouvelles ou modifiées. Un agent ne voit que les îlots qui lui sont confiés.
 
+### Version de l'application (sprint G7)
+
+CSWeb garde, pour chaque synchronisation, le login et l'identifiant de l'appareil (table `cspro_sync_history`, colonne
+`device`), mais pas la version de l'application. Pour que le menu **Appareils** signale les tablettes en retard de mise à
+jour, l'application dépose à chaque synchronisation un fichier vide nommé `<login>_<version>.txt` dans `RGPH4/versions/` :
+
+```
+// CSPro, après syncconnect : la version est celle de l'application (constante VERSION de l'appli)
+syncfile(PUT, "/version_locale.txt", "RGPH4/versions/" + login + "_" + VERSION + ".txt");
+```
+
+La version attendue est `APP_VERSION_APPLI` dans `deploy/.env` ; vide, aucun contrôle n'est fait.
+
 ## 6. Exploitation
 
 Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la nouvelle adresse des conteneurs
@@ -243,6 +256,13 @@ Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la n
 n'est nécessaire. Si une version antérieure de l'image Nginx est encore en service, la reconstruire une fois :
 `docker compose up -d --build nginx`.
 
+- Alertes métier (sprint G6) : toutes les heures, les districts qui portent des anomalies des types `APP_ALERTES_METIER_TYPES`
+  (tablette sans synchro depuis 48 h, pré-ZD sans donnée, carte absente…) reçoivent un message aux superviseurs du district et
+  de la région (courriel du compte, menu Comptes et profils) et sur le webhook, au plus une fois par `APP_ALERTES_METIER_RAPPEL_HEURES` ;
+  un résumé quotidien part au national à `APP_ALERTES_METIER_RESUME_HEURE` (fuseau `APP_ALERTES_METIER_FUSEAU`) vers
+  `APP_ALERTES_DESTINATAIRES` et les comptes nationaux. Canaux : SMTP (`SMTP_*`) et webhook (`APP_ALERTES_WEBHOOK`, qui peut
+  pointer vers une passerelle WhatsApp ou n8n). Sans canal, les alertes sont seulement consignées ; le menu **Alertes envoyées**
+  montre l'historique, les règles, et permet « Vérifier maintenant » et « Envoyer un test » (admin).
 - Sauvegarde (sprint G14) : `bash deploy/scripts/sauvegarder.sh`, posé en cron quotidien (02 h 30) par `installer-vps.sh`.
   Archive la base de la plateforme (`pg_dump --clean`), les fichiers reçus (volume `paquets`), les bases CSWeb (MySQL,
   breakout PostgreSQL) et les fichiers CSWeb ; chiffre avec `SAUVEGARDE_CLE` (openssl AES-256) et copie hors site vers

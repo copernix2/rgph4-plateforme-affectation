@@ -7,6 +7,7 @@ import mg.instat.rgph4.domain.entity.TypePaquet;
  *  - carte raster de la pré-ZD : files/map/map_xxxxxxx.mbtiles
  *  - limite de la pré-ZD       : files/lim/lim_xxxxxxx.geojson
  *  - limite d'un îlot          : files/lim/ilot_xxxxxxx_zzzz.geojson
+ *  - limite d'une ZD validée   : files/lim/zd_xxxxxxx_nn.geojson (sprint G12)
  *  - carte de la commune       : files/map/map_ccccc.mbtiles (ccccc = code de la commune, 5 chiffres ; demande du 03/12/2026)
  * où xxxxxxx est le code de la pré-ZD sans séparateur (ex. 1101_007 → 1101007) et zzzz le numéro de l'îlot.
  * Les chemins sont relatifs à la racine des fichiers CSWeb (préfixe « files/ » de l'API).
@@ -26,6 +27,7 @@ public final class NommageCsweb {
             case RASTER_PREZD -> "map_" + c + ".mbtiles";
             case LIMITE_PREZD -> "lim_" + c + ".geojson";
             case LIMITE_ILOT -> "ilot_" + c + "_" + ilot + ".geojson";
+            case LIMITE_ZD -> "zd_" + c + "_" + ilot + ".geojson";
             case VECTEUR_COMMUNE, CARTE_COMMUNE -> throw new IllegalArgumentException(type + " n'est pas rattaché à une pré-ZD");
         };
     }

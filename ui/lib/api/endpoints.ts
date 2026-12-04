@@ -142,5 +142,11 @@ export const api = {
   },
   urlPhotoSignalement: (id: number) => `/api/signalements/${id}/photo`,
 
+  appareils: () => g<T.TableauAppareils>("/api/appareils"),
+  alertes: () => g<T.AlerteEnvoyee[]>("/api/alertes"),
+  reglesAlertes: () => g<T.ReglesAlertes>("/api/alertes/regles"),
+  verifierAlertes: () => p<T.BilanAlertes>("/api/alertes/verifier", {}),
+  testerAlertes: () => p<T.BilanAlertes>("/api/alertes/tester", {}),
+
   journal: (page: number, utilisateur?: string) => g<T.Page<T.EntreeJournal>>("/api/journal", { page, taille: 50, utilisateur }),
 };
