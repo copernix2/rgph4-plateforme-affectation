@@ -194,7 +194,21 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
 
 - HTTPS de bout en bout (Nginx, TLS 1.2+, HSTS). Certificat de l'INSTAT ou Let's Encrypt ; certificat
   auto-signé généré au premier démarrage pour les tests.
-- Comptes nominatifs uniquement, BCrypt, jeton d'accès court (30 min) et jeton de rafraichissement révocable.
+- Comptes nominatifs uniquement, BCrypt, jeton d'accès court (30 min, HS256 avec émetteur et audience, `JWT_SECRET` d'au
+  moins 32 caractères sinon l'API refuse de démarrer) et jeton de rafraichissement révocable, à usage unique.
+- Dans le navigateur, le jeton d'accès ne vit qu'en mémoire ; le jeton de rafraichissement est un cookie `HttpOnly`,
+  `Secure`, `SameSite=Strict` limité à `/api/auth` (rien dans `localStorage`). La session est reprise au rechargement par
+  `POST /api/auth/refresh` ; les scripts et tests passent le jeton dans le corps de la requête.
+- Devinette de mots de passe : Nginx limite `/api/auth/login` et `/api/auth/refresh` par adresse (`LIMITE_AUTH`, rafale
+  `LIMITE_AUTH_RAFALE`) et l'API bloque 15 minutes (429) un login ou une adresse après 10 échecs
+  (`CompteurEchecsConnexion`, en mémoire : une instance d'API).
+- En-têtes Nginx : HSTS avec sous-domaines, CSP (même origine, fonds de carte externes en https, workers MapLibre en
+  blob), `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, `X-Content-Type-Options`. Swagger et `/api-docs`
+  désactivés sauf `SWAGGER_ACTIF=true`.
+- Fichiers reçus : dossier SIG lu entrée par entrée avec plafonds (500 entrées, 400 Mo décompressés, taux de
+  compression 1:200 au plus) ; MBTiles ouverts en lecture seule et refusés sans les tables `metadata` et `tiles` ;
+  dépôt refusé (507) s'il laisserait moins de 512 Mo libres sur le volume des paquets ; périmètre vérifié avant tout dépôt.
+- Aucune valeur par défaut sensible : `APP_DEMO=true` exige `APP_DEMO_MOT_DE_PASSE`.
 - Contrôle des droits à chaque requête : rôle **et** périmètre (équipe, district, région).
 - Journal non modifiable de toutes les actions d'écriture et des connexions (réussies ou non), consultable
   par ADMIN et SUPERVISEUR_NATIONAL.

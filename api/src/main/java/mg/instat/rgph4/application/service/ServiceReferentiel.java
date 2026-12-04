@@ -61,10 +61,12 @@ public class ServiceReferentiel {
         if (visibles.isPresent()) liste = liste.stream().filter(c -> visibles.get().contains(c.getCode())).toList();
         Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
         Map<Long, String> codesEq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
-        Map<String, List<String>> eqParCommune = affectations.findAll().stream().collect(Collectors.groupingBy(
-                AffectationCommune::getCommuneCode, Collectors.mapping(a -> codesEq.get(a.getEquipeId()), Collectors.toList())));
+        Set<String> codes = liste.stream().map(Commune::getCode).collect(Collectors.toSet());
+        boolean toutLePays = district == null && region == null && visibles.isEmpty();
+        Map<String, List<String>> eqParCommune = (toutLePays ? affectations.findAll() : codes.isEmpty() ? List.<AffectationCommune>of() : affectations.findByCommuneCodeIn(codes))
+                .stream().collect(Collectors.groupingBy(AffectationCommune::getCommuneCode, Collectors.mapping(a -> codesEq.get(a.getEquipeId()), Collectors.toList())));
         Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
-        List<PreZd> toutes = preZds.findAll();
+        List<PreZd> toutes = toutLePays ? preZds.findAll() : codes.isEmpty() ? List.of() : preZds.findByCommuneCodeInOrderByCode(codes);
         Map<String, Long> nbPreZd = toutes.stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
         Map<String, Long> affectees = toutes.stream().filter(p -> p.getEquipeId() != null).collect(Collectors.groupingBy(PreZd::getCommuneCode, Collectors.counting()));
         Map<String, Long> completes = preZdIntrantsComplets(toutes);
@@ -132,22 +134,27 @@ public class ServiceReferentiel {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Map<String, Integer> importerPreZd(InputStream csv) throws IOException {
-        int crees = 0, majs = 0, ligne = 1;
-        for (String[] l : lireCsv(csv, 1)) {
+        List<String[]> lignes = lireCsv(csv, 1);
+        Set<String> communesConnues = new HashSet<>(), communesVues = new HashSet<>();
+        List<Object[]> lots = new ArrayList<>();
+        int ligne = 1;
+        for (String[] l : lignes) {
             ligne++;
             var m = CODE_PREZD.matcher(l[0]);
             if (!m.matches()) throw ErreurMetier.invalide("Ligne " + ligne + " : code pré-ZD invalide « " + l[0] + " » (attendu COMMUNE_PPP)");
             String commune = m.group(1);
-            if (!communes.existsById(commune)) throw ErreurMetier.invalide("Ligne " + ligne + " : commune inconnue " + commune);
-            PreZd p = preZds.findById(l[0]).orElse(null);
-            if (p == null) {
-                p = PreZd.builder().code(l[0]).communeCode(commune).numero(m.group(2)).build();
-                crees++;
-            } else majs++;
-            p.setPopulationEstimee(l.length > 1 ? entier(l[1]) : null);
-            p.setMenagesEstimes(l.length > 2 ? entier(l[2]) : null);
-            preZds.save(p);
+            if (communesVues.add(commune) && communes.existsById(commune)) communesConnues.add(commune);
+            if (!communesConnues.contains(commune)) throw ErreurMetier.invalide("Ligne " + ligne + " : commune inconnue " + commune);
+            lots.add(new Object[]{l[0], commune, m.group(2), l.length > 1 ? entier(l[1]) : null, l.length > 2 ? entier(l[2]) : null});
         }
+        Set<String> existantes = new HashSet<>(jdbc.queryForList("SELECT code FROM pre_zd WHERE code = ANY(?)", String.class,
+                (Object) lots.stream().map(o -> (String) o[0]).toArray(String[]::new)));
+        int crees = 0, majs = 0;
+        Set<String> vues = new HashSet<>();
+        for (Object[] o : lots) { if (!vues.add((String) o[0])) continue; if (existantes.contains((String) o[0])) majs++; else crees++; }
+        // Insertion par lots : une pré-ZD déjà connue garde son équipe et son statut, seules les estimations changent.
+        jdbc.batchUpdate("INSERT INTO pre_zd (code, commune_code, numero, population_estimee, menages_estimes) VALUES (?, ?, ?, ?, ?) "
+                + "ON CONFLICT (code) DO UPDATE SET population_estimee = EXCLUDED.population_estimee, menages_estimes = EXCLUDED.menages_estimes", lots);
         Map<String, Integer> res = Map.of("creees", crees, "misesAJour", majs);
         journal.tracer("IMPORT_PREZD", "REFERENTIEL", null, new HashMap<>(res));
         return res;
@@ -156,15 +163,24 @@ public class ServiceReferentiel {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Map<String, Integer> importerIlots(InputStream csv) throws IOException {
-        int crees = 0, ligne = 1;
-        for (String[] l : lireCsv(csv, 2)) {
+        List<String[]> lignes = lireCsv(csv, 2);
+        Set<String> preZdConnues = new HashSet<>(), preZdVues = new HashSet<>();
+        List<Object[]> lots = new ArrayList<>();
+        int ligne = 1;
+        for (String[] l : lignes) {
             ligne++;
-            if (!preZds.existsById(l[0])) throw ErreurMetier.invalide("Ligne " + ligne + " : pré-ZD inconnue " + l[0]);
-            Ilot i = ilots.findByPreZdCodeAndNumero(l[0], l[1]).orElse(null);
-            if (i == null) { i = Ilot.builder().preZdCode(l[0]).numero(l[1]).build(); crees++; }
-            i.setStructuresAttendues(l.length > 2 ? entier(l[2]) : null);
-            ilots.save(i);
+            if (preZdVues.add(l[0]) && preZds.existsById(l[0])) preZdConnues.add(l[0]);
+            if (!preZdConnues.contains(l[0])) throw ErreurMetier.invalide("Ligne " + ligne + " : pré-ZD inconnue " + l[0]);
+            lots.add(new Object[]{l[0], l[1], l.length > 2 ? entier(l[2]) : null});
         }
+        Set<String> existants = new HashSet<>(jdbc.queryForList("SELECT pre_zd_code || '/' || numero FROM ilots WHERE pre_zd_code = ANY(?)", String.class,
+                (Object) preZdConnues.toArray(String[]::new)));
+        int crees = 0;
+        Set<String> vus = new HashSet<>();
+        for (Object[] o : lots) { String cle = o[0] + "/" + o[1]; if (vus.add(cle) && !existants.contains(cle)) crees++; }
+        // Un îlot déjà connu garde son agent, son statut et sa limite ; seul le nombre de structures attendues change.
+        jdbc.batchUpdate("INSERT INTO ilots (pre_zd_code, numero, structures_attendues) VALUES (?, ?, ?) "
+                + "ON CONFLICT (pre_zd_code, numero) DO UPDATE SET structures_attendues = EXCLUDED.structures_attendues", lots);
         journal.tracer("IMPORT_ILOTS", "REFERENTIEL", null, Map.of("crees", crees));
         return Map.of("crees", crees);
     }
@@ -186,15 +202,16 @@ public class ServiceReferentiel {
         };
         JsonNode racine = json.readTree(geojson);
         int maj = 0, ignores = 0;
+        List<String> misesAJour = new ArrayList<>();
         for (JsonNode f : racine.path("features")) {
             String code = f.path("properties").path("code").asText(null);
             JsonNode g = f.get("geometry");
             if (code == null || g == null || g.isNull()) { ignores++; continue; }
             int n = jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)) WHERE code = ?"
                     + (seulementManquantes ? " AND geom IS NULL" : ""), json.writeValueAsString(g), code);
-            if (n == 0) ignores++; else maj += n;
+            if (n == 0) ignores++; else { maj += n; misesAJour.add(code); }
         }
-        if ("commune".equals(niveau)) mg.instat.rgph4.infrastructure.seed.Amorcage.recalculerContoursSuperieurs(jdbc);
+        if ("commune".equals(niveau)) mg.instat.rgph4.infrastructure.seed.Amorcage.recalculerContoursSuperieurs(jdbc, misesAJour);
         journal.tracer("IMPORT_GEOMETRIES", "REFERENTIEL", niveau, Map.of("misesAJour", maj, "ignorees", ignores));
         return Map.of("misesAJour", maj, "ignorees", ignores);
     }

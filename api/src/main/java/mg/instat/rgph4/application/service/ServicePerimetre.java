@@ -72,7 +72,7 @@ public class ServicePerimetre {
         territoire.forEach(e -> res.put(e.getId(), e));
         // équipes venues d'ailleurs mais affectées à une commune du territoire
         Set<String> cv = communesVisibles().orElse(Set.of());
-        Set<Long> ids = affectations.findAll().stream().filter(a -> cv.contains(a.getCommuneCode()))
+        Set<Long> ids = cv.isEmpty() ? new HashSet<>() : affectations.findByCommuneCodeIn(cv).stream()
                 .map(AffectationCommune::getEquipeId).collect(Collectors.toSet());
         ids.removeAll(res.keySet());
         if (!ids.isEmpty()) equipes.findAllById(ids).forEach(e -> res.put(e.getId(), e));

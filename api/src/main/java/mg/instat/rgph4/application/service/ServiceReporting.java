@@ -45,36 +45,58 @@ public class ServiceReporting {
     @Value("${app.controles.zd-menages-max:150}") private int zdMenagesMax;
     @Value("${app.controles.jours-sans-donnees:3}") private int joursSansDonnees;
 
+    /** Compteurs d'îlots d'une pré-ZD (agrégat SQL : nombre, affectés à un agent, terminés). */
+    public record Ilots(long nb, long affectes, long termines) {
+        static final Ilots AUCUN = new Ilots(0, 0, 0);
+        Ilots plus(Ilots o) { return new Ilots(nb + o.nb, affectes + o.affectes, termines + o.termines); }
+        boolean tousTermines() { return nb > 0 && termines == nb; }
+    }
+
+    private Map<String, Ilots> ilotsParPreZd() {
+        Map<String, Ilots> m = new HashMap<>();
+        for (Object[] r : ilots.compterStatutsParPreZd())
+            m.put((String) r[0], new Ilots(n(r[1]), n(r[2]), n(r[3])));
+        return m;
+    }
+
+    private static long n(Object o) { return o == null ? 0 : ((Number) o).longValue(); }
+
+    private static Ilots somme(Collection<PreZd> pz, Map<String, Ilots> parPreZd) {
+        Ilots t = Ilots.AUCUN;
+        for (PreZd p : pz) t = t.plus(parPreZd.getOrDefault(p.getCode(), Ilots.AUCUN));
+        return t;
+    }
+
     @Cacheable(cacheNames = "reporting", key = "'equipes'")
     @Transactional(readOnly = true)
     public ArrayList<Vues.AvancementEquipe> avancementEquipes() {
         Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
         Map<String, Instant> synchros = sources.dernieresSynchros();
-        List<PreZd> toutesPreZd = preZds.findAll();
-        Map<String, List<Ilot>> ilotsParPreZd = ilots.findAll().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
+        Map<Long, List<PreZd>> preZdParEquipe = preZds.findAll().stream().filter(p -> p.getEquipeId() != null).collect(Collectors.groupingBy(PreZd::getEquipeId));
+        Map<String, Ilots> parPreZd = ilotsParPreZd();
+        Map<Long, List<Utilisateur>> membresParEquipe = utilisateurs.findByEquipeIdIsNotNullOrderByNom().stream().collect(Collectors.groupingBy(Utilisateur::getEquipeId));
+        Map<String, long[]> volumes = volumesParPreZd(bo);
         ArrayList<Vues.AvancementEquipe> res = new ArrayList<>();
         for (Equipe e : equipes.findAllByOrderByCode()) {
-            List<Utilisateur> membres = utilisateurs.findByEquipeIdOrderByNom(e.getId());
-            List<PreZd> pz = toutesPreZd.stream().filter(p -> e.getId().equals(p.getEquipeId())).toList();
-            Set<String> codes = pz.stream().map(PreZd::getCode).collect(Collectors.toSet());
-            List<Ilot> is = pz.stream().flatMap(p -> ilotsParPreZd.getOrDefault(p.getCode(), List.of()).stream()).toList();
-            int termines = (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count();
+            List<Utilisateur> membres = membresParEquipe.getOrDefault(e.getId(), List.of());
+            List<PreZd> pz = preZdParEquipe.getOrDefault(e.getId(), List.of());
+            Ilots is = somme(pz, parPreZd);
             Long structures = null, menages = null;
-            if (bo.isPresent()) {
-                structures = bo.get().stream().filter(l -> codes.contains(l.preZd())).mapToLong(SourcesReporting.LigneBreakout::structures).sum();
-                menages = bo.get().stream().filter(l -> codes.contains(l.preZd())).mapToLong(SourcesReporting.LigneBreakout::menages).sum();
+            if (volumes != null) {
+                structures = pz.stream().mapToLong(p -> volumes.getOrDefault(p.getCode(), new long[2])[0]).sum();
+                menages = pz.stream().mapToLong(p -> volumes.getOrDefault(p.getCode(), new long[2])[1]).sum();
             }
             Instant derniere = membres.stream().map(u -> synchros.get(u.getLogin().toLowerCase())).filter(Objects::nonNull)
                     .max(Comparator.naturalOrder()).orElse(null);
             res.add(new Vues.AvancementEquipe(e.getId(), e.getCode(), e.getPhase(), e.getNom(), e.getRegionCode(), e.getDistrictCode(),
                     membres.stream().filter(u -> u.getRole() == Role.CHEF_EQUIPE && u.isActif()).map(Utilisateur::nomComplet).findFirst().orElse(null),
                     (int) membres.stream().filter(u -> u.getRole() == Role.AGENT && u.isActif()).count(),
-                    affectations.findByEquipeId(e.getId()).size(), pz.size(),
+                    (int) affectations.countByEquipeId(e.getId()), pz.size(),
                     (int) pz.stream().filter(p -> p.getStatut() == StatutPreZd.EN_COURS).count(),
                     (int) pz.stream().filter(p -> p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS).count(),
                     (int) pz.stream().filter(p -> p.getStatut() == StatutPreZd.VALIDEE).count(),
-                    is.size(), (int) is.stream().filter(i -> i.getAgentId() != null).count(), termines,
-                    taux(termines, is.size()), structures, menages, derniere));
+                    (int) is.nb(), (int) is.affectes(), (int) is.termines(),
+                    taux((int) is.termines(), (int) is.nb()), structures, menages, derniere));
         }
         return res;
     }
@@ -91,19 +113,24 @@ public class ServiceReporting {
         Optional<List<SourcesReporting.LigneBreakout>> bo = sources.avancementIlots();
         Map<String, Instant> synchros = sources.dernieresSynchros();
         Map<Long, Equipe> eqs = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, e -> e));
-        Map<Long, List<Ilot>> ilotsParAgent = ilots.findAll().stream().filter(i -> i.getAgentId() != null).collect(Collectors.groupingBy(Ilot::getAgentId));
+        Map<Long, Object[]> parAgent = new HashMap<>();
+        for (Object[] r : ilots.compterParAgent()) parAgent.put(((Number) r[0]).longValue(), r);
+        Map<String, long[]> volumesParAgent = new HashMap<>();
+        bo.ifPresent(l -> l.forEach(x -> {
+            if (x.agent() == null) return;
+            long[] v = volumesParAgent.computeIfAbsent(x.agent().toLowerCase(), k -> new long[2]); v[0] += x.structures(); v[1] += x.menages();
+        }));
         ArrayList<Vues.AvancementAgent> res = new ArrayList<>();
-        for (Utilisateur u : utilisateurs.findAll().stream().filter(u -> u.getRole() == Role.AGENT && u.isActif() && u.getEquipeId() != null)
-                .sorted(Comparator.comparing(Utilisateur::getNom)).toList()) {
-            List<Ilot> is = ilotsParAgent.getOrDefault(u.getId(), List.of());
+        for (Utilisateur u : utilisateurs.findByRoleAndActifTrueAndEquipeIdIsNotNullOrderByNom(Role.AGENT)) {
+            Object[] is = parAgent.get(u.getId());
             Equipe e = eqs.get(u.getEquipeId());
-            Long st = bo.map(l -> l.stream().filter(x -> u.getLogin().equalsIgnoreCase(x.agent())).mapToLong(SourcesReporting.LigneBreakout::structures).sum()).orElse(null);
-            Long me = bo.map(l -> l.stream().filter(x -> u.getLogin().equalsIgnoreCase(x.agent())).mapToLong(SourcesReporting.LigneBreakout::menages).sum()).orElse(null);
-            Instant premiere = is.stream().map(Ilot::getAffecteLe).filter(Objects::nonNull).min(Comparator.naturalOrder()).orElse(null);
+            long[] vol = bo.isEmpty() ? null : volumesParAgent.getOrDefault(u.getLogin().toLowerCase(), new long[2]);
+            Long st = vol == null ? null : vol[0], me = vol == null ? null : vol[1];
+            Instant premiere = is == null ? null : (Instant) is[3];
             Integer jours = premiere == null ? null : (int) Math.max(1, ChronoUnit.DAYS.between(premiere, Instant.now()) + 1);
             Double parJour = me == null || jours == null ? null : Math.round(10.0 * me / jours) / 10.0;
             res.add(new Vues.AvancementAgent(u.getId(), u.getLogin(), u.nomComplet(), u.getEquipeId(), e == null ? null : e.getCode(),
-                    u.getRegionCode(), u.getDistrictCode(), is.size(), (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
+                    u.getRegionCode(), u.getDistrictCode(), is == null ? 0 : (int) n(is[1]), is == null ? 0 : (int) n(is[2]),
                     st, me, jours, parJour, synchros.get(u.getLogin().toLowerCase())));
         }
         return res;
@@ -120,16 +147,11 @@ public class ServiceReporting {
     @Cacheable(cacheNames = "reporting", key = "'synthese'")
     @Transactional(readOnly = true)
     public Vues.Synthese synthese() {
-        List<PreZd> pz = preZds.findAll();
-        List<Ilot> is = ilots.findAll();
-        int termines = (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count();
-        return new Vues.Synthese((int) equipes.count(), (int) communes.count(),
-                (int) affectations.findAll().stream().map(AffectationCommune::getCommuneCode).distinct().count(),
-                pz.size(), (int) pz.stream().filter(p -> p.getEquipeId() != null).count(),
-                (int) pz.stream().filter(p -> p.getStatut() == StatutPreZd.VALIDEE).count(),
-                decoupages.findByStatutOrderBySoumisLe(StatutDecoupage.SOUMIS).size(), is.size(), termines,
-                (int) paquets.findAll().stream().filter(p -> p.getStatut() == StatutPaquet.PUBLIE).count(),
-                taux(termines, is.size()), sources.avancementIlots().isPresent());
+        int nbIlots = (int) ilots.count(), termines = (int) ilots.countByStatut(StatutIlot.TERMINE);
+        return new Vues.Synthese((int) equipes.count(), (int) communes.count(), (int) affectations.compterCommunesAffectees(),
+                (int) preZds.count(), (int) preZds.countByEquipeIdIsNotNull(), (int) preZds.countByStatut(StatutPreZd.VALIDEE),
+                (int) decoupages.countByStatut(StatutDecoupage.SOUMIS), nbIlots, termines,
+                (int) paquets.countByStatut(StatutPaquet.PUBLIE), taux(termines, nbIlots), sources.avancementIlots().isPresent());
     }
 
     /** Avancement par région puis par district (une ligne par région, suivie de ses districts). */
@@ -143,15 +165,20 @@ public class ServiceReporting {
         Map<String, Instant> synchros = sources.dernieresSynchros();
         Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, d -> d));
         Map<String, Region> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, r -> r));
-        Map<String, Commune> cs = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, c -> c));
-        Map<String, String> districtDeCommune = cs.values().stream().collect(Collectors.toMap(Commune::getCode, Commune::getDistrictCode));
-        Set<String> communesAffectees = affectations.findAll().stream().map(AffectationCommune::getCommuneCode).collect(Collectors.toSet());
-        Set<String> preZdAvecCarte = paquets.findAll().stream().filter(p -> p.getStatut() == StatutPaquet.PUBLIE && p.getPreZdCode() != null)
-                .map(PaquetCarte::getPreZdCode).collect(Collectors.toSet());
-        List<PreZd> pz = preZds.findAll();
-        Map<String, List<Ilot>> ilotsParPreZd = ilots.findAll().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
+        Map<String, String> districtDeCommune = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, Commune::getDistrictCode));
+        Map<String, List<String>> communesParDistrict = districtDeCommune.entrySet().stream()
+                .collect(Collectors.groupingBy(Map.Entry::getValue, Collectors.mapping(Map.Entry::getKey, Collectors.toList())));
+        Set<String> communesAffectees = new HashSet<>(affectations.communesAffectees());
+        Set<String> preZdAvecCarte = new HashSet<>(paquets.preZdAvecPaquet(StatutPaquet.PUBLIE));
+        Map<String, List<PreZd>> preZdParDistrict = preZds.findAll().stream()
+                .collect(Collectors.groupingBy(p -> districtDeCommune.getOrDefault(p.getCommuneCode(), "?")));
+        Map<String, Ilots> parPreZd = ilotsParPreZd();
         List<Utilisateur> us = utilisateurs.findAll();
-        List<Equipe> eqs = equipes.findAll();
+        Map<String, List<Equipe>> equipesParDistrict = new HashMap<>(), equipesParRegion = new HashMap<>();
+        for (Equipe e : equipes.findAll()) {
+            if (e.getDistrictCode() != null) equipesParDistrict.computeIfAbsent(e.getDistrictCode(), k -> new ArrayList<>()).add(e);
+            if (e.getRegionCode() != null) equipesParRegion.computeIfAbsent(e.getRegionCode(), k -> new ArrayList<>()).add(e);
+        }
         Instant limite = Instant.now().minus(ServiceCommune.RETARD);
 
         ArrayList<Vues.AvancementTerritoire> res = new ArrayList<>();
@@ -159,34 +186,33 @@ public class ServiceReporting {
             List<District> dr = ds.values().stream().filter(d -> r.getCode().equals(d.getRegionCode())).sorted(Comparator.comparing(District::getNom)).toList();
             String sup = us.stream().filter(u -> u.getRole() == Role.SUPERVISEUR_REGIONAL && u.isActif() && r.getCode().equals(u.getRegionCode()))
                     .map(Utilisateur::nomComplet).findFirst().orElse(null);
-            res.add(territoire(r, null, sup, dr.stream().map(District::getCode).collect(Collectors.toSet()), cs, districtDeCommune, communesAffectees,
-                    pz, preZdAvecCarte, preZdAvecDonnees, ilotsParPreZd, eqs, us, synchros, limite, volumes, recents));
+            List<String> communesR = dr.stream().flatMap(d -> communesParDistrict.getOrDefault(d.getCode(), List.of()).stream()).toList();
+            List<PreZd> pzR = dr.stream().flatMap(d -> preZdParDistrict.getOrDefault(d.getCode(), List.of()).stream()).toList();
+            res.add(territoire(r, null, sup, communesR, pzR, equipesParRegion.getOrDefault(r.getCode(), List.of()), communesAffectees,
+                    preZdAvecCarte, preZdAvecDonnees, parPreZd, us, synchros, limite, volumes, recents));
             for (District d : dr) {
                 String supD = us.stream().filter(u -> u.getRole() == Role.SUPERVISEUR_DEPARTEMENTAL && u.isActif() && d.getCode().equals(u.getDistrictCode()))
                         .map(Utilisateur::nomComplet).findFirst().orElse(null);
-                res.add(territoire(r, d, supD, Set.of(d.getCode()), cs, districtDeCommune, communesAffectees, pz, preZdAvecCarte, preZdAvecDonnees,
-                        ilotsParPreZd, eqs, us, synchros, limite, volumes, recents));
+                res.add(territoire(r, d, supD, communesParDistrict.getOrDefault(d.getCode(), List.of()), preZdParDistrict.getOrDefault(d.getCode(), List.of()),
+                        equipesParDistrict.getOrDefault(d.getCode(), List.of()), communesAffectees, preZdAvecCarte, preZdAvecDonnees, parPreZd, us, synchros,
+                        limite, volumes, recents));
             }
         }
         return res;
     }
 
-    private Vues.AvancementTerritoire territoire(Region r, District d, String superviseur, Set<String> codesDistricts, Map<String, Commune> cs,
-                                                 Map<String, String> districtDeCommune, Set<String> communesAffectees, List<PreZd> pz,
-                                                 Set<String> preZdAvecCarte, Set<String> preZdAvecDonnees, Map<String, List<Ilot>> ilotsParPreZd,
-                                                 List<Equipe> eqs, List<Utilisateur> us, Map<String, Instant> synchros, Instant limite,
+    private Vues.AvancementTerritoire territoire(Region r, District d, String superviseur, List<String> communesT, List<PreZd> pzT, List<Equipe> equipesDuTerritoire,
+                                                 Set<String> communesAffectees, Set<String> preZdAvecCarte, Set<String> preZdAvecDonnees,
+                                                 Map<String, Ilots> parPreZd, List<Utilisateur> us, Map<String, Instant> synchros, Instant limite,
                                                  Map<String, long[]> volumes, Map<String, Long> recents) {
-        Set<String> communesT = cs.values().stream().filter(c -> codesDistricts.contains(c.getDistrictCode())).map(Commune::getCode).collect(Collectors.toSet());
-        List<PreZd> pzT = pz.stream().filter(p -> communesT.contains(p.getCommuneCode())).toList();
-        Set<Long> equipesT = eqs.stream().filter(e -> d == null ? r.getCode().equals(e.getRegionCode()) : d.getCode().equals(e.getDistrictCode()))
-                .map(Equipe::getId).collect(Collectors.toCollection(HashSet::new));
+        Set<Long> equipesT = equipesDuTerritoire.stream().map(Equipe::getId).collect(Collectors.toCollection(HashSet::new));
         pzT.stream().map(PreZd::getEquipeId).filter(Objects::nonNull).forEach(equipesT::add);
         List<Utilisateur> tablettes = us.stream().filter(u -> u.isActif() && (u.getRole() == Role.CHEF_EQUIPE || u.getRole() == Role.AGENT)
                 && u.getEquipeId() != null && equipesT.contains(u.getEquipeId())).toList();
         Integer sansSynchro = synchros.isEmpty() ? null : (int) tablettes.stream()
                 .filter(u -> { Instant s = synchros.get(u.getLogin().toLowerCase()); return s == null || s.isBefore(limite); }).count();
-        List<Ilot> is = pzT.stream().flatMap(p -> ilotsParPreZd.getOrDefault(p.getCode(), List.of()).stream()).toList();
-        int termines = (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count();
+        Ilots is = somme(pzT, parPreZd);
+        int termines = (int) is.termines(), nbIlots = (int) is.nb();
         Integer estimes = pzT.stream().map(PreZd::getMenagesEstimes).filter(Objects::nonNull).reduce(Integer::sum).orElse(null);
         Long listes = volumes == null ? null : pzT.stream().mapToLong(p -> volumes.getOrDefault(p.getCode(), new long[2])[1]).sum();
         Long structures = volumes == null ? null : pzT.stream().mapToLong(p -> volumes.getOrDefault(p.getCode(), new long[2])[0]).sum();
@@ -199,7 +225,7 @@ public class ServiceReporting {
                 (int) pzT.stream().filter(p -> preZdAvecCarte.contains(p.getCode())).count(),
                 (int) pzT.stream().filter(p -> preZdAvecDonnees.contains(p.getCode())).count(),
                 (int) pzT.stream().filter(p -> p.getStatut() == StatutPreZd.VALIDEE).count(),
-                sansSynchro, tablettes.size(), is.size(), termines, estimes, listes, structures, rythme, fin, taux(termines, is.size()));
+                sansSynchro, tablettes.size(), nbIlots, termines, estimes, listes, structures, rythme, fin, taux(termines, nbIlots));
     }
 
     /** {structures, ménages} par pré-ZD, ou null si la base de breakout n'est pas branchée. */
@@ -233,9 +259,9 @@ public class ServiceReporting {
         Map<Long, Utilisateur> us = utilisateurs.findAll().stream().collect(Collectors.toMap(Utilisateur::getId, u -> u));
         List<PreZd> pz = preZds.findAll();
         Map<String, PreZd> pzParCode = pz.stream().collect(Collectors.toMap(PreZd::getCode, p -> p));
-        Map<String, List<Ilot>> ilotsParPreZd = ilots.findAll().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
-        Set<String> preZdAvecCarte = paquets.findAll().stream().filter(p -> p.getStatut() == StatutPaquet.PUBLIE && p.getPreZdCode() != null)
-                .map(PaquetCarte::getPreZdCode).collect(Collectors.toSet());
+        Map<String, Ilots> parPreZd = ilotsParPreZd();
+        Map<String, List<Ilot>> terminesParPreZd = ilots.termines().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
+        Set<String> preZdAvecCarte = new HashSet<>(paquets.preZdAvecPaquet(StatutPaquet.PUBLIE));
         Instant limiteSynchro = Instant.now().minus(ServiceCommune.RETARD);
         Instant limiteDonnees = Instant.now().minus(joursSansDonnees, ChronoUnit.DAYS);
         ArrayList<Vues.Anomalie> res = new ArrayList<>();
@@ -248,7 +274,7 @@ public class ServiceReporting {
             String region = d == null ? null : d.getRegionCode();
             Equipe e = p.getEquipeId() == null ? null : eqs.get(p.getEquipeId());
             String eq = e == null ? null : e.getCode();
-            List<Ilot> is = ilotsParPreZd.getOrDefault(p.getCode(), List.of());
+            Ilots is = parPreZd.getOrDefault(p.getCode(), Ilots.AUCUN);
             if (e != null && !preZdAvecCarte.contains(p.getCode()))
                 res.add(new Vues.Anomalie("PREZD_SANS_CARTE", "Pré-ZD affectée sans carte publiée", region, c.getDistrictCode(), c.getCode(), c.getNom(),
                         p.getCode(), eq, null, null, "Produire et publier le raster de la pré-ZD"));
@@ -259,8 +285,7 @@ public class ServiceReporting {
             if (e != null && structures == 0 && p.getAffecteLe() != null && p.getAffecteLe().isBefore(limiteDonnees))
                 res.add(new Vues.Anomalie("PREZD_SANS_DONNEES", "Pré-ZD affectée sans aucune structure reçue", region, c.getDistrictCode(), c.getCode(), c.getNom(),
                         p.getCode(), eq, null, ChronoUnit.DAYS.between(p.getAffecteLe(), Instant.now()), "jours depuis l'affectation"));
-            for (Ilot i : is) {
-                if (i.getStatut() != StatutIlot.TERMINE) continue;
+            for (Ilot i : terminesParPreZd.getOrDefault(p.getCode(), List.of())) {
                 long st = lignes.stream().filter(l -> i.getNumero().equals(l.ilot())).mapToLong(SourcesReporting.LigneBreakout::structures).sum();
                 if (st == 0) {
                     Utilisateur a = i.getAgentId() == null ? null : us.get(i.getAgentId());
@@ -271,7 +296,7 @@ public class ServiceReporting {
             Integer est = p.getMenagesEstimes();
             if (est != null && est > 0 && menages > 0) {
                 boolean finie = p.getStatut() == StatutPreZd.VALIDEE || p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS
-                        || (!is.isEmpty() && is.stream().allMatch(i -> i.getStatut() == StatutIlot.TERMINE));
+                        || is.tousTermines();
                 long pct = Math.round(100.0 * menages / est);
                 if (pct > 150) res.add(new Vues.Anomalie("MENAGES_SUPERIEURS", "Ménages listés très au-dessus de l'estimation", region, c.getDistrictCode(),
                         c.getCode(), c.getNom(), p.getCode(), eq, null, pct, menages + " listés pour " + est + " estimés"));
@@ -305,7 +330,7 @@ public class ServiceReporting {
 
         // Communes découpées en pré-ZD : carte de la commune (map_ccccc.mbtiles) et affectation à une équipe
         Set<String> avecCarte = carteCommune.communesAvecCarte();
-        Set<String> communesAffectees = affectations.findAll().stream().map(AffectationCommune::getCommuneCode).collect(Collectors.toSet());
+        Set<String> communesAffectees = new HashSet<>(affectations.communesAffectees());
         Map<String, Long> preZdParCommune = pz.stream().collect(Collectors.groupingBy(PreZd::getCommuneCode, TreeMap::new, Collectors.counting()));
         preZdParCommune.forEach((code, nb) -> {
             Commune c = cs.get(code); if (c == null) return;

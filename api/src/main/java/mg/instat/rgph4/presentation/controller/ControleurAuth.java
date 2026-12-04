@@ -9,6 +9,11 @@ import mg.instat.rgph4.application.service.ServiceAuth;
 import mg.instat.rgph4.application.service.ServiceUtilisateur;
 import mg.instat.rgph4.domain.repository.UtilisateurRepository;
 import mg.instat.rgph4.infrastructure.security.Courant;
+import jakarta.servlet.http.HttpServletRequest;
+import mg.instat.rgph4.application.service.ErreurMetier;
+import mg.instat.rgph4.infrastructure.config.JwtProperties;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,21 +26,41 @@ public class ControleurAuth {
     private final ServiceAuth auth;
     private final ServiceUtilisateur serviceUtilisateur;
     private final UtilisateurRepository utilisateurs;
+    private final JwtProperties jwt;
+
+    /** Jeton de rafraichissement aussi posé en cookie HttpOnly (l'interface ne le garde plus dans le navigateur) ; le corps le
+     *  renvoie encore pour les clients hors navigateur (scripts, tests). */
+    public static final String COOKIE = "rgph4_refresh";
 
     @PostMapping("/login")
-    public Vues.Jetons connexion(@Valid @RequestBody Requetes.Connexion r, @RequestHeader(value = "User-Agent", required = false) String ua) {
-        return auth.connecter(r, ua);
+    public ResponseEntity<Vues.Jetons> connexion(@Valid @RequestBody Requetes.Connexion r, HttpServletRequest req) {
+        Vues.Jetons j = auth.connecter(r, req.getHeader("User-Agent"), adresse(req));
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie(j.jetonRafraichissement(), jwt.refreshExpiration() / 1000).toString()).body(j);
     }
 
     @PostMapping("/refresh")
-    public Vues.Jetons rafraichir(@Valid @RequestBody Requetes.Rafraichir r, @RequestHeader(value = "User-Agent", required = false) String ua) {
-        return auth.rafraichir(r.jetonRafraichissement(), ua);
+    public ResponseEntity<Vues.Jetons> rafraichir(@RequestBody(required = false) Requetes.Rafraichir r,
+                                                  @CookieValue(name = COOKIE, required = false) String cookie, HttpServletRequest req) {
+        String brut = r != null && r.jetonRafraichissement() != null && !r.jetonRafraichissement().isBlank() ? r.jetonRafraichissement() : cookie;
+        if (brut == null) throw ErreurMetier.nonAutorise("Session expirée, reconnectez-vous");
+        Vues.Jetons j = auth.rafraichir(brut, req.getHeader("User-Agent"));
+        return ResponseEntity.ok().header(HttpHeaders.SET_COOKIE, cookie(j.jetonRafraichissement(), jwt.refreshExpiration() / 1000).toString()).body(j);
     }
 
     @PostMapping("/logout")
-    public ResponseEntity<Void> deconnexion(@RequestBody(required = false) Requetes.Rafraichir r) {
-        auth.deconnecter(r == null ? null : r.jetonRafraichissement());
-        return ResponseEntity.noContent().build();
+    public ResponseEntity<Void> deconnexion(@RequestBody(required = false) Requetes.Rafraichir r, @CookieValue(name = COOKIE, required = false) String cookie) {
+        auth.deconnecter(r != null && r.jetonRafraichissement() != null ? r.jetonRafraichissement() : cookie);
+        return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, cookie("", 0).toString()).build();
+    }
+
+    private static ResponseCookie cookie(String valeur, long maxAgeSecondes) {
+        return ResponseCookie.from(COOKIE, valeur).httpOnly(true).secure(true).sameSite("Strict").path("/api/auth").maxAge(maxAgeSecondes).build();
+    }
+
+    /** Adresse du client derrière Nginx (X-Forwarded-For), sinon adresse distante. */
+    private static String adresse(HttpServletRequest req) {
+        String xff = req.getHeader("X-Forwarded-For");
+        return xff != null && !xff.isBlank() ? xff.split(",")[0].trim() : req.getRemoteAddr();
     }
 
     @GetMapping("/me")

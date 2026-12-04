@@ -12,7 +12,7 @@ public final class Requetes {
     private Requetes() {}
 
     public record Connexion(@NotBlank String login, @NotBlank String motDePasse) {}
-    public record Rafraichir(@NotBlank String jetonRafraichissement) {}
+    public record Rafraichir(String jetonRafraichissement) {}
     public record ChangerMotDePasse(@NotBlank String ancien, @NotBlank @Size(min = 8, max = 72) String nouveau) {}
 
     public record CreerUtilisateur(

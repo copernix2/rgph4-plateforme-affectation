@@ -41,19 +41,35 @@ public class ServiceAuth {
     private final PasswordEncoder encodeur;
     private final ServiceJournal journal;
     private final ServiceUtilisateur serviceUtilisateur;
+    /** 10 échecs par login ou par adresse en 15 minutes, puis refus (429) jusqu'à la fin de la fenêtre. */
+    private final mg.instat.rgph4.domain.service.CompteurEchecsConnexion echecs =
+            new mg.instat.rgph4.domain.service.CompteurEchecsConnexion(10, java.time.Duration.ofMinutes(15), java.time.Clock.systemUTC());
 
     @Transactional
-    public Vues.Jetons connecter(Requetes.Connexion r, String appareil) {
+    public Vues.Jetons connecter(Requetes.Connexion r, String appareil) { return connecter(r, appareil, null); }
+
+    @Transactional
+    public Vues.Jetons connecter(Requetes.Connexion r, String appareil, String adresse) {
         String login = r.login().trim().toLowerCase();
+        String cleAdresse = adresse == null || adresse.isBlank() ? null : "@" + adresse.trim();
+        java.util.Optional<java.time.Duration> blocage = echecs.blocage(login).or(() -> cleAdresse == null ? java.util.Optional.empty() : echecs.blocage(cleAdresse));
+        if (blocage.isPresent()) {
+            journal.tracerPour(login, "CONNEXION_BLOQUEE", "UTILISATEUR", null, Map.of("secondes", blocage.get().toSeconds()));
+            throw new ErreurMetier(org.springframework.http.HttpStatus.TOO_MANY_REQUESTS,
+                    "Trop de tentatives : réessayez dans " + Math.max(1, blocage.get().toMinutes() + 1) + " minute(s)");
+        }
         try {
             var auth = authManager.authenticate(new UsernamePasswordAuthenticationToken(login, r.motDePasse()));
             UtilisateurPrincipal p = (UtilisateurPrincipal) auth.getPrincipal();
             Utilisateur u = utilisateurs.findById(p.id()).orElseThrow();
             u.setDerniereConnexion(Instant.now());
+            echecs.succes(login);
             journal.tracerPour(login, "CONNEXION", "UTILISATEUR", u.getId(), null);
             return emettre(u, appareil);
         } catch (AuthenticationException e) {
-            journal.tracerPour(login, "CONNEXION_ECHEC", "UTILISATEUR", null, Map.of("motif", e.getClass().getSimpleName()));
+            int restants = echecs.echec(login);
+            if (cleAdresse != null) echecs.echec(cleAdresse);
+            journal.tracerPour(login, "CONNEXION_ECHEC", "UTILISATEUR", null, Map.of("motif", e.getClass().getSimpleName(), "essaisRestants", restants));
             throw e;
         }
     }

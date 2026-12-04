@@ -37,6 +37,8 @@ class ServicePaquetTest {
     @Mock ServiceManifeste manifeste;
     @Mock ServiceDepotCsweb depot;
     @Mock ServiceJournal journal;
+    @Mock ServicePerimetre perimetre;
+    @Mock mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
     @InjectMocks ServicePaquet service;
 
     @BeforeEach void session() { SessionTest.connecter(Role.SUPERVISEUR_NATIONAL, null, null, null); }

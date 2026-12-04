@@ -1,4 +1,8 @@
 # Plateforme d'affectation : / -> interface Next.js, /api -> API Spring Boot. HTTP redirigé vers HTTPS.
+# Connexions : au plus LIMITE_AUTH par adresse (rafale LIMITE_AUTH_RAFALE), en plus du compteur d'échecs de l'API.
+limit_req_zone $binary_remote_addr zone=auth:1m rate=${LIMITE_AUTH};
+limit_req_status 429;
+
 server {
     listen 80;
     server_name _;
@@ -24,15 +28,34 @@ server {
     ssl_prefer_server_ciphers off;
     ssl_session_cache shared:SSL:10m;
 
-    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options DENY always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "geolocation=(), camera=(), microphone=(), payment=()" always;
+    # Scripts et styles de la même origine (Next.js exige les styles/scripts en ligne), tuiles et fonds de carte externes
+    # en https, workers MapLibre en blob, aucune inclusion dans une autre page.
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https:; worker-src 'self' blob:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'" always;
     server_tokens off;
 
     # Paquets MBTiles volumineux
     client_max_body_size 2g;
     proxy_request_buffering off;
 
+    location /api/auth/login {
+        limit_req zone=auth burst=${LIMITE_AUTH_RAFALE} nodelay;
+        proxy_pass $api_amont;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+    location /api/auth/refresh {
+        limit_req zone=auth burst=${LIMITE_AUTH_RAFALE} nodelay;
+        proxy_pass $api_amont;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+    }
     location /api/ {
         proxy_pass $api_amont;
         proxy_set_header Host $host;

@@ -58,8 +58,10 @@ public class ServiceAffectation {
         List<String> codes = r.preZdCodes() != null && !r.preZdCodes().isEmpty() ? r.preZdCodes()
                 : Boolean.TRUE.equals(r.toutesLesPreZd()) ? preZds.findByCommuneCodeOrderByCode(r.communeCode()).stream()
                         .filter(p -> p.getEquipeId() == null).map(PreZd::getCode).toList() : List.of();
+        Map<String, PreZd> chargees = preZds.findAllById(codes).stream().collect(Collectors.toMap(PreZd::getCode, p -> p));
         for (String c : codes) {
-            PreZd p = preZds.findById(c).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + c));
+            PreZd p = chargees.get(c);
+            if (p == null) throw ErreurMetier.introuvable("Pré-ZD introuvable : " + c);
             if (!r.communeCode().equals(p.getCommuneCode())) throw ErreurMetier.invalide("La pré-ZD " + c + " n'est pas dans la commune " + r.communeCode());
         }
         if (!codes.isEmpty()) affecterPreZd(new Requetes.AffecterPreZd(codes, r.equipeId()));
@@ -110,19 +112,21 @@ public class ServiceAffectation {
         Equipe e = r.equipeId() == null ? null : equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
         Set<Long> touchees = new HashSet<>();
         List<PreZd> modifiees = new ArrayList<>();
+        Map<String, PreZd> chargees = preZds.findAllById(r.preZdCodes()).stream().collect(Collectors.toMap(PreZd::getCode, p -> p));
+        Set<String> communesDeLEquipe = e == null ? Set.of()
+                : affectations.findByEquipeId(e.getId()).stream().map(AffectationCommune::getCommuneCode).collect(Collectors.toSet());
         for (String code : r.preZdCodes()) {
-            PreZd p = preZds.findById(code).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + code));
+            PreZd p = chargees.get(code);
+            if (p == null) throw ErreurMetier.introuvable("Pré-ZD introuvable : " + code);
             if (p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS || p.getStatut() == StatutPreZd.VALIDEE) {
                 throw ErreurMetier.conflit("La pré-ZD " + code + " a déjà un découpage soumis ou validé");
             }
-            if (e != null && !affectations.existsByCommuneCodeAndEquipeId(p.getCommuneCode(), e.getId())) {
+            if (e != null && !communesDeLEquipe.contains(p.getCommuneCode())) {
                 throw ErreurMetier.invalide("L'équipe " + e.getCode() + " n'est pas affectée à la commune " + p.getCommuneCode()
                         + " : affectez d'abord la commune");
             }
             if (Objects.equals(p.getEquipeId(), r.equipeId())) continue;
             if (p.getEquipeId() != null) touchees.add(p.getEquipeId());
-            // changement d'équipe : les lots d'îlots de l'ancienne équipe sont annulés
-            ilots.findByPreZdCodeOrderByNumero(code).forEach(i -> { i.setAgentId(null); i.setAffecteLe(null); i.setAffectePar(null); });
             p.setEquipeId(r.equipeId());
             p.setStatut(e == null ? StatutPreZd.A_AFFECTER : StatutPreZd.AFFECTEE);
             p.setAffectePar(Courant.utilisateur().login());
@@ -131,6 +135,8 @@ public class ServiceAffectation {
             journal.tracer(e == null ? "PREZD_DESAFFECTEE" : "PREZD_AFFECTEE", "PRE_ZD", code,
                     e == null ? Map.of() : Map.of("equipe", e.getCode()));
         }
+        // changement d'équipe : les lots d'îlots de l'ancienne équipe sont annulés, en une requête
+        if (!modifiees.isEmpty()) ilots.desaffecterParPreZd(modifiees.stream().map(PreZd::getCode).toList());
         if (e != null) touchees.add(e.getId());
         depot.demanderManifestes(touchees);
         return modifiees.stream().collect(vuesPreZd());

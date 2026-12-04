@@ -72,6 +72,11 @@ docker compose -f docker-compose.yml -f docker-compose.csweb.yml up -d --build
 Au premier démarrage, le compte `APP_ADMIN_LOGIN` est créé avec `APP_ADMIN_MOT_DE_PASSE` (12 caractères minimum).
 Changer ce mot de passe à la première connexion, puis retirer `APP_ADMIN_MOT_DE_PASSE` du `.env`.
 
+Réglages de sécurité du `.env` : `JWT_SECRET` (32 caractères au moins, sinon l'API ne démarre pas) ; `APP_DEMO_MOT_DE_PASSE`
+obligatoire dès que `APP_DEMO=true` (plus de valeur par défaut) ; `SWAGGER_ACTIF=false` en production ; `LIMITE_AUTH` et
+`LIMITE_AUTH_RAFALE` (connexions par adresse, 20 par minute et rafale de 40 par défaut ; à relever pour des tests automatisés).
+Après 10 échecs de connexion sur un login ou une adresse, l'API répond 429 pendant 15 minutes.
+
 Vérification : `docker compose ps` (tous `healthy`/`running`), puis `https://DOMAINE` dans un navigateur.
 
 ## 3. Chargement du référentiel

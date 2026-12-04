@@ -5,7 +5,7 @@ import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/endpoints";
-import { clearTokens, getAccessToken, getRefreshToken, setTokens } from "@/lib/api/client";
+import { clearTokens, rafraichirSession, setTokens } from "@/lib/api/client";
 import type { Role, Utilisateur } from "@/lib/types";
 
 interface Contexte {
@@ -20,15 +20,15 @@ const AuthContext = createContext<Contexte | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(null);
-  // Sans jeton, rien à charger : l'état initial le dit, sans passer par un setState dans l'effet
-  const [chargement, setChargement] = useState(() => !!(getAccessToken() || getRefreshToken()));
+  // Au chargement, la session est reprise par le cookie de rafraichissement (HttpOnly) : rien n'est lu dans le navigateur
+  const [chargement, setChargement] = useState(true);
   const router = useRouter();
   const qc = useQueryClient();
 
   useEffect(() => {
-    if (!getAccessToken() && !getRefreshToken()) return;
     let actif = true;
-    api.moi()
+    rafraichirSession()
+      .then(() => api.moi())
       .then((u) => { if (actif) setUtilisateur(u); })
       .catch((e) => { if (axios.isAxiosError(e) && e.response?.status === 401) clearTokens(); }) // panne réseau ou 500 : on garde la session
       .finally(() => { if (actif) setChargement(false); });
@@ -37,13 +37,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const connecter = useCallback(async (login: string, motDePasse: string) => {
     const j = await api.login(login, motDePasse);
-    setTokens(j.jetonAcces, j.jetonRafraichissement);
+    setTokens(j.jetonAcces);
     setUtilisateur(j.utilisateur);
     return j.utilisateur;
   }, []);
 
   const deconnecter = useCallback(async () => {
-    try { await api.logout(getRefreshToken()); } catch { /* session déjà close */ }
+    try { await api.logout(); } catch { /* session déjà close */ }
     clearTokens();
     qc.clear();
     setUtilisateur(null);

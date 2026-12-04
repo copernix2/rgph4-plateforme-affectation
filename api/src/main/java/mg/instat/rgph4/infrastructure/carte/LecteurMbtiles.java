@@ -50,5 +50,22 @@ public class LecteurMbtiles {
         }
     }
 
+    /**
+     * Vérifie, en lecture seule, que le fichier est une base SQLite au schéma MBTiles (tables ou vues « metadata » et
+     * « tiles »). Renvoie la raison du refus, ou vide si le fichier est exploitable.
+     */
+    public Optional<String> probleme(Path mbtiles) {
+        try (Connection c = DriverManager.getConnection("jdbc:sqlite:" + mbtiles.toAbsolutePath() + "?open_mode=1");
+             Statement st = c.createStatement();
+             ResultSet rs = st.executeQuery("SELECT lower(name) FROM sqlite_master WHERE type IN ('table','view') AND lower(name) IN ('metadata','tiles')")) {
+            java.util.Set<String> noms = new java.util.HashSet<>();
+            while (rs.next()) noms.add(rs.getString(1));
+            if (!noms.contains("metadata") || !noms.contains("tiles")) return Optional.of("schéma MBTiles absent (tables metadata et tiles attendues)");
+            return Optional.empty();
+        } catch (SQLException e) {
+            return Optional.of("base SQLite illisible : " + e.getMessage());
+        }
+    }
+
     public record Metadonnees(String format, double[] emprise, Integer zoomMin, Integer zoomMax) {}
 }

@@ -17,6 +17,13 @@ import java.util.Date;
 public class JwtTokenProvider {
 
     private final JwtProperties props;
+    public static final String EMETTEUR = "rgph4-affectation", AUDIENCE = "rgph4-plateforme";
+
+    @jakarta.annotation.PostConstruct
+    void verifierSecret() {
+        if (props.secret() == null || props.secret().trim().length() < 32)
+            throw new IllegalStateException("JWT_SECRET doit compter au moins 32 caractères aléatoires (openssl rand -base64 48)");
+    }
 
     private SecretKey cle() {
         return Keys.hmacShaKeyFor(props.secret().getBytes(StandardCharsets.UTF_8));
@@ -26,6 +33,8 @@ public class JwtTokenProvider {
         Date maintenant = new Date();
         return Jwts.builder()
                 .subject(u.login())
+                .issuer(EMETTEUR)
+                .audience().add(AUDIENCE).and()
                 .claim("role", u.role().name())
                 .issuedAt(maintenant)
                 .expiration(new Date(maintenant.getTime() + props.expiration()))
@@ -36,7 +45,7 @@ public class JwtTokenProvider {
     /** Renvoie le login, ou null si le jeton est invalide ou expiré. */
     public String loginDuJeton(String jeton) {
         try {
-            return Jwts.parser().verifyWith(cle()).build().parseSignedClaims(jeton).getPayload().getSubject();
+            return Jwts.parser().verifyWith(cle()).requireIssuer(EMETTEUR).requireAudience(AUDIENCE).build().parseSignedClaims(jeton).getPayload().getSubject();
         } catch (JwtException | IllegalArgumentException e) {
             return null;
         }

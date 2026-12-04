@@ -21,6 +21,11 @@ public interface PaquetCarteRepository extends JpaRepository<PaquetCarte, Long> 
     List<PaquetCarte> findByPreZdCodeOrderByCreeLeDesc(String preZdCode);
     List<PaquetCarte> findByStatutAndDepotCswebInOrderByPublieLe(StatutPaquet statut, Collection<EtatDepot> depots);
     long countByStatutAndDepotCsweb(StatutPaquet statut, EtatDepot depot);
+    long countByStatut(StatutPaquet statut);
+
+    /** Pré-ZD ayant au moins un paquet publié (carte ou limite). */
+    @Query("select distinct p.preZdCode from PaquetCarte p where p.statut = :statut and p.preZdCode is not null")
+    List<String> preZdAvecPaquet(StatutPaquet statut);
     List<PaquetCarte> findByTypeAndPreZdCodeAndIlotNumeroAndStatut(TypePaquet type, String preZd, String ilot, StatutPaquet statut);
 
     @Query("select coalesce(max(p.version), 0) from PaquetCarte p where p.type = :type and p.preZdCode = :preZd "

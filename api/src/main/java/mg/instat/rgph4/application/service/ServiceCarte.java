@@ -218,12 +218,13 @@ public class ServiceCarte {
             districtRegion = districts.findAll().stream().collect(Collectors.toMap(District::getCode, District::getRegionCode, (a, b) -> a));
             districtsVisibles = communes.values().stream().map(Commune::getDistrictCode).collect(Collectors.toSet());
             regionsVisibles = districtsVisibles.stream().map(d -> districtRegion.getOrDefault(d, "?")).collect(Collectors.toSet());
-            List<PreZd> liste = preZds.findAllByOrderByCode().stream().filter(p -> communes.containsKey(p.getCommuneCode())).toList();
-            Map<String, List<Ilot>> is = ilots.findAll().stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
+            List<PreZd> liste = visibles.isEmpty() ? preZds.findAllByOrderByCode() : preZds.findByCommuneCodeInOrderByCode(communes.keySet());
+            Map<String, long[]> is = new HashMap<>();
+            for (Object[] r : ilots.compterStatutsParPreZd()) is.put((String) r[0], new long[]{((Number) r[1]).longValue(), ((Number) r[3]).longValue()});
             Map<String, long[]> vol = concessions.volumes(liste.stream().map(PreZd::getCode).toList()).orElse(Map.of());
             Map<Long, Equipe> eq = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Function.identity()));
-            preZd = liste.stream().map(p -> unitePreZd(p, is.getOrDefault(p.getCode(), List.of()), vol.get(p.getCode()), null,
-                    p.getEquipeId() == null ? null : eq.get(p.getEquipeId()))).toList();
+            preZd = liste.stream().map(p -> { long[] n = is.getOrDefault(p.getCode(), new long[2]);
+                    return unitePreZd(p, n[0], n[1], vol.get(p.getCode()), null, p.getEquipeId() == null ? null : eq.get(p.getEquipeId())); }).toList();
         }
 
         String districtDe(String commune) { Commune c = communes.get(commune); return c == null ? "?" : c.getDistrictCode(); }
@@ -233,14 +234,18 @@ public class ServiceCarte {
     private Cadre cadre() { return new Cadre(); }
 
     private Unite unitePreZd(PreZd p, List<Ilot> is, long[] vol, Instant derniere, Equipe e) {
+        return unitePreZd(p, is.size(), is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(), vol, derniere, e);
+    }
+
+    /** nbIlots et termines viennent d'un agrégat SQL : les îlots ne sont pas chargés pour les niveaux supérieurs. */
+    private Unite unitePreZd(PreZd p, long nbIlots, long termines, long[] vol, Instant derniere, Equipe e) {
         boolean affectee = p.getEquipeId() != null && p.getStatut() != StatutPreZd.A_AFFECTER;
-        long termines = is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count();
-        boolean terminee = p.getStatut() == StatutPreZd.VALIDEE || (!is.isEmpty() && termines == is.size());
+        boolean terminee = p.getStatut() == StatutPreZd.VALIDEE || (nbIlots > 0 && termines == nbIlots);
         long structures = vol == null ? 0 : vol[0], menages = vol == null ? 0 : vol[1];
         boolean enCours = affectee && !terminee && (termines > 0 || structures > 0 || p.getStatut() == StatutPreZd.EN_COURS || p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS);
         String situation = !affectee ? SituationCarte.NON_AFFECTEE : terminee ? SituationCarte.TERMINEE : enCours ? SituationCarte.EN_COURS : SituationCarte.AFFECTEE;
         return new Unite("prezd", p.getCode(), "Pré-ZD " + p.getNumero(), p.getCommuneCode(), situation, 1, affectee ? 1 : 0, enCours ? 1 : 0,
-                terminee ? 1 : 0, is.size(), termines, structures, menages, SituationCarte.taux(is.size(), termines, 1, terminee ? 1 : 0),
+                terminee ? 1 : 0, nbIlots, termines, structures, menages, SituationCarte.taux(nbIlots, termines, 1, terminee ? 1 : 0),
                 derniere, true, e == null ? List.of() : List.of(e.getCode()), 0);
     }
 

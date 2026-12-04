@@ -8,7 +8,7 @@ export type AgentTerrainSaisi = { nom: string; prenom?: string; telephone?: stri
 
 export const api = {
   login: (login: string, motDePasse: string) => p<T.Jetons>("/api/auth/login", { login, motDePasse }),
-  logout: (jetonRafraichissement: string | null) => p<void>("/api/auth/logout", { jetonRafraichissement }),
+  logout: () => p<void>("/api/auth/logout", {}),
   moi: () => g<T.Utilisateur>("/api/auth/me"),
   etatSysteme: () => g<T.EtatSysteme>("/api/systeme/etat"),
   relancerDepots: () => p<T.BilanDepots>("/api/systeme/depots/relancer"),

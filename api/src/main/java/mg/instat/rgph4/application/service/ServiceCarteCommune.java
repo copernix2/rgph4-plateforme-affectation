@@ -45,6 +45,8 @@ public class ServiceCarteCommune {
     private final ClientCsweb csweb;
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
+    private final ServicePerimetre perimetre;
+    private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
 
     /** Communes dont la carte est présente : déposée par la plateforme, ou copiée directement dans le dossier map/ de CSWeb. */
     @Transactional(readOnly = true)
@@ -60,6 +62,7 @@ public class ServiceCarteCommune {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.FichierDepose deposer(String codeCommune, MultipartFile fichier) throws IOException {
         communes.findById(codeCommune).orElseThrow(() -> ErreurMetier.introuvable("Commune inconnue : " + codeCommune));
+        perimetre.communeVisible(codeCommune);
         if (fichier == null || fichier.isEmpty()) throw ErreurMetier.invalide("Aucun fichier reçu");
         String nomOrigine = Paths.get(Objects.requireNonNull(fichier.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
         String attendu = NommageCsweb.nomCarteCommune(codeCommune);
@@ -69,6 +72,7 @@ public class ServiceCarteCommune {
         String nomInterne = attendu.replaceFirst("\\.mbtiles$", String.format("_v%02d.mbtiles", version));
         Path dossier = Paths.get(stockage.dossier()).resolve(codeCommune);
         Files.createDirectories(dossier);
+        ControleFichiers.verifierEspace(dossier, fichier.getSize());
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
         MessageDigest md5, sha;
         try { md5 = MessageDigest.getInstance("MD5"); sha = MessageDigest.getInstance("SHA-256"); }
@@ -83,6 +87,11 @@ public class ServiceCarteCommune {
         if (!Arrays.equals(entete, ENTETE_SQLITE)) {
             Files.deleteIfExists(tmp);
             throw ErreurMetier.invalide("« " + nomOrigine + " » n'est pas un MBTiles valide (base SQLite attendue)");
+        }
+        java.util.Optional<String> defaut = lecteurMbtiles.probleme(tmp);
+        if (defaut.isPresent()) {
+            Files.deleteIfExists(tmp);
+            throw ErreurMetier.invalide("« " + nomOrigine + " » n'est pas un MBTiles exploitable : " + defaut.get());
         }
         Path cible = dossier.resolve(nomInterne);
         Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

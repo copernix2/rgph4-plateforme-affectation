@@ -35,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 @Testcontainers
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
-        "app.demo=true", "app.admin.mot-de-passe=AdminTest2026!", "jwt.secret=secret-de-test-assez-long-pour-hs256-0123456789",
+        "app.demo=true", "app.demo.mot-de-passe=Demo2026!", "app.admin.mot-de-passe=AdminTest2026!", "jwt.secret=secret-de-test-assez-long-pour-hs256-0123456789",
         "csweb.actif=false", "csweb.relance-initiale-ms=3600000", "spring.cache.type=simple"})
 class ApplicationIT {
 
@@ -82,7 +82,7 @@ class ApplicationIT {
 
     @Test @Order(3)
     void envoyerPuisPublierUnRasterSansCswebLeLaisseEnAttente() throws Exception {
-        Path f = Files.write(stockage.resolve("9901_001_v01.mbtiles"), "SQLite format 3\0".getBytes());
+        Path f = mbtilesMinimal(stockage.resolve("envoi_9901_001_v01.mbtiles"));
         MultiValueMap<String, Object> corps = new LinkedMultiValueMap<>();
         corps.add("fichier", new ByteArrayResource(Files.readAllBytes(f)) { @Override public String getFilename() { return "9901_001_v01.mbtiles"; } });
         corps.add("zoneTamponM", "150");
@@ -113,7 +113,7 @@ class ApplicationIT {
     @Test @Order(4)
     void lesVersionsNeReculentPasEtLaCarteRepond() throws Exception {
         MultiValueMap<String, Object> corps = new LinkedMultiValueMap<>();
-        corps.add("fichier", new ByteArrayResource("SQLite format 3\0".getBytes()) { @Override public String getFilename() { return "9901_001_v01.mbtiles"; } });
+        corps.add("fichier", new ByteArrayResource(Files.readAllBytes(mbtilesMinimal(stockage.resolve("rejoue.mbtiles")))) { @Override public String getFilename() { return "9901_001_v01.mbtiles"; } });
         corps.add("zoneTamponM", "150");
         HttpHeaders h = entetes();
         h.setContentType(MediaType.MULTIPART_FORM_DATA);
@@ -136,5 +136,17 @@ class ApplicationIT {
         assertThat(communes.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(communes.getBody().get("unites").size()).isEqualTo(16);
         for (JsonNode u : communes.getBody().get("unites")) assertThat(u.path("avecGeometrie").asBoolean()).as(u.path("nom").asText()).isTrue();
+    }
+
+    /** Un vrai MBTiles (SQLite avec les tables metadata et tiles) : depuis le sprint sécurité, un simple en-tête est refusé. */
+    static Path mbtilesMinimal(Path p) throws Exception {
+        Files.deleteIfExists(p);
+        try (java.sql.Connection c = java.sql.DriverManager.getConnection("jdbc:sqlite:" + p.toAbsolutePath());
+             java.sql.Statement st = c.createStatement()) {
+            st.execute("CREATE TABLE metadata (name text, value text)");
+            st.execute("CREATE TABLE tiles (zoom_level integer, tile_column integer, tile_row integer, tile_data blob)");
+            st.execute("INSERT INTO metadata VALUES ('format', 'png')");
+        }
+        return p;
     }
 }

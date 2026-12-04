@@ -27,7 +27,7 @@ export interface Utilisateur {
 }
 /** Compte de tablette recréé dans CSWeb : le code n'est montré qu'une fois. */
 export interface CompteTablette { utilisateur: Utilisateur; motDePasse: string }
-export interface Jetons { jetonAcces: string; jetonRafraichissement: string; expireDans: number; utilisateur: Utilisateur }
+export interface Jetons { jetonAcces: string; expireDans: number; utilisateur: Utilisateur }
 export interface Region { code: string; nom: string }
 export interface District { code: string; nom: string; regionCode: string }
 export type Phase = "FORMATION" | "TERRAIN";

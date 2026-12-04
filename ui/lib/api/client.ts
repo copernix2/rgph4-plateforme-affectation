@@ -27,18 +27,7 @@ apiClient.interceptors.response.use(
     }
     original._retry = true;
     try {
-      if (!refreshEnCours) {
-        const jr = getRefreshToken();
-        if (!jr) throw new Error("Pas de session");
-        refreshEnCours = axios
-          .post(`${API_BASE_URL}/api/auth/refresh`, { jetonRafraichissement: jr })
-          .then((r) => {
-            setTokens(r.data.jetonAcces, r.data.jetonRafraichissement);
-            return r.data.jetonAcces as string;
-          })
-          .finally(() => { refreshEnCours = null; });
-      }
-      const nouveau = await refreshEnCours;
+      const nouveau = await rafraichirSession();
       if (original.headers) original.headers.Authorization = `Bearer ${nouveau}`;
       return apiClient(original);
     } catch (e) {
@@ -51,16 +40,26 @@ apiClient.interceptors.response.use(
   }
 );
 
-export const getAccessToken = () => (typeof window === "undefined" ? null : localStorage.getItem("jetonAcces"));
-export const getRefreshToken = () => (typeof window === "undefined" ? null : localStorage.getItem("jetonRafraichissement"));
-export const setTokens = (a: string, r: string) => {
-  localStorage.setItem("jetonAcces", a);
-  localStorage.setItem("jetonRafraichissement", r);
-};
-export const clearTokens = () => {
-  localStorage.removeItem("jetonAcces");
-  localStorage.removeItem("jetonRafraichissement");
-};
+/**
+ * Le jeton d'accès (30 min) ne vit qu'en mémoire ; le jeton de rafraichissement est un cookie HttpOnly posé par l'API
+ * (/api/auth), hors de portée des scripts. Au rechargement de la page, la session est reprise par /api/auth/refresh.
+ */
+let jetonAcces: string | null = null;
+
+/** Rafraichit la session avec le cookie ; un seul appel en vol à la fois. Rejette si la session est close. */
+export function rafraichirSession(): Promise<string> {
+  if (!refreshEnCours) {
+    refreshEnCours = axios
+      .post(`${API_BASE_URL}/api/auth/refresh`, {}, { withCredentials: true })
+      .then((r) => { setTokens(r.data.jetonAcces); return r.data.jetonAcces as string; })
+      .finally(() => { refreshEnCours = null; });
+  }
+  return refreshEnCours;
+}
+
+export const getAccessToken = () => jetonAcces;
+export const setTokens = (a: string) => { jetonAcces = a; };
+export const clearTokens = () => { jetonAcces = null; };
 
 /** Message d'erreur lisible, renvoyé par l'API (champ « message ») ou générique. */
 export function messageErreur(e: unknown): string {

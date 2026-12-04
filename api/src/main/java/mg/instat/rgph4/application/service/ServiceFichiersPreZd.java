@@ -51,6 +51,7 @@ public class ServiceFichiersPreZd {
     private final ServicePerimetre perimetre;
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
+    private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
 
     /** Historique des fichiers d'une pré-ZD (toutes versions). */
     @Transactional(readOnly = true)
@@ -68,6 +69,7 @@ public class ServiceFichiersPreZd {
         List<Vues.FichierDepose> res = new ArrayList<>();
         for (MultipartFile f : fichiers) {
             String nom = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
+            ControleFichiers.verifierEspace(Files.createDirectories(Paths.get(stockage.dossier())), f.getSize());
             try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM)); }
         }
         if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
@@ -106,6 +108,7 @@ public class ServiceFichiersPreZd {
         String nomInterne = nomCsweb.replaceFirst("\\.(mbtiles|geojson)$", String.format("_v%02d.$1", version));
         Path dossier = Paths.get(stockage.dossier()).resolve(p.getCommuneCode()).resolve(NommageCsweb.codeCsweb(p.getCode()));
         Files.createDirectories(dossier);
+        if (source instanceof java.io.ByteArrayInputStream b) ControleFichiers.verifierEspace(dossier, b.available());
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
         MessageDigest md5, sha;
         try { md5 = MessageDigest.getInstance("MD5"); sha = MessageDigest.getInstance("SHA-256"); }
@@ -120,6 +123,7 @@ public class ServiceFichiersPreZd {
         try {
             if (type == TypePaquet.RASTER_PREZD) {
                 if (!Arrays.equals(entete, ENTETE_SQLITE)) throw ErreurMetier.invalide("« " + nomOrigine + " » n'est pas un MBTiles valide (base SQLite attendue)");
+                lecteurMbtiles.probleme(tmp).ifPresent(d -> { throw ErreurMetier.invalide("« " + nomOrigine + " » n'est pas un MBTiles exploitable : " + d); });
             } else {
                 if (taille > 50_000_000L) throw ErreurMetier.invalide("« " + nomOrigine + " » dépasse 50 Mo pour un GeoJSON");
                 enregistrerGeometrie(type, p, ilot, Files.readString(tmp, StandardCharsets.UTF_8), nomOrigine);

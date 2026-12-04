@@ -46,6 +46,8 @@ public class ServicePaquet {
     private final ServiceManifeste manifeste;
     private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
+    private final ServicePerimetre perimetre;
+    private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
 
     public List<Vues.PaquetVue> lister(String commune) {
         return (commune == null ? paquets.findAllByOrderByCreeLeDesc() : paquets.findByCommuneCodeOrderByCreeLeDesc(commune))
@@ -71,6 +73,7 @@ public class ServicePaquet {
         String preZd = (String) d[2];
         int version = (Integer) d[3];
         if (!communes.existsById(commune)) throw ErreurMetier.invalide("Commune inconnue : " + commune);
+        perimetre.communeVisible(commune); // un géomaticien de région ne dépose que dans son périmètre
         if (preZd != null && !preZds.existsById(preZd)) throw ErreurMetier.invalide("Pré-ZD inconnue : " + preZd);
         if (paquets.existsByNomFichier(nom)) throw ErreurMetier.conflit("Le fichier " + nom + " a déjà été envoyé ; incrémentez la version");
         int derniere = paquets.derniereVersion(type, commune, preZd);
@@ -79,6 +82,7 @@ public class ServicePaquet {
 
         Path dossier = Paths.get(stockage.dossier()).resolve(commune);
         Files.createDirectories(dossier);
+        ControleFichiers.verifierEspace(dossier, fichier.getSize());
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
         MessageDigest md5, sha;
         try {
@@ -98,6 +102,11 @@ public class ServicePaquet {
         if (!Arrays.equals(entete, ENTETE_SQLITE)) {
             Files.deleteIfExists(tmp);
             throw ErreurMetier.invalide("Le fichier n'est pas un MBTiles valide (base SQLite attendue)");
+        }
+        Optional<String> defaut = lecteurMbtiles.probleme(tmp);
+        if (defaut.isPresent()) {
+            Files.deleteIfExists(tmp);
+            throw ErreurMetier.invalide("Le fichier " + nom + " n'est pas un MBTiles exploitable : " + defaut.get());
         }
         Path cible = dossier.resolve(nom);
         Files.move(tmp, cible, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);

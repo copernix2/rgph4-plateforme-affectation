@@ -54,7 +54,7 @@ services:
       APP_ADMIN_LOGIN: ${APP_ADMIN_LOGIN:-admin}
       APP_ADMIN_MOT_DE_PASSE: ${APP_ADMIN_MOT_DE_PASSE:-}
       APP_DEMO: ${APP_DEMO:-false}
-      APP_DEMO_MOT_DE_PASSE: ${APP_DEMO_MOT_DE_PASSE:-Demo2026!}
+      APP_DEMO_MOT_DE_PASSE: ${APP_DEMO_MOT_DE_PASSE:-}
       APP_REFERENTIEL_CHARGER: ${APP_REFERENTIEL_CHARGER:-true}
       APP_TEST_DEBUT: ${APP_TEST_DEBUT:-}
       APP_TEST_DUREE_JOURS: ${APP_TEST_DUREE_JOURS:-30}
@@ -87,6 +87,9 @@ services:
     depends_on: [api, ui]
     environment:
       DOMAINE: ${DOMAINE:-localhost}
+      # Connexions par adresse : 20 par minute avec une rafale de 40 (tests automatisés : relever)
+      LIMITE_AUTH: ${LIMITE_AUTH:-20r/m}
+      LIMITE_AUTH_RAFALE: ${LIMITE_AUTH_RAFALE:-40}
       CSWEB_DOMAINE: ${CSWEB_DOMAINE:-csweb.localhost}
     ports:
       - "${HTTP_PORT:-80}:80"

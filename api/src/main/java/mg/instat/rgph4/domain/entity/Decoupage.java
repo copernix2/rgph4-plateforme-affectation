@@ -22,7 +22,7 @@ public class Decoupage {
     @Column(name = "motif_rejet") private String motifRejet;
 
     @Builder.Default
-    @OneToMany(mappedBy = "decoupage", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "decoupage", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("numero")
     private List<Zd> zds = new ArrayList<>();
 }

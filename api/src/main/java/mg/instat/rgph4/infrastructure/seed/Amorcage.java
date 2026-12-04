@@ -34,7 +34,7 @@ public class Amorcage implements ApplicationRunner {
     @Value("${app.admin.login:admin}") private String adminLogin;
     @Value("${app.admin.mot-de-passe:}") private String adminMdp;
     @Value("${app.demo:false}") private boolean demo;
-    @Value("${app.demo.mot-de-passe:Demo2026!}") private String demoMdp;
+    @Value("${app.demo.mot-de-passe:}") private String demoMdp;
 
     @Override
     @Transactional
@@ -47,6 +47,8 @@ public class Amorcage implements ApplicationRunner {
                     .motDePasse(encodeur.encode(adminMdp)).build());
             log.info("Compte administrateur « {} » créé", adminLogin);
         }
+        if (demo && (demoMdp == null || demoMdp.isBlank()))
+            throw new IllegalStateException("APP_DEMO=true exige APP_DEMO_MOT_DE_PASSE (mot de passe commun des comptes .demo) : aucune valeur par défaut");
         if (demo && !regions.existsById("99")) demo();
     }
 
@@ -113,6 +115,25 @@ public class Amorcage implements ApplicationRunner {
         jdbc.update("UPDATE districts d SET geom = sub.g FROM (SELECT district_code, ST_Multi(ST_Union(geom)) AS g FROM communes WHERE geom IS NOT NULL GROUP BY district_code) sub WHERE sub.district_code = d.code");
         jdbc.update("UPDATE regions r SET geom = sub.g FROM (SELECT region_code, ST_Multi(ST_Union(geom)) AS g FROM districts WHERE geom IS NOT NULL GROUP BY region_code) sub WHERE sub.region_code = r.code");
         recalculerPoints(jdbc);
+    }
+
+    /** Même recalcul, limité aux districts et régions des communes données (import d'un dossier SIG, d'un GeoJSON partiel). */
+    public static void recalculerContoursSuperieurs(JdbcTemplate jdbc, java.util.Collection<String> communes) {
+        if (communes.isEmpty()) return;
+        String[] codes = communes.toArray(String[]::new);
+        jdbc.update("UPDATE districts d SET geom = sub.g FROM (SELECT district_code, ST_Multi(ST_Union(geom)) AS g FROM communes "
+                + "WHERE geom IS NOT NULL AND district_code IN (SELECT DISTINCT district_code FROM communes WHERE code = ANY(?)) GROUP BY district_code) sub "
+                + "WHERE sub.district_code = d.code", (Object) codes);
+        jdbc.update("UPDATE regions r SET geom = sub.g FROM (SELECT region_code, ST_Multi(ST_Union(geom)) AS g FROM districts "
+                + "WHERE geom IS NOT NULL AND region_code IN (SELECT DISTINCT d.region_code FROM districts d JOIN communes c ON c.district_code = d.code WHERE c.code = ANY(?)) "
+                + "GROUP BY region_code) sub WHERE sub.region_code = r.code", (Object) codes);
+        jdbc.update("UPDATE communes SET point = ST_PointOnSurface(geom) WHERE geom IS NOT NULL AND code = ANY(?)", (Object) codes);
+        jdbc.update("UPDATE districts d SET point = COALESCE(ST_PointOnSurface(d.geom), sub.p) FROM (SELECT district_code, ST_Centroid(ST_Collect(point)) AS p "
+                + "FROM communes WHERE point IS NOT NULL GROUP BY district_code) sub WHERE sub.district_code = d.code "
+                + "AND d.code IN (SELECT DISTINCT district_code FROM communes WHERE code = ANY(?))", (Object) codes);
+        jdbc.update("UPDATE regions r SET point = COALESCE(ST_PointOnSurface(r.geom), sub.p) FROM (SELECT region_code, ST_Centroid(ST_Collect(point)) AS p "
+                + "FROM districts WHERE point IS NOT NULL GROUP BY region_code) sub WHERE sub.region_code = r.code "
+                + "AND r.code IN (SELECT DISTINCT d.region_code FROM districts d JOIN communes c ON c.district_code = d.code WHERE c.code = ANY(?))", (Object) codes);
     }
 
     /** Points des unités pour la carte : contour quand il existe, sinon point de la liste des communes, puis centroïdes vers le haut. */

@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.zip.ZipEntry;
@@ -35,6 +36,9 @@ import java.util.zip.ZipInputStream;
 public class ServiceImportSig {
 
     private static final long TAILLE_MAX = 400L * 1024 * 1024;
+    /** Garde-fous contre les archives piégées : nombre d'entrées et taux de compression par entrée. */
+    private static final int ENTREES_MAX = 500;
+    private static final long TAUX_COMPRESSION_MAX = 200;
 
     private final RegionRepository regions;
     private final DistrictRepository districts;
@@ -152,7 +156,7 @@ public class ServiceImportSig {
                       menages_av = EXCLUDED.menages_av, population_av = EXCLUDED.population_av, geom = EXCLUDED.geom, point = EXCLUDED.point""", lots);
         }
 
-        Amorcage.recalculerContoursSuperieurs(jdbc);
+        Amorcage.recalculerContoursSuperieurs(jdbc, List.of(codeCommune));
 
         // Publication des limites (pré-ZD et îlots) dans CSWeb, sous les noms attendus par l'appli CSPro
         int publiees = 0;
@@ -199,9 +203,11 @@ public class ServiceImportSig {
     private static Map<String, Map<String, byte[]>> lireZip(InputStream in) throws IOException {
         Map<String, Map<String, byte[]>> res = new HashMap<>();
         long total = 0;
+        int entrees = 0;
         try (ZipInputStream z = new ZipInputStream(in)) {
             ZipEntry e;
             while ((e = z.getNextEntry()) != null) {
+                if (++entrees > ENTREES_MAX) throw ErreurMetier.invalide("Le zip compte plus de " + ENTREES_MAX + " fichiers : ce n'est pas un dossier SIG");
                 if (e.isDirectory()) continue;
                 String nom = e.getName().substring(e.getName().lastIndexOf('/') + 1).toLowerCase(Locale.ROOT);
                 int point = nom.lastIndexOf('.');
@@ -212,13 +218,25 @@ public class ServiceImportSig {
                         .orElseGet(() -> ALIAS.entrySet().stream().filter(x -> base.startsWith(x.getKey())).map(Map.Entry::getValue).findFirst().orElse(null));
                 if (prefixe == null) continue;
                 ByteArrayOutputStream b = new ByteArrayOutputStream();
-                total += z.transferTo(b);
+                long lu = copierBorne(z, b, TAILLE_MAX - total);
+                total += lu;
                 if (total > TAILLE_MAX) throw ErreurMetier.invalide("Le dossier SIG décompressé dépasse 400 Mo");
+                if (e.getCompressedSize() > 0 && lu > e.getCompressedSize() * TAUX_COMPRESSION_MAX)
+                    throw ErreurMetier.invalide("Fichier « " + nom + " » anormalement compressé : archive refusée");
                 res.computeIfAbsent(prefixe, k -> new HashMap<>()).put(ext, b.toByteArray());
             }
         }
         if (res.isEmpty()) throw ErreurMetier.invalide("Le zip ne contient aucun shapefile reconnu (lim_com, lim_fkt, lim_pzd ou lim_zdp, lim_ilot, bati)");
         return res;
+    }
+
+    /** Copie au plus « max » octets (+ 1 pour détecter le dépassement) sans jamais lire une entrée entière en aveugle. */
+    private static long copierBorne(InputStream in, OutputStream out, long max) throws IOException {
+        byte[] tampon = new byte[64 * 1024];
+        long total = 0;
+        int n;
+        while (total <= max && (n = in.read(tampon)) > 0) { out.write(tampon, 0, n); total += n; }
+        return total;
     }
 
     private static String requis(Map<String, String> a, String champ) {

@@ -13,4 +13,7 @@ public interface UtilisateurRepository extends JpaRepository<Utilisateur, Long> 
     List<Utilisateur> findByEquipeIdAndRole(Long equipeId, Role role);
     List<Utilisateur> findAllByOrderByLogin();
     List<Utilisateur> findByRegionCodeOrderByLogin(String regionCode);
+    /** Membres de toutes les équipes en une requête (reporting). */
+    List<Utilisateur> findByEquipeIdIsNotNullOrderByNom();
+    List<Utilisateur> findByRoleAndActifTrueAndEquipeIdIsNotNullOrderByNom(Role role);
 }

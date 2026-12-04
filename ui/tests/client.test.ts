@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import axios, { type AxiosAdapter, type AxiosResponse, type InternalAxiosRequestConfig } from "axios";
-import { apiClient, clearTokens, getAccessToken, getRefreshToken, messageErreur, setTokens } from "@/lib/api/client";
+import { apiClient, clearTokens, getAccessToken, messageErreur, setTokens } from "@/lib/api/client";
 
 /** Faux serveur : décide la réponse selon l'URL et le jeton porté par la requête. */
 function faux(serveur: (c: InternalAxiosRequestConfig) => { status: number; data?: unknown }): AxiosAdapter {
@@ -16,10 +16,10 @@ describe("intercepteur 401 du client API", () => {
   beforeEach(() => { clearTokens(); });
 
   it("rafraîchit une seule fois et rejoue les requêtes concurrentes", async () => {
-    setTokens("vieux", "rafraichir");
+    setTokens("vieux");
     let refresh = 0;
     const serveur = (c: InternalAxiosRequestConfig) => {
-      if (c.url?.includes("/api/auth/refresh")) { refresh++; return { status: 200, data: { jetonAcces: "neuf", jetonRafraichissement: "rafraichir2" } }; }
+      if (c.url?.includes("/api/auth/refresh")) { refresh++; expect(c.withCredentials).toBe(true); return { status: 200, data: { jetonAcces: "neuf" } }; }
       const auth = String(c.headers?.Authorization ?? "");
       return auth === "Bearer neuf" ? { status: 200, data: { ok: c.url } } : { status: 401 };
     };
@@ -30,27 +30,26 @@ describe("intercepteur 401 du client API", () => {
     expect(b.data).toEqual({ ok: "/api/pre-zd" });
     expect(refresh).toBe(1);
     expect(getAccessToken()).toBe("neuf");
-    expect(getRefreshToken()).toBe("rafraichir2");
   });
 
   it("vide la session quand le rafraîchissement est refusé, mais la garde sur une panne serveur", async () => {
-    setTokens("vieux", "rafraichir");
+    setTokens("vieux");
     const refus = (c: InternalAxiosRequestConfig) => (c.url?.includes("/api/auth/refresh") ? { status: 401 } : { status: 401 });
     apiClient.defaults.adapter = faux(refus);
     axios.defaults.adapter = faux(refus);
     await expect(apiClient.get("/api/equipes")).rejects.toBeTruthy();
     expect(getAccessToken()).toBeNull();
 
-    setTokens("vieux", "rafraichir");
+    setTokens("vieux");
     const panne = (c: InternalAxiosRequestConfig) => (c.url?.includes("/api/auth/refresh") ? { status: 503 } : { status: 401 });
     apiClient.defaults.adapter = faux(panne);
     axios.defaults.adapter = faux(panne);
     await expect(apiClient.get("/api/equipes")).rejects.toBeTruthy();
-    expect(getRefreshToken()).toBe("rafraichir");
+    expect(getAccessToken()).toBe("vieux"); // le cookie de session reste au navigateur : rien n'est effacé
   });
 
   it("ne rejoue pas les appels d'authentification", async () => {
-    setTokens("vieux", "rafraichir");
+    setTokens("vieux");
     let refresh = 0;
     const serveur = (c: InternalAxiosRequestConfig) => { if (c.url?.includes("/refresh")) refresh++; return { status: 401 }; };
     apiClient.defaults.adapter = faux(serveur);
