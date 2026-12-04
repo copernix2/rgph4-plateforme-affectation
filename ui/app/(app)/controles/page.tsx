@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Chargement, Choix, dateHeure, EnTete, Erreur, nombre, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, dateHeure, EnTete, Erreur, nombre, Vide } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import type { TypeAnomalie } from "@/lib/types";
 

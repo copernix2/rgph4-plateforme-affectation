@@ -1,6 +1,7 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import axios from "axios";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api/endpoints";
@@ -19,13 +20,19 @@ const AuthContext = createContext<Contexte | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(null);
-  const [chargement, setChargement] = useState(true);
+  // Sans jeton, rien à charger : l'état initial le dit, sans passer par un setState dans l'effet
+  const [chargement, setChargement] = useState(() => !!(getAccessToken() || getRefreshToken()));
   const router = useRouter();
   const qc = useQueryClient();
 
   useEffect(() => {
-    if (!getAccessToken() && !getRefreshToken()) { setChargement(false); return; }
-    api.moi().then(setUtilisateur).catch(() => clearTokens()).finally(() => setChargement(false));
+    if (!getAccessToken() && !getRefreshToken()) return;
+    let actif = true;
+    api.moi()
+      .then((u) => { if (actif) setUtilisateur(u); })
+      .catch((e) => { if (axios.isAxiosError(e) && e.response?.status === 401) clearTokens(); }) // panne réseau ou 500 : on garde la session
+      .finally(() => { if (actif) setChargement(false); });
+    return () => { actif = false; };
   }, []);
 
   const connecter = useCallback(async (login: string, motDePasse: string) => {
@@ -45,7 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const a = useCallback((...roles: Role[]) => !!utilisateur && roles.includes(utilisateur.role), [utilisateur]);
 
-  return <AuthContext.Provider value={{ utilisateur, chargement, connecter, deconnecter, a }}>{children}</AuthContext.Provider>;
+  const valeur = useMemo(() => ({ utilisateur, chargement, connecter, deconnecter, a }), [utilisateur, chargement, connecter, deconnecter, a]);
+  return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {

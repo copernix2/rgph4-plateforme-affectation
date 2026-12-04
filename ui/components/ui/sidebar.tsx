@@ -276,7 +276,7 @@ function SidebarTrigger({
       {...props}
     >
       <PanelLeftIcon />
-      <span className="sr-only">"Afficher ou masquer le menu"</span>
+      <span className="sr-only">Afficher ou masquer le menu</span>
     </Button>
   )
 }
@@ -609,10 +609,13 @@ function SidebarMenuSkeleton({
 }: React.ComponentProps<"div"> & {
   showIcon?: boolean
 }) {
-  // Random width between 50 to 90%.
+  // Largeur variable entre 50 et 90 %, dérivée de l'identifiant React (stable d'un rendu à l'autre, sans appel impur)
+  const id = React.useId()
   const width = React.useMemo(() => {
-    return `${Math.floor(Math.random() * 40) + 50}%`
-  }, [])
+    let h = 0
+    for (const c of id) h = (h * 31 + c.charCodeAt(0)) % 40
+    return `${h + 50}%`
+  }, [id])
 
   return (
     <div

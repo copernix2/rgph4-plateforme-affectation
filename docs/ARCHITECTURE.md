@@ -229,7 +229,21 @@ listent toutes les unités du périmètre ; une unité sans pré-ZD chargée a l
 ## 10. Arborescence du dépôt
 
 ```
-api/      Spring Boot (Maven)        ui/       Next.js (pnpm)
-deploy/   docker-compose.yml, nginx/, .env.example, scripts de sauvegarde
+api/      Spring Boot (Maven) ; src/test : unitaires et intégration PostGIS (Testcontainers)
+ui/       Next.js (pnpm) ; tests/ : Vitest + Testing Library
+deploy/   docker-compose.yml, nginx/, .env.example, scripts de chargement
+tests/e2e Scénario de bout en bout (e2e.py, CSWeb simulé, données SIG de test) rejoué par la CI
 docs/     ce document, guide de déploiement
+.github/  workflows/ci.yml : API, interface, bout en bout
 ```
+
+## 11. Tests
+
+- **Domaine** (pur) : codes du labo SIG, nommage CSWeb, situation de carte, identifiants de tablette.
+- **Application** (Mockito, utilisateur placé dans le contexte de sécurité) : périmètre par rôle, publication des paquets
+  (jamais d'écriture CSWeb dans la transaction), file de dépôt CSWeb (attente, dépôt, échec, relance).
+- **Intégration** (Testcontainers, `postgis/postgis:16-3.4-alpine`) : migrations V1 à V7 sur base vierge, index uniques des
+  paquets, recalcul des points ; démarrage complet de l'application avec le jeu de démonstration et circuit de publication sans CSWeb.
+- **Interface** (Vitest, jsdom) : intercepteur 401 (un seul rafraîchissement, session gardée sur panne serveur), AuthProvider,
+  emprise GeoJSON, composants communs.
+- **Bout en bout** (`tests/e2e/e2e.py`) : plus de 170 contrôles sur la pile Docker complète, CSWeb simulé.

@@ -47,3 +47,14 @@ Mise en service sur le serveur avec CSWeb Community : voir [docs/DEPLOIEMENT.md]
 cd api && ./mvnw spring-boot:run       # nécessite PostgreSQL/PostGIS et Redis (variables de application.properties)
 cd ui  && pnpm install && pnpm dev     # NEXT_PUBLIC_API_URL=http://localhost:8080
 ```
+
+## Tests
+
+```bash
+cd api && mvn test                      # unitaires (Mockito) + intégration PostGIS (Testcontainers : Docker requis)
+cd ui  && pnpm lint && pnpm typecheck && pnpm test   # ESLint, TypeScript, Vitest + Testing Library
+python3 tests/e2e/e2e.py                # scénario de bout en bout contre une pile de test (voir tests/e2e/README.md)
+```
+
+La CI GitHub (`.github/workflows/ci.yml`) rejoue ces trois volets à chaque poussée ; la pile de bout en bout y est construite
+avec un CSWeb simulé.

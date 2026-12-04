@@ -38,7 +38,7 @@ function Carte() {
   });
   const geojson = useMemo(() => (q.data ? (JSON.parse(q.data.geojson) as GeoJSON.FeatureCollection) : null), [q.data]);
   const fokontany = useMemo(() => (q.data?.fokontanyGeojson ? (JSON.parse(q.data.fokontanyGeojson) as GeoJSON.FeatureCollection) : null), [q.data]);
-  const unites = q.data?.unites ?? [];
+  const unites = useMemo(() => q.data?.unites ?? [], [q.data]);
   const total = useMemo(() => unites.reduce((a, u) => ({ nbPreZd: a.nbPreZd + u.nbPreZd, aff: a.aff + u.preZdAffectees, enCours: a.enCours + u.preZdEnCours, term: a.term + u.preZdTerminees,
     ilots: a.ilots + u.nbIlots, ilotsT: a.ilotsT + u.ilotsTermines, structures: a.structures + u.structures, menages: a.menages + u.menages, zd: a.zd + (u.zdPrevues ?? 0) }),
     { nbPreZd: 0, aff: 0, enCours: 0, term: 0, ilots: 0, ilotsT: 0, structures: 0, menages: 0, zd: 0 }), [unites]);

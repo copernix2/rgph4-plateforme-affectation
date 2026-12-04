@@ -56,6 +56,7 @@ export default function PageConnexion() {
     <main className="flex min-h-svh items-center justify-center bg-primary/90 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
+          {/* eslint-disable-next-line @next/next/no-img-element -- logo statique de public/, pas d'optimiseur d'images en sortie autonome hors ligne */}
           <img src="/logo_instat.png" alt="INSTAT Madagascar" className="mx-auto mb-3 h-16 w-auto" />
           <CardTitle>RGPH-4 Madagascar</CardTitle>
           <CardDescription>Affectation et suivi de la cartographie censitaire</CardDescription>

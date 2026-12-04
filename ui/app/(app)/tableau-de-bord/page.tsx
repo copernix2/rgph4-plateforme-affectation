@@ -55,7 +55,8 @@ export default function TableauDeBord() {
   const synchroConnue = (t.data ?? []).some((l) => l.tablettesSansSynchro != null);
   const breakout = !!cal.data?.sourceBreakout;
   const rythmeConnu = !!cal.data?.sourceJour && total.rythme > 0;
-  const finProjetee = rythmeConnu && total.menagesEstimes > total.menagesListes ? new Date(Date.now() + 86_400_000 * Math.ceil((total.menagesEstimes - total.menagesListes) / total.rythme)) : null;
+  const maintenant = cal.dataUpdatedAt; // instant de la dernière lecture du calendrier : stable d'un rendu à l'autre, pas d'appel impur pendant le rendu
+  const finProjetee = rythmeConnu && total.menagesEstimes > total.menagesListes ? new Date(maintenant + 86_400_000 * Math.ceil((total.menagesEstimes - total.menagesListes) / total.rythme)) : null;
   const equipes = (eq.data ?? []).filter((e) => (!region || e.regionCode === region) && (!district || e.districtCode === district) && (!phase || String(e.phase) === phase));
   const anomalies = (an.data ?? []).filter((a) => (!region || a.regionCode === region) && (!district || a.districtCode === district));
   const titre = utilisateur?.role === "SUPERVISEUR_DEPARTEMENTAL" ? "Tableau de bord du district" : utilisateur?.role === "SUPERVISEUR_REGIONAL" ? "Tableau de bord régional" : "Tableau de bord national";

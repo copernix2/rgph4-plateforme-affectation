@@ -1,0 +1,331 @@
+"""
+Scénario de bout en bout de la plateforme (API via Nginx, CSWeb simulé) : lancé par la CI (voir .github/workflows/ci.yml)
+et à la main contre un déploiement de test : E2E_URL=https://localhost:8443 python3 tests/e2e/e2e.py
+Le jeu de données démo doit être vierge (APP_DEMO=true sur une base neuve) : le scénario n'est pas rejouable sans « down -v ».
+Variables : E2E_URL (défaut https://localhost:8443), E2E_ADMIN_MDP (mot de passe de l'admin, défaut AdminTest2026!), E2E_DEMO_MDP (Demo2026!).
+"""
+import time, json, ssl, urllib.request, sqlite3, os, uuid, sys, tempfile
+B=os.environ.get("E2E_URL","https://localhost:8443"); ctx=ssl._create_unverified_context()
+ADMIN_MDP=os.environ.get("E2E_ADMIN_MDP","AdminTest2026!"); DEMO_MDP=os.environ.get("E2E_DEMO_MDP","Demo2026!")
+DONNEES=os.path.join(os.path.dirname(os.path.abspath(__file__)),"donnees"); TMP=tempfile.mkdtemp(prefix="e2e-")
+op=urllib.request.build_opener(urllib.request.ProxyHandler({}), urllib.request.HTTPSHandler(context=ctx))
+ok=0; ko=0
+def req(m,p,tok=None,body=None,raw=None,ct=None):
+    h={}
+    if tok: h["Authorization"]="Bearer "+tok
+    data=None
+    if body is not None: data=json.dumps(body).encode(); h["Content-Type"]="application/json"
+    if raw is not None: data=raw; h["Content-Type"]=ct
+    r=urllib.request.Request(B+p,data=data,headers=h,method=m)
+    try:
+        with op.open(r) as x: c=x.status; t=x.read()
+    except urllib.error.HTTPError as e: c=e.code; t=e.read()
+    try: j=json.loads(t)
+    except Exception: j=t[:200]
+    return c,j
+def check(lbl,cond,info=""):
+    global ok,ko
+    if cond: ok+=1; print("OK  ",lbl)
+    else: ko+=1; print("FAIL",lbl,str(info)[:400])
+def login(u,p=None):
+    p=p or DEMO_MDP
+    c,j=req("POST","/api/auth/login",body={"login":u,"motDePasse":p}); check("login "+u,c==200,j); return j.get("jetonAcces") if isinstance(j,dict) else None
+def multipart(name,content,fields={}):
+    b=uuid.uuid4().hex; out=b""
+    for k,v in fields.items(): out+=f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+    out+=f"--{b}\r\nContent-Disposition: form-data; name=\"fichier\"; filename=\"{name}\"\r\nContent-Type: application/octet-stream\r\n\r\n".encode()+content+f"\r\n--{b}--\r\n".encode()
+    return out,"multipart/form-data; boundary="+b
+
+# L'amorçage (compte admin, données démo) s'exécute juste après le démarrage : on attend qu'il soit terminé.
+for _ in range(20):
+    c,_j=req("POST","/api/auth/login",body={"login":"admin","motDePasse":ADMIN_MDP})
+    if c==200: break
+    time.sleep(1)
+adm=login("admin",ADMIN_MDP)
+c,j=req("GET","/api/auth/me",adm); check("me admin",c==200 and j.get("role")=="ADMIN",j)
+c,j=req("POST","/api/auth/login",body={"login":"admin","motDePasse":"mauvais"}); check("mauvais mot de passe refusé",c in (400,401),c)
+cen=login("national.demo")
+c,eqs=req("GET","/api/equipes",cen); check("liste équipes",c==200 and len(eqs)>=2,eqs)
+eq={e["code"]:e for e in eqs}; e1=eq["EQ-D01"]["id"]; e2=eq["EQ-D02"]["id"]
+c,com=req("GET","/api/referentiel/communes",cen); check("communes",c==200 and len(com)>=2,com)
+c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e1}); check("affecter commune 9901→EQ-D01",c in(200,201,204),j)
+c,pz=req("GET","/api/pre-zd?commune=9901",cen); check("pré-ZD 9901",c==200 and len(pz)>0,pz)
+codes=[p["code"] for p in pz]; print("  pré-ZD:",codes)
+c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[:2],"equipeId":e1}); check("affecter 2 pré-ZD→EQ-D01",c in(200,201,204),j)
+c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[:1],"equipeId":e2}); check("pré-ZD vers équipe sans la commune refusée",c>=400,(c,j))
+# paquets
+import math
+PNG=bytes.fromhex("89504e470d0a1a0a0000000d49484452000001000000010008060000005c72a866000002624944415478daedd431010000040041fd9309615683021ab8e10afcf0d19503fc1422800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000600022800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000600022800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000600042800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000600080010006001800600080010006001800600080010006001800600080010006001800600080010006001800600080010006001800600080010006001800600080010006001800600080010006001800600060008001000600180060008001000600180060008001000600180060008001000600180060008001000600180060008001000600180060008001000600180060008001000600180060008001000600180060006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000800100060018006000c065013bd93508af437bc60000000049454e44ae426082")
+def xyz(lon,lat,z):
+    n=2**z; x=int((lon+180)/360*n); la=math.radians(lat); y=int((1-math.log(math.tan(la)+1/math.cos(la))/math.pi)/2*n); return x,y
+TUILE=xyz(47.515,-18.915,14)
+def mbt(path):
+    if os.path.exists(path): os.remove(path)
+    d=sqlite3.connect(path); d.execute("create table metadata(name text,value text)"); d.execute("create table tiles(zoom_level int,tile_column int,tile_row int,tile_data blob)")
+    d.executemany("insert into metadata values(?,?)",[("format","png"),("bounds","47.50,-18.93,47.53,-18.90"),("minzoom","14"),("maxzoom","14")])
+    d.execute("insert into tiles values(?,?,?,?)",(14,TUILE[0],(2**14-1)-TUILE[1],PNG)); d.commit(); d.close(); return open(path,"rb").read()
+S=TMP
+r=f"{codes[0]}_v01.mbtiles"; body,ct=multipart(r,mbt(os.path.join(S,r)),{"zoneTamponM":"200"})
+c,p1=req("POST","/api/paquets",cen,raw=body,ct=ct); check("dépôt raster "+r,c in(200,201),p1)
+body,ct=multipart("9901_v01_vect.mbtiles",mbt(os.path.join(S,"v.mbtiles")))
+c,p2=req("POST","/api/paquets",cen,raw=body,ct=ct); check("dépôt vecteur 9901_v01_vect",c in(200,201),p2)
+body,ct=multipart("mauvais_nom.mbtiles",b"SQLite format 3\x00"+b"0"*100)
+c,j=req("POST","/api/paquets",cen,raw=body,ct=ct); check("nom de fichier invalide refusé",c>=400,(c,j))
+body,ct=multipart(f"{codes[0]}_v02.mbtiles",b"pas une base sqlite"*10)
+c,j=req("POST","/api/paquets",cen,raw=body,ct=ct); check("fichier non SQLite refusé",c>=400,(c,j))
+for p in (p1,p2):
+    if isinstance(p,dict) and "id" in p:
+        c,j=req("POST",f"/api/paquets/{p['id']}/publier",cen); check("publier "+p.get("nomFichier","")+" : déposé dans CSWeb pendant la requête",c==200 and j.get("depotCsweb")=="DEPOSE" and j.get("deposeLe"),j)
+body,ct=multipart(r,mbt(os.path.join(S,"x.mbtiles")))
+c,j=req("POST","/api/paquets",cen,raw=body,ct=ct); check("même version refusée",c>=400,(c,j))
+c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); check("manifeste EQ-D01",c==200 and len(man.get("pre_zd",[]))>=2,man)
+check("manifeste contient raster publié", any(x.get("raster") for x in man.get("pre_zd",[])), man.get("pre_zd"))
+# chef
+ch=login("chef1.demo")
+c,us=req("GET",f"/api/utilisateurs?equipeId={e1}",ch); check("chef liste son équipe",c==200,us)
+ag=[u for u in (us if isinstance(us,list) else []) if u["role"]=="AGENT"]
+c,il=req("GET",f"/api/pre-zd/{codes[0]}/ilots",ch); check("îlots de la pré-ZD",c==200 and len(il)>0,il)
+ids=[i["id"] for i in il]
+c,j=req("POST","/api/affectations/ilots",ch,{"ilotIds":ids[:3],"agentId":ag[0]["id"]}); check("lot de 3 îlots → "+ag[0]["login"],c in(200,201,204),j)
+c,j=req("POST","/api/affectations/ilots",ch,{"ilotIds":ids[3:],"agentId":ag[1]["id"]}); check("reste des îlots → "+ag[1]["login"],c in(200,201,204),j)
+ch2=login("chef2.demo")
+c,j=req("POST","/api/affectations/ilots",ch2,{"ilotIds":ids[:1],"agentId":ag[0]["id"]}); check("chef d'une autre équipe refusé",c in(403,400,404),(c,j))
+a=login(ag[0]["login"])
+c,mi=req("GET","/api/mes-ilots",a); check("agent voit ses 3 îlots",c==200 and len(mi)==3,mi)
+c,j=req("GET","/api/utilisateurs",a); check("agent n'accède pas aux comptes",c==403,c)
+c,j=req("PATCH",f"/api/ilots/{ids[0]}/statut",a,{"statut":"TERMINE"}); check("agent ne modifie pas le statut (chef seulement)",c==403,(c,j))
+nums=[i["numero"] for i in il]
+c,j=req("POST","/api/decoupages",ch,{"preZdCode":codes[0],"zds":[{"numero":"1","ilots":nums[:2],"menages":120},{"numero":"2","ilots":nums[3:],"menages":110}]})
+check("découpage incomplet refusé",c>=400,(c,j))
+c,d=req("POST","/api/decoupages",ch,{"preZdCode":codes[0],"zds":[{"numero":"1","ilots":nums[:3],"menages":120},{"numero":"2","ilots":nums[3:],"menages":110}],"commentaire":"test"})
+check("découpage soumis",c in(200,201),d)
+c,j=req("POST",f"/api/decoupages/{d.get('id')}/valider",ch); check("chef ne peut pas valider",c==403,(c,j))
+c,j=req("POST",f"/api/decoupages/{d.get('id')}/valider",cen); check("superviseur national valide le découpage",c==200,j)
+c,pz=req("GET","/api/pre-zd?commune=9901",cen); st={p["code"]:p["statut"] for p in pz}; check("pré-ZD VALIDEE",st.get(codes[0])=="VALIDEE",st)
+c,j=req("GET","/api/reporting/synthese",cen); check("synthèse",c==200,j); print("  ",json.dumps(j,ensure_ascii=False)[:300])
+c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes",c==200 and len(j)>=1,j)
+c,j=req("GET",f"/api/reporting/equipes/{e1}/agents",ch); check("avancement agents (chef)",c==200,j)
+sup=login("regional.demo")
+c,j=req("GET","/api/reporting/equipes",sup); check("superviseur régional voit le reporting",c==200,j)
+c,j=req("GET","/api/reporting/territoires",cen); check("territoires (national)",c==200 and any(x["districtCode"]=="9901" for x in j),j)
+reg=[x for x in j if not x["districtCode"]]; check("ligne région 99 agrégée", any(x["regionCode"]=="99" and x["communesAffectees"]>=1 for x in reg), reg)
+dep=login("departemental.demo")
+c,j=req("GET","/api/reporting/territoires",dep); check("territoires (départemental, district 9901 seulement)",c==200 and all(x["regionCode"]=="99" for x in j) and any(x["districtCode"]=="9901" for x in j),j)
+c,j=req("GET","/api/referentiel/communes",dep); check("départemental voit les communes de son district",c==200 and {x["code"] for x in j}=={"9901","9902"},j)
+c,det=req("GET","/api/communes/9901/detail",dep); check("détail commune 9901",c==200 and det.get("nbPreZd",0)>0,det)
+pzd={x["code"]:x for x in det.get("preZd",[])}
+check("détail : pré-ZD affectée avec carte publiée", pzd.get(codes[0],{}).get("raster") is not None and pzd[codes[0]]["equipeCode"]=="EQ-D01", pzd.get(codes[0]))
+check("détail : pré-ZD validée", pzd.get(codes[0],{}).get("statut")=="VALIDEE", pzd.get(codes[0]))
+check("détail : alertes et compteurs", det.get("preZdAvecCarte")>=1 and det.get("preZdAffectees")>=2 and "equipes" in det, {k:det[k] for k in ("preZdAvecCarte","preZdAffectees","preZdAvecDonnees","sourceBreakout")})
+c,j=req("GET","/api/communes/9901/donnees.csv",dep); check("export CSV sans breakout → 503",c==503,(c,j))
+c,j=req("GET","/api/communes/9901/detail",ch2); check("chef d'équipe sans accès au détail commune",c==403,(c,j))
+c,j=req("POST","/api/affectations/communes",dep,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("départemental n'affecte pas",c==403,(c,j))
+c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("affecter toute la commune 9902→EQ-D02",c in(200,201,204),j)
+c,pz2=req("GET","/api/pre-zd?commune=9902",cen); check("toutes les pré-ZD de 9902 affectées à EQ-D02",c==200 and all(p.get("equipeCode")=="EQ-D02" for p in pz2),pz2)
+c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":codes[2:3]}); check("affecter une partie (1 pré-ZD) 9901→EQ-D02",c in(200,201,204),j)
+c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":[pz2[0]["code"]]}); check("pré-ZD d'une autre commune refusée",c>=400,(c,j))
+c,pz=req("GET","/api/pre-zd?commune=9901",cen); eqc={p["code"]:p.get("equipeCode") for p in pz}; check("répartition 9901 : EQ-D01 et EQ-D02", eqc.get(codes[0])=="EQ-D01" and eqc.get(codes[2])=="EQ-D02", eqc)
+ctl=login("controleur.demo")
+c,j=req("GET","/api/decoupages",ctl); check("contrôleur liste les découpages de son district",c==200,j)
+c,j=req("GET","/api/reporting/synthese",ctl); check("contrôleur sans accès à la synthèse",c==403,c)
+c,j=req("GET","/api/pre-zd?commune=9902",dep); check("départemental voit les pré-ZD de 9902",c==200 and len(j)==len(pz2),j)
+c,j=req("GET","/api/reporting/calendrier",cen); check("calendrier",c==200 and j.get("dureeJours")==30 and j.get("zdMenagesMax")==150,j)
+c,j=req("GET","/api/reporting/anomalies",cen); check("anomalies (national)",c==200 and any(a["type"]=="PREZD_SANS_CARTE" and a["preZdCode"]==codes[1] for a in j),j)
+print("  anomalies:",sorted({a["type"] for a in j}),len(j))
+c,j=req("GET","/api/reporting/anomalies",dep); check("anomalies (départemental, district 9901)",c==200 and all(a["districtCode"]=="9901" for a in j) and len(j)>0,j)
+c,j=req("GET","/api/reporting/anomalies",ctl); check("contrôleur voit les anomalies de son district",c==200,j)
+c,j=req("GET","/api/reporting/anomalies",ch); check("chef sans accès aux anomalies",c==403,c)
+c,j=req("GET","/api/reporting/agents",cen); check("performance des agents",c==200 and any(a["login"]==ag[0]["login"] and a["nbIlots"]==3 and a["equipeCode"]=="EQ-D01" for a in j),j)
+c,j=req("GET","/api/reporting/agents",ch); check("chef ne voit que ses agents",c==200 and all(a["equipeId"]==e1 for a in j) and len(j)>=2,j)
+c,j=req("GET","/api/reporting/territoires",cen); check("territoires : ménages estimés et îlots", any(x["regionCode"]=="99" and not x["districtCode"] and x["menagesEstimes"]==1600 and x["nbIlots"]==48 for x in j), j)
+c,j=req("GET","/api/reporting/equipes",cen); check("équipes : district", all(e.get("districtCode")=="9901" for e in j), j)
+c,j=req("GET","/api/journal?taille=100",adm); check("journal",c==200 and j.get("totalElements",0)>5,j)
+print("  actions:",sorted({x["action"] for x in j.get("content",[])}))
+c,j=req("POST","/api/utilisateurs",cen,{"login":"agent.test","nom":"Test","role":"AGENT","equipeId":e1,"motDePasse":"MotDePasse123"}); check("créer un agent (hérite région/district)",c in(200,201) and j.get("districtCode")=="9901",j)
+c,j=req("POST","/api/utilisateurs",cen,{"login":"dep.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","districtCode":"9901","motDePasse":"MotDePasse123"}); check("créer un superviseur départemental",c in(200,201) and j.get("regionCode")=="99",j)
+c,j=req("POST","/api/utilisateurs",cen,{"login":"dep2.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","motDePasse":"MotDePasse123"}); check("départemental sans district refusé",c==400,(c,j))
+c,j=req("POST","/api/utilisateurs",cen,{"login":"admin2","nom":"X","role":"ADMIN","motDePasse":"MotDePasse123"}); check("national ne crée pas d'ADMIN",c==403 or c==400,(c,j))
+
+# ---- retours du 01/12 : situation des communes, fichiers par pré-ZD, import des comptes, modèles ----
+def multiparts(fichiers,fields={},champ="fichiers"):
+    b=uuid.uuid4().hex; out=b""
+    for k,v in fields.items(): out+=f"--{b}\r\nContent-Disposition: form-data; name=\"{k}\"\r\n\r\n{v}\r\n".encode()
+    for name,content in fichiers:
+        out+=f"--{b}\r\nContent-Disposition: form-data; name=\"{champ}\"; filename=\"{name}\"\r\nContent-Type: application/octet-stream\r\n\r\n".encode()+content+b"\r\n"
+    return out+f"--{b}--\r\n".encode(),"multipart/form-data; boundary="+b
+c,com=req("GET","/api/referentiel/communes",cen); sit={x["code"]:x for x in com}
+check("commune 9902 : situation COMPLETE (toutes pré-ZD affectées)", sit["9902"]["situation"]=="COMPLETE" and sit["9902"]["preZdAffectees"]==sit["9902"]["nbPreZd"], sit.get("9902"))
+check("commune 9901 : situation PARTIELLE + région", sit["9901"]["situation"]=="PARTIELLE" and sit["9901"]["regionNom"]=="Région démo", sit.get("9901"))
+c,pz=req("GET","/api/pre-zd",cen); pzd={p["code"]:p for p in pz}
+check("pré-ZD : code CSWeb, district, région", pzd[codes[0]]["codeCsweb"]==codes[0].replace("_","") and pzd[codes[0]]["districtNom"]=="District démo" and pzd[codes[0]]["regionCode"]=="99", pzd.get(codes[0]))
+check("pré-ZD : carte publiée visible (carte.version)", pzd[codes[0]].get("carte") and pzd[codes[0]]["carte"]["version"]==1 and pzd[codes[0]].get("limite") is None, pzd[codes[0]].get("carte"))
+poly=lambda d: json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[47.5,-18.9],[47.5+d,-18.9],[47.5+d,-18.9-d],[47.5,-18.9-d],[47.5,-18.9]]]}}]}).encode()
+cible=codes[1]; c7=cible.replace("_","")
+body,ct=multiparts([("carte_quelconque.mbtiles",mbt(os.path.join(S,"m2.mbtiles"))),("lim_"+c7+".geojson",poly(0.02)),("ilot_"+c7+"_01.geojson",poly(0.01)),("ilot_"+c7+"_2.geojson",poly(0.005))],{"zoneTamponM":"150"})
+c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible,c==200 and len(depo)==4,depo)
+if c==200:
+    chemins={d["cheminCsweb"] for d in depo}
+    check("les 4 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
+    check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson"}, chemins)
+c,pz=req("GET","/api/pre-zd?commune=9901",cen); pzd={p["code"]:p for p in pz}
+check("pré-ZD "+cible+" : carte, limite, 6 îlots avec GeoJSON (contours démo + 2 déposés)", pzd[cible].get("carte") and pzd[cible].get("limite") and pzd[cible]["nbIlotsAvecGeojson"]==6 and pzd[cible]["nbIlots"]==6, {k:pzd[cible][k] for k in ("carte","limite","nbIlotsAvecGeojson","nbIlots")})
+body,ct=multiparts([("lim_"+c7+".geojson",poly(0.03))]); c,dep2=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct)
+check("remplacement de la limite → v2, ancienne retirée", c==200 and dep2[0]["version"]==2 and dep2[0]["remplace"], dep2)
+body,ct=multiparts([("lim_"+c7+".geojson",b"pas du json")]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct); check("GeoJSON invalide refusé",c>=400,(c,j))
+body,ct=multiparts([("x.mbtiles",b"pas sqlite"*5)]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",cen,raw=body,ct=ct); check("MBTiles invalide refusé (dépôt pré-ZD)",c>=400,(c,j))
+body,ct=multiparts([("lim.geojson",poly(0.01))]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",dep,raw=body,ct=ct); check("départemental ne dépose pas",c==403,c)
+c,h=req("GET",f"/api/paquets/pre-zd/{cible}",dep); check("historique des fichiers (départemental)",c==200 and len(h)>=5 and sum(1 for x in h if x["statut"]=="RETIRE")==1,(c,len(h) if isinstance(h,list) else h))
+check("historique : les publiés sont DEPOSE, le retiré SANS_OBJET", all((x["depotCsweb"]=="DEPOSE") if x["statut"]=="PUBLIE" else (x["depotCsweb"]=="SANS_OBJET") for x in h), [(x["nomFichier"],x["statut"],x["depotCsweb"]) for x in h])
+c,j=req("POST","/api/systeme/depots/relancer",cen); check("relance des dépôts : rien en attente", c==200 and j["cswebActif"] and j["echecs"]==0 and j["enAttente"]==0, j)
+c,j=req("POST","/api/systeme/depots/relancer",dep); check("relance des dépôts refusée au départemental", c==403, c)
+c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); mp={x["code"]:x for x in man.get("pre_zd",[])}
+check("manifeste : limite + chemin map/ + îlots avec limite", mp[cible].get("limite") and mp[cible]["raster"]["chemin"]=="map/map_"+c7+".mbtiles" and sum(1 for i in mp[cible]["ilots"] if i.get("limite"))==2, mp.get(cible))
+c,an=req("GET","/api/reporting/anomalies",cen); check("anomalie PREZD_SANS_CARTE levée pour "+cible, not any(a["type"]=="PREZD_SANS_CARTE" and a["preZdCode"]==cible for a in an), [a for a in an if a["preZdCode"]==cible])
+# modèles
+for t in ["communes","pre-zd","ilots","agents","geometries-prezd","limite-ilot"]:
+    r=urllib.request.Request(B+"/api/referentiel/modeles/"+t,headers={"Authorization":"Bearer "+cen})
+    try:
+        with op.open(r) as x: c=x.status; cd=x.headers.get("Content-Disposition",""); t2=x.read()
+    except urllib.error.HTTPError as e: c=e.code; cd=""; t2=b""
+    check("modèle "+t, c==200 and "modele_" in cd and len(t2)>20, (c,cd))
+# import des agents (équipes automatiques 1..N, phase, zone)
+csv=("equipe;zone;role;nom;prenom;telephone;email\n"
+     "1;9901;CHEF;RAKOTO;Jean;0340000001;\n1;;AGENT;RABE;Marie;0340000002;\n1;;AGENT;RANDRIA;Paul;;\n"
+     "1;;CHEF;AUTRE;Chef;;\n;99;CHEF;RASOA;Lala;;\n;;AGENT;RAZAFY;Hery;;\n7;9999;AGENT;X;Y;;\n").encode("utf-8")
+body,ct=multipart("agents.csv",csv,{"phase":"TERRAIN"}); c,imp=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct)
+check("import agents : 2 équipes créées, 5 comptes, 2 erreurs", c==200 and imp["equipesCreees"]==2 and imp["comptesCrees"]==5 and imp["erreurs"]==2, imp if c!=200 else {k:imp[k] for k in ("equipesCreees","comptesCrees","comptesExistants","erreurs")})
+if c==200:
+    cp={x["ligne"]:x for x in imp["comptes"]}
+    check("logins : chef 100100, agents 100101, 100102 ; équipe suivante automatique = 3 (EQ-D02 occupe le n° 2) : 100300, 100301", cp[2]["login"]=="100100" and cp[3]["login"]=="100101" and cp[4]["login"]=="100102" and cp[6]["login"]=="100300" and cp[7]["login"]=="100301", [(k,v.get("login")) for k,v in cp.items()])
+    check("mot de passe 6 chiffres rendu une fois", cp[2]["motDePasse"] and len(cp[2]["motDePasse"])==6 and cp[2]["motDePasse"].isdigit(), cp[2])
+    check("2e chef refusé ; zone inconnue refusée", cp[5]["statut"]=="ERREUR" and cp[8]["statut"]=="ERREUR", (cp[5]["message"],cp[8]["message"]))
+    c,j=req("POST","/api/auth/login",body={"login":cp[2]["login"],"motDePasse":cp[2]["motDePasse"]}); check("le chef importé se connecte avec son mot de passe généré",c==200 and j.get("utilisateur",{}).get("role")=="CHEF_EQUIPE" and j["utilisateur"].get("phase")==1,(c,j if c!=200 else j["utilisateur"]))
+    c,imp2=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct); check("import rejoué : comptes existants, aucun doublon", c==200 and imp2["comptesCrees"]==0 and imp2["comptesExistants"]==5 and imp2["equipesCreees"]==0, imp2 if c!=200 else {k:imp2[k] for k in ("equipesCreees","comptesCrees","comptesExistants","erreurs")})
+    c,eqs2=req("GET","/api/equipes",cen); e01=[e for e in eqs2 if e["code"]=="001" and e["phase"]==1]; e02=[e for e in eqs2 if e["code"]=="003" and e["phase"]==1]
+    check("équipe 001 rattachée au district 9901 (région déduite), 003 à la région 99 seule", e01 and e01[0]["districtCode"]=="9901" and e01[0]["regionCode"]=="99" and e02 and e02[0]["regionCode"]=="99" and not e02[0]["districtCode"], (e01,e02))
+    body,ct=multipart("agents.csv",csv,{"phase":"FORMATION"}); c,imp3=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct)
+    check("même fichier en phase formation : équipes 001/002 distinctes, logins 0XXXYY", c==200 and imp3["equipesCreees"]==2 and imp3["comptesCrees"]==5 and all(x["login"].startswith("0") for x in imp3["comptes"] if x["login"]), imp3 if c!=200 else [x.get("login") for x in imp3["comptes"]])
+    c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes porte la phase", c==200 and any(e["equipeCode"]=="001" and e["phase"]==0 for e in j) and any(e["equipeCode"]=="001" and e["phase"]==1 for e in j), [(e["equipeCode"],e.get("phase")) for e in j])
+body,ct=multipart("agents.csv",csv,{"phase":"TERRAIN"}); c,j=req("POST","/api/utilisateurs/import",dep,raw=body,ct=ct); check("départemental n'importe pas de comptes",c==403,c)
+c,j=req("POST","/api/equipes",cen,{"code":"001","nom":"Doublon","phase":1}); check("code 001 déjà pris en phase terrain",c==409 or c==400,(c,j))
+c,j=req("POST","/api/equipes",cen,{"code":"EQ-X","nom":"Région seule","regionCode":"99"}); check("équipe rattachée à une région seule (sans district)",c in(200,201) and j.get("regionCode")=="99" and not j.get("districtCode"),j)
+
+# --- comptes tablette : rôle CSWeb en chaîne, code à 6 chiffres, recréation dans CSWeb
+c,us=req("GET","/api/utilisateurs",cen); chef=[u for u in us if u["login"]=="100100"]; chef=chef[0] if chef else None
+check("chef importé synchronisé dans CSWeb (rôle accepté)", chef and chef.get("cswebSynchroLe") and not chef.get("cswebErreur"), chef)
+if chef:
+    c,j=req("POST",f"/api/utilisateurs/{chef['id']}/mot-de-passe",cen,{"motDePasse":"12345"}); check("code tablette à 5 chiffres refusé",c==400,(c,j))
+    c,j=req("POST",f"/api/utilisateurs/{chef['id']}/mot-de-passe",cen,{"motDePasse":"654321"}); check("code tablette à 6 chiffres accepté et poussé dans CSWeb",c==200 and j.get("cswebSynchroLe") and not j.get("cswebErreur"),(c,j))
+    c,j=req("POST","/api/auth/login",body={"login":"100100","motDePasse":"654321"}); check("le chef se connecte avec le code à 6 chiffres",c==200,c)
+    c,rc=req("POST",f"/api/utilisateurs/{chef['id']}/compte-tablette",cen,{}); check("recréation du compte tablette : nouveau code à 6 chiffres rendu une fois",c==200 and len(rc.get("motDePasse",""))==6 and rc["motDePasse"].isdigit() and rc["utilisateur"]["cswebSynchroLe"],(c,rc))
+    if c==200:
+        c,j=req("POST","/api/auth/login",body={"login":"100100","motDePasse":rc["motDePasse"]}); check("le chef se connecte avec le code recréé",c==200,c)
+    c,j=req("POST",f"/api/utilisateurs/{chef['id']}/compte-tablette",dep,{}); check("départemental ne recrée pas de compte tablette",c==403,c)
+web=[u for u in us if u["login"]=="regional.demo"]
+if web:
+    c,j=req("POST",f"/api/utilisateurs/{web[0]['id']}/mot-de-passe",cen,{"motDePasse":"1234567"}); check("mot de passe web de 7 caractères refusé",c==400,(c,j))
+    c,j=req("POST",f"/api/utilisateurs/{web[0]['id']}/compte-tablette",cen,{}); check("pas de compte tablette pour un profil web",c==400,(c,j))
+
+# --- carte en cascade
+c,j=req("GET","/api/carte/regions",cen); check("carte régions : 1 région avec contour", c==200 and len(j["unites"])==1 and j["unites"][0]["code"]=="99" and len(json.loads(j["geojson"])["features"])==1, j if c!=200 else [(u["code"],u["situation"],u["nbPreZd"],u["preZdAffectees"]) for u in j["unites"]])
+if c==200:
+    u=j["unites"][0]; check("région : 8 pré-ZD, situation agrégée EN_COURS ou TERMINEE, démo signalée", u["nbPreZd"]==8 and u["preZdAffectees"]>=2 and u["situation"] in ("EN_COURS","TERMINEE") and j["demo"] is True, (u,j["demo"]))
+    f=json.loads(j["geojson"])["features"][0]; check("propriétés GeoJSON = indicateurs", f["properties"]["code"]=="99" and "tauxAvancement" in f["properties"], f["properties"])
+c,j=req("GET","/api/carte/districts?region=99",cen); check("carte districts de la région 99", c==200 and len(j["unites"])==1 and j["parentNom"]=="Région démo", j if c!=200 else j["unites"])
+c,j=req("GET","/api/carte/communes?district=9901",cen); check("carte communes : 2 communes, contours présents", c==200 and len(j["unites"])==2 and len(json.loads(j["geojson"])["features"])==2, j if c!=200 else [(u["code"],u["situation"]) for u in j["unites"]])
+c,j=req("GET","/api/carte/pre-zd?commune=9901",cen); check("carte pré-ZD de la commune 9901 : 4 pré-ZD", c==200 and len(j["unites"])==4 and j["niveau"]=="prezd", j if c!=200 else [(u["code"],u["situation"],u["structures"]) for u in j["unites"]])
+if c==200:
+    aff=[u for u in j["unites"] if u["situation"]!="NON_AFFECTEE"]; non=[u for u in j["unites"] if u["situation"]=="NON_AFFECTEE"]
+    check("pré-ZD affectées avec structures démo > 0, non affectées à 0", aff and all(u["structures"]>0 for u in aff) and all(u["structures"]==0 for u in non), [(u["code"],u["situation"],u["structures"]) for u in j["unites"]])
+c,t=req("GET",f"/api/carte/pre-zd/{codes[0]}",cen); check("tableau de bord pré-ZD : concessions, répartitions, îlots GeoJSON, limite", c==200 and t["concessions"]>0 and t["parType"] and t["parAgent"] and t["parJour"] and len(json.loads(t["ilotsGeojson"])["features"])==6 and t["limiteGeojson"] and t["carteDisponible"], t if c!=200 else {k:t[k] for k in ("concessions","batiments","menages","personnes","carteDisponible")})
+c,fc=req("GET",f"/api/carte/pre-zd/{codes[0]}/concessions",cen); check("concessions GeoJSON = même nombre que le tableau", c==200 and len(fc["features"])==t.get("concessions"), (c, len(fc.get("features",[])) if c==200 else fc))
+if c==200 and fc["features"]:
+    pr=fc["features"][0]["properties"]; c,f=req("GET",f"/api/carte/pre-zd/{codes[0]}/concessions/{pr['cle']}",cen)
+    check("fiche d'une concession", c==200 and f["cle"]==pr["cle"] and f["typeLibelle"] and "Clé CSPro" in f["details"], f)
+    c,f=req("GET",f"/api/carte/pre-zd/{codes[0]}/concessions/INEXISTANTE",cen); check("concession inconnue → 404", c==404, c)
+c,f=req("GET",f"/api/carte/pre-zd/{codes[0]}/fond",cen); check("fond raster : métadonnées du MBTiles publié", c==200 and f["format"]=="png" and f["zoomMax"]==14 and len(f["emprise"])==4, f)
+r2=urllib.request.Request(B+f"/api/carte/pre-zd/{codes[0]}/tuiles/14/{TUILE[0]}/{TUILE[1]}",headers={"Authorization":"Bearer "+cen})
+try:
+    with op.open(r2) as x: ct2=x.headers.get("Content-Type"); n2=len(x.read()); c2=x.status
+except urllib.error.HTTPError as e: c2=e.code; ct2=None; n2=0
+check("tuile 14 lue dans le MBTiles (PNG)", c2==200 and ct2=="image/png" and n2>60, (c2,ct2,n2))
+try:
+    with op.open(urllib.request.Request(B+f"/api/carte/pre-zd/{codes[0]}/tuiles/14/0/0",headers={"Authorization":"Bearer "+cen})) as x: c3=x.status
+except urllib.error.HTTPError as e: c3=e.code
+check("tuile absente → 204 (vide)", c3==204, c3)
+c,f=req("GET","/api/carte/pre-zd/9902_004/fond",cen); check("pré-ZD sans raster → 404", c==404, c)
+c,j=req("GET","/api/carte/regions",sup); check("régional : sa région seulement", c==200 and [u["code"] for u in j["unites"]]==["99"], j if c!=200 else [u["code"] for u in j["unites"]])
+c,j=req("GET","/api/carte/communes?district=9901",dep); check("départemental voit les communes de son district", c==200 and len(j["unites"])==2, j if c!=200 else len(j["unites"]))
+c,j=req("GET","/api/carte/regions",ch); check("chef d'équipe : pas d'accès à la carte", c==403, c)
+# --- Dossier SIG d'une commune (shapefiles réels de Masindray, 11614) ---
+S=DONNEES
+zipc=open(S+"/SHP_COM_MASINDRAY.zip","rb").read()
+body,ct=multipart("SHP_COM_MASINDRAY.zip",zipc); c,r=req("POST","/api/referentiel/import/sig-commune",dep,raw=body,ct=ct)
+check("départemental n'importe pas de dossier SIG", c==403, c)
+c,r=req("POST","/api/referentiel/import/sig-commune",cen,raw=body,ct=ct)
+check("import dossier SIG Masindray : 11 fokontany, 15 pré-ZD, 414 îlots, 9957 bâtis, 429 limites publiées",
+      c==200 and r.get("commune")=="11614" and r.get("fokontany")==11 and r.get("preZd")==15 and r.get("ilots")==414 and r.get("batiments")==9957 and r.get("limitesPubliees")==429, r)
+c,r2=req("POST","/api/referentiel/import/sig-commune",cen,raw=body,ct=ct)
+check("import SIG rejoué : mêmes effectifs, pas de doublon", c==200 and r2.get("preZd")==15 and r2.get("ilots")==414 and r2.get("batiments")==9957, r2)
+c,regs=req("GET","/api/referentiel/regions",cen); check("région 11 Analamanga créée", any(x["code"]=="11" and x["nom"]=="Analamanga" for x in regs), regs)
+c,dis=req("GET","/api/referentiel/districts?region=11",cen); check("district 116 Antananarivo Avaradrano", [ (d["code"],d["nom"]) for d in dis]==[("116","Antananarivo Avaradrano")], dis)
+c,coms=req("GET","/api/referentiel/communes?district=116",cen); check("commune 11614 Masindray, rurale, 15 pré-ZD", len(coms)==1 and coms[0]["nom"]=="Masindray" and coms[0]["milieu"]=="RURAL" and coms[0]["nbPreZd"]==15, coms)
+c,pz=req("GET","/api/pre-zd?commune=11614",cen); pzm={p["code"]:p for p in pz}
+check("pré-ZD 11614_002 : population 1044, ménages 699, carte limite et 6+ îlots GeoJSON", pzm.get("11614_002",{}).get("populationEstimee")==1044 and pzm["11614_002"]["menagesEstimes"]==699 and pzm["11614_002"]["limite"] and pzm["11614_002"]["nbIlotsAvecGeojson"]==pzm["11614_002"]["nbIlots"]>0, pzm.get("11614_002"))
+c,j=req("GET","/api/carte/regions",cen); check("carte régions : Analamanga avec contour (union des communes)", c==200 and any(u["code"]=="11" and u["avecGeometrie"] for u in j["unites"]), [ (u["code"],u["avecGeometrie"]) for u in j["unites"]])
+c,j=req("GET","/api/carte/pre-zd?commune=11614",cen); check("carte pré-ZD Masindray : 15 unités, 11 fokontany en surimpression", c==200 and len(j["unites"])==15 and j.get("fokontanyGeojson") and len(json.loads(j["fokontanyGeojson"])["features"])==11, (len(j["unites"]), bool(j.get("fokontanyGeojson"))) if c==200 else j)
+# bâtis SIG comme concessions (pré-ZD non affectée : la source SIG s'applique quand même)
+c,t=req("GET","/api/carte/pre-zd/11614_004",cen); nb4=t.get("concessions") if c==200 else None
+check("tableau pré-ZD 11614_004 : source SIG, bâtis = concessions, ménages/personnes estimés", c==200 and t["source"]=="SIG" and nb4 and nb4>100 and t["batiments"]==nb4 and t["menages"]>0 and t["personnes"]>0 and len(t["parIlot"])>5, {k:t.get(k) for k in ("source","concessions","batiments","menages","personnes")} if c==200 else t)
+c,g=req("GET","/api/carte/pre-zd/11614_004/concessions",cen); feats=(json.loads(g) if isinstance(g,str) else g)["features"] if c==200 else []
+check("concessions GeoJSON 11614_004 = bâtis", c==200 and len(feats)==nb4 and all(abs(f["geometry"]["coordinates"][0]-47.62)<0.1 for f in feats[:50]), (c,len(feats)))
+cle=feats[0]["properties"]["cle"] if feats else "x"
+c,f=req("GET",f"/api/carte/pre-zd/11614_004/concessions/{cle}",cen); check("fiche bâti SIG : clé CODEBATI 16 chiffres, type bâtiment, îlot", c==200 and len(f["cle"])==16 and f["type"]==1 and f["ilotNumero"] and f["latitude"]<0, f if c!=200 else (f["cle"],f["ilotNumero"]))
+# dépôt d'un vrai MBTiles du labo (jpg, zoom 1-19)
+mbt=open("/mnt/user-data/uploads/mbtiles/map_11614004.mbtiles","rb").read()
+body,ct=multiparts([("map_11614004.mbtiles",mbt)],{"zoneTamponM":"150"}); c,dep4=req("POST","/api/paquets/pre-zd/11614_004",cen,raw=body,ct=ct)
+check("dépôt MBTiles réel map_11614004 → map/map_11614004.mbtiles", c==200 and dep4[0]["cheminCsweb"]=="map/map_11614004.mbtiles", dep4)
+c,f=req("GET","/api/carte/pre-zd/11614_004/fond",cen); check("fond réel : jpg, zoom max 19, emprise Masindray", c==200 and f["format"]=="jpg" and f["zoomMax"]==19 and 47.5<f["emprise"][0]<47.7, f)
+import math
+def xyz(lon,lat,z):
+    n=2**z; x=int((lon+180)/360*n); y=int((1-math.log(math.tan(math.radians(lat))+1/math.cos(math.radians(lat)))/math.pi)/2*n); return x,y
+tx,ty=xyz((f["emprise"][0]+f["emprise"][2])/2,(f["emprise"][1]+f["emprise"][3])/2,16)
+try:
+    with op.open(urllib.request.Request(B+f"/api/carte/pre-zd/11614_004/tuiles/16/{tx}/{ty}",headers={"Authorization":"Bearer "+cen})) as x: c5=x.status; ct5=x.headers.get("Content-Type"); n5=len(x.read())
+except urllib.error.HTTPError as e: c5=e.code; ct5=None; n5=0
+check("tuile 16 réelle lue (image/jpeg)", c5==200 and ct5=="image/jpeg" and n5>500, (c5,ct5,n5))
+c,m=req("GET","/api/referentiel/modeles/sig-commune",cen); check("modèle du dossier SIG téléchargeable", c==200 and "Dossier SIG" in str(m), (c,m))
+# --- Liste nationale des communes (xlsx du labo converti en CSV : 1727 communes, points, nb fokontany, nb ZD) ---
+csvc=open(S+"/communes_madagascar.csv","rb").read()
+body,ct=multipart("communes_madagascar.csv",csvc); c,r=req("POST","/api/referentiel/import/communes",cen,raw=body,ct=ct)
+check("import liste des communes : 22 régions, 114 districts, 1726 communes créées (Analamanga/116/Masindray existaient), 1727 points",
+      c==200 and r.get("regions")==22 and r.get("districts")==114 and r.get("communes")==1726 and r.get("points")==1727, r)
+c,m=req("GET","/api/referentiel/modeles/communes",cen); check("modèle communes avec colonnes longitude;latitude;nb_fokontany;nb_zd", c==200 and "longitude;latitude;nb_fokontany;nb_zd" in str(m), (c,str(m)[:120]))
+c,j=req("GET","/api/carte/regions",cen); fts=json.loads(j["geojson"])["features"] if c==200 else []
+types={f["properties"]["code"]:f["geometry"]["type"] for f in fts}
+check("carte régions : 24 unités (23 + région test), toutes positionnées, Analamanga en contour, les autres en point",
+      c==200 and len(j["unites"])==24 and len(fts)==24 and types.get("11") in ("Polygon","MultiPolygon") and types.get("41")=="Point", (len(j["unites"]) if c==200 else j, len(fts), types.get("11"), types.get("41")))
+u41=next((u for u in j["unites"] if u["code"]=="41"),{}); check("région 41 sans découpage : SANS_DECOUPAGE, ZD prévues > 0", u41.get("situation")=="SANS_DECOUPAGE" and u41.get("zdPrevues",0)>0 and u41.get("nbPreZd")==0, u41)
+c,j=req("GET","/api/carte/communes?district=111",cen); check("carte communes district 111 : 6 arrondissements en point avant le dossier SIG", c==200 and len(j["unites"])==6 and all(f["geometry"]["type"]=="Point" for f in json.loads(j["geojson"])["features"]) and len(json.loads(j["geojson"])["features"])==6, j if c!=200 else [(u["code"],u["zdPrevues"]) for u in j["unites"]])
+c,j=req("GET","/api/carte/communes?district=116",dep); check("départemental (district 9901) ne voit pas le district 116", c==200 and len(j["unites"])==0, j if c!=200 else len(j["unites"]))
+c,j=req("GET","/api/carte/regions",dep); check("départemental : une seule région listée", c==200 and [u["code"] for u in j["unites"]]==["99"], j if c!=200 else [u["code"] for u in j["unites"]])
+# --- Dossier SIG du 5e arrondissement (11105) : préfixe lim_zdp_ pour les pré-ZD ---
+zip5=open(S+"/SHP_5E_ARRONDISSEMENT.zip","rb").read()
+body,ct=multipart("SHP_5E_ARRONDISSEMENT.zip",zip5); c,r=req("POST","/api/referentiel/import/sig-commune",cen,raw=body,ct=ct)
+check("import dossier SIG 5e arrondissement (lim_zdp) : 1 fokontany, 15 pré-ZD, 423 îlots, 5149 bâtis", c==200 and r.get("commune")=="11105" and r.get("fokontany")==1 and r.get("preZd")==15 and r.get("ilots")==423 and r.get("batiments")==5149 and r.get("limitesPubliees")>=430, r)
+c,coms=req("GET","/api/referentiel/communes?district=111",cen); c5=next((x for x in coms if x["code"]=="11105"),{})
+check("commune 11105 5e Arrondissement, urbaine, 15 pré-ZD", c5.get("milieu")=="URBAIN" and c5.get("nbPreZd")==15, c5)
+c,j=req("GET","/api/carte/communes?district=111",cen); f5=next((f for f in json.loads(j["geojson"])["features"] if f["properties"]["code"]=="11105"),None); u5=next((u for u in j["unites"] if u["code"]=="11105"),{})
+check("carte : 11105 passe en contour, 15 pré-ZD, 224 ZD prévues, NON_AFFECTEE", f5 and f5["geometry"]["type"] in ("Polygon","MultiPolygon") and u5.get("nbPreZd")==15 and u5.get("zdPrevues")==224 and u5.get("situation")=="NON_AFFECTEE", (f5 and f5["geometry"]["type"], u5))
+c,t=req("GET","/api/carte/pre-zd/11105_004",cen); check("tableau pré-ZD 11105_004 : source SIG, bâtis 446 ≈ NBATI_AV", c==200 and t["source"]=="SIG" and t["concessions"]>400, {k:t.get(k) for k in ("source","concessions","menages")} if c==200 else t)
+c,j=req("GET","/api/systeme/etat",ch); check("état système lisible par tout profil : CSWeb branché (mock), pas de breakout, aucun dépôt en attente ni en échec", c==200 and j["cswebActif"] is True and j["sourceBreakout"] is False and j["depotsEnAttente"]==0 and j["depotsEnEchec"]==0, j)
+c,j=req("GET","/api/systeme/etat"); check("état système refusé sans jeton", c==401, c)
+for pth in ["/","/login","/tableau-de-bord","/carte"]:
+    r=urllib.request.Request(B+pth)
+    try:
+        with op.open(r) as x: c=x.status; hdr=x.headers
+    except urllib.error.HTTPError as e: c=e.code; hdr=e.headers
+    check("UI "+pth,c in(200,307,308),c)
+print("HSTS:",hdr.get("Strict-Transport-Security"))
+print(f"\n{ok} OK, {ko} FAIL")
+sys.exit(1 if ko else 0)

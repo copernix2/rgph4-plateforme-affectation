@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import maplibregl, { type ExpressionSpecification, type LngLatBoundsLike, type Map as CarteGl, type MapMouseEvent } from "maplibre-gl";
+import maplibregl, { type ExpressionSpecification, type Map as CarteGl, type MapMouseEvent } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { getAccessToken } from "@/lib/api/client";
+import { emprise } from "@/components/carte/emprise";
 import { COULEURS_ILOT, COULEURS_SITUATION, COULEURS_TYPE } from "./couleurs";
 
 export type Fond = { tuiles: string; zoomMin: number; zoomMax: number; emprise: number[] };
@@ -39,16 +40,6 @@ const ILOT: ExpressionSpecification = ["match", ["get", "statut"], "EN_COURS", C
 const VIDE: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 const FOND_EXTERNE = process.env.NEXT_PUBLIC_FOND_CARTE; // URL de tuiles raster {z}/{x}/{y}, facultative (serveur hors ligne sinon)
 
-function emprise(fc: GeoJSON.FeatureCollection | GeoJSON.Feature | null | undefined): LngLatBoundsLike | null {
-  if (!fc) return null;
-  let o = 180, s = 90, e = -180, n = -90, trouve = false;
-  const visiter = (c: unknown) => {
-    if (typeof c?.[0 as keyof typeof c] === "number") { const [x, y] = c as number[]; o = Math.min(o, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); trouve = true; }
-    else if (Array.isArray(c)) c.forEach(visiter);
-  };
-  (fc.type === "FeatureCollection" ? fc.features : [fc]).forEach((f) => f.geometry && "coordinates" in f.geometry && visiter(f.geometry.coordinates));
-  return trouve ? [[o, s], [e, n]] : null;
-}
 
 /** Carte MapLibre sans fond externe par défaut : contours colorés par situation, îlots, points des concessions, fond MBTiles. */
 export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, onClicUnite, onClicPoint, onSurvolUnite, className }: Props) {
