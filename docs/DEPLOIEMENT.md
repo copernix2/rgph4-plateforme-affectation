@@ -297,6 +297,26 @@ le stockage (`rapports/rapport_hebdo_<national|région>_<horodatage>.pdf`, volum
 
 ## 6. Exploitation
 
+### Déploiement automatique sur le serveur de test (action GitHub, même montage que Nujum)
+
+`.github/workflows/deploy-vps.yml` : quand la CI est verte sur `feat/plateforme-v1` (ou `main`), GitHub pousse le commit vers
+le dépôt miroir du VPS (`/opt/rgph4/depot.git`, branche `deploiement`), tire dans `/opt/rgph4/plateforme`, reconstruit
+`api ui nginx` et attend la sonde. Déclenchement manuel possible (onglet Actions → « Déploiement VPS » → Run workflow, avec
+la liste des services). Mêmes étapes que `deploy/scripts/deployer-vps.ps1`, qui reste utilisable depuis un PC.
+
+À poser une fois :
+
+1. Sur le VPS (en root), une clé dédiée au déploiement, sans phrase de passe :
+   ```bash
+   ssh-keygen -t ed25519 -N "" -C "github-deploiement" -f /root/.ssh/github_deploiement
+   cat /root/.ssh/github_deploiement.pub >> /root/.ssh/authorized_keys
+   cat /root/.ssh/github_deploiement      # clé privée à copier dans GitHub, puis à supprimer du serveur : rm /root/.ssh/github_deploiement
+   ```
+2. Dans le dépôt GitHub, Settings → Secrets and variables → Actions → New repository secret : nom `VPS_SSH_KEY`, valeur = le contenu
+   complet de la clé privée (de `-----BEGIN` à `-----END`). Variables facultatives : `VPS_HOST`, `VPS_SONDE`.
+
+Pour révoquer : retirer la ligne `github-deploiement` de `/root/.ssh/authorized_keys` et supprimer le secret.
+
 Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la nouvelle adresse des conteneurs
 (résolveur Docker `127.0.0.11` et amonts en variables dans `deploy/nginx/*.conf.template`) ; aucun rechargement
 n'est nécessaire. Si une version antérieure de l'image Nginx est encore en service, la reconstruire une fois :
