@@ -123,6 +123,14 @@ public class ServiceCasCsweb {
         List<String> messages = new ArrayList<>();
         for (Map.Entry<String, List<CasCsweb>> e : parDico.entrySet()) {
             List<CasCsweb> liste = e.getValue();
+            try {
+                adopterIdentifiants(e.getKey(), liste);
+            } catch (RuntimeException ex) {
+                marquer(liste, ex.getMessage() == null ? ex.toString() : ex.getMessage());
+                echecs += liste.size();
+                messages.add(e.getKey() + " : " + ex.getMessage());
+                continue;
+            }
             for (int i = 0; i < liste.size(); i += LOT) {
                 List<CasCsweb> lot = liste.subList(i, Math.min(liste.size(), i + LOT));
                 try {
@@ -152,6 +160,27 @@ public class ServiceCasCsweb {
         }
         if (envoyes + echecs > 0) log.info("Cas CSWeb : {} envoyé(s), {} en échec", envoyes, echecs);
         return new Bilan(envoyes, echecs, messages);
+    }
+
+    /** Avant le premier envoi d'un cas, reprend le guid d'un cas de même clé déjà écrit dans CSWeb par un autre rédacteur (chef d'équipe
+     *  sur AFFECT, par exemple) : CSWeb n'identifie un cas que par son guid, un second guid pour la même clé ferait un doublon sur la tablette. */
+    private void adopterIdentifiants(String dictionnaire, List<CasCsweb> liste) {
+        Map<String, List<CasCsweb>> premiersParUnivers = new TreeMap<>();
+        for (CasCsweb c : liste) {
+            if (c.getEnvoyeVersion() == 0 && c.getCle().length() >= 4) premiersParUnivers.computeIfAbsent(c.getCle().substring(0, 4), k -> new ArrayList<>()).add(c);
+        }
+        for (Map.Entry<String, List<CasCsweb>> u : premiersParUnivers.entrySet()) {
+            Map<String, UUID> existants = csweb.identifiantsDesCas(dictionnaire, u.getKey());
+            if (existants.isEmpty()) continue;
+            List<CasCsweb> adoptes = new ArrayList<>();
+            for (CasCsweb c : u.getValue()) {
+                UUID guid = existants.get(c.getCle());
+                if (guid != null && !guid.equals(c.getGuid())) { c.setGuid(guid); adoptes.add(c); }
+            }
+            if (adoptes.isEmpty()) continue;
+            tx.executeWithoutResult(s -> { for (CasCsweb c : adoptes) cas.findById(c.getId()).ifPresent(e -> { e.setGuid(c.getGuid()); cas.save(e); }); });
+            log.info("Cas {} : {} identifiant(s) repris de CSWeb (univers {})", dictionnaire, adoptes.size(), u.getKey());
+        }
     }
 
     private void marquer(List<CasCsweb> lot, String erreur) {

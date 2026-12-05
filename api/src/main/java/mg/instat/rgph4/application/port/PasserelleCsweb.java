@@ -28,4 +28,7 @@ public interface PasserelleCsweb {
     void deposerCas(String dictionnaire, java.util.List<mg.instat.rgph4.domain.service.cspro.CasCspro> cas);
     /** Déclare (ou met à jour) un dictionnaire dans CSWeb à partir du texte de son .dcf (POST /dictionaries/). */
     void declarerDictionnaire(String contenuDcf);
+
+    /** Identifiants (guid) des cas déjà présents dans CSWeb pour un dictionnaire et un univers, par clé ; vide si le dictionnaire est inconnu. */
+    java.util.Map<String, java.util.UUID> identifiantsDesCas(String dictionnaire, String univers);
 }

@@ -47,7 +47,8 @@ class H(BaseHTTPRequestHandler):
             return self._r(200,{"code":200,"description":"Success"})
         if p.startswith("/dictionaries/") and p.endswith("/cases") and m=="GET":
             d=p[len("/dictionaries/"):-len("/cases")]
-            return self._r(200,list(cases.get(d,{}).values()))
+            u=(self.headers.get("x-csw-universe") or "").strip('"')
+            return self._r(200,[c for c in cases.get(d,{}).values() if c.get("caseids","").startswith(u)])
         return self._r(404,{"code":404})
     def do_GET(self): self.handle_one("GET")
     def do_POST(self): self.handle_one("POST")

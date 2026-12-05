@@ -178,6 +178,30 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
         }
     }
 
+    /** GET /dictionaries/{dict}/cases filtré par l'en-tête x-csw-universe : clé du cas → guid. Un cas écrit d'abord par une tablette
+     *  (AFFECT du chef, par exemple) garde ainsi son guid quand la plateforme le réécrit, au lieu d'en créer un second de même clé. */
+    @Override public java.util.Map<String, java.util.UUID> identifiantsDesCas(String dictionnaire, String univers) {
+        java.util.Map<String, java.util.UUID> parCle = new LinkedHashMap<>();
+        try {
+            java.util.List<Map<String, Object>> liste = http.get().uri("/dictionaries/{dict}/cases", dictionnaire)
+                    .header("Authorization", "Bearer " + jeton())
+                    .header("x-csw-device", mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL)
+                    .header("x-csw-universe", univers)
+                    .retrieve().body(new org.springframework.core.ParameterizedTypeReference<>() {});
+            if (liste == null) return parCle;
+            for (Map<String, Object> c : liste) {
+                Object id = c.get("id"), cle = c.get("caseids");
+                if (id == null || cle == null) continue;
+                try { parCle.put(cle.toString(), java.util.UUID.fromString(id.toString())); } catch (IllegalArgumentException ignore) { /* guid illisible */ }
+            }
+            return parCle;
+        } catch (HttpClientErrorException.NotFound e) {
+            return parCle; // dictionnaire pas encore déclaré
+        } catch (RestClientException e) {
+            throw new IllegalStateException("Lecture des cas " + dictionnaire + " refusée par CSWeb : " + e.getMessage());
+        }
+    }
+
     /** Déclare le dictionnaire dans CSWeb (ou le met à jour s'il existe) : POST /dictionaries/ avec le texte du .dcf. */
     @Override public void declarerDictionnaire(String contenuDcf) {
         try {

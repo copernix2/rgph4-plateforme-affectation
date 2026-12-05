@@ -229,6 +229,9 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
    - `BATI_DICT` : les bâtis du labo de la pré-ZD (clé … + îlot(5) + numéro(3), latitude/longitude, source 1) ;
    - `AFFECT_DICT` : les lots d'îlots confiés aux agents depuis le bureau (clé … + îlot(5), `AF_SOURCE` 1) ;
    - `EQUIPE_TERRAIN_DICT` : chefs et agents (clé = login), reçus en entier par toutes les tablettes (CX107A vide).
+   Deux rédacteurs peuvent écrire `AFFECT` (bureau et chef d'équipe) : avant le premier envoi d'un cas, la plateforme lit dans CSWeb
+   (`GET /dictionaries/{dict}/cases`, en-tête `x-csw-universe`) les cas de même clé déjà présents et reprend leur guid, car CSWeb
+   n'identifie un cas que par son guid et un second guid pour la même clé ferait un doublon sur la tablette.
    Les cas sont écrits au format texte CSPro, ligne par enregistrement, d'après les `.dcf` embarqués dans l'API
    (`src/main/resources/cspro/`, copies de ceux de CARTO2027 : les positions suivent toujours le dictionnaire), puis envoyés par
    `POST /api/dictionaries/{dict}/cases` avec l'appareil `plateforme` et une horloge vectorielle dont la révision monte à chaque

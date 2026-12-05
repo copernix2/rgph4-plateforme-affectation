@@ -44,6 +44,7 @@ class ServiceCasCswebTest {
         when(repo.findByEquipeIdOrderByDictionnaireAscCleAsc(any())).thenAnswer(i -> base.stream().filter(c -> Objects.equals(c.getEquipeId(), i.getArgument(0))).toList());
         when(repo.findByDictionnaireAndCle(any(), any())).thenAnswer(i -> base.stream().filter(c -> c.getDictionnaire().equals(i.getArgument(0)) && c.getCle().equals(i.getArgument(1))).findFirst());
         when(repo.aEnvoyer()).thenAnswer(i -> base.stream().filter(CasCsweb::aEnvoyer).toList());
+        when(repo.findById(any())).thenAnswer(i -> base.stream().filter(c -> Objects.equals(c.getId(), i.getArgument(0))).findFirst());
         when(repo.findAllById(any())).thenAnswer(i -> { Collection<Long> ids = new ArrayList<>(); i.<Iterable<Long>>getArgument(0).forEach(ids::add); return base.stream().filter(c -> ids.contains(c.getId())).toList(); });
         service = new ServiceCasCsweb(repo, generateur, dicos, csweb, tx, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC));
     }
@@ -141,5 +142,23 @@ class ServiceCasCswebTest {
             assertThat(d.remplacer(c.getTexte(), "CX106", 3)).isEqualTo(c.getTexte());
         });
         verify(csweb, times(2)).deposerCas(eq(DictionnairesCarto2027.EQUIPE_TERRAIN), any());
+    }
+
+    @Test
+    void casDejaEcritParUneTabletteGardeSonGuid() {
+        UUID guidTablette = UUID.randomUUID();
+        GenerateurCasEquipe.CasVoulu b = bati("001", "11105001");
+        when(generateur.generer(eq(1L), any())).thenReturn(List.of(b));
+        when(csweb.identifiantsDesCas(DictionnairesCarto2027.BATI, "0001")).thenReturn(Map.of(b.cle(), guidTablette));
+        assertThat(service.publier(1L).envoyes()).isEqualTo(1);
+        ArgumentCaptor<List<CasCspro>> envoi = ArgumentCaptor.captor();
+        verify(csweb).deposerCas(eq(DictionnairesCarto2027.BATI), envoi.capture());
+        assertThat(envoi.getValue().get(0).id()).isEqualTo(guidTablette);
+        assertThat(base.get(0).getGuid()).isEqualTo(guidTablette);
+        // un envoi suivant ne relit plus CSWeb
+        clearInvocations(csweb);
+        when(generateur.generer(eq(1L), any())).thenReturn(List.of());
+        service.publier(1L);
+        verify(csweb, never()).identifiantsDesCas(any(), any());
     }
 }
