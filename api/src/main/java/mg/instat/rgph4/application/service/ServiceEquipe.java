@@ -43,6 +43,7 @@ public class ServiceEquipe {
     private final PasswordEncoder encodeur;
     private final ServiceUtilisateur serviceUtilisateur;
     private final ServiceDepotCsweb depot;
+    private final ServiceCasCsweb serviceCas;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
 
@@ -79,6 +80,7 @@ public class ServiceEquipe {
         int yy = 0;
         for (AgentTerrain a : membres) comptes.add(creerCompte(e, a, Role.AGENT, String.format("%02d", ++yy)));
         journal.tracer("EQUIPE_CREEE", "EQUIPE", e.getId(), Map.of("code", code, "phase", phase, "chef", chef.nomComplet(), "agents", membres.size()));
+        republier(e); // EQUIPE_TERRAIN dans CSWeb dès la création
         return new Vues.EquipeComposee(vue(e), comptes);
     }
 
@@ -159,6 +161,7 @@ public class ServiceEquipe {
         }
         membres.forEach(this::supprimerCompte);
         utilisateurs.flush();
+        serviceCas.retirerTout(id); // membres « remplacés » dans EQUIPE_TERRAIN ; rien d'autre n'est actif (ni commune ni pré-ZD)
         equipes.delete(e);
         journal.tracer("EQUIPE_SUPPRIMEE", "EQUIPE", id, Map.of("code", e.getCode(), "phase", e.getPhase(), "membres", membres.size()));
     }
@@ -246,10 +249,8 @@ public class ServiceEquipe {
 
     private Equipe equipe(Long id) { return equipes.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable")); }
 
-    /** Le manifeste liste le chef et les agents : il est republié quand la composition change d'une équipe qui travaille déjà. */
-    private void republier(Equipe e) {
-        if (!preZds.findByEquipeIdOrderByCode(e.getId()).isEmpty()) depot.demanderManifestes(List.of(e.getId()));
-    }
+    /** La liste des membres (EQUIPE_TERRAIN) et le manifeste suivent chaque changement de composition de l'équipe. */
+    private void republier(Equipe e) { depot.demanderManifestes(List.of(e.getId())); }
 
     /** Zone : le district l'emporte et donne sa région. */
     private String[] zone(String regionCode, String districtCode) {

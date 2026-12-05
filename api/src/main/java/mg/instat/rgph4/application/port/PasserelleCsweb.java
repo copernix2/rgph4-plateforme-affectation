@@ -21,4 +21,11 @@ public interface PasserelleCsweb {
     void enregistrerCompte(String login, String prenom, String nom, String email, String telephone, String motDePasse);
     /** Supprime le compte de synchronisation CSWeb (sans erreur s'il n'existe pas). */
     void supprimerCompte(String login);
+    /**
+     * Écrit des cas CSPro dans un dictionnaire de CSWeb (ajout, mise à jour ou suppression selon le cas) ; lève une exception si
+     * CSWeb refuse (dictionnaire non déclaré, compte sans droit de synchronisation…).
+     */
+    void deposerCas(String dictionnaire, java.util.List<mg.instat.rgph4.domain.service.cspro.CasCspro> cas);
+    /** Déclare (ou met à jour) un dictionnaire dans CSWeb à partir du texte de son .dcf (POST /dictionaries/). */
+    void declarerDictionnaire(String contenuDcf);
 }

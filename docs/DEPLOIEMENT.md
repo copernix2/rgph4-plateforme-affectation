@@ -266,6 +266,18 @@ ou publication de carte :
 L'application télécharge le manifeste (`syncfile(GET, ...)`), compare les md5 avec les fichiers présents sur la
 tablette et ne télécharge que les cartes nouvelles ou modifiées. Un agent ne voit que les îlots qui lui sont confiés.
 
+**Cas CSPro écrits par la plateforme (05/12/2026).** Depuis cette date le mobile n'a plus besoin du manifeste : la plateforme
+écrit directement dans CSWeb, à chaque affectation, les cas des dictionnaires que la tablette reçoit par `syncdata` avec son
+univers `ZXXX` : `REF_PREZD_DICT` (une pré-ZD affectée ; `RP_STATUT` 9 quand elle est retirée), `BATI_DICT` (bâtis du labo),
+`AFFECT_DICT` (lots d'îlots confiés depuis le bureau) et `EQUIPE_TERRAIN_DICT` (chefs et agents). Quand CSWeb ne connaît pas
+un de ces dictionnaires, la plateforme le **déclare elle-même** (`POST /api/dictionaries/`, à partir de sa copie embarquée) puis
+renvoie les cas ; le compte de service doit donc être administrateur CSWeb. Si CSWeb refuse quand même, les cas restent « à envoyer »
+et l'erreur apparaît dans le bandeau et dans `GET /api/equipes/{id}/cas-csweb`. Les `.dcf` embarqués dans l'API
+(`api/src/main/resources/cspro/`) doivent rester identiques à ceux de l'application mobile : un changement de dictionnaire se
+reporte dans ces copies (positions calculées depuis le `.dcf`) et dans CSWeb. Le manifeste reste publié pendant la transition.
+Dans la copie embarquée, `RP_STATUT` (1 numérique) est en fin de `RP_REC` et `CXID`/`CX101` de EQUIPE_TERRAIN font 6 caractères
+(login `ZXXXYY`) : à aligner avec les `.dcf` finals de CARTO2027.
+
 ### Version de l'application (sprint G7)
 
 CSWeb garde, pour chaque synchronisation, le login et l'identifiant de l'appareil (table `cspro_sync_history`, colonne

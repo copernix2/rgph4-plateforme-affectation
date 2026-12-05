@@ -36,13 +36,14 @@ import java.util.concurrent.locks.ReentrantLock;
 public class ServiceDepotCsweb {
 
     /** Compte rendu d'une passe de dépôt. */
-    public record Bilan(boolean cswebActif, int paquetsDeposes, int manifestesDeposes, int echecs, long enAttente, List<String> messages) {}
+    public record Bilan(boolean cswebActif, int paquetsDeposes, int manifestesDeposes, int casDeposes, int echecs, long enAttente, List<String> messages) {}
 
     private static final List<EtatDepot> A_TRAITER = List.of(EtatDepot.EN_ATTENTE, EtatDepot.ECHEC);
 
     private final PaquetCarteRepository paquets;
     private final ManifesteEquipeRepository manifestes;
     private final ServiceManifeste serviceManifeste;
+    private final ServiceCasCsweb serviceCas;
     private final PasserelleCsweb csweb;
     private final TransactionTemplate tx;
     private final TaskExecutor executeur;
@@ -50,11 +51,12 @@ public class ServiceDepotCsweb {
     private final ReentrantLock verrou = new ReentrantLock();
 
     public ServiceDepotCsweb(PaquetCarteRepository paquets, ManifesteEquipeRepository manifestes, ServiceManifeste serviceManifeste,
-                             PasserelleCsweb csweb, PlatformTransactionManager gestionnaire,
+                             ServiceCasCsweb serviceCas, PasserelleCsweb csweb, PlatformTransactionManager gestionnaire,
                              @org.springframework.beans.factory.annotation.Qualifier("applicationTaskExecutor") TaskExecutor executeur, ObjectMapper json) {
         this.paquets = paquets;
         this.manifestes = manifestes;
         this.serviceManifeste = serviceManifeste;
+        this.serviceCas = serviceCas;
         this.csweb = csweb;
         this.executeur = executeur;
         this.json = json;
@@ -64,7 +66,10 @@ public class ServiceDepotCsweb {
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
 
-    /** Marque les manifestes de ces équipes à régénérer, puis lance une passe de dépôt dès que la transaction courante est validée. */
+    /**
+     * Marque les équipes dont CSWeb doit être remis à jour (cas REF_PREZD, BATI, AFFECT, EQUIPE_TERRAIN et, pendant la transition,
+     * le manifeste), puis lance une passe de dépôt dès que la transaction courante est validée.
+     */
     @Transactional
     public void demanderManifestes(Collection<Long> equipeIds) {
         for (Long id : new TreeSet<>(equipeIds.stream().filter(Objects::nonNull).toList())) {
@@ -100,11 +105,11 @@ public class ServiceDepotCsweb {
     /** Dépose tout ce qui est en attente ou en échec. Bloquant : une seule passe à la fois, les autres attendent leur tour. */
     public Bilan traiter() {
         if (!csweb.actif()) {
-            return new Bilan(false, 0, 0, 0, enAttente(), List.of("CSWeb non branché : les fichiers publiés restent en attente de dépôt"));
+            return new Bilan(false, 0, 0, 0, 0, enAttente(), List.of("CSWeb non branché : les fichiers publiés restent en attente de dépôt"));
         }
         verrou.lock();
         try {
-            int deposes = 0, manifs = 0, echecs = 0;
+            int deposes = 0, manifs = 0, casEnvoyes = 0, echecs = 0;
             List<String> messages = new ArrayList<>();
             for (PaquetCarte p : paquets.findByStatutAndDepotCswebInOrderByPublieLe(StatutPaquet.PUBLIE, A_TRAITER)) {
                 String chemin = ServicePaquet.cheminCsweb(p, csweb.racine());
@@ -130,20 +135,35 @@ public class ServiceDepotCsweb {
                     echecs++;
                     messages.add("manifeste de l'équipe " + m.getEquipeId() + " : " + e.getMessage());
                 }
+                // les cas des dictionnaires (ce que la tablette reçoit par syncdata) suivent le même signal que le manifeste
+                try {
+                    ServiceCasCsweb.Bilan b = serviceCas.publier(m.getEquipeId());
+                    casEnvoyes += b.envoyes(); echecs += b.echecs(); messages.addAll(b.messages());
+                } catch (RuntimeException e) {
+                    echecs++;
+                    messages.add("cas CSWeb de l'équipe " + m.getEquipeId() + " : " + e.getMessage());
+                }
             }
-            if (deposes + manifs + echecs > 0) log.info("Dépôts CSWeb : {} paquet(s), {} manifeste(s), {} échec(s)", deposes, manifs, echecs);
-            return new Bilan(true, deposes, manifs, echecs, enAttente(), messages);
+            // relance de ce qui n'était pas passé (dictionnaire déclaré entre-temps, CSWeb revenu)
+            if (serviceCas.enAttente() > 0) {
+                ServiceCasCsweb.Bilan b = serviceCas.envoyer();
+                casEnvoyes += b.envoyes(); echecs += b.echecs(); messages.addAll(b.messages());
+            }
+            messages.forEach(m -> log.warn("Dépôt CSWeb en échec : {}", m));
+            if (deposes + manifs + casEnvoyes + echecs > 0) log.info("Dépôts CSWeb : {} paquet(s), {} manifeste(s), {} cas, {} échec(s)", deposes, manifs, casEnvoyes, echecs);
+            return new Bilan(true, deposes, manifs, casEnvoyes, echecs, enAttente(), messages);
         } finally {
             verrou.unlock();
         }
     }
 
     public long enAttente() {
-        return paquets.countByStatutAndDepotCsweb(StatutPaquet.PUBLIE, EtatDepot.EN_ATTENTE) + manifestes.countByEtat(EtatDepot.EN_ATTENTE);
+        return paquets.countByStatutAndDepotCsweb(StatutPaquet.PUBLIE, EtatDepot.EN_ATTENTE) + manifestes.countByEtat(EtatDepot.EN_ATTENTE)
+                + serviceCas.enAttente() - serviceCas.enEchec();
     }
 
     public long enEchec() {
-        return paquets.countByStatutAndDepotCsweb(StatutPaquet.PUBLIE, EtatDepot.ECHEC) + manifestes.countByEtat(EtatDepot.ECHEC);
+        return paquets.countByStatutAndDepotCsweb(StatutPaquet.PUBLIE, EtatDepot.ECHEC) + manifestes.countByEtat(EtatDepot.ECHEC) + serviceCas.enEchec();
     }
 
     /** Dernier message d'erreur de dépôt, pour l'afficher dans le bandeau de l'interface. */
@@ -151,7 +171,8 @@ public class ServiceDepotCsweb {
         Optional<String> p = paquets.findByStatutAndDepotCswebInOrderByPublieLe(StatutPaquet.PUBLIE, List.of(EtatDepot.ECHEC)).stream()
                 .map(x -> ServicePaquet.cheminCsweb(x, csweb.racine()) + " : " + x.getDepotErreur()).reduce((a, b) -> b);
         if (p.isPresent()) return p;
-        return manifestes.findByEtatInOrderByDemandeLe(List.of(EtatDepot.ECHEC)).stream().map(m -> "manifeste équipe " + m.getEquipeId() + " : " + m.getErreur()).reduce((a, b) -> b);
+        Optional<String> m = manifestes.findByEtatInOrderByDemandeLe(List.of(EtatDepot.ECHEC)).stream().map(x -> "manifeste équipe " + x.getEquipeId() + " : " + x.getErreur()).reduce((a, b) -> b);
+        return m.isPresent() ? m : serviceCas.derniereErreur();
     }
 
     /** Dossier de l'équipe dans CSWeb = son univers de synchronisation ZXXX (phase + numéro), jamais le seul code (unique par phase). */

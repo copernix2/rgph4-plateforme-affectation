@@ -30,6 +30,7 @@ class ServiceDepotCswebTest {
     PaquetCarteRepository paquets = mock(PaquetCarteRepository.class);
     ManifesteEquipeRepository manifestes = mock(ManifesteEquipeRepository.class);
     ServiceManifeste serviceManifeste = mock(ServiceManifeste.class);
+    ServiceCasCsweb serviceCas = mock(ServiceCasCsweb.class);
     PasserelleCsweb csweb = mock(PasserelleCsweb.class);
     PlatformTransactionManager tx = mock(PlatformTransactionManager.class);
     ServiceDepotCsweb depot;
@@ -37,8 +38,10 @@ class ServiceDepotCswebTest {
     @BeforeEach
     void init() {
         when(tx.getTransaction(any())).thenAnswer(i -> new SimpleTransactionStatus());
-        depot = new ServiceDepotCsweb(paquets, manifestes, serviceManifeste, csweb, tx, new SyncTaskExecutor(), new ObjectMapper());
+        depot = new ServiceDepotCsweb(paquets, manifestes, serviceManifeste, serviceCas, csweb, tx, new SyncTaskExecutor(), new ObjectMapper());
         when(csweb.racine()).thenReturn("RGPH4");
+        when(serviceCas.publier(any())).thenReturn(new ServiceCasCsweb.Bilan(0, 0, List.of()));
+        when(serviceCas.envoyer()).thenReturn(new ServiceCasCsweb.Bilan(0, 0, List.of()));
     }
 
     private static PaquetCarte paquet(long id, String chemin) {

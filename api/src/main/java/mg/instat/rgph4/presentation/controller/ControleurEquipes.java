@@ -22,6 +22,7 @@ public class ControleurEquipes {
 
     private final ServiceEquipe service;
     private final ServiceManifeste manifeste;
+    private final mg.instat.rgph4.application.service.ServiceCasCsweb serviceCas;
     private final mg.instat.rgph4.application.service.ServiceDepotCsweb depot;
     private final ServicePerimetre perimetre;
 
@@ -60,6 +61,14 @@ public class ControleurEquipes {
     public Map<String, Object> manifeste(@PathVariable Long id) {
         perimetre.equipeVisible(id);
         return manifeste.construire(id);
+    }
+
+    /** Cas CSPro de l'équipe dans CSWeb (REF_PREZD, BATI, AFFECT, EQUIPE_TERRAIN) : ce que la tablette reçoit par syncdata. */
+    @GetMapping("/{id}/cas-csweb")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','GEOMATICIEN')")
+    public List<Vues.CasCswebVue> casCsweb(@PathVariable Long id) {
+        perimetre.equipeVisible(id);
+        return serviceCas.deLEquipe(id).stream().map(Vues.CasCswebVue::de).toList();
     }
 
     @PostMapping("/{id}/manifeste/publier")

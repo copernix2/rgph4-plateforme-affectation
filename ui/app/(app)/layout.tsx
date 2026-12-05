@@ -22,7 +22,7 @@ function AvertissementCsweb() {
   const q = useQuery({ queryKey: ["systeme", "etat"], queryFn: api.etatSysteme, staleTime: 30_000, refetchInterval: 60_000, retry: false });
   const relancer = useMutation({
     mutationFn: api.relancerDepots,
-    onSuccess: (b) => { (b.echecs ? toast.warning : toast.success)(`${b.paquetsDeposes} fichier(s) et ${b.manifestesDeposes} manifeste(s) déposés, ${b.echecs} échec(s), ${b.enAttente} en attente${b.messages.length ? " : " + b.messages[0] : ""}`); qc.invalidateQueries({ queryKey: ["systeme"] }); },
+    onSuccess: (b) => { (b.echecs ? toast.warning : toast.success)(`${b.paquetsDeposes} fichier(s), ${b.manifestesDeposes} manifeste(s) et ${b.casDeposes} cas CSPro déposés, ${b.echecs} échec(s), ${b.enAttente} en attente${b.messages.length ? " : " + b.messages[0] : ""}`); qc.invalidateQueries({ queryKey: ["systeme"] }); },
     onError: (e) => toast.error(messageErreur(e)),
   });
   if (q.error) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-900"><AlertTriangle className="size-3.5" />État du système injoignable : {messageErreur(q.error)}</span>;

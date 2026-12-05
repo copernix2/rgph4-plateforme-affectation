@@ -83,6 +83,14 @@ check("manifeste contient raster publié", any(x.get("raster") for x in man.get(
 check("manifeste : « fichier » = nom fixe dans CSWeb, sans version (le mobile télécharge « chemin »)", all(x["raster"]["fichier"]==x["raster"]["chemin"].split("/")[-1] and "_v0" not in x["raster"]["fichier"] for x in man.get("pre_zd",[]) if x.get("raster")), [x.get("raster") for x in man.get("pre_zd",[])][:2])
 check("manifeste : univers de synchronisation = phase + numéro d'équipe", man.get("univers")==f"{man.get('phase')}{int(''.join(ch for ch in str(man.get('equipe','')) if ch.isdigit()) or 0):03d}" and len(str(man.get("univers")))==4, (man.get("univers"),man.get("phase"),man.get("equipe")))
 c,j=req("GET","/api/equipes",cen); check("équipes : univers ZXXX exposé", c==200 and all(len(e.get("univers",""))==4 and e["univers"].startswith(str(e["phase"])) for e in j), [(e["code"],e.get("univers")) for e in j][:5])
+# cas CSPro écrits dans CSWeb à l'affectation (REF_PREZD par pré-ZD, EQUIPE_TERRAIN par membre) : la passe de dépôt est synchrone via « publier »
+c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen)
+c,cas=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); univ=man.get("univers")
+rp={x["cle"]:x for x in cas if x["dictionnaire"]=="REF_PREZD_DICT"}
+check("cas REF_PREZD : un par pré-ZD affectée, clé = univers ZXXX + code pré-ZD sur 8", c==200 and all((univ+cd.replace("_","").zfill(8)) in rp and rp[univ+cd.replace("_","").zfill(8)]["actif"] for cd in codes[:2]), (univ,list(rp)[:4]))
+check("cas EQUIPE_TERRAIN : aucun pour les comptes de démonstration (logins hors ZXXXYY)", not [x for x in cas if x["dictionnaire"]=="EQUIPE_TERRAIN_DICT"], [x["cle"] for x in cas if x["dictionnaire"]=="EQUIPE_TERRAIN_DICT"])
+check("cas CSWeb : envoyés ou en erreur explicite (dictionnaire à déclarer dans CSWeb)", all(x["envoyeVersion"]==x["version"] or x.get("erreur") for x in cas), [(x["cle"],x["version"],x["envoyeVersion"],x.get("erreur")) for x in cas][:3])
+c,j=req("GET",f"/api/equipes/{e1}/cas-csweb",login("departemental.demo")); check("cas CSWeb réservés à l'administration",c==403,c)
 # chef
 ch=login("chef1.demo")
 c,us=req("GET",f"/api/utilisateurs?equipeId={e1}",ch); check("chef liste son équipe",c==200,us)
@@ -163,6 +171,17 @@ c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9902","equipeId"
 c,pz2=req("GET","/api/pre-zd?commune=9902",cen); check("toutes les pré-ZD de 9902 affectées à EQ-D02",c==200 and all(p.get("equipeCode")=="EQ-D02" for p in pz2),pz2)
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":codes[2:3]}); check("affecter une partie (1 pré-ZD) 9901→EQ-D02",c in(200,201,204),j)
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":[pz2[0]["code"]]}); check("pré-ZD d'une autre commune refusée",c>=400,(c,j))
+# réaffectation : jamais deux équipes actives sur la même pré-ZD ; l'ancien cas passe au statut 9 puis revient
+c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[1:2],"equipeId":e2}); check("réaffecter une pré-ZD EQ-D01→EQ-D02",c in(200,201,204),j)
+c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen); c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen)
+c,c1=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); c,c2=req("GET",f"/api/equipes/{e2}/cas-csweb",cen); k8=codes[1].replace("_","").zfill(8)
+a1=[x for x in c1 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]; a2=[x for x in c2 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]
+check("réaffectation : cas de l'ancienne équipe retiré (statut 9, version montée), cas de la nouvelle actif", len(a1)==1 and not a1[0]["actif"] and not a1[0]["supprime"] and a1[0]["version"]>=2 and len(a2)==1 and a2[0]["actif"], (a1,a2))
+c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[1:2],"equipeId":e1}); check("retour de la pré-ZD à EQ-D01",c in(200,201,204),j)
+c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen); c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen)
+c,c1=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); c,c2=req("GET",f"/api/equipes/{e2}/cas-csweb",cen)
+a1=[x for x in c1 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]; a2=[x for x in c2 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]
+check("retour : le cas de EQ-D01 redevient actif avec une version plus haute, celui de EQ-D02 est retiré", a1[0]["actif"] and a1[0]["version"]>=3 and not a2[0]["actif"], (a1,a2))
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); eqc={p["code"]:p.get("equipeCode") for p in pz}; check("répartition 9901 : EQ-D01 et EQ-D02", eqc.get(codes[0])=="EQ-D01" and eqc.get(codes[2])=="EQ-D02", eqc)
 ctl=login("controleur.demo")
 c,j=req("GET","/api/decoupages",ctl); check("contrôleur liste les découpages de son district",c==200,j)
@@ -312,6 +331,8 @@ if len(vid)>=5:
         check("comptes synchronisés dans CSWeb (rôle accepté)", all(not x.get("cswebErreur") for x in cp.values()), [(k,v.get("cswebErreur")) for k,v in cp.items()])
         c,j=req("POST","/api/auth/login",body={"login":"100300","motDePasse":cp["100300"]["motDePasse"]}); check("le chef composé se connecte avec son code",c==200 and j.get("utilisateur",{}).get("role")=="CHEF_EQUIPE" and j["utilisateur"].get("phase")==1,(c,j if c!=200 else j["utilisateur"]))
         e3=eqc["equipe"]["id"]
+        c,_=req("POST",f"/api/equipes/{e3}/manifeste/publier",cen); c,cas3=req("GET",f"/api/equipes/{e3}/cas-csweb",adm)
+        check("cas EQUIPE_TERRAIN : un par chef et agent (clé = login ZXXXYY)", c==200 and {x["cle"].strip() for x in cas3 if x["dictionnaire"]=="EQUIPE_TERRAIN_DICT" and x["actif"]}>={"100300","100301","100302"}, [(x["dictionnaire"],x["cle"]) for x in cas3])
         c,j=req("POST",f"/api/equipes/{e3}/membres",cen,{"agentIds":[vid[("RAZAFY","Hery")]]}); check("national ajoute un agent du vivier : login 100303 à la suite", c in(200,201) and [x["login"] for x in j["comptes"]]==["100303"], j)
         c,j=req("POST","/api/equipes",adm,{"phase":1,"chefId":vid[("RAKOTO","Jean")]}); check("chef déjà membre d'une équipe refusé",c==409,c)
         c,j=req("POST","/api/equipes",adm,{"phase":0,"chefId":vid[("RASOA","Lala")]}); check("équipe de formation (phase 0) : code 001 et login 000100, région 99 seule", c in(200,201) and j["equipe"]["code"]=="001" and j["comptes"][0]["login"]=="000100" and j["equipe"]["regionCode"]=="99" and not j["equipe"].get("districtCode"), j)

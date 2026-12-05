@@ -23,6 +23,15 @@ public final class Vues {
 
     public record Jetons(String jetonAcces, String jetonRafraichissement, String type, long expireDans, UtilisateurVue utilisateur) {}
 
+    /** Un cas CSPro écrit (ou à écrire) par la plateforme dans un dictionnaire de CSWeb. */
+    public record CasCswebVue(String dictionnaire, String cle, String libelle, String preZdCode, boolean actif, boolean supprime,
+                              int version, int envoyeVersion, java.time.Instant envoyeLe, String erreur) {
+        public static CasCswebVue de(mg.instat.rgph4.domain.entity.CasCsweb c) {
+            return new CasCswebVue(c.getDictionnaire(), c.getCle(), c.getLibelle(), c.getPreZdCode(), c.isActif(), c.isSupprime(),
+                    c.getVersion(), c.getEnvoyeVersion(), c.getEnvoyeLe(), c.getErreur());
+        }
+    }
+
     public record EquipeVue(Long id, String code, int phase, String univers, String nom, String regionCode, String districtCode, boolean actif,
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 

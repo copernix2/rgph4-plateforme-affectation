@@ -24,7 +24,7 @@ export interface EtatReplication { primaire: boolean; secondaires: { adresse: st
 export interface EtatSauvegarde { date?: string; ok: boolean; taille?: string; horsSite: boolean; chiffree: boolean; message?: string }
 /** Problème technique constaté par la surveillance (sprint G16). */
 export interface Probleme { code: string; gravite: "AVERTISSEMENT" | "CRITIQUE"; message: string; depuis: string }
-export interface BilanDepots { cswebActif: boolean; paquetsDeposes: number; manifestesDeposes: number; echecs: number; enAttente: number; messages: string[] }
+export interface BilanDepots { cswebActif: boolean; paquetsDeposes: number; manifestesDeposes: number; casDeposes: number; echecs: number; enAttente: number; messages: string[] }
 
 export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;

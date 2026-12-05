@@ -146,4 +146,45 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
     }
 
     @Override public String racine() { return props.racine() == null ? "RGPH4" : props.racine(); }
+
+    /**
+     * Écrit des cas dans un dictionnaire : POST /dictionaries/{dict}/cases, le format de synchronisation des tablettes (CSPro 7.5+ :
+     * « level-1 » = texte du cas, horloge vectorielle). L'appareil déclaré est « plateforme » ; CSWeb garde une mise à jour
+     * quand l'horloge envoyée n'est pas inférieure à la sienne, d'où la révision incrémentée à chaque envoi.
+     */
+    @Override public void deposerCas(String dictionnaire, java.util.List<mg.instat.rgph4.domain.service.cspro.CasCspro> cas) {
+        if (cas.isEmpty()) return;
+        java.util.List<Map<String, Object>> corps = new java.util.ArrayList<>();
+        for (var c : cas) {
+            Map<String, Object> m = new LinkedHashMap<>();
+            m.put("id", c.id().toString());
+            m.put("caseids", c.cle());
+            m.put("label", c.libelle() == null ? "" : c.libelle());
+            m.put("level-1", c.texte());
+            m.put("deleted", c.supprime());
+            m.put("verified", false);
+            m.put("clock", java.util.List.of(Map.of("deviceId", mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL, "revision", c.revision())));
+            corps.add(m);
+        }
+        try {
+            http.post().uri("/dictionaries/{dict}/cases", dictionnaire).header("Authorization", "Bearer " + jeton())
+                    .header("x-csw-device", mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL)
+                    .contentType(MediaType.APPLICATION_JSON).body(corps).retrieve().toBodilessEntity();
+        } catch (HttpClientErrorException.NotFound e) {
+            // CSWeb répond 404 quand le dictionnaire n'est pas déclaré (et aussi quand le corps ne passe pas sa validation)
+            throw new mg.instat.rgph4.domain.service.cspro.DictionnaireInconnuException(dictionnaire);
+        } catch (RestClientException e) {
+            throw new IllegalStateException("Écriture des cas " + dictionnaire + " refusée par CSWeb : " + e.getMessage());
+        }
+    }
+
+    /** Déclare le dictionnaire dans CSWeb (ou le met à jour s'il existe) : POST /dictionaries/ avec le texte du .dcf. */
+    @Override public void declarerDictionnaire(String contenuDcf) {
+        try {
+            http.post().uri("/dictionaries/").header("Authorization", "Bearer " + jeton())
+                    .contentType(MediaType.TEXT_PLAIN).body(contenuDcf.getBytes(java.nio.charset.StandardCharsets.UTF_8)).retrieve().toBodilessEntity();
+        } catch (RestClientException e) {
+            throw new IllegalStateException("Déclaration du dictionnaire refusée par CSWeb : " + e.getMessage());
+        }
+    }
 }

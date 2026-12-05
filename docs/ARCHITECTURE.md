@@ -220,6 +220,24 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
    les paquets dont la version a changé, vérifie le MD5, puis relaie aux agents en Bluetooth.
    Deux modes d'écriture : `volume` (volume Docker `csweb_files` partagé, conseillé pour les gros fichiers)
    ou `api` (`PUT /api/files/{chemin}/content` avec `Content-MD5`).
+   **Cas CSPro (décision d'Oumar du 05/12/2026 : le mobile ne lit plus le manifeste, tout passe par les dictionnaires
+   synchronisés avec l'univers ZXXX).** Au même signal que le manifeste, `ServiceCasCsweb` calcule ce que l'équipe doit
+   trouver dans CSWeb (`GenerateurCasEquipe`) et n'écrit que ce qui change (table `cas_csweb`, V21) :
+   - `REF_PREZD_DICT` : un cas par pré-ZD affectée, clé `RP_PHASE(1) + RP_EQUIPE(3) + RP_PREZD(8)` (= univers + code CSWeb de
+     la pré-ZD), `RP_STATUT` 1 affectée / 9 retirée, `RP_VERSION` = version de la carte raster publiée, fokontany
+     (ceux de la commune qui couvrent au moins 1 % de la pré-ZD) et localités (fokontany par point dans le contour) ;
+   - `BATI_DICT` : les bâtis du labo de la pré-ZD (clé … + îlot(5) + numéro(3), latitude/longitude, source 1) ;
+   - `AFFECT_DICT` : les lots d'îlots confiés aux agents depuis le bureau (clé … + îlot(5), `AF_SOURCE` 1) ;
+   - `EQUIPE_TERRAIN_DICT` : chefs et agents (clé = login), reçus en entier par toutes les tablettes (CX107A vide).
+   Les cas sont écrits au format texte CSPro, ligne par enregistrement, d'après les `.dcf` embarqués dans l'API
+   (`src/main/resources/cspro/`, copies de ceux de CARTO2027 : les positions suivent toujours le dictionnaire), puis envoyés par
+   `POST /api/dictionaries/{dict}/cases` avec l'appareil `plateforme` et une horloge vectorielle dont la révision monte à chaque
+   changement (CSWeb ignore une mise à jour d'horloge inférieure). À la réaffectation ou désaffectation, jamais deux équipes
+   actives sur la même pré-ZD (précaution d'Oumar contre les doublons) : le cas REF_PREZD de l'ancienne équipe passe à 9, ses
+   cas BATI et AFFECT sont envoyés `deleted`, un membre parti passe « remplacé » (CX106 = 3) ; les cas de la nouvelle équipe
+   sont créés ensuite. Les données collectées (ILOT, UD, ZD, cahiers) ne sont jamais touchées. Un dictionnaire inconnu de CSWeb
+   est déclaré par la plateforme (`POST /api/dictionaries/`, copie embarquée) avant un second envoi ; un refus laisse les cas
+   « à envoyer » avec l'erreur visible (bandeau, `GET /api/equipes/{id}/cas-csweb`), retentés à chaque passe.
 3. **Reporting.** Lecture seule de la base de breakout CSWeb (PostgreSQL), à travers une vue
    `v_avancement_ilot(pre_zd_code, ilot_numero, agent_login, structures, menages, derniere_maj)` à créer sur
    les tables du dictionnaire de cartographie quand il sera figé. Tant que la vue n'existe pas, le reporting
