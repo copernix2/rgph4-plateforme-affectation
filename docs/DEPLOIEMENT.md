@@ -210,6 +210,13 @@ FROM rgph4_carto.struct_men s;
 GRANT SELECT ON v_concessions TO lecture_rgph4;
 ```
 
+**Script prêt à l'emploi pour CARTO2027 refondue** : `deploy/sql/vues_breakout_carto2027.sql` crée les trois vues
+(et une vue de détail `v_unites_ud`) à partir des tables du breakout CSWeb Community du dictionnaire UD
+(`ud_level-1`, `ud_ud_p`, `ud_ud_q`, `ud_ud_meta`, `ud_ud_id`, `ud_ud_local`, toutes dans `public`) et donne le droit de
+lecture à `lecture_rgph4`. Le breakout se déclare dans CSWeb (Data Settings, ou table `cspro_dictionaries_schema`) puis se
+lance avec `php bin/console csweb:process-cases-by-dict UD_DICT` dans le conteneur CSWeb ; le script SQL est rejouable
+(à relancer si une régénération du breakout a supprimé les tables du dictionnaire).
+
 Les noms de tables dépendent du breakout généré par CSWeb pour le dictionnaire ; seules les colonnes de la vue
 comptent. Avec CARTO2027 refondue (04/12/2026), la clé de chaque cas commence par l'univers de synchronisation
 `ZXXX` (phase + numéro d'équipe) : `REF_PREZD` = ZXXX + pré-ZD (8), `BATI` = ZXXX + pré-ZD + îlot (5) + n° (3),
