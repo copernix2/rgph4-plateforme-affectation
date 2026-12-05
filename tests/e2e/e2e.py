@@ -274,7 +274,8 @@ check("historique : les publiés sont DEPOSE, le retiré SANS_OBJET", all((x["de
 body,ct=multiparts([("carte_de_la_commune.mbtiles",mbt(os.path.join(S,"m2.mbtiles")))],champ="fichier"); c,cc=req("POST","/api/paquets/commune/9901",adm,raw=body,ct=ct)
 check("carte de commune : nom quelconque accepté et renommé map/map_9901.mbtiles", c==200 and cc.get("cheminCsweb")=="map/map_9901.mbtiles" and cc.get("nomOrigine")=="carte_de_la_commune.mbtiles" and cc.get("depotCsweb")=="DEPOSE", (c,cc))
 body,ct=multiparts([("carte.txt",b"x")],champ="fichier"); c,j=req("POST","/api/paquets/commune/9901",adm,raw=body,ct=ct); check("carte de commune : autre chose qu'un .mbtiles refusé",c>=400,(c,j))
-c,rp=req("POST","/api/paquets/rapprochement",adm); check("rapprochement CSWeb (admin) : les fichiers déposés par la plateforme sont inchangés", c==200 and rp.get("cswebLisible") and rp.get("nouveaux")==0 and rp.get("examines")>=5 and rp.get("inchanges")>=5, rp)
+c,rp=req("POST","/api/paquets/rapprochement",adm); # le volume CSWeb de la pile de test peut contenir des fichiers copiés à la main lors d'essais précédents : seuls les fichiers déposés par la plateforme doivent être reconnus inchangés
+check("rapprochement CSWeb (admin) : les fichiers déposés par la plateforme sont inchangés", c==200 and rp.get("cswebLisible") and rp.get("examines")>=5 and rp.get("inchanges")>=5 and not any(e.startswith(("map/map_"+c7+".", "lim/lim_"+c7+".", "lim/ilot_"+c7+"_")) for e in rp.get("enregistres",[])), rp)
 c,j=req("GET","/api/paquets/rapprochement",cen); check("dernier rapprochement lisible (national)", c==200 and j.get("le")==rp.get("le"), (c,j))
 c,j=req("POST","/api/paquets/rapprochement",dep); check("rapprochement refusé au départemental",c==403,c)
 c,j=req("POST","/api/systeme/depots/relancer",cen); check("relance des dépôts : rien en attente", c==200 and j["cswebActif"] and j["echecs"]==0 and j["enAttente"]==0, j)
