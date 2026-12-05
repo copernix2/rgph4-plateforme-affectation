@@ -315,6 +315,10 @@ la liste des services). Mêmes étapes que `deploy/scripts/deployer-vps.ps1`, qu
 2. Dans le dépôt GitHub, Settings → Secrets and variables → Actions → New repository secret : nom `VPS_SSH_KEY`, valeur = le contenu
    complet de la clé privée (de `-----BEGIN` à `-----END`). Variables facultatives : `VPS_HOST`, `VPS_SONDE`.
 
+Limite GitHub : le déclenchement automatique (`workflow_run`) et l'onglet Actions ne voient que les workflows présents sur la
+branche par défaut (`main`). Tant que `feat/plateforme-v1` n'est pas fusionnée, le déploiement se lance à la main par l'API :
+`gh api -X POST repos/copernix2/rgph4-plateforme-affectation/actions/workflows/deploy-vps.yml/dispatches -f ref=feat/plateforme-v1`.
+
 Pour révoquer : retirer la ligne `github-deploiement` de `/root/.ssh/authorized_keys` et supprimer le secret.
 
 Après un `docker compose up -d --build api ui`, Nginx suit automatiquement la nouvelle adresse des conteneurs
