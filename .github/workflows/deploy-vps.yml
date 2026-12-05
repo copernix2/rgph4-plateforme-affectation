@@ -1,0 +1,56 @@
+# Déploiement automatique sur le serveur de test (même montage que Nujum) : dès que la CI est verte sur la branche
+# suivie, GitHub pousse le commit vers le dépôt miroir du VPS, tire la branche « deploiement » dans /opt/rgph4/plateforme,
+# reconstruit api, ui et nginx, puis vérifie la sonde. Mêmes étapes que deploy/scripts/deployer-vps.ps1.
+#
+# À poser une fois dans GitHub (Settings → Secrets and variables → Actions) :
+#   secret   VPS_SSH_KEY  : clé privée SSH dédiée au déploiement, autorisée pour root sur le VPS (voir docs/DEPLOIEMENT.md § 6)
+#   variable VPS_HOST     : adresse du serveur (défaut 77.216.183.43) ; VPS_SONDE : URL de la sonde (défaut ci-dessous)
+name: Déploiement VPS
+
+on:
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
+    branches: [feat/plateforme-v1, main]
+  workflow_dispatch:
+    inputs:
+      services:
+        description: "Services à reconstruire"
+        default: "api ui nginx"
+
+concurrency: { group: deploiement-vps, cancel-in-progress: false }
+
+jobs:
+  deployer:
+    name: Pousser et reconstruire sur le serveur de test
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      HOTE: ${{ vars.VPS_HOST || '77.216.183.43' }}
+      SONDE: ${{ vars.VPS_SONDE || 'https://affectation.77-216-183-43.sslip.io/api/systeme/sonde' }}
+      SERVICES: ${{ github.event.inputs.services || 'api ui nginx' }}
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.csweb.yml
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: Clé SSH de déploiement
+        run: |
+          test -n "${{ secrets.VPS_SSH_KEY }}" || { echo "::error::Secret VPS_SSH_KEY absent : voir docs/DEPLOIEMENT.md § 6"; exit 1; }
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          printf '%s\n' "${{ secrets.VPS_SSH_KEY }}" > ~/.ssh/id_deploiement && chmod 600 ~/.ssh/id_deploiement
+          ssh-keyscan -H "$HOTE" >> ~/.ssh/known_hosts 2>/dev/null
+          printf 'Host vps\n  HostName %s\n  User root\n  IdentityFile ~/.ssh/id_deploiement\n  IdentitiesOnly yes\n' "$HOTE" > ~/.ssh/config
+      - name: 1/4 push vers le dépôt miroir du VPS (branche deploiement)
+        run: git push vps:/opt/rgph4/depot.git HEAD:refs/heads/deploiement
+      - name: 2/4 pull sur le VPS
+        run: ssh vps "cd /opt/rgph4/plateforme && git pull --ff-only && git log --oneline -1"
+      - name: 3/4 reconstruction
+        run: ssh vps "cd /opt/rgph4/plateforme/deploy && $COMPOSE up -d --build $SERVICES"
+      - name: 4/4 vérification de la sonde
+        run: |
+          ssh vps "cd /opt/rgph4/plateforme/deploy && $COMPOSE ps"
+          for i in $(seq 1 30); do s=$(curl -sk "$SONDE" || true); case "$s" in *etat*) echo "$s"; exit 0;; esac; sleep 5; done
+          echo "::error::sonde muette après 150 s"; exit 1
