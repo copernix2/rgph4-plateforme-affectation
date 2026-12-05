@@ -183,16 +183,15 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
     @Override public java.util.Map<String, java.util.UUID> identifiantsDesCas(String dictionnaire, String univers) {
         java.util.Map<String, java.util.UUID> parCle = new LinkedHashMap<>();
         try {
-            java.util.List<Map<String, Object>> liste = http.get().uri("/dictionaries/{dict}/cases", dictionnaire)
+            com.fasterxml.jackson.databind.JsonNode liste = http.get().uri("/dictionaries/{dict}/cases", dictionnaire)
                     .header("Authorization", "Bearer " + jeton())
                     .header("x-csw-device", mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL)
                     .header("x-csw-universe", univers)
-                    .retrieve().body(new org.springframework.core.ParameterizedTypeReference<>() {});
-            if (liste == null) return parCle;
-            for (Map<String, Object> c : liste) {
-                Object id = c.get("id"), cle = c.get("caseids");
-                if (id == null || cle == null) continue;
-                try { parCle.put(cle.toString(), java.util.UUID.fromString(id.toString())); } catch (IllegalArgumentException ignore) { /* guid illisible */ }
+                    .retrieve().body(com.fasterxml.jackson.databind.JsonNode.class);
+            if (liste == null || !liste.isArray()) return parCle; // CSWeb répond un tableau, vide s'il n'y a aucun cas
+            for (com.fasterxml.jackson.databind.JsonNode c : liste) {
+                if (!c.hasNonNull("id") || !c.hasNonNull("caseids")) continue;
+                try { parCle.put(c.get("caseids").asText(), java.util.UUID.fromString(c.get("id").asText())); } catch (IllegalArgumentException ignore) { /* guid illisible */ }
             }
             return parCle;
         } catch (HttpClientErrorException.NotFound e) {

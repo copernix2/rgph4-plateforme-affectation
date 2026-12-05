@@ -6,7 +6,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 users={}; dicts={}; cases={}; log=sys.stdout
 class H(BaseHTTPRequestHandler):
     def _r(self,c,o=None):
-        b=json.dumps(o or {}).encode(); self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
+        b=json.dumps({} if o is None else o).encode(); self.send_response(c); self.send_header("Content-Type","application/json"); self.send_header("Content-Length",str(len(b))); self.end_headers(); self.wfile.write(b)
     def _body(self):
         n=int(self.headers.get("Content-Length") or 0); return self.rfile.read(n) if n else b""
     def handle_one(self,m):
