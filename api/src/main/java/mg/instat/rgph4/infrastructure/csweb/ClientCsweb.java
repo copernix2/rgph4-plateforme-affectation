@@ -133,5 +133,17 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
         }
     }
 
+    @Override public boolean fichiersLisibles() {
+        return actif() && !"api".equalsIgnoreCase(props.modeFichiers()) && props.dossierFichiers() != null && Files.isDirectory(Paths.get(props.dossierFichiers()));
+    }
+
+    @Override public java.util.Optional<Path> fichierLocal(String cheminRelatif) {
+        if (!actif() || "api".equalsIgnoreCase(props.modeFichiers()) || props.dossierFichiers() == null) return java.util.Optional.empty();
+        Path racine = Paths.get(props.dossierFichiers()).normalize();
+        Path f = racine.resolve(cheminRelatif).normalize();
+        if (!f.startsWith(racine) || !Files.isRegularFile(f)) return java.util.Optional.empty();
+        return java.util.Optional.of(f);
+    }
+
     @Override public String racine() { return props.racine() == null ? "RGPH4" : props.racine(); }
 }

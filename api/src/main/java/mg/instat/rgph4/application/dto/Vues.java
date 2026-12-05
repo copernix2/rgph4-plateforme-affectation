@@ -45,6 +45,9 @@ public final class Vues {
 
     /** Résultat d'un dépôt de fichiers pour une pré-ZD. */
     /** depotCsweb : DEPOSE si le fichier a atteint CSWeb pendant la requête, sinon EN_ATTENTE/ECHEC (relance automatique). */
+    /** Résultat d'un rapprochement avec le dossier de fichiers de CSWeb (fichiers copiés à la main dans map/ ou lim/). */
+    public record Rapprochement(Instant le, boolean cswebLisible, int examines, int nouveaux, int inchanges, List<String> enregistres, List<String> ignores, List<String> erreurs) {}
+
     public record FichierDepose(Long id, String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5,
                                 String remplace, EtatDepot depotCsweb, String depotErreur) {
         public FichierDepose avec(PaquetCarte p) {

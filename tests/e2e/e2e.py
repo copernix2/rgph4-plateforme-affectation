@@ -269,6 +269,13 @@ body,ct=multiparts([("x.mbtiles",b"pas sqlite"*5)]); c,j=req("POST",f"/api/paque
 body,ct=multiparts([("lim.geojson",poly(0.01))]); c,j=req("POST",f"/api/paquets/pre-zd/{cible}",dep,raw=body,ct=ct); check("départemental ne dépose pas",c==403,c)
 c,h=req("GET",f"/api/paquets/pre-zd/{cible}",dep); check("historique des fichiers (départemental)",c==200 and len(h)>=5 and sum(1 for x in h if x["statut"]=="RETIRE")==1,(c,len(h) if isinstance(h,list) else h))
 check("historique : les publiés sont DEPOSE, le retiré SANS_OBJET", all((x["depotCsweb"]=="DEPOSE") if x["statut"]=="PUBLIE" else (x["depotCsweb"]=="SANS_OBJET") for x in h), [(x["nomFichier"],x["statut"],x["depotCsweb"]) for x in h])
+# carte de commune : un nom hors convention est accepté et renommé (avertissement rouge côté écran) ; rapprochement avec le dossier CSWeb
+body,ct=multiparts([("carte_de_la_commune.mbtiles",mbt(os.path.join(S,"m2.mbtiles")))],champ="fichier"); c,cc=req("POST","/api/paquets/commune/9901",adm,raw=body,ct=ct)
+check("carte de commune : nom quelconque accepté et renommé map/map_9901.mbtiles", c==200 and cc.get("cheminCsweb")=="map/map_9901.mbtiles" and cc.get("nomOrigine")=="carte_de_la_commune.mbtiles" and cc.get("depotCsweb")=="DEPOSE", (c,cc))
+body,ct=multiparts([("carte.txt",b"x")],champ="fichier"); c,j=req("POST","/api/paquets/commune/9901",adm,raw=body,ct=ct); check("carte de commune : autre chose qu'un .mbtiles refusé",c>=400,(c,j))
+c,rp=req("POST","/api/paquets/rapprochement",adm); check("rapprochement CSWeb (admin) : les fichiers déposés par la plateforme sont inchangés", c==200 and rp.get("cswebLisible") and rp.get("nouveaux")==0 and rp.get("examines")>=5 and rp.get("inchanges")>=5, rp)
+c,j=req("GET","/api/paquets/rapprochement",cen); check("dernier rapprochement lisible (national)", c==200 and j.get("le")==rp.get("le"), (c,j))
+c,j=req("POST","/api/paquets/rapprochement",dep); check("rapprochement refusé au départemental",c==403,c)
 c,j=req("POST","/api/systeme/depots/relancer",cen); check("relance des dépôts : rien en attente", c==200 and j["cswebActif"] and j["echecs"]==0 and j["enAttente"]==0, j)
 c,j=req("POST","/api/systeme/depots/relancer",dep); check("relance des dépôts refusée au départemental", c==403, c)
 c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); mp={x["code"]:x for x in man.get("pre_zd",[])}

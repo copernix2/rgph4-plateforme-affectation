@@ -38,9 +38,9 @@ public final class NommageCsweb {
     /** Chemin de la carte d'une commune dans CSWeb, relatif à la racine des fichiers. */
     public static String cheminCarteCommune(String codeCommune) { return DOSSIER_CARTES + "/" + nomCarteCommune(codeCommune); }
 
-    /** Code de commune lu dans un nom de fichier map_ccccc.mbtiles (5 chiffres), sinon null. */
+    /** Code de commune lu dans un nom de fichier map_ccccc.mbtiles (5 chiffres ; 4 pour les communes de démonstration), sinon null. */
     public static String communeDeCarte(String nomFichier) {
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^map_([0-9]{5})\\.mbtiles$", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(nomFichier);
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("^map_([0-9]{4,5})\\.mbtiles$", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(nomFichier);
         return m.matches() ? m.group(1) : null;
     }
 

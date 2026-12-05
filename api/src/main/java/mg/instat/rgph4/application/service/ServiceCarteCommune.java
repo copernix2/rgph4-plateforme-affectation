@@ -59,7 +59,10 @@ public class ServiceCarteCommune {
         return res;
     }
 
-    /** Dépose (ou remplace) la carte d'une commune ; le fichier doit s'appeler map_<code commune>.mbtiles. */
+    /**
+     * Dépose (ou remplace) la carte d'une commune. Le fichier est renommé map_<code commune>.mbtiles dans CSWeb quel que soit
+     * son nom d'origine (l'écran prévient en rouge quand le nom reçu diffère du nom attendu).
+     */
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.FichierDepose deposer(String codeCommune, MultipartFile fichier) throws IOException {
@@ -67,21 +70,36 @@ public class ServiceCarteCommune {
         perimetre.communeVisible(codeCommune);
         if (fichier == null || fichier.isEmpty()) throw ErreurMetier.invalide("Aucun fichier reçu");
         String nomOrigine = Paths.get(Objects.requireNonNull(fichier.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
-        String attendu = NommageCsweb.nomCarteCommune(codeCommune);
-        if (!attendu.equalsIgnoreCase(nomOrigine)) throw ErreurMetier.invalide("Nom de fichier « " + nomOrigine + " » : attendu " + attendu);
+        if (!nomOrigine.toLowerCase(Locale.ROOT).endsWith(".mbtiles")) throw ErreurMetier.invalide("Fichier « " + nomOrigine + " » : une carte de commune est un .mbtiles");
+        try (InputStream in = fichier.getInputStream()) {
+            return enregistrer(codeCommune, nomOrigine, in, fichier.getSize(), OrigineFichier.utilisateur(courant.utilisateur().login(), nomOrigine));
+        }
+    }
 
+    /** Enregistre une carte de commune trouvée directement dans le dossier map/ de CSWeb (nouvelle version, déjà déposée). */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Vues.FichierDepose enregistrerDepuisCsweb(String codeCommune, Path fichier) throws IOException {
+        communes.findById(codeCommune).orElseThrow(() -> ErreurMetier.introuvable("Commune inconnue : " + codeCommune));
+        try (InputStream in = Files.newInputStream(fichier)) {
+            return enregistrer(codeCommune, fichier.getFileName().toString(), in, Files.size(fichier), OrigineFichier.csweb());
+        }
+    }
+
+    private Vues.FichierDepose enregistrer(String codeCommune, String nomOrigine, InputStream source, long tailleAnnoncee, OrigineFichier origine) throws IOException {
+        String attendu = NommageCsweb.nomCarteCommune(codeCommune);
         int version = paquets.derniereVersion(TypePaquet.CARTE_COMMUNE, codeCommune, null) + 1;
         String nomInterne = attendu.replaceFirst("\\.mbtiles$", String.format("_v%02d.mbtiles", version));
         Path dossier = stockage.racine().resolve(codeCommune);
         Files.createDirectories(dossier);
-        ControleFichiers.verifierEspace(dossier, fichier.getSize());
+        ControleFichiers.verifierEspace(dossier, tailleAnnoncee);
         Path tmp = Files.createTempFile(dossier, "envoi", ".part");
         MessageDigest md5, sha;
         try { md5 = MessageDigest.getInstance("MD5"); sha = MessageDigest.getInstance("SHA-256"); }
         catch (NoSuchAlgorithmException e) { throw new IllegalStateException(e); }
         long taille;
         byte[] entete = new byte[16];
-        try (InputStream in = new DigestInputStream(new DigestInputStream(fichier.getInputStream(), md5), sha); OutputStream out = Files.newOutputStream(tmp)) {
+        try (InputStream in = new DigestInputStream(new DigestInputStream(source, md5), sha); OutputStream out = Files.newOutputStream(tmp)) {
             int lu = in.readNBytes(entete, 0, 16);
             out.write(entete, 0, lu);
             taille = lu + in.transferTo(out);
@@ -102,15 +120,16 @@ public class ServiceCarteCommune {
         List<PaquetCarte> anciens = paquets.findByTypeAndCommuneCodeAndStatut(TypePaquet.CARTE_COMMUNE, codeCommune, StatutPaquet.PUBLIE);
         anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
         paquets.flush(); // l'index unique « un seul publié » exige le retrait avant l'insertion du nouveau
-        String moi = courant.utilisateur().login();
+        Instant maintenant = Instant.now();
         PaquetCarte n = paquets.save(PaquetCarte.builder().type(TypePaquet.CARTE_COMMUNE).communeCode(codeCommune).version(version)
                 .nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest())).sha256(HexFormat.of().formatHex(sha.digest()))
-                .statut(StatutPaquet.PUBLIE).depotCsweb(EtatDepot.EN_ATTENTE).cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire("Déposé sous le nom " + nomOrigine)
-                .creePar(moi).publiePar(moi).publieLe(Instant.now()).build());
-        journal.tracer("CARTE_COMMUNE_DEPOSEE", "PAQUET", n.getId(), Map.of("commune", codeCommune, "csweb", chemin, "md5", n.getMd5(),
-                "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
-        depot.traiterApresValidation(); // le dépôt dans CSWeb est rejoué par la file après validation
+                .statut(StatutPaquet.PUBLIE).depotCsweb(origine.depot()).deposeLe(origine.dejaDansCsweb() ? maintenant : null)
+                .cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire(origine.commentaire())
+                .creePar(origine.auteur()).publiePar(origine.auteur()).publieLe(maintenant).build());
+        journal.tracer(origine.dejaDansCsweb() ? "CARTE_COMMUNE_TROUVEE_CSWEB" : "CARTE_COMMUNE_DEPOSEE", "PAQUET", n.getId(),
+                Map.of("commune", codeCommune, "csweb", chemin, "origine", nomOrigine, "md5", n.getMd5(), "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
+        if (!origine.dejaDansCsweb()) depot.traiterApresValidation(); // le dépôt dans CSWeb est rejoué par la file après validation
         return new Vues.FichierDepose(n.getId(), nomOrigine, TypePaquet.CARTE_COMMUNE, null, chemin, version, taille, n.getMd5(),
-                anciens.isEmpty() ? null : anciens.get(0).getNomFichier(), EtatDepot.EN_ATTENTE, null);
+                anciens.isEmpty() ? null : anciens.get(0).getNomFichier(), n.getDepotCsweb(), null);
     }
 }

@@ -33,6 +33,17 @@ public class ControleurPaquets {
     private final mg.instat.rgph4.application.service.ServiceCarteCommune carteCommune;
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
+    private final mg.instat.rgph4.application.service.ServiceRapprochementCsweb rapprochement;
+
+    /** Reconnaît les cartes et limites copiées directement dans map/ ou lim/ de CSWeb et met à jour les lignes concernées. */
+    @PostMapping("/rapprochement")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    public Vues.Rapprochement rapprocher() { return rapprochement.rapprocher(); }
+
+    /** Dernier rapprochement effectué (périodique ou à la demande). */
+    @GetMapping("/rapprochement")
+    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN','SUPERVISEUR_NATIONAL')")
+    public ResponseEntity<Vues.Rapprochement> dernierRapprochement() { return ResponseEntity.of(rapprochement.dernier()); }
 
     /** Dépose (ou remplace) la carte, la limite et les limites d'îlots d'une pré-ZD ; publication immédiate dans CSWeb. */
     @PostMapping(value = "/pre-zd/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)

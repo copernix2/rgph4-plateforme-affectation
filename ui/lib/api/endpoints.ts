@@ -58,11 +58,14 @@ export const api = {
     return apiClient.post<Record<string, number>>(`/api/referentiel/import/${type}`, f,
       { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
   },
-  importerSig: (fichier: File) => {
+  /** Import du dossier SIG d'une commune ; `progression` reçoit le pourcentage envoyé (100 = reçu, le serveur traite ensuite). */
+  importerSig: (fichier: File, progression?: (pct: number) => void) => {
     const f = new FormData();
     f.append("fichier", fichier);
-    return apiClient.post<T.ResultatImportSig>("/api/referentiel/import/sig-commune", f,
-      { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+    return apiClient.post<T.ResultatImportSig>("/api/referentiel/import/sig-commune", f, {
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
+    }).then((r) => r.data);
   },
 
   equipes: () => g<T.Equipe[]>("/api/equipes"),
@@ -142,6 +145,8 @@ export const api = {
       onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),
     }).then((r) => r.data);
   },
+  rapprocherCsweb: () => p<T.Rapprochement>("/api/paquets/rapprochement"),
+  dernierRapprochementCsweb: () => apiClient.get<T.Rapprochement>("/api/paquets/rapprochement").then((r) => r.data).catch(() => null),
   publierPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/publier`),
   retirerPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/retirer`),
 

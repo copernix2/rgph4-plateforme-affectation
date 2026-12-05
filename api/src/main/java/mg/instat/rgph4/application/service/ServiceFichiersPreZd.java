@@ -73,7 +73,7 @@ public class ServiceFichiersPreZd {
         for (MultipartFile f : fichiers) {
             String nom = Paths.get(Objects.requireNonNull(f.getOriginalFilename(), "Nom de fichier absent")).getFileName().toString();
             ControleFichiers.verifierEspace(Files.createDirectories(stockage.racine()), f.getSize());
-            try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM)); }
+            try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM, OrigineFichier.utilisateur(courant.utilisateur().login(), nom))); }
         }
         if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
         else depot.traiterApresValidation();
@@ -92,10 +92,22 @@ public class ServiceFichiersPreZd {
      */
     @Transactional
     public Vues.FichierDepose publierContenu(PreZd p, String nomFichier, byte[] contenu) throws IOException {
-        return deposerUn(p, nomFichier, new java.io.ByteArrayInputStream(contenu), null);
+        return deposerUn(p, nomFichier, new java.io.ByteArrayInputStream(contenu), null, OrigineFichier.utilisateur(courant.utilisateur().login(), nomFichier));
     }
 
-    private Vues.FichierDepose deposerUn(PreZd p, String nomOrigine, InputStream source, Integer zoneTamponM) throws IOException {
+    /**
+     * Enregistre un fichier trouvé directement dans le dossier map/ ou lim/ de CSWeb (copié à la main, sans passer par l'écran) :
+     * nouvelle version déjà déposée, géométrie mise à jour pour un GeoJSON. Le manifeste est à republier par l'appelant.
+     */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Vues.FichierDepose enregistrerDepuisCsweb(PreZd p, Path fichier) throws IOException {
+        try (InputStream in = Files.newInputStream(fichier)) {
+            return deposerUn(p, fichier.getFileName().toString(), in, null, OrigineFichier.csweb());
+        }
+    }
+
+    private Vues.FichierDepose deposerUn(PreZd p, String nomOrigine, InputStream source, Integer zoneTamponM, OrigineFichier origine) throws IOException {
         String minuscule = nomOrigine.toLowerCase(Locale.ROOT);
         TypePaquet type;
         String ilot = null;
@@ -145,13 +157,16 @@ public class ServiceFichiersPreZd {
                 : paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(type, p.getCommuneCode(), p.getCode(), StatutPaquet.PUBLIE);
         anciens.forEach(a -> { a.setStatut(StatutPaquet.RETIRE); a.setDepotCsweb(EtatDepot.SANS_OBJET); });
         paquets.flush(); // l'index unique « un seul publié » exige le retrait avant l'insertion du nouveau
-        String moi = courant.utilisateur().login();
+        Instant maintenant = Instant.now();
         PaquetCarte n = paquets.save(PaquetCarte.builder().type(type).communeCode(p.getCommuneCode()).preZdCode(p.getCode()).ilotNumero(ilot)
                 .version(version).nomFichier(nomInterne).tailleOctets(taille).md5(HexFormat.of().formatHex(md5.digest()))
-                .sha256(HexFormat.of().formatHex(sha.digest())).zoneTamponM(type == TypePaquet.RASTER_PREZD ? zoneTamponM : null)
-                .statut(StatutPaquet.PUBLIE).depotCsweb(EtatDepot.EN_ATTENTE).cheminStockage(cible.toString()).cheminCsweb(chemin)
-                .commentaire("Déposé sous le nom " + nomOrigine).creePar(moi).publiePar(moi).publieLe(Instant.now()).build());
-        journal.tracer("FICHIER_PREZD_DEPOSE", "PAQUET", n.getId(), Map.of("preZd", p.getCode(), "type", type.name(), "csweb", chemin,
+                .sha256(HexFormat.of().formatHex(sha.digest()))
+                .zoneTamponM(type != TypePaquet.RASTER_PREZD ? null : zoneTamponM != null ? zoneTamponM
+                        : anciens.stream().map(PaquetCarte::getZoneTamponM).filter(Objects::nonNull).findFirst().orElse(null)) // fichier trouvé dans CSWeb : on garde le tampon connu
+                .statut(StatutPaquet.PUBLIE).depotCsweb(origine.depot()).deposeLe(origine.dejaDansCsweb() ? maintenant : null)
+                .cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire(origine.commentaire())
+                .creePar(origine.auteur()).publiePar(origine.auteur()).publieLe(maintenant).build());
+        journal.tracer(origine.dejaDansCsweb() ? "FICHIER_PREZD_TROUVE_CSWEB" : "FICHIER_PREZD_DEPOSE", "PAQUET", n.getId(), Map.of("preZd", p.getCode(), "type", type.name(), "csweb", chemin,
                 "origine", nomOrigine, "md5", n.getMd5(), "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
         return new Vues.FichierDepose(n.getId(), nomOrigine, type, ilot, chemin, version, taille, n.getMd5(),
                 anciens.isEmpty() ? null : anciens.get(0).getNomFichier(), n.getDepotCsweb(), null);

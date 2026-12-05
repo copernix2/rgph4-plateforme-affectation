@@ -39,11 +39,23 @@ function Import({ type, titre, format, accept }: (typeof IMPORTS)[number]) {
   );
 }
 
+/** Barre de progression de l'envoi, puis « traitement » tant que le serveur lit les shapefiles. */
+function Progression({ pct }: { pct: number }) {
+  const traitement = pct >= 100;
+  return (
+    <div className="w-full space-y-1" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Progression de l'import">
+      <div className="h-2 w-full overflow-hidden rounded bg-muted"><div className={`h-2 rounded bg-primary transition-all ${traitement ? "animate-pulse" : ""}`} style={{ width: `${pct}%` }} /></div>
+      <div className="text-xs text-muted-foreground">{traitement ? "Fichier reçu (100 %) · traitement en cours : lecture des shapefiles, contours, bâtis, publication des limites dans CSWeb…" : `Envoi du fichier : ${pct} %`}</div>
+    </div>
+  );
+}
+
 function ImportSig() {
   const qc = useQueryClient();
   const [f, setF] = useState<File | null>(null);
+  const [pct, setPct] = useState(0);
   const m = useMutation({
-    mutationFn: () => api.importerSig(f!),
+    mutationFn: () => { setPct(0); return api.importerSig(f!, setPct); },
     onSuccess: (r) => {
       toast.success(`Commune ${r.communeNom} (${r.commune}) : ${r.fokontany} fokontany, ${r.preZd} pré-ZD, ${r.ilots} îlots, ${r.batiments} bâtis, ${r.limitesPubliees} limites publiées`);
       r.avertissements.slice(0, 5).forEach((a) => toast.warning(a));
@@ -59,8 +71,9 @@ function ImportSig() {
       </CardHeader>
       <CardContent className="flex flex-wrap items-center gap-2">
         <Input type="file" accept=".zip" className="w-80" aria-label="Fichier dossier SIG" onChange={(e) => setF(e.target.files?.[0] ?? null)} />
-        <Button disabled={!f || m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Import en cours…" : "Importer le dossier SIG"}</Button>
+        <Button disabled={!f || m.isPending} onClick={() => m.mutate()}>{m.isPending ? (pct >= 100 ? "Traitement en cours…" : `Envoi ${pct} %`) : "Importer le dossier SIG"}</Button>
         <BoutonModele type="sig-commune" />
+        {m.isPending && <Progression pct={pct} />}
       </CardContent>
     </Card>
   );

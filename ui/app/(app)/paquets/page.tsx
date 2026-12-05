@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Upload } from "lucide-react";
+import { RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +50,7 @@ export default function PagePaquets() {
   return (
     <>
       <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD et l'état de leurs fichiers dans CSWeb : la carte files/map/map_xxxxxxx.mbtiles, la limite files/lim/lim_xxxxxxx.geojson et les limites d'îlots files/lim/ilot_xxxxxxx_zzzz.geojson. Un dépôt remplace le fichier en vigueur ; les versions précédentes restent conservées."
-        actions={<><BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
+        actions={<>{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
           <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Îlots avec GeoJSON", "Îlots", "État"]}
             lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.limite ? `lim_${p.codeCsweb}.geojson v${p.limite.version}` : "", p.nbIlotsAvecGeojson, p.nbIlots, etat(p).texte])} /></>} />
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
@@ -97,6 +97,32 @@ export default function PagePaquets() {
   );
 }
 
+/**
+ * Fichiers copiés directement dans le dossier map/ ou lim/ de CSWeb (sans passer par cet écran) : la plateforme les reconnaît
+ * à leur nom toutes les 10 minutes ; ce bouton lance la recherche tout de suite et met à jour les lignes.
+ */
+function BoutonRapprochement() {
+  const qc = useQueryClient();
+  const dernier = useQuery({ queryKey: ["rapprochement-csweb"], queryFn: () => api.dernierRapprochementCsweb() });
+  const m = useMutation({
+    mutationFn: () => api.rapprocherCsweb(),
+    onSuccess: (r) => {
+      if (!r.cswebLisible) toast.warning("Le dossier de fichiers de CSWeb n'est pas lisible par la plateforme (CSWeb non branché, ou mode API) : rien à rapprocher.");
+      else if (r.nouveaux === 0) toast.info(`${r.examines} fichier(s) examiné(s) dans CSWeb : aucune nouveauté${r.ignores.length ? ` · ${r.ignores.length} nom(s) hors convention ignoré(s)` : ""}.`);
+      else toast.success(`${r.nouveaux} fichier(s) trouvé(s) dans CSWeb et enregistré(s) : ${r.enregistres.join(" ; ")}`, { duration: 12_000 });
+      r.erreurs.slice(0, 3).forEach((e) => toast.error(e));
+      qc.invalidateQueries();
+    },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  const d = dernier.data;
+  return (
+    <Button variant="outline" disabled={m.isPending} onClick={() => m.mutate()} title={d ? `Dernier rapprochement : ${dateHeure(d.le)} · ${d.examines} fichier(s), ${d.nouveaux} nouveau(x)` : "Reconnaît les fichiers copiés directement dans map/ ou lim/ de CSWeb"}>
+      <RefreshCw className={`size-4 ${m.isPending ? "animate-spin" : ""}`} />{m.isPending ? "Lecture de CSWeb…" : "Fichiers déposés dans CSWeb"}
+    </Button>
+  );
+}
+
 function Cellule({ ok, texte, detail, ton }: { ok: boolean; texte: string; detail?: string; ton?: string }) {
   return <div className="text-sm" style={!ok ? { color: ton ?? TONS.alerte } : undefined}><div className={ok ? "font-mono text-xs" : "font-medium"}>{texte}</div>{detail && <div className="text-xs text-muted-foreground">{detail}</div>}</div>;
 }
@@ -108,8 +134,19 @@ function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; 
   const [tampon, setTampon] = useState(String(p.carte?.zoneTamponM ?? 200));
   const [pct, setPct] = useState(0);
   const aCarte = fichiers.some((f) => f.name.toLowerCase().endsWith(".mbtiles"));
-  const nature = (f: File) => f.name.toLowerCase().endsWith(".mbtiles") ? `→ map/map_${p.codeCsweb}.mbtiles` : /^ilot[_-].*[_-]([0-9A-Za-z]{1,6})\.(geo)?json$/i.test(f.name) ? `→ lim/ilot_${p.codeCsweb}_${/[_-]([0-9A-Za-z]{1,6})\.(geo)?json$/i.exec(f.name)![1]}.geojson` : /\.(geo)?json$/i.test(f.name) ? `→ lim/lim_${p.codeCsweb}.geojson` : "format non pris en charge";
-  const valides = fichiers.every((f) => /\.(mbtiles|geojson|json)$/i.test(f.name));
+  /** Nom que CSWeb donnera au fichier (null si le format n'est pas pris en charge). */
+  const nomCsweb = (f: File): { dossier: string; nom: string } | null => {
+    const n = f.name;
+    if (/\.mbtiles$/i.test(n)) return { dossier: "map", nom: `map_${p.codeCsweb}.mbtiles` };
+    const ilot = /^ilot[_-].*?[_-]([0-9A-Za-z]{1,6})\.(geo)?json$/i.exec(n);
+    if (ilot) return { dossier: "lim", nom: `ilot_${p.codeCsweb}_${ilot[1]}.geojson` };
+    const zd = /^zd[_-].*?[_-]([0-9]{1,4})\.(geo)?json$/i.exec(n);
+    if (zd) return { dossier: "lim", nom: `zd_${p.codeCsweb}_${zd[1]}.geojson` };
+    if (/\.(geo)?json$/i.test(n)) return { dossier: "lim", nom: `lim_${p.codeCsweb}.geojson` };
+    return null;
+  };
+  const valides = fichiers.every((f) => nomCsweb(f) !== null);
+  const renommes = fichiers.filter((f) => { const c = nomCsweb(f); return c && c.nom.toLowerCase() !== f.name.toLowerCase(); });
   const envoyer = useMutation({
     mutationFn: () => api.deposerFichiersPreZd(p.code, fichiers, aCarte ? Number(tampon) : undefined, setPct),
     onSuccess: (r) => {
@@ -128,7 +165,11 @@ function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; 
         <div className="space-y-3">
           <div className="space-y-1"><Label htmlFor="fichiers">Fichiers</Label>
             <Input id="fichiers" ref={champ} type="file" multiple accept=".mbtiles,.geojson,.json" onChange={(e) => setFichiers(Array.from(e.target.files ?? []))} /></div>
-          {fichiers.length > 0 && <ul className="space-y-1 text-xs">{fichiers.map((f) => <li key={f.name} className="flex justify-between gap-2"><span className="truncate">{f.name} <span className="text-muted-foreground">({taille(f.size)})</span></span><span className="font-mono text-muted-foreground">{nature(f)}</span></li>)}</ul>}
+          {fichiers.length > 0 && <ul className="space-y-1 text-xs">{fichiers.map((f) => { const c = nomCsweb(f); const renomme = c && c.nom.toLowerCase() !== f.name.toLowerCase(); return (
+            <li key={f.name} className="flex justify-between gap-2"><span className="truncate">{f.name} <span className="text-muted-foreground">({taille(f.size)})</span></span>
+              <span className="font-mono" style={{ color: !c ? TONS.critique : renomme ? TONS.critique : undefined }}>{!c ? "format non pris en charge" : `→ ${c.dossier}/${c.nom}`}</span></li>); })}</ul>}
+          {renommes.length > 0 && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: "#9B2C2C0D" }}>
+            Attention : {renommes.length === 1 ? "le fichier" : `${renommes.length} fichiers`} {renommes.map((f) => `« ${f.name} »`).join(", ")} ne {renommes.length === 1 ? "porte" : "portent"} pas le nom attendu pour la pré-ZD {p.code}. {renommes.length === 1 ? "Il sera renommé" : "Ils seront renommés"} dans CSWeb ({renommes.map((f) => nomCsweb(f)!.nom).join(", ")}) : vérifiez que c&apos;est bien {renommes.length === 1 ? "le fichier" : "les fichiers"} de cette pré-ZD avant de publier.</div>}
           {aCarte && <div className="space-y-1"><Label htmlFor="tampon">Zone tampon de la carte (m)</Label><Input id="tampon" className="w-28" inputMode="numeric" value={tampon} onChange={(e) => setTampon(e.target.value.replace(/\D/g, ""))} /></div>}
           <div className="text-xs text-muted-foreground">Actuellement : carte {p.carte ? `v${p.carte.version}` : "absente"} · limite {p.limite ? `v${p.limite.version}` : "absente"} · {p.nbIlotsAvecGeojson} / {p.nbIlots} îlots avec GeoJSON.</div>
         </div>
@@ -206,7 +247,8 @@ function DialogueCarteCommune({ c, onClose, onDone }: { c: Commune; onClose: () 
   const [fichier, setFichier] = useState<File | null>(null);
   const [pct, setPct] = useState(0);
   const attendu = `map_${c.code}.mbtiles`;
-  const conforme = !!fichier && fichier.name.toLowerCase() === attendu.toLowerCase();
+  const mbtiles = !!fichier && /\.mbtiles$/i.test(fichier.name);
+  const conforme = mbtiles && fichier!.name.toLowerCase() === attendu.toLowerCase();
   const envoyer = useMutation({
     mutationFn: () => api.deposerCarteCommune(c.code, fichier!, setPct),
     onSuccess: (r) => { toast.success(`Carte de ${c.nom} publiée dans CSWeb : ${r.cheminCsweb} (v${r.version})`); onDone(); },
@@ -216,13 +258,15 @@ function DialogueCarteCommune({ c, onClose, onDone }: { c: Commune; onClose: () 
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>Carte de la commune {c.nom}</DialogTitle>
-          <DialogDescription>Le fichier doit s&apos;appeler <span className="font-mono">{attendu}</span>. Il est publié aussitôt dans CSWeb (map/{attendu}) et remplace la version en vigueur.</DialogDescription></DialogHeader>
-        <div className="space-y-1"><Label htmlFor="carte-commune">Fichier MBTiles</Label>
+          <DialogDescription>Fichier attendu : <span className="font-mono">{attendu}</span>. Il est publié aussitôt dans CSWeb (map/{attendu}) et remplace la version en vigueur.</DialogDescription></DialogHeader>
+        <div className="space-y-2"><Label htmlFor="carte-commune">Fichier MBTiles</Label>
           <Input id="carte-commune" type="file" accept=".mbtiles" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} />
-          {fichier && !conforme && <p className="text-xs text-destructive">Nom reçu : {fichier.name}. Renommez le fichier en {attendu}.</p>}
-          {fichier && conforme && <p className="text-xs text-muted-foreground">{taille(fichier.size)}</p>}</div>
+          {fichier && !mbtiles && <p className="text-xs font-medium" style={{ color: TONS.critique }}>« {fichier.name} » n&apos;est pas un fichier .mbtiles.</p>}
+          {fichier && mbtiles && !conforme && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: "#9B2C2C0D" }}>
+            Attention : « {fichier.name} » ne porte pas le nom attendu. La carte sera renommée <span className="font-mono">{attendu}</span> dans CSWeb : vérifiez que c&apos;est bien la carte de la commune {c.nom} ({c.code}) avant de publier.</div>}
+          {fichier && mbtiles && <p className="text-xs text-muted-foreground">{taille(fichier.size)}{conforme ? " · nom conforme" : ""}</p>}</div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Annuler</Button>
-          <Button disabled={!conforme || envoyer.isPending} onClick={() => envoyer.mutate()}><Upload className="size-4" />{envoyer.isPending ? `Envoi ${pct} %` : "Publier la carte"}</Button></DialogFooter>
+          <Button disabled={!mbtiles || envoyer.isPending} onClick={() => envoyer.mutate()}><Upload className="size-4" />{envoyer.isPending ? `Envoi ${pct} %` : "Publier la carte"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

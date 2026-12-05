@@ -156,12 +156,26 @@ précédente est retirée mais conservée (historique, MD5, SHA-256). `xxxxxxx` 
 | n'importe quel `.mbtiles` (base SQLite vérifiée) | carte raster de la pré-ZD, zone tampon demandée | `map/map_xxxxxxx.mbtiles` |
 | `lim_*.geojson` (ou tout `.geojson` sans préfixe `ilot_`) | limite de la pré-ZD (géométrie stockée dans `pre_zd.geom`) | `lim/lim_xxxxxxx.geojson` |
 | `ilot_*_zzzz.geojson` | limite d'un îlot (créé s'il n'existe pas ; géométrie dans `ilots.geom`) | `lim/ilot_xxxxxxx_zzzz.geojson` |
-| `map_ccccc.mbtiles` (écran Paquets, carte « Cartes des communes », `POST /api/paquets/commune/{code}`) | carte de la commune (`ccccc` = code de la commune) | `map/map_ccccc.mbtiles` |
+| n'importe quel `.mbtiles` (écran Paquets, carte « Cartes des communes », `POST /api/paquets/commune/{code}`) | carte de la commune (`ccccc` = code de la commune) | `map/map_ccccc.mbtiles` |
+
+Quand le nom du fichier choisi diffère du nom que CSWeb recevra (carte de pré-ZD, limite, îlot, carte de commune), l'écran
+affiche un **avertissement rouge** avant la publication (« le fichier sera renommé … : vérifiez que c'est bien celui de
+cette pré-ZD / commune »). Le nom d'origine reste consigné dans le commentaire de la version (« Déposé sous le nom … »).
 
 Carte de la commune (03/12/2026) : son absence **n'empêche pas** l'affectation, mais elle est signalée (badge « Carte
 map_ccccc absente » dans les communes et l'affectation, tuile et filtre dans Communes, indicateur du tableau de bord,
-contrôle `COMMUNE_SANS_CARTE`). Une commune n'a ses intrants complets qu'avec sa carte. Un fichier copié à la main dans le
-dossier `map/` du volume CSWeb est aussi reconnu (mode `volume`). En revanche une commune **sans pré-ZD** ne s'affecte pas.
+contrôle `COMMUNE_SANS_CARTE`). Une commune n'a ses intrants complets qu'avec sa carte. En revanche une commune **sans pré-ZD** ne s'affecte pas.
+
+**Fichiers copiés directement dans CSWeb** (05/12/2026, `ServiceRapprochementCsweb`) : en mode `volume`, la plateforme lit
+le dossier de fichiers de CSWeb toutes les 10 minutes (`APP_RAPPROCHEMENT_CSWEB_INTERVALLE_MS`) et sur le bouton « Fichiers
+déposés dans CSWeb » de l'écran Paquets (`POST /api/paquets/rapprochement`, ADMIN/GEOMATICIEN ; `GET` = dernier résultat).
+Un fichier de `map/` ou `lim/` dont le nom suit la convention (`map_ccccc.mbtiles`, `map_cccccppp.mbtiles`,
+`lim_cccccppp.geojson`, `ilot_cccccppp_zzzz.geojson`, `zd_cccccppp_nn.geojson`) est comparé à la version publiée :
+même taille et date antérieure au dépôt par la plateforme → rien ; sinon MD5 (mémorisé par taille et date) ; s'il diffère,
+il est enregistré comme **nouvelle version déjà déposée** (`creePar = csweb`, `depotCsweb = DEPOSE`, commentaire « Trouvé
+dans le dossier de fichiers de CSWeb »), copié dans le stockage de la plateforme avec ses empreintes, la géométrie d'un
+GeoJSON mise à jour, et le manifeste de l'équipe republié (les MD5 du manifeste suivent). La ligne de la pré-ZD ou de
+la commune se met à jour. Les noms hors convention ou les codes inconnus sont listés comme ignorés, sans erreur.
 Chaque indicateur du tableau de bord s'ouvre, au clic, sur la liste des problèmes relevés qui le concernent.
 Changer la phase d'une équipe (`PUT /api/equipes/{id}` avec `phase`) renomme les identifiants ZXXXYY de ses membres,
 leur donne un nouveau code et remplace leurs comptes CSWeb ; refusé si un agent a déjà des îlots.

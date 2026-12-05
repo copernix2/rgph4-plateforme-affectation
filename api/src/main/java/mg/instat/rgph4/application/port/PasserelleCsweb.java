@@ -13,6 +13,10 @@ public interface PasserelleCsweb {
     void deposerFichier(String cheminRelatif, Path source);
     /** Noms des fichiers présents dans un dossier CSWeb (relatif à la racine), ou vide si CSWeb est injoignable. */
     Set<String> fichiersPresents(String dossier);
+    /** Fichier CSWeb lisible directement par la plateforme (mode volume), relatif à la racine des fichiers ; vide sinon. */
+    java.util.Optional<Path> fichierLocal(String cheminRelatif);
+    /** La plateforme lit directement le dossier de fichiers de CSWeb (mode volume, dossier présent). */
+    boolean fichiersLisibles();
     /** Crée ou met à jour le compte de synchronisation CSWeb d'un utilisateur de tablette. */
     void enregistrerCompte(String login, String prenom, String nom, String email, String telephone, String motDePasse);
     /** Supprime le compte de synchronisation CSWeb (sans erreur s'il n'existe pas). */
