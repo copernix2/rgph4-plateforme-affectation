@@ -1,6 +1,8 @@
 "use client";
 
-import { ArrowLeft, Download } from "lucide-react";
+import * as React from "react";
+
+import { ArrowLeft, ChevronLeft, ChevronRight, Download } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -120,4 +122,32 @@ export function Tuile({ titre, valeur, detail, ton, onClick, actif }: { titre: s
 }
 
 /** Couleurs des états (reprises sur toutes les pages). */
-export const TONS = { ok: "#1E5E42", alerte: "#B4541A", critique: "#9B2C2C", neutre: "#5B6B7D", info: "#1F4E79" };
+/** Tons d'état de toute l'interface. Alerte (ambre) et critique (rouge vif) sont volontairement éloignés (remarque d'Oumar, 05/12/2026). */
+export const TONS = { ok: "#1E5E42", alerte: "#D97706", critique: "#C81E1E", neutre: "#5B6B7D", info: "#1F4E79" };
+
+/** Pagination côté navigateur d'une liste déjà filtrée : la page revient à 1 quand la liste change de taille ou de clé. */
+export function usePagination<T>(liste: T[], parPage = 25, cle: unknown = undefined) {
+  const [etat, setEtat] = React.useState({ page: 1, cle: `${liste.length}|${cle}` });
+  const cleCourante = `${liste.length}|${cle}`;
+  const pages = Math.max(1, Math.ceil(liste.length / parPage));
+  const page = etat.cle === cleCourante ? Math.min(etat.page, pages) : 1; // liste ou filtres changés : retour à la première page
+  const setPage = (p: number) => setEtat({ page: Math.min(Math.max(1, p), pages), cle: cleCourante });
+  return { page, pages, setPage, total: liste.length, debut: (page - 1) * parPage, lignes: liste.slice((page - 1) * parPage, page * parPage) };
+}
+
+/** Barre « 1–25 sur 1 727 · ‹ › » à poser sous un tableau ou une liste paginée. */
+export function Pagination({ page, pages, total, debut, nb, setPage, unite = "lignes" }: { page: number; pages: number; total: number; debut: number; nb: number; setPage: (p: number) => void; unite?: string }) {
+  if (total === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 px-1 pt-2 text-xs text-muted-foreground" role="navigation" aria-label="Pagination">
+      <span>{debut + 1}–{debut + nb} sur {total} {unite}</span>
+      {pages > 1 && <span className="flex items-center gap-1">
+        <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => setPage(1)} aria-label="Première page">1</Button>
+        <Button size="sm" variant="ghost" disabled={page <= 1} onClick={() => setPage(page - 1)} aria-label="Page précédente"><ChevronLeft className="size-4" /></Button>
+        <span className="tabular-nums">page {page} / {pages}</span>
+        <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => setPage(page + 1)} aria-label="Page suivante"><ChevronRight className="size-4" /></Button>
+        <Button size="sm" variant="ghost" disabled={page >= pages} onClick={() => setPage(pages)} aria-label="Dernière page">{pages}</Button>
+      </span>}
+    </div>
+  );
+}

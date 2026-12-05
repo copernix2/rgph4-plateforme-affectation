@@ -12,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Chargement, Choix, EnTete, Erreur, Statut, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, Choix, EnTete, Erreur, Statut, Vide, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import type { Commune } from "@/lib/types";
@@ -74,6 +74,8 @@ function Affectation() {
   const affectees = toutesAffectees
     .filter((c) => filtrerCommune(c, fBas) && (!fEquipe || c.equipes.includes(fEquipe))
       && (!fTexte || `${c.code} ${c.nom} ${c.districtNom} ${c.equipes.join(" ")}`.toLowerCase().includes(fTexte.toLowerCase())));
+  const pagGauche = usePagination(aAffecter, 25, `${filtre}|${JSON.stringify(fGauche)}`);
+  const pagBas = usePagination(affectees, 25, `${fTexte}|${fEquipe}|${JSON.stringify(fBas)}`);
   const basculer = (c: string) => setChoisies((s) => { const n = new Set(s); if (n.has(c)) n.delete(c); else n.add(c); return n; });
   // une commune sans pré-ZD ne s'affecte pas : son dossier SIG (ou ses pré-ZD) doit d'abord être importé
   const sansPreZd = !!commune && commune.nbPreZd === 0;
@@ -90,7 +92,8 @@ function Affectation() {
           <CardContent className="max-h-[70vh] overflow-y-auto p-0">
             {communes.error ? <div className="p-4"><Erreur erreur={communes.error} /></div> : !communes.data ? <div className="p-4"><Chargement /></div>
               : aAffecter.length === 0 ? <div className="p-4"><Vide>{communes.data.length === 0 ? "Aucune commune. Importez le référentiel depuis la page Référentiel." : restantes.length > 0 ? "Aucune commune ne correspond aux filtres." : "Toutes les communes du périmètre sont entièrement affectées."}</Vide></div> : (
-              <ul className="divide-y">{aAffecter.map((c) => <LigneCommune key={c.code} c={c} active={c.code === code} onClick={() => { setCode(c.code); setChoisies(new Set()); }} />)}</ul>)}
+              <><ul className="divide-y">{pagGauche.lignes.map((c) => <LigneCommune key={c.code} c={c} active={c.code === code} onClick={() => { setCode(c.code); setChoisies(new Set()); }} />)}</ul>
+              <div className="px-3 pb-2"><Pagination {...pagGauche} nb={pagGauche.lignes.length} unite="communes" /></div></>)}
           </CardContent>
         </Card>
         <Card className="min-w-0">
@@ -158,7 +161,7 @@ function Affectation() {
           {!communes.data ? <Chargement lignes={2} /> : affectees.length === 0 ? <Vide>Aucune commune affectée pour l&apos;instant.</Vide> : (
             <div className="tableau-cartes overflow-x-auto"><Table>
               <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Intrants</TableHead><TableHead>Équipes</TableHead><TableHead /></TableRow></TableHeader>
-              <TableBody>{affectees.map((c) => (
+              <TableBody>{pagBas.lignes.map((c) => (
                 <TableRow key={c.code}>
                   <TableCell data-label="Code" className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/communes/${c.code}`}>{c.code}</Link></TableCell>
                   <TableCell data-label="Commune">{c.nom}</TableCell><TableCell data-label="Région">{c.regionNom ?? c.regionCode ?? "—"}</TableCell><TableCell data-label="District">{c.districtNom}</TableCell>
@@ -168,7 +171,7 @@ function Affectation() {
                   <TableCell data-label="Équipes">{c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>
                   <TableCell className="text-right">{c.situation === "PARTIELLE" && <Button size="sm" variant="outline" onClick={() => { setCode(c.code); setChoisies(new Set()); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Poursuivre</Button>}</TableCell>
                 </TableRow>))}
-              </TableBody></Table></div>)}
+              </TableBody></Table><Pagination {...pagBas} nb={pagBas.lignes.length} unite="communes" /></div>)}
         </CardContent>
       </Card>
     </>

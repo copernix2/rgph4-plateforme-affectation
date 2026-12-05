@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Chargement, dateHeure, EnTete, Erreur, nombre, Statut, taille, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, dateHeure, EnTete, Erreur, nombre, Statut, taille, TONS, Vide } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { apiClient } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import type { DetailPreZd } from "@/lib/types";
 import { FEU, ListeControles } from "@/components/commun/communes";
 
-const COULEURS = { recues: "#1E5E42", encours: "#B4541A", sanscarte: "#9B2C2C", libre: "#5B6B7D", affectee: "#1F4E79" };
+const COULEURS = { recues: TONS.ok, encours: TONS.alerte, sanscarte: TONS.critique, libre: TONS.neutre, affectee: TONS.info };
 
 function couleur(p: DetailPreZd) {
   if (!p.equipeId) return COULEURS.libre;

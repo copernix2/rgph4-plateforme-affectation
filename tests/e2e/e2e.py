@@ -80,6 +80,7 @@ body,ct=multipart(r,mbt(os.path.join(S,"x.mbtiles")))
 c,j=req("POST","/api/paquets",adm,raw=body,ct=ct); check("même version refusée",c>=400,(c,j))
 c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); check("manifeste EQ-D01",c==200 and len(man.get("pre_zd",[]))>=2,man)
 check("manifeste contient raster publié", any(x.get("raster") for x in man.get("pre_zd",[])), man.get("pre_zd"))
+check("manifeste : « fichier » = nom fixe dans CSWeb, sans version (le mobile télécharge « chemin »)", all(x["raster"]["fichier"]==x["raster"]["chemin"].split("/")[-1] and "_v0" not in x["raster"]["fichier"] for x in man.get("pre_zd",[]) if x.get("raster")), [x.get("raster") for x in man.get("pre_zd",[])][:2])
 check("manifeste : univers de synchronisation = phase + numéro d'équipe", man.get("univers")==f"{man.get('phase')}{int(''.join(ch for ch in str(man.get('equipe','')) if ch.isdigit()) or 0):03d}" and len(str(man.get("univers")))==4, (man.get("univers"),man.get("phase"),man.get("equipe")))
 c,j=req("GET","/api/equipes",cen); check("équipes : univers ZXXX exposé", c==200 and all(len(e.get("univers",""))==4 and e["univers"].startswith(str(e["phase"])) for e in j), [(e["code"],e.get("univers")) for e in j][:5])
 # chef

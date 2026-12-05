@@ -251,15 +251,15 @@ ou publication de carte :
                   "vecteur": { "fichier": "0101_v01_vect.mbtiles", "version": 1, "taille": 123456, "md5": "...",
                                "chemin": "RGPH4/cartes/0101/0101_v01_vect.mbtiles" } } ],
   "pre_zd": [ { "code": "0101_001", "commune": "0101", "statut": "EN_COURS",
-                "raster": { "fichier": "map_0101001_v02.mbtiles", "version": 2, "taille": 98765, "md5": "...",
+                "raster": { "fichier": "map_0101001.mbtiles", "version": 2, "taille": 98765, "md5": "...",
                             "chemin": "map/map_0101001.mbtiles" },
-                "limite": { "fichier": "lim_0101001_v01.geojson", "version": 1, "taille": 2345, "md5": "...",
+                "limite": { "fichier": "lim_0101001.geojson", "version": 1, "taille": 2345, "md5": "...",
                             "chemin": "lim/lim_0101001.geojson" },
-                "zds": [ { "numero": "1", "limite": { "fichier": "zd_0101001_1_v01.geojson", "version": 1, "taille": 2345, "md5": "...",
+                "zds": [ { "numero": "1", "limite": { "fichier": "zd_0101001_1.geojson", "version": 1, "taille": 2345, "md5": "...",
                                                       "chemin": "lim/zd_0101001_1.geojson" } } ],
                 "localites": [ { "nom": "Ambohimanga", "type": "VILLAGE", "menages_estimes": 120, "longitude": 47.52, "latitude": -18.9 } ],
                 "ilots": [ { "numero": "001", "agent": "100101", "statut": "A_FAIRE",
-                             "limite": { "fichier": "ilot_0101001_001_v01.geojson", "version": 1, "taille": 1234, "md5": "...",
+                             "limite": { "fichier": "ilot_0101001_001.geojson", "version": 1, "taille": 1234, "md5": "...",
                                          "chemin": "lim/ilot_0101001_001.geojson" } } ] } ] }
 ```
 

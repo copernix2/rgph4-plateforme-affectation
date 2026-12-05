@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Chargement, Choix, EnTete, Erreur, nombre, Statut, Tuile, TONS, Vide } from "@/components/commun/commun";
+import { BoutonExport, Chargement, Choix, EnTete, Erreur, nombre, Statut, Tuile, TONS, Vide, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
@@ -41,6 +41,7 @@ export default function PagePreZd() {
     && (!statut || p.statut === statut) && (!equipeF || (equipeF === "aucune" ? !p.equipeId : p.equipeCode === equipeF))
     && (!probleme || (probleme === "sans-carte" ? !p.carte : probleme === "sans-limite" ? !p.limite : probleme === "ilots" ? p.nbIlotsAvecGeojson < p.nbIlots : probleme === "critique" ? problemes(p).some((x) => x.grave) : true))
     && (!texte || `${p.code} ${p.codeCsweb} ${p.communeNom} ${p.districtNom} ${p.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase())));
+  const pag = usePagination(liste, 25, `${region}|${district}|${commune}|${statut}|${equipeF}|${probleme}|${texte}`);
   const affecter = useMutation({
     mutationFn: (eq: number | null) => api.affecterPreZd([...sel], eq),
     onSuccess: (r) => { toast.success(`${r.length} pré-ZD mise(s) à jour`); setSel(new Set()); qc.invalidateQueries({ queryKey: ["pre-zd"] }); qc.invalidateQueries({ queryKey: ["equipes"] }); qc.invalidateQueries({ queryKey: ["communes"] }); },
@@ -103,7 +104,7 @@ export default function PagePreZd() {
               <TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead className="text-right">Ménages est.</TableHead>
               <TableHead>Équipe</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Îlots confiés</TableHead><TableHead>Carte</TableHead><TableHead>Limite GeoJSON</TableHead><TableHead className="text-right">Îlots GeoJSON</TableHead><TableHead>Localités</TableHead><TableHead>À corriger</TableHead>
             </TableRow></TableHeader>
-            <TableBody>{liste.map((p) => (
+            <TableBody>{pag.lignes.map((p) => (
               <TableRow key={p.code} data-state={sel.has(p.code) ? "selected" : undefined} className={problemes(p).some((x) => x.grave) ? "bg-red-50/60" : undefined}>
                 {peutAffecter && <TableCell><Checkbox aria-label={`Sélectionner ${p.code}`} checked={sel.has(p.code)} onCheckedChange={() => bascule(p.code)} /></TableCell>}
                 <TableCell data-label="Pré-ZD" className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">CSWeb {p.codeCsweb}</div></TableCell>
@@ -119,7 +120,7 @@ export default function PagePreZd() {
                 <TableCell data-label="Localités"><Button variant="ghost" size="sm" className="h-7 px-2" title={gereLocalites ? "Voir ou saisir les localités attendues" : "Voir les localités attendues"} onClick={() => setLocalites(p)}><MapPin className="size-3.5" />{p.nbLocalites || (gereLocalites ? "saisir" : "—")}</Button></TableCell>
                 <TableCell data-label="À corriger"><BadgesProblemes p={p} /></TableCell>
               </TableRow>))}
-            </TableBody></Table></div>
+            </TableBody></Table><Pagination {...pag} nb={pag.lignes.length} unite="pré-ZD" /></div>
         )}
       </CardContent></Card>
       <DialogueLocalites preZd={localites} onOpenChange={(o) => { if (!o) setLocalites(null); }} modifiable={gereLocalites} />

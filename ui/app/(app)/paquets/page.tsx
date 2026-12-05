@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, Tuile, TONS, Vide, dateHeure, taille } from "@/components/commun/commun";
+import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, Tuile, TONS, Vide, dateHeure, taille, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
@@ -44,6 +44,7 @@ export default function PagePaquets() {
   const communes = useMemo(() => [...new Map(toutes.filter((p) => (!region || p.regionCode === region) && (!district || p.districtCode === district)).map((p) => [p.communeCode, p.communeNom ?? p.communeCode])).entries()].sort((x, y) => x[1].localeCompare(y[1])), [toutes, region, district]);
   const liste = toutes.filter((p) => (!region || p.regionCode === region) && (!district || p.districtCode === district) && (!commune || p.communeCode === commune)
     && (!fEtat || etat(p).code === fEtat) && (!texte || `${p.code} ${p.codeCsweb} ${p.communeNom} ${p.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase())));
+  const pag = usePagination(liste, 25, `${region}|${district}|${commune}|${fEtat}|${texte}`);
   const n = (c: string) => toutes.filter((p) => etat(p).code === c).length;
   const bascule = (c: string) => setFEtat(fEtat === c ? "" : c);
 
@@ -73,7 +74,7 @@ export default function PagePaquets() {
           <div className="overflow-x-auto"><Table>
             <TableHeader><TableRow><TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead>Équipe</TableHead>
               <TableHead>Carte (map)</TableHead><TableHead>Limite (lim)</TableHead><TableHead>Îlots (ilot)</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
-            <TableBody>{liste.map((p) => { const e = etat(p); return (
+            <TableBody>{pag.lignes.map((p) => { const e = etat(p); return (
               <TableRow key={p.code} style={{ boxShadow: `inset 3px 0 0 ${e.ton}` }}>
                 <TableCell className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">{p.codeCsweb}</div></TableCell>
                 <TableCell><div>{p.regionNom ?? p.regionCode ?? "—"}</div><div className="text-xs text-muted-foreground">{p.districtNom ?? p.districtCode}</div></TableCell>
@@ -88,7 +89,7 @@ export default function PagePaquets() {
                   <Button size="sm" variant="ghost" onClick={() => setHisto(p)}>Historique</Button>
                 </TableCell>
               </TableRow>); })}
-            </TableBody></Table></div>
+            </TableBody></Table><Pagination {...pag} nb={pag.lignes.length} unite="pré-ZD" /></div>
         )}
       </CardContent></Card>
       {cible && <DialogueDepot p={cible} onClose={() => setCible(null)} onDone={() => { setCible(null); qc.invalidateQueries({ queryKey: ["pre-zd"] }); qc.invalidateQueries({ queryKey: ["paquets"] }); }} />}
@@ -168,7 +169,7 @@ function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; 
           {fichiers.length > 0 && <ul className="space-y-1 text-xs">{fichiers.map((f) => { const c = nomCsweb(f); const renomme = c && c.nom.toLowerCase() !== f.name.toLowerCase(); return (
             <li key={f.name} className="flex justify-between gap-2"><span className="truncate">{f.name} <span className="text-muted-foreground">({taille(f.size)})</span></span>
               <span className="font-mono" style={{ color: !c ? TONS.critique : renomme ? TONS.critique : undefined }}>{!c ? "format non pris en charge" : `→ ${c.dossier}/${c.nom}`}</span></li>); })}</ul>}
-          {renommes.length > 0 && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: "#9B2C2C0D" }}>
+          {renommes.length > 0 && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: `${TONS.critique}0D` }}>
             Attention : {renommes.length === 1 ? "le fichier" : `${renommes.length} fichiers`} {renommes.map((f) => `« ${f.name} »`).join(", ")} ne {renommes.length === 1 ? "porte" : "portent"} pas le nom attendu pour la pré-ZD {p.code}. {renommes.length === 1 ? "Il sera renommé" : "Ils seront renommés"} dans CSWeb ({renommes.map((f) => nomCsweb(f)!.nom).join(", ")}) : vérifiez que c&apos;est bien {renommes.length === 1 ? "le fichier" : "les fichiers"} de cette pré-ZD avant de publier.</div>}
           {aCarte && <div className="space-y-1"><Label htmlFor="tampon">Zone tampon de la carte (m)</Label><Input id="tampon" className="w-28" inputMode="numeric" value={tampon} onChange={(e) => setTampon(e.target.value.replace(/\D/g, ""))} /></div>}
           <div className="text-xs text-muted-foreground">Actuellement : carte {p.carte ? `v${p.carte.version}` : "absente"} · limite {p.limite ? `v${p.limite.version}` : "absente"} · {p.nbIlotsAvecGeojson} / {p.nbIlots} îlots avec GeoJSON.</div>
@@ -262,7 +263,7 @@ function DialogueCarteCommune({ c, onClose, onDone }: { c: Commune; onClose: () 
         <div className="space-y-2"><Label htmlFor="carte-commune">Fichier MBTiles</Label>
           <Input id="carte-commune" type="file" accept=".mbtiles" onChange={(e) => setFichier(e.target.files?.[0] ?? null)} />
           {fichier && !mbtiles && <p className="text-xs font-medium" style={{ color: TONS.critique }}>« {fichier.name} » n&apos;est pas un fichier .mbtiles.</p>}
-          {fichier && mbtiles && !conforme && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: "#9B2C2C0D" }}>
+          {fichier && mbtiles && !conforme && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: `${TONS.critique}0D` }}>
             Attention : « {fichier.name} » ne porte pas le nom attendu. La carte sera renommée <span className="font-mono">{attendu}</span> dans CSWeb : vérifiez que c&apos;est bien la carte de la commune {c.nom} ({c.code}) avant de publier.</div>}
           {fichier && mbtiles && <p className="text-xs text-muted-foreground">{taille(fichier.size)}{conforme ? " · nom conforme" : ""}</p>}</div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Annuler</Button>

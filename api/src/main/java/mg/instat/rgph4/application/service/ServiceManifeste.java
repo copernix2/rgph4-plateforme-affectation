@@ -102,11 +102,12 @@ public class ServiceManifeste {
 
     private static Map<String, Object> paquet(PaquetCarte p, String racine) {
         Map<String, Object> m = new LinkedHashMap<>();
-        m.put("fichier", p.getNomFichier());
+        String chemin = ServicePaquet.cheminCsweb(p, racine);
+        m.put("fichier", chemin.substring(chemin.lastIndexOf('/') + 1)); // nom fixe dans CSWeb (sans version) : c'est lui que le mobile télécharge
         m.put("version", p.getVersion());
         m.put("taille", p.getTailleOctets());
         m.put("md5", p.getMd5());
-        m.put("chemin", ServicePaquet.cheminCsweb(p, racine));
+        m.put("chemin", chemin);
         return m;
     }
 }
