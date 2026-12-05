@@ -91,7 +91,7 @@ class ServiceCasCswebTest {
         assertThat(ancien.isSupprime()).isFalse();
         assertThat(ancien.getVersion()).isEqualTo(2);
         assertThat(ancien.getEnvoyeVersion()).isEqualTo(2);
-        assertThat(ancien.getTexte()).endsWith("9"); // RP_STATUT 9 = retirée (ajouté au .dcf, en fin de RP_REC)
+        assertThat(ancien.getTexte().split("\n")[0].charAt(300)).isEqualTo('9'); // RP_STATUT 9 = retirée (position 301 du .dcf final)
         CasCsweb ancienBati = base.stream().filter(c -> c.getCle().startsWith("0001") && c.getDictionnaire().equals(DictionnairesCarto2027.BATI)).findFirst().orElseThrow();
         assertThat(ancienBati.isSupprime()).isTrue();
         assertThat(base.stream().filter(c -> c.getCle().startsWith("0002") && c.isActif()).count()).isEqualTo(2);

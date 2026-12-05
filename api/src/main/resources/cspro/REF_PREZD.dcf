@@ -372,6 +372,101 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "RP_DECOUP",
+              "labels": [
+                {
+                  "text": "Statut du découpage en ZD (plateforme)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "RP_DECOUP_VS1",
+                  "labels": [
+                    {
+                      "text": "Statut du découpage en ZD (plateforme)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Aucun"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Soumis"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Validé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rejeté"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RP_DECOUP_V",
+              "labels": [
+                {
+                  "text": "Version du découpage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_DECOUP_COM",
+              "labels": [
+                {
+                  "text": "Commentaire ou motif de rejet du découpage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 120
             }
           ]
         },

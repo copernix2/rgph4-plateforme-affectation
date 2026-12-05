@@ -21,6 +21,7 @@ public class ControleurSysteme {
 
     private final ServiceEtatSysteme etat;
     private final ServiceDepotCsweb depot;
+    private final mg.instat.rgph4.application.service.ServiceCasCsweb serviceCas;
     private final ServiceJournal journal;
     private final mg.instat.rgph4.application.service.ServiceSurveillance surveillance;
 
@@ -34,6 +35,16 @@ public class ControleurSysteme {
     /** Branchements actifs (CSWeb, breakout) et dépôts en attente : tout utilisateur connecté, pour le bandeau de l'interface. */
     @GetMapping("/etat")
     public ServiceEtatSysteme.Etat etat() { return etat.etat(); }
+
+    /** Déclare ou met à jour dans CSWeb les dictionnaires CARTO2027 que la plateforme alimente (REF_PREZD, BATI, AFFECT, EQUIPE_TERRAIN). */
+    @PostMapping("/csweb/dictionnaires")
+    @PreAuthorize("hasRole('ADMIN')")
+    public java.util.List<mg.instat.rgph4.application.service.ServiceCasCsweb.Declaration> declarerDictionnaires() {
+        var r = serviceCas.declarerDictionnaires();
+        journal.tracer("DICTIONNAIRES_CSWEB_DECLARES", "SYSTEME", null, Map.of("ok", r.stream().filter(x -> x.ok()).map(x -> x.dictionnaire()).toList(),
+                "echecs", r.stream().filter(x -> !x.ok()).map(x -> x.dictionnaire() + " : " + x.erreur()).toList()));
+        return r;
+    }
 
     /** Rejoue tout de suite les dépôts CSWeb en attente ou en échec (paquets publiés, manifestes d'équipe). */
     @PostMapping("/depots/relancer")

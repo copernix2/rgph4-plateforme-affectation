@@ -146,6 +146,7 @@ export const api = {
     }).then((r) => r.data);
   },
   rapprocherCsweb: () => p<T.Rapprochement>("/api/paquets/rapprochement"),
+  declarerDictionnairesCsweb: () => p<T.DeclarationDictionnaire[]>("/api/systeme/csweb/dictionnaires"),
   dernierRapprochementCsweb: () => apiClient.get<T.Rapprochement>("/api/paquets/rapprochement").then((r) => r.data).catch(() => null),
   publierPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/publier`),
   retirerPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/retirer`),

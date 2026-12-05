@@ -58,4 +58,16 @@ class DispositionCsproTest {
         assertThatThrownBy(() -> refPrezd.cas(Map.of("RP_PHASE", "0", "RP_EQUIPE", "001", "RP_PREZD", "11105001"), lignes))
                 .hasMessageContaining("RP_FKT");
     }
+
+    /** Contrat du .dcf final de CARTO2027 (05/12) : RP_STATUT en 301, RP_DECOUP 302, RP_DECOUP_V 303-304, RP_DECOUP_COM 305-424. */
+    @Test
+    void statutEtDecoupageAuxPositionsFinales() {
+        String ligne = refPrezd.cas(Map.of("RP_PHASE", "0", "RP_EQUIPE", "001", "RP_PREZD", "11105001"),
+                List.of(new DispositionCspro.Ligne("RP_REC", Map.of("RP_STATUT", 1, "RP_DECOUP", 3, "RP_DECOUP_V", 2, "RP_DECOUP_COM", "Limite nord fausse")))).split("\n")[0];
+        assertThat(ligne).hasSize(424);
+        assertThat(ligne.charAt(300)).isEqualTo('1');
+        assertThat(ligne.charAt(301)).isEqualTo('3');
+        assertThat(ligne.substring(302, 304)).isEqualTo("02");
+        assertThat(ligne.substring(304)).startsWith("Limite nord fausse");
+    }
 }

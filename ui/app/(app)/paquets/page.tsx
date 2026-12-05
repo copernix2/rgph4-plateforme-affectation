@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { RefreshCw, Upload } from "lucide-react";
+import { BookOpen, RefreshCw, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -51,7 +51,7 @@ export default function PagePaquets() {
   return (
     <>
       <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD et l'état de leurs fichiers dans CSWeb : la carte files/map/map_xxxxxxx.mbtiles, la limite files/lim/lim_xxxxxxx.geojson et les limites d'îlots files/lim/ilot_xxxxxxx_zzzz.geojson. Un dépôt remplace le fichier en vigueur ; les versions précédentes restent conservées."
-        actions={<>{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
+        actions={<>{a("ADMIN") && <BoutonDictionnaires />}{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
           <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Îlots avec GeoJSON", "Îlots", "État"]}
             lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.limite ? `lim_${p.codeCsweb}.geojson v${p.limite.version}` : "", p.nbIlotsAvecGeojson, p.nbIlots, etat(p).texte])} /></>} />
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
@@ -102,6 +102,26 @@ export default function PagePaquets() {
  * Fichiers copiés directement dans le dossier map/ ou lim/ de CSWeb (sans passer par cet écran) : la plateforme les reconnaît
  * à leur nom toutes les 10 minutes ; ce bouton lance la recherche tout de suite et met à jour les lignes.
  */
+/** Déclare (ou met à jour) dans CSWeb les dictionnaires CARTO2027 que la plateforme alimente : à relancer quand leur structure change. */
+function BoutonDictionnaires() {
+  const qc = useQueryClient();
+  const m = useMutation({
+    mutationFn: () => api.declarerDictionnairesCsweb(),
+    onSuccess: (r) => {
+      const ok = r.filter((x) => x.ok).map((x) => x.dictionnaire);
+      if (ok.length) toast.success(`Dictionnaire(s) déclaré(s) ou mis à jour dans CSWeb : ${ok.join(", ")}`, { duration: 10_000 });
+      r.filter((x) => !x.ok).forEach((x) => toast.error(`${x.dictionnaire} : ${x.erreur}`));
+      qc.invalidateQueries({ queryKey: ["systeme"] });
+    },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  return (
+    <Button variant="outline" disabled={m.isPending} onClick={() => m.mutate()} title="Dépose dans CSWeb les dictionnaires REF_PREZD, BATI, AFFECT et EQUIPE_TERRAIN embarqués dans la plateforme (ce que les tablettes reçoivent par syncdata)">
+      <BookOpen className="size-4" />{m.isPending ? "Déclaration…" : "Dictionnaires CSPro dans CSWeb"}
+    </Button>
+  );
+}
+
 function BoutonRapprochement() {
   const qc = useQueryClient();
   const dernier = useQuery({ queryKey: ["rapprochement-csweb"], queryFn: () => api.dernierRapprochementCsweb() });

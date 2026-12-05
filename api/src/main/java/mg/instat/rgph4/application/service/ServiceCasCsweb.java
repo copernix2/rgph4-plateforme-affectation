@@ -166,6 +166,24 @@ public class ServiceCasCsweb {
         });
     }
 
+    /** Résultat de la déclaration d'un dictionnaire dans CSWeb. */
+    public record Declaration(String dictionnaire, boolean ok, String erreur) {}
+
+    /**
+     * Déclare (ou met à jour) dans CSWeb les quatre dictionnaires embarqués, puis renvoie ce qui attendait. À lancer quand la
+     * structure d'un dictionnaire a changé côté CARTO2027 : CSWeb ne met pas à jour tout seul un dictionnaire qu'il connaît déjà.
+     */
+    public List<Declaration> declarerDictionnaires() {
+        if (!csweb.actif()) throw ErreurMetier.invalide("CSWeb n'est pas branché");
+        List<Declaration> r = new ArrayList<>();
+        for (Map.Entry<String, String> e : dicos.sources().entrySet()) {
+            try { csweb.declarerDictionnaire(e.getValue()); r.add(new Declaration(e.getKey(), true, null)); }
+            catch (RuntimeException ex) { r.add(new Declaration(e.getKey(), false, ex.getMessage())); }
+        }
+        envoyer();
+        return r;
+    }
+
     public long enAttente() { return cas.compterAEnvoyer(); }
     public long enEchec() { return cas.compterEnEchec(); }
 
