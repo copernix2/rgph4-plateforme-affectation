@@ -329,7 +329,7 @@
               "name": "RP_STATUT",
               "labels": [
                 {
-                  "text": "Statut de l'affectation (1 affectée, 9 retirée)",
+                  "text": "Statut de l'affectation de la pré-ZD à l'équipe",
                   "language": "FR"
                 }
               ],
@@ -341,16 +341,14 @@
                   "name": "RP_STATUT_VS1",
                   "labels": [
                     {
-                      "text": "Statut",
-                      "language": "FR"
+                      "text": "Statut de l'affectation de la pré-ZD à l'équipe"
                     }
                   ],
                   "values": [
                     {
                       "labels": [
                         {
-                          "text": "Affectée",
-                          "language": "FR"
+                          "text": "Affectée"
                         }
                       ],
                       "pairs": [
@@ -362,8 +360,7 @@
                     {
                       "labels": [
                         {
-                          "text": "Retirée",
-                          "language": "FR"
+                          "text": "Retirée"
                         }
                       ],
                       "pairs": [

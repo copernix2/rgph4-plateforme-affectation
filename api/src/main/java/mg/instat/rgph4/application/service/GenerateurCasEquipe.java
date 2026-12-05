@@ -40,15 +40,16 @@ public class GenerateurCasEquipe {
     private final IlotRepository ilots;
     private final LocaliteRepository localites;
     private final PaquetCarteRepository paquets;
+    private final DecoupageRepository decoupages;
     private final JdbcTemplate jdbc;
     private final ZoneId fuseau;
 
     public GenerateurCasEquipe(DictionnairesCarto2027 dicos, EquipeRepository equipes, UtilisateurRepository utilisateurs, PreZdRepository preZds,
                                CommuneRepository communes, DistrictRepository districts, RegionRepository regions, IlotRepository ilots,
-                               LocaliteRepository localites, PaquetCarteRepository paquets, JdbcTemplate jdbc,
+                               LocaliteRepository localites, PaquetCarteRepository paquets, DecoupageRepository decoupages, JdbcTemplate jdbc,
                                @org.springframework.beans.factory.annotation.Value("${app.alertes.metier.fuseau:Indian/Antananarivo}") String fuseau) {
         this.dicos = dicos; this.equipes = equipes; this.utilisateurs = utilisateurs; this.preZds = preZds; this.communes = communes;
-        this.districts = districts; this.regions = regions; this.ilots = ilots; this.localites = localites; this.paquets = paquets; this.jdbc = jdbc;
+        this.districts = districts; this.regions = regions; this.ilots = ilots; this.localites = localites; this.paquets = paquets; this.decoupages = decoupages; this.jdbc = jdbc;
         ZoneId z; try { z = ZoneId.of(fuseau); } catch (Exception e) { z = ZoneId.of("Indian/Antananarivo"); } this.fuseau = z;
     }
 
@@ -106,6 +107,12 @@ public class GenerateurCasEquipe {
         v.put("RP_NB_ILOTS", ilots.findByPreZdCodeOrderByNumero(p.getCode()).size());
         v.put("RP_VERSION", versionCarte == null ? "" : String.valueOf(versionCarte));
         v.put("RP_STATUT", STATUT_AFFECTEE);
+        // découpage en ZD (proposé au fil CARTO2027 le 05/12 : items en fin de RP_REC, écrits seulement s'ils existent dans le .dcf)
+        decoupages.findByPreZdCodeOrderByVersionDesc(p.getCode()).stream().findFirst().ifPresent(dc -> {
+            v.put("RP_DECOUP", switch (dc.getStatut()) { case SOUMIS -> 1; case VALIDE -> 2; case REJETE -> 3; });
+            v.put("RP_DECOUP_V", dc.getVersion());
+            v.put("RP_DECOUP_COM", dc.getStatut() == StatutDecoupage.REJETE ? dc.getMotifRejet() : dc.getCommentaire());
+        });
         List<DispositionCspro.Ligne> lignes = new ArrayList<>();
         lignes.add(new DispositionCspro.Ligne("RP_REC", v));
         List<Map<String, Object>> fkts = fokontany(p.getCode());
