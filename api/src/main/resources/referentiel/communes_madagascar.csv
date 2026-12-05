@@ -1,0 +1,1728 @@
+﻿region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu;longitude;latitude;nb_fokontany;nb_zd
+11;Analamanga;111;Antananarivo Renivohitra;11101;1er Arrondissement;URBAIN;47.511757;-18.905873;44;177
+11;Analamanga;111;Antananarivo Renivohitra;11102;2e Arrondissement;URBAIN;47.548485;-18.928944;24;130
+11;Analamanga;111;Antananarivo Renivohitra;11103;3e Arrondissement;URBAIN;47.528981;-18.896477;34;98
+11;Analamanga;111;Antananarivo Renivohitra;11104;4e Arrondissement;URBAIN;47.513951;-18.933464;32;165
+11;Analamanga;111;Antananarivo Renivohitra;11105;5e Arrondissement;URBAIN;47.539501;-18.880245;27;224
+11;Analamanga;111;Antananarivo Renivohitra;11106;6e Arrondissement;URBAIN;47.492922;-18.866164;31;84
+11;Analamanga;112;Ankazobe;11201;Ankazobe;RURAL;47.126011;-18.26781;15;27
+11;Analamanga;112;Ankazobe;11202;Talata Angavo;RURAL;47.118712;-18.161954;6;12
+11;Analamanga;112;Ankazobe;11203;Ambohitromby;RURAL;47.186263;-18.4444;11;13
+11;Analamanga;112;Ankazobe;11204;Antotohazo;RURAL;47.072051;-18.495606;5;10
+11;Analamanga;112;Ankazobe;11205;Marondry;RURAL;46.989694;-18.451105;6;11
+11;Analamanga;112;Ankazobe;11206;Fihaonana;RURAL;47.195843;-18.607572;18;20
+11;Analamanga;112;Ankazobe;11207;Mahavelona;RURAL;47.28268;-18.500935;19;14
+11;Analamanga;112;Ankazobe;11208;Fiadanana;RURAL;46.753647;-18.066826;10;20
+11;Analamanga;112;Ankazobe;11209;Tsaramasoandro;RURAL;47.194859;-17.924702;7;11
+11;Analamanga;112;Ankazobe;11210;Ambolotarakely;RURAL;47.337577;-18.317649;5;9
+11;Analamanga;112;Ankazobe;11211;Antakavana;RURAL;47.388423;-18.069923;5;8
+11;Analamanga;112;Ankazobe;11212;Kiangara;RURAL;46.978813;-17.962801;12;22
+11;Analamanga;112;Ankazobe;11213;Miantso;RURAL;47.130859;-18.680258;12;18
+11;Analamanga;112;Ankazobe;11214;Andranomiely Sud;RURAL;47.298359;-17.849253;6;6
+11;Analamanga;112;Ankazobe;11215;Mangasoavina;RURAL;46.985999;-18.177287;6;7
+11;Analamanga;113;Anjozorobe;11301;Anjozorobe;RURAL;47.868789;-18.417998;24;31
+11;Analamanga;113;Anjozorobe;11302;Marotsipoy;RURAL;47.661296;-17.914323;3;6
+11;Analamanga;113;Anjozorobe;11303;Andranomisa;RURAL;47.82014;-17.909979;5;11
+11;Analamanga;113;Anjozorobe;11304;Amparatanjona;RURAL;47.900201;-18.033325;5;9
+11;Analamanga;113;Anjozorobe;11305;Amboasary Nord;RURAL;47.750937;-18.09416;7;9
+11;Analamanga;113;Anjozorobe;11306;Ambohibary Vohilena;RURAL;47.627281;-18.12847;18;32
+11;Analamanga;113;Anjozorobe;11307;Ambohimanarina Marovazaha;RURAL;47.812254;-18.23384;11;10
+11;Analamanga;113;Anjozorobe;11308;Betatao;RURAL;47.92423;-18.175213;8;16
+11;Analamanga;113;Anjozorobe;11309;Ambongamarina;RURAL;47.938466;-18.346459;13;20
+11;Analamanga;113;Anjozorobe;11310;Ambohimirary;RURAL;47.747553;-18.306015;6;9
+11;Analamanga;113;Anjozorobe;11311;Ambatomanoina;RURAL;47.634578;-18.316849;11;25
+11;Analamanga;113;Anjozorobe;11312;Beronono;RURAL;47.520222;-18.22626;7;16
+11;Analamanga;113;Anjozorobe;11313;Androvakely;RURAL;47.489363;-18.415176;8;14
+11;Analamanga;113;Anjozorobe;11314;Antanetibe;RURAL;47.570362;-18.398178;10;19
+11;Analamanga;113;Anjozorobe;11315;Belanitra;RURAL;47.619531;-18.386637;2;3
+11;Analamanga;113;Anjozorobe;11316;Analaroa;RURAL;47.706506;-18.427809;8;11
+11;Analamanga;113;Anjozorobe;11317;Mangamila;RURAL;47.832755;-18.547795;19;18
+11;Analamanga;113;Anjozorobe;11318;Alakamisy;RURAL;47.95022;-18.529784;5;7
+11;Analamanga;113;Anjozorobe;11319;Tsarasaotra;RURAL;47.943205;-18.57898;7;6
+11;Analamanga;114;Ambohidratrimo;11401;Ambohidratrimo;RURAL;47.434571;-18.821459;9;13
+11;Analamanga;114;Ambohidratrimo;11402;Ambato;RURAL;47.508674;-18.549915;15;11
+11;Analamanga;114;Ambohidratrimo;11403;Manjakavaradrano;RURAL;47.485987;-18.688541;6;2
+11;Analamanga;114;Ambohidratrimo;11404;Merimandroso;RURAL;47.503348;-18.739359;20;14
+11;Analamanga;114;Ambohidratrimo;11405;Ambatolampy;RURAL;47.495521;-18.788419;8;13
+11;Analamanga;114;Ambohidratrimo;11406;Talatamaty;RURAL;47.456632;-18.8291;12;37
+11;Analamanga;114;Ambohidratrimo;11407;Iarinarivo;RURAL;47.403348;-18.831993;9;10
+11;Analamanga;114;Ambohidratrimo;11408;Ambohitrimanjaka;RURAL;47.438323;-18.869147;25;24
+11;Analamanga;114;Ambohidratrimo;11409;Ampangabe;RURAL;47.372996;-18.863799;12;11
+11;Analamanga;114;Ambohidratrimo;11410;Fiadanana;RURAL;47.407743;-18.898206;12;8
+11;Analamanga;114;Ambohidratrimo;11411;Mahereza;RURAL;47.351513;-18.894823;7;4
+11;Analamanga;114;Ambohidratrimo;11412;Anosiala;RURAL;47.417634;-18.787161;17;25
+11;Analamanga;114;Ambohidratrimo;11413;Mahitsy;RURAL;47.369182;-18.762996;31;41
+11;Analamanga;114;Ambohidratrimo;11414;Ampanotokana;RURAL;47.269388;-18.722958;29;23
+11;Analamanga;114;Ambohidratrimo;11415;Mananjara;RURAL;47.310898;-18.757346;5;3
+11;Analamanga;114;Ambohidratrimo;11416;Ambohimanjaka;RURAL;47.437094;-18.71036;7;6
+11;Analamanga;114;Ambohidratrimo;11417;Antanetibe;RURAL;47.392242;-18.668846;19;13
+11;Analamanga;114;Ambohidratrimo;11418;Mahabo;RURAL;47.323501;-18.621919;18;7
+11;Analamanga;114;Ambohidratrimo;11419;Anjanadoria;RURAL;47.392848;-18.551794;14;8
+11;Analamanga;114;Ambohidratrimo;11420;Avaratsena;RURAL;47.611783;-18.606971;8;6
+11;Analamanga;114;Ambohidratrimo;11421;Ambohipihaonana;RURAL;47.569249;-18.688433;11;6
+11;Analamanga;114;Ambohidratrimo;11422;Antsahafilo;RURAL;47.541819;-18.656744;4;2
+11;Analamanga;114;Ambohidratrimo;11423;Antehiroka;RURAL;47.488507;-18.834958;9;34
+11;Analamanga;114;Ambohidratrimo;11424;Ivato;RURAL;47.480529;-18.815043;6;36
+11;Analamanga;115;Manjakandriana;11501;Manjakandriana;RURAL;47.820324;-18.944289;24;25
+11;Analamanga;115;Manjakandriana;11502;Sadabe;RURAL;47.700337;-18.575397;24;21
+11;Analamanga;115;Manjakandriana;11503;Ambohitrolomahitsy;RURAL;47.675396;-18.707326;22;18
+11;Analamanga;115;Manjakandriana;11504;Ankazondandy;RURAL;47.823609;-18.678869;26;24
+11;Analamanga;115;Manjakandriana;11505;Soavinandriana;RURAL;47.898976;-18.693463;9;7
+11;Analamanga;115;Manjakandriana;11506;Antsahalalina;RURAL;47.863862;-18.755099;8;5
+11;Analamanga;115;Manjakandriana;11507;Ambohitrony;RURAL;47.770648;-18.745416;5;3
+11;Analamanga;115;Manjakandriana;11508;Ambohibao Sud;RURAL;47.74519;-18.74344;7;4
+11;Analamanga;115;Manjakandriana;11509;Ampaneva;RURAL;47.685826;-18.761856;5;5
+11;Analamanga;115;Manjakandriana;11510;Anjoma Betoho;RURAL;47.71061;-18.812683;7;6
+11;Analamanga;115;Manjakandriana;11511;Ambatomena;RURAL;47.743348;-18.793361;16;8
+11;Analamanga;115;Manjakandriana;11512;Ambohitseheno;RURAL;47.81053;-18.785002;12;8
+11;Analamanga;115;Manjakandriana;11513;Ranovao;RURAL;47.862954;-18.812649;10;6
+11;Analamanga;115;Manjakandriana;11514;Ambohibary;RURAL;47.847875;-18.857033;10;7
+11;Analamanga;115;Manjakandriana;11515;Sambaina;RURAL;47.777128;-18.89714;15;10
+11;Analamanga;115;Manjakandriana;11516;Anjepy;RURAL;47.74142;-18.852096;12;9
+11;Analamanga;115;Manjakandriana;11517;Ambanitsena;RURAL;47.68778;-18.878877;9;10
+11;Analamanga;115;Manjakandriana;11518;Nandihizana;RURAL;47.723524;-18.90955;11;8
+11;Analamanga;115;Manjakandriana;11519;Alarobia;RURAL;47.721523;-18.97381;15;19
+11;Analamanga;115;Manjakandriana;11520;Ambatomanga;RURAL;47.759905;-18.982095;5;7
+11;Analamanga;115;Manjakandriana;11521;Ambatolaona;RURAL;47.90242;-18.918385;8;8
+11;Analamanga;115;Manjakandriana;11522;Mantasoa;RURAL;47.854591;-19.013136;11;12
+11;Analamanga;115;Manjakandriana;11523;Miadanandriana;RURAL;47.832039;-19.058777;14;11
+11;Analamanga;115;Manjakandriana;11524;Ambohitrandriamanitra;RURAL;47.763887;-19.104448;15;10
+11;Analamanga;115;Manjakandriana;11525;Merikanjaka;RURAL;47.860745;-19.137858;10;10
+11;Analamanga;116;Antananarivo Avaradrano;11601;Sabotsy Namehana;RURAL;47.556267;-18.827986;17;25
+11;Analamanga;116;Antananarivo Avaradrano;11602;Talata Volonondry;RURAL;47.619428;-18.74207;17;18
+11;Analamanga;116;Antananarivo Avaradrano;11603;Ambohitrabiby;RURAL;47.608434;-18.775322;11;9
+11;Analamanga;116;Antananarivo Avaradrano;11604;Ambohimanga Rova;RURAL;47.556368;-18.775511;22;19
+11;Analamanga;116;Antananarivo Avaradrano;11605;Manandriana;RURAL;47.605783;-18.813168;6;8
+11;Analamanga;116;Antananarivo Avaradrano;11606;Viliahazo;RURAL;47.670881;-18.806943;8;5
+11;Analamanga;116;Antananarivo Avaradrano;11607;Fiaferana;RURAL;47.633861;-18.841587;10;10
+11;Analamanga;116;Antananarivo Avaradrano;11608;Anosy Avaratra;RURAL;47.551768;-18.809407;5;9
+11;Analamanga;116;Antananarivo Avaradrano;11609;Ankadikely Ilafy;RURAL;47.562217;-18.849402;18;42
+11;Analamanga;116;Antananarivo Avaradrano;11610;Ambohimangakely;RURAL;47.594961;-18.893535;18;75
+11;Analamanga;116;Antananarivo Avaradrano;11611;Ambohimanambola;RURAL;47.61537;-18.939628;10;13
+11;Analamanga;116;Antananarivo Avaradrano;11612;Ambohimalaza Miray;RURAL;47.648955;-18.891094;12;14
+11;Analamanga;116;Antananarivo Avaradrano;11613;Alasora;RURAL;47.573669;-18.953137;20;43
+11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15
+11;Analamanga;116;Antananarivo Avaradrano;11615;Anjeva Gara;RURAL;47.657922;-18.943274;10;10
+11;Analamanga;116;Antananarivo Avaradrano;11616;Ankadinandriana;RURAL;47.678119;-19.065447;18;17
+11;Analamanga;117;Antananarivo Atsimondrano;11701;Bemasoandro;RURAL;47.48958;-18.907786;6;38
+11;Analamanga;117;Antananarivo Atsimondrano;11702;Fiombonana;RURAL;47.476046;-18.886635;5;7
+11;Analamanga;117;Antananarivo Atsimondrano;11703;Ankadimanga;RURAL;47.457518;-18.890694;6;5
+11;Analamanga;117;Antananarivo Atsimondrano;11704;Ambohidrapeto;RURAL;47.470591;-18.900579;5;16
+11;Analamanga;117;Antananarivo Atsimondrano;11705;Andranonahoatra;RURAL;47.483496;-18.922011;7;31
+11;Analamanga;117;Antananarivo Atsimondrano;11706;Itaosy;RURAL;47.457655;-18.910158;6;9
+11;Analamanga;117;Antananarivo Atsimondrano;11707;Ambavahaditokana;RURAL;47.460881;-18.926721;6;20
+11;Analamanga;117;Antananarivo Atsimondrano;11708;Fenoarivo;RURAL;47.428832;-18.923015;12;17
+11;Analamanga;117;Antananarivo Atsimondrano;11709;Alakamisy Fenoarivo;RURAL;47.425143;-18.96399;5;13
+11;Analamanga;117;Antananarivo Atsimondrano;11710;Ampitatafika;RURAL;47.462598;-18.953684;13;34
+11;Analamanga;117;Antananarivo Atsimondrano;11711;Anosizato Andrefana;RURAL;47.494145;-18.939578;7;14
+11;Analamanga;117;Antananarivo Atsimondrano;11712;Soavina;RURAL;47.500136;-18.957601;5;10
+11;Analamanga;117;Antananarivo Atsimondrano;11713;Tanjombato;RURAL;47.526037;-18.95807;5;23
+11;Analamanga;117;Antananarivo Atsimondrano;11714;Ankaraobato;RURAL;47.540664;-18.965581;7;23
+11;Analamanga;117;Antananarivo Atsimondrano;11715;Andoharanofotsy;RURAL;47.529868;-18.989237;8;25
+11;Analamanga;117;Antananarivo Atsimondrano;11716;Ampanefy;RURAL;47.498248;-18.973636;8;9
+11;Analamanga;117;Antananarivo Atsimondrano;11717;Alatsinainy Ambazaha;RURAL;47.453304;-18.982295;5;5
+11;Analamanga;117;Antananarivo Atsimondrano;11718;Androhibe Antsahadinta;RURAL;47.45812;-19.024631;8;12
+11;Analamanga;117;Antananarivo Atsimondrano;11719;Soalandy;RURAL;47.503737;-19.001027;8;9
+11;Analamanga;117;Antananarivo Atsimondrano;11720;Ampahitrosy;RURAL;47.495164;-19.030974;5;5
+11;Analamanga;117;Antananarivo Atsimondrano;11721;Bongatsara;RURAL;47.533818;-19.030787;7;18
+11;Analamanga;117;Antananarivo Atsimondrano;11722;Ambohijanaka;RURAL;47.567066;-19.000025;12;14
+11;Analamanga;117;Antananarivo Atsimondrano;11723;Tsiafahy;RURAL;47.582648;-19.059302;15;14
+11;Analamanga;117;Antananarivo Atsimondrano;11724;Antanetikely;RURAL;47.484193;-19.082103;13;11
+11;Analamanga;117;Antananarivo Atsimondrano;11725;Ambalavao;RURAL;47.540354;-19.105389;15;12
+11;Analamanga;117;Antananarivo Atsimondrano;11726;Ambatofahavalo;RURAL;47.611342;-19.109158;7;7
+11;Analamanga;118;Andramasina;11801;Andramasina;RURAL;47.563784;-19.183184;10;17
+11;Analamanga;118;Andramasina;11802;Ambohimiadana;RURAL;47.843392;-19.243847;18;21
+11;Analamanga;118;Andramasina;11803;Andohariana;RURAL;47.576394;-19.322957;6;5
+11;Analamanga;118;Andramasina;11804;Antotohazo;RURAL;47.618398;-19.364544;6;5
+11;Analamanga;118;Andramasina;11805;Alatsinainy Bakaro;RURAL;47.669692;-19.314804;16;24
+11;Analamanga;118;Andramasina;11806;Anosibe Trimoloharano;RURAL;47.839124;-19.181889;9;10
+11;Analamanga;118;Andramasina;11807;Fitsinjovana Bakaro;RURAL;47.780979;-19.441793;10;19
+11;Analamanga;118;Andramasina;11808;Mandrosoa;RURAL;47.656741;-19.164152;9;9
+11;Analamanga;118;Andramasina;11809;Sabotsy Ambohitromby;RURAL;47.613568;-19.243627;12;20
+11;Analamanga;118;Andramasina;11810;Sabotsy Manjakavahoaka;RURAL;47.721951;-19.16986;8;12
+11;Analamanga;118;Andramasina;11811;Tankafatra;RURAL;47.880685;-19.336878;8;7
+11;Analamanga;118;Andramasina;11812;Anjoma Faliarivo;RURAL;47.750906;-19.333508;6;7
+11;Analamanga;118;Andramasina;11813;Morarano Soafiraisana;RURAL;47.827155;-19.372648;6;7
+11;Analamanga;118;Andramasina;11814;Alarobia Vatosola;RURAL;47.724499;-19.236033;11;18
+12;Vakinankaratra;121;Antsirabe I;12101;Manodidina Ny Gara Ambilombe;URBAIN;47.0573;-19.852334;7;22
+12;Vakinankaratra;121;Antsirabe I;12102;Mahazoarivo Avarabohitra;URBAIN;47.005507;-19.8438;15;43
+12;Vakinankaratra;121;Antsirabe I;12103;Soamalaza Mahatsinjo;URBAIN;47.068664;-19.885912;9;23
+12;Vakinankaratra;121;Antsirabe I;12104;Antsenakely Andraikiba;URBAIN;46.996818;-19.878921;10;35
+12;Vakinankaratra;121;Antsirabe I;12105;Ampatana_mandriankeniheny;URBAIN;47.014529;-19.904972;9;15
+12;Vakinankaratra;121;Antsirabe I;12106;Antsirabe Afovoany Atsinanana;URBAIN;47.045748;-19.919571;10;35
+12;Vakinankaratra;122;Ambatolampy;12201;Ambatolampy;URBAIN;47.439914;-19.384672;9;30
+12;Vakinankaratra;122;Ambatolampy;12202;Behenjy;RURAL;47.492027;-19.218395;22;21
+12;Vakinankaratra;122;Ambatolampy;12203;Sabotsy Namatoana;RURAL;47.32495;-19.311556;9;11
+12;Vakinankaratra;122;Ambatolampy;12204;Manjakatompo;RURAL;47.421595;-19.328638;6;8
+12;Vakinankaratra;122;Ambatolampy;12205;Andriambilany;RURAL;47.459472;-19.303775;9;9
+12;Vakinankaratra;122;Ambatolampy;12206;Belambo Firaisana;RURAL;47.516666;-19.380597;7;14
+12;Vakinankaratra;122;Ambatolampy;12207;Andriatsivalana;RURAL;47.529381;-19.32892;3;6
+12;Vakinankaratra;122;Ambatolampy;12208;Tsiafajavona Ankaratra;RURAL;47.318212;-19.3756;11;21
+12;Vakinankaratra;122;Ambatolampy;12209;Andravola Vohipeno;RURAL;47.374261;-19.409395;5;5
+12;Vakinankaratra;122;Ambatolampy;12210;Ambohipihaonana;RURAL;47.433865;-19.457805;10;19
+12;Vakinankaratra;122;Ambatolampy;12211;Morarano;RURAL;47.474645;-19.426398;7;13
+12;Vakinankaratra;122;Ambatolampy;12212;Antanimasaka;RURAL;47.561062;-19.40685;5;8
+12;Vakinankaratra;122;Ambatolampy;12213;Antanamalaza;RURAL;47.643682;-19.435793;7;14
+12;Vakinankaratra;122;Ambatolampy;12214;Ambodifarihy Fenomanana;RURAL;47.575835;-19.468108;5;14
+12;Vakinankaratra;122;Ambatolampy;12215;Ambatondrakalavao;RURAL;47.512523;-19.479463;6;15
+12;Vakinankaratra;122;Ambatolampy;12216;Antsampandrano;RURAL;47.606105;-19.530175;13;20
+12;Vakinankaratra;122;Ambatolampy;12217;Antakasina;RURAL;47.737911;-19.518736;6;12
+12;Vakinankaratra;122;Ambatolampy;12218;Andranovelona;RURAL;47.604979;-19.648891;9;18
+12;Vakinankaratra;122;Ambatolampy;12219;Tsinjoarivo;RURAL;47.757911;-19.640044;14;29
+12;Vakinankaratra;123;Faratsiho;12301;Faratsiho;RURAL;46.887449;-19.359524;18;47
+12;Vakinankaratra;123;Faratsiho;12302;Andranomiady;RURAL;46.996339;-19.23268;5;10
+12;Vakinankaratra;123;Faratsiho;12303;Ramainandro;RURAL;46.982363;-19.304231;12;22
+12;Vakinankaratra;123;Faratsiho;12304;Ambohiborona;RURAL;47.133204;-19.400792;11;24
+12;Vakinankaratra;123;Faratsiho;12305;Antsampanimahazo;RURAL;47.038495;-19.427603;11;19
+12;Vakinankaratra;123;Faratsiho;12306;Faravohitra;RURAL;47.01493;-19.48051;5;13
+12;Vakinankaratra;123;Faratsiho;12307;Valabetokana;RURAL;46.743892;-19.339433;5;12
+12;Vakinankaratra;123;Faratsiho;12308;Miandrarivo;RURAL;46.73181;-19.442723;16;49
+12;Vakinankaratra;123;Faratsiho;12309;Vinaninony Atsimo;RURAL;46.946171;-19.557571;15;45
+12;Vakinankaratra;124;Mandoto;12401;Mandoto;RURAL;46.318016;-19.575004;10;34
+12;Vakinankaratra;124;Mandoto;12402;Anjoma Ramartina;RURAL;45.949326;-19.66214;7;30
+12;Vakinankaratra;124;Mandoto;12403;Antanambao Ambary;RURAL;46.181057;-19.520035;8;24
+12;Vakinankaratra;124;Mandoto;12404;Betsohana;RURAL;46.388912;-19.450444;6;14
+12;Vakinankaratra;124;Mandoto;12405;Vinany;RURAL;46.475496;-19.545549;10;24
+12;Vakinankaratra;124;Mandoto;12406;Fidirana;RURAL;46.573352;-19.496172;10;34
+12;Vakinankaratra;124;Mandoto;12407;Ankazomiriotra;RURAL;46.473445;-19.692337;16;32
+12;Vakinankaratra;124;Mandoto;12408;Maromandray;RURAL;46.392858;-19.567003;4;8
+12;Vakinankaratra;124;Mandoto;12409;Vasiana;RURAL;46.228692;-19.853758;5;17
+12;Vakinankaratra;125;Antanifotsy;12501;Antanifotsy;RURAL;47.304125;-19.66756;47;57
+12;Vakinankaratra;125;Antanifotsy;12502;Ambatotsipihina;RURAL;47.273844;-19.470182;14;29
+12;Vakinankaratra;125;Antanifotsy;12503;Ampitatafika;RURAL;47.32148;-19.565627;26;33
+12;Vakinankaratra;125;Antanifotsy;12504;Ambohimandroso;RURAL;47.388998;-19.498728;23;30
+12;Vakinankaratra;125;Antanifotsy;12505;Antsahalava;RURAL;47.482811;-19.57954;19;31
+12;Vakinankaratra;125;Antanifotsy;12506;Ambodiriana;RURAL;47.541157;-19.593645;12;15
+12;Vakinankaratra;125;Antanifotsy;12507;Ambatomiady;RURAL;47.436265;-19.691938;18;31
+12;Vakinankaratra;125;Antanifotsy;12508;Soamanandrariny;RURAL;47.235685;-19.620403;12;19
+12;Vakinankaratra;125;Antanifotsy;12509;Ambatolahy;RURAL;47.258941;-19.757666;8;15
+12;Vakinankaratra;125;Antanifotsy;12510;Andranofito;RURAL;47.41547;-19.815612;8;16
+12;Vakinankaratra;125;Antanifotsy;12511;Ambohitompoina;RURAL;47.627437;-19.81299;18;31
+12;Vakinankaratra;125;Antanifotsy;12512;Belanitra;RURAL;47.757353;-19.768357;10;21
+12;Vakinankaratra;125;Antanifotsy;12513;Anjamanga;RURAL;47.487306;-19.757447;9;14
+12;Vakinankaratra;125;Antanifotsy;12514;Antsampandrano;RURAL;47.590106;-19.967233;24;28
+12;Vakinankaratra;126;Betafo;12601;Betafo;RURAL;46.859275;-19.852637;13;32
+12;Vakinankaratra;126;Betafo;12602;Ambatonikolahy;RURAL;46.927594;-19.713212;9;22
+12;Vakinankaratra;126;Betafo;12603;Ambohimasina;RURAL;46.733006;-19.613281;11;33
+12;Vakinankaratra;126;Betafo;12604;Manohisoa;RURAL;46.817249;-19.678994;7;19
+12;Vakinankaratra;126;Betafo;12605;Antsoso;RURAL;46.844963;-19.775896;5;9
+12;Vakinankaratra;126;Betafo;12606;Mandritsara;RURAL;46.913149;-19.831744;13;16
+12;Vakinankaratra;126;Betafo;12607;Soavina;RURAL;46.744935;-19.817857;7;17
+12;Vakinankaratra;126;Betafo;12608;Antohobe;RURAL;46.672384;-19.747072;6;13
+12;Vakinankaratra;126;Betafo;12609;Inanantonana;RURAL;46.643512;-19.620903;6;19
+12;Vakinankaratra;126;Betafo;12610;Ambohimanambola;RURAL;46.548096;-19.842768;12;29
+12;Vakinankaratra;126;Betafo;12611;Andranomafana;RURAL;46.81762;-19.837155;6;5
+12;Vakinankaratra;126;Betafo;12612;Alakamisy Anativato;RURAL;46.894456;-19.902539;8;9
+12;Vakinankaratra;126;Betafo;12613;Mahaiza;RURAL;46.793029;-19.937357;11;30
+12;Vakinankaratra;126;Betafo;12614;Tritriva;RURAL;46.918324;-19.932801;9;11
+12;Vakinankaratra;126;Betafo;12615;Alakamisy Marososona;RURAL;46.873377;-20.0566;6;13
+12;Vakinankaratra;126;Betafo;12616;Alarobia Bemaha;RURAL;46.853963;-20.188388;8;23
+12;Vakinankaratra;126;Betafo;12617;Anosiarivo Manapa;RURAL;46.661118;-20.01846;7;21
+12;Vakinankaratra;126;Betafo;12618;Andrembesoa;RURAL;46.506241;-20.14028;7;29
+12;Vakinankaratra;127;Antsirabe Ii;12701;Andranomanelatra;RURAL;47.117373;-19.784276;14;36
+12;Vakinankaratra;127;Antsirabe Ii;12702;Mandrosohasina;RURAL;47.165893;-19.526709;10;24
+12;Vakinankaratra;127;Antsirabe Ii;12703;Ambohibary;RURAL;47.100669;-19.600641;19;52
+12;Vakinankaratra;127;Antsirabe Ii;12704;Antsoatany;RURAL;47.160779;-19.704857;5;14
+12;Vakinankaratra;127;Antsirabe Ii;12705;Ambano;RURAL;47.039783;-19.732554;12;56
+12;Vakinankaratra;127;Antsirabe Ii;12706;Alakamisy;RURAL;46.991518;-19.772891;7;22
+12;Vakinankaratra;127;Antsirabe Ii;12707;Antanimandry;RURAL;46.961766;-19.842064;8;12
+12;Vakinankaratra;127;Antsirabe Ii;12708;Belazao;RURAL;46.959091;-19.907645;7;16
+12;Vakinankaratra;127;Antsirabe Ii;12709;Mangarano;RURAL;46.968736;-19.976119;10;13
+12;Vakinankaratra;127;Antsirabe Ii;12710;Vinaninkarena;RURAL;47.038255;-19.979832;7;15
+12;Vakinankaratra;127;Antsirabe Ii;12711;Ambohitsimanova;RURAL;47.133337;-19.988829;10;23
+12;Vakinankaratra;127;Antsirabe Ii;12712;Ambohidranandriana;RURAL;47.162406;-19.914609;10;17
+12;Vakinankaratra;127;Antsirabe Ii;12713;Ambohimiarivo;RURAL;47.17288;-19.844138;7;14
+12;Vakinankaratra;127;Antsirabe Ii;12714;Ambatomena;RURAL;47.276717;-19.822705;12;28
+12;Vakinankaratra;127;Antsirabe Ii;12715;Soanindrariny;RURAL;47.282956;-19.892525;13;26
+12;Vakinankaratra;127;Antsirabe Ii;12716;Antanambao;RURAL;47.393506;-19.960503;16;38
+12;Vakinankaratra;127;Antsirabe Ii;12717;Tsarahonenana Sahanivotry;RURAL;47.258384;-20.01219;11;22
+12;Vakinankaratra;127;Antsirabe Ii;12718;Manandona;RURAL;47.074247;-20.052731;11;15
+12;Vakinankaratra;127;Antsirabe Ii;12719;Sahanivotry Manandona;RURAL;47.095229;-20.128642;7;13
+12;Vakinankaratra;127;Antsirabe Ii;12720;Alatsinainy Ibity;RURAL;46.98133;-20.092374;7;14
+13;Itasy;131;Miarinarivo;13101;Miarinarivo I;URBAIN;46.90206;-18.954751;5;12
+13;Itasy;131;Miarinarivo;13102;Miarinarivo Ii;RURAL;46.901243;-18.96122;10;20
+13;Itasy;131;Miarinarivo;13103;Ambatomanjaka;RURAL;46.870076;-18.805781;15;25
+13;Itasy;131;Miarinarivo;13104;Manazary;RURAL;46.83156;-19.049654;12;31
+13;Itasy;131;Miarinarivo;13105;Antoby Est;RURAL;46.902168;-19.098232;11;20
+13;Itasy;131;Miarinarivo;13106;Soamahamanina;RURAL;47.03518;-18.986707;7;15
+13;Itasy;131;Miarinarivo;13107;Analavory;RURAL;46.694741;-18.95214;24;66
+13;Itasy;131;Miarinarivo;13108;Alatsinainikely;RURAL;46.572019;-18.940857;6;20
+13;Itasy;131;Miarinarivo;13109;Mandiavato;RURAL;46.995075;-19.124534;14;31
+13;Itasy;131;Miarinarivo;13110;Anosibe Ifanja;RURAL;46.737786;-18.894233;5;23
+13;Itasy;131;Miarinarivo;13111;Sarobaratra Ifanja;RURAL;46.747569;-18.833475;7;20
+13;Itasy;131;Miarinarivo;13112;Zoma Bealoka;RURAL;47.040767;-18.872829;11;9
+13;Itasy;131;Miarinarivo;13113;Soavimbazaha;RURAL;47.034101;-18.780835;12;15
+13;Itasy;131;Miarinarivo;13114;Andolofotsy;RURAL;46.63526;-18.748098;11;30
+13;Itasy;132;Arivonimamo;13201;Arivonimamo I;URBAIN;47.190458;-19.019849;13;26
+13;Itasy;132;Arivonimamo;13202;Talata Tsimadilo;RURAL;47.140954;-18.772482;7;9
+13;Itasy;132;Arivonimamo;13203;Ambatomanga;RURAL;47.196797;-18.832366;17;12
+13;Itasy;132;Arivonimamo;13204;Ambohimasina;RURAL;47.268813;-18.816783;7;10
+13;Itasy;132;Arivonimamo;13205;Antambolo;RURAL;47.311551;-18.851046;5;8
+13;Itasy;132;Arivonimamo;13206;Morarano;RURAL;47.287663;-18.91521;9;17
+13;Itasy;132;Arivonimamo;13207;Ambohitrambo;RURAL;47.16446;-18.908202;23;21
+13;Itasy;132;Arivonimamo;13208;Ambatomirahavavy;RURAL;47.39249;-18.968447;15;24
+13;Itasy;132;Arivonimamo;13209;Imerintsiatosika;RURAL;47.305506;-19.004031;36;74
+13;Itasy;132;Arivonimamo;13210;Arivonimamo Ii;RURAL;47.158796;-18.999707;21;20
+13;Itasy;132;Arivonimamo;13211;Morafeno;RURAL;47.091808;-19.102293;8;12
+13;Itasy;132;Arivonimamo;13212;Ampahimanga;RURAL;47.207516;-19.104521;14;20
+13;Itasy;132;Arivonimamo;13213;Ambohimandry;RURAL;47.368638;-19.086411;24;42
+13;Itasy;132;Arivonimamo;13214;Ambohipandrano;RURAL;47.35041;-19.160951;9;16
+13;Itasy;132;Arivonimamo;13215;Amboanana;RURAL;47.186763;-19.177208;19;23
+13;Itasy;132;Arivonimamo;13216;Antenimbe;RURAL;47.090965;-19.211614;3;6
+13;Itasy;132;Arivonimamo;13217;Alakamisikely;RURAL;47.182899;-19.227241;3;6
+13;Itasy;132;Arivonimamo;13218;Miandrandra;RURAL;47.297566;-19.213658;10;18
+13;Itasy;132;Arivonimamo;13219;Miantsoarivo;RURAL;47.388573;-19.219656;17;32
+13;Itasy;132;Arivonimamo;13220;Mahatsinjo Est;RURAL;47.214519;-19.281013;4;6
+13;Itasy;132;Arivonimamo;13221;Manalalondo;RURAL;47.114073;-19.265279;11;17
+13;Itasy;132;Arivonimamo;13222;Marofangady;RURAL;47.10697;-19.322059;5;3
+13;Itasy;132;Arivonimamo;13223;Rambolamasoandro Andranomiely;RURAL;47.190634;-19.332665;6;13
+13;Itasy;133;Soavinandriana;13301;Soavinandriana;RURAL;46.73621;-19.149304;24;43
+13;Itasy;133;Soavinandriana;13302;Ankaranana;RURAL;46.599489;-19.043484;7;14
+13;Itasy;133;Soavinandriana;13303;Ampefy;RURAL;46.721372;-19.052384;13;24
+13;Itasy;133;Soavinandriana;13304;Ampary;RURAL;46.686885;-19.086597;6;13
+13;Itasy;133;Soavinandriana;13305;Mananasy;RURAL;46.61743;-19.137798;12;29
+13;Itasy;133;Soavinandriana;13306;Antanetibe;RURAL;46.838207;-19.141896;8;14
+13;Itasy;133;Soavinandriana;13307;Dondona;RURAL;46.873378;-19.196966;8;10
+13;Itasy;133;Soavinandriana;13308;Ambohidanerana;RURAL;46.789967;-19.207005;9;13
+13;Itasy;133;Soavinandriana;13309;Amparibohitra;RURAL;46.714808;-19.236858;3;7
+13;Itasy;133;Soavinandriana;13310;Amberomanga;RURAL;46.617468;-19.243613;5;10
+13;Itasy;133;Soavinandriana;13311;Mahavelona;RURAL;46.509951;-19.164119;10;27
+13;Itasy;133;Soavinandriana;13312;Ambatoasana Centre;RURAL;46.410715;-19.187731;5;13
+13;Itasy;133;Soavinandriana;13313;Tamponala;RURAL;46.320638;-19.334723;8;26
+13;Itasy;133;Soavinandriana;13314;Ankisabe;RURAL;46.496402;-19.311111;8;25
+13;Itasy;133;Soavinandriana;13315;Amparaky;RURAL;46.635582;-19.306543;6;15
+13;Itasy;133;Soavinandriana;13316;Masindray;RURAL;46.738104;-19.276625;3;7
+14;Bongolava;141;Tsiroanomandidy;14101;Tsiroanomandidy Ville;URBAIN;46.047774;-18.777504;16;36
+14;Bongolava;141;Tsiroanomandidy;14102;Fierenana;RURAL;45.706205;-18.407867;11;28
+14;Bongolava;141;Tsiroanomandidy;14103;Ankerana Avaratra;RURAL;46.132307;-18.555309;6;16
+14;Bongolava;141;Tsiroanomandidy;14104;Soanierana;RURAL;46.281614;-18.561848;6;13
+14;Bongolava;141;Tsiroanomandidy;14105;Bevato;RURAL;46.264898;-18.699332;11;26
+14;Bongolava;141;Tsiroanomandidy;14106;Anosy;RURAL;46.395748;-18.725955;7;16
+14;Bongolava;141;Tsiroanomandidy;14107;Ambalanirana;RURAL;46.489197;-18.775088;16;36
+14;Bongolava;141;Tsiroanomandidy;14108;Tsiroanomandidy Fihaonana;RURAL;45.960288;-18.712941;20;57
+14;Bongolava;141;Tsiroanomandidy;14109;Ambatolampy;RURAL;46.128365;-18.907338;7;18
+14;Bongolava;141;Tsiroanomandidy;14110;Tsinjoarivo Imanga;RURAL;46.302807;-18.898821;11;27
+14;Bongolava;141;Tsiroanomandidy;14111;Ankadinondry Sakay;RURAL;46.453789;-18.973791;22;56
+14;Bongolava;141;Tsiroanomandidy;14112;Mahasolo;RURAL;46.291402;-19.125174;14;37
+14;Bongolava;141;Tsiroanomandidy;14113;Fiadanantsoa;RURAL;46.338961;-19.046019;3;13
+14;Bongolava;141;Tsiroanomandidy;14114;Maroharona;RURAL;46.168196;-19.302492;7;22
+14;Bongolava;141;Tsiroanomandidy;14115;Ambararatabe;RURAL;46.215609;-19.022523;7;16
+14;Bongolava;141;Tsiroanomandidy;14116;Maritampona;RURAL;46.119034;-19.07024;7;19
+14;Bongolava;141;Tsiroanomandidy;14117;Bemahatazana;RURAL;45.941194;-19.184565;12;45
+14;Bongolava;141;Tsiroanomandidy;14118;Miandrarivo;RURAL;45.948899;-18.914111;11;23
+14;Bongolava;141;Tsiroanomandidy;14119;Belobaka;RURAL;45.684579;-19.110131;16;32
+14;Bongolava;141;Tsiroanomandidy;14120;Antsahalava;RURAL;45.637793;-18.818666;3;12
+14;Bongolava;142;Fenoarivobe;14201;Fenoarivo Centre;RURAL;46.558697;-18.370889;13;32
+14;Bongolava;142;Fenoarivobe;14202;Firavahana;RURAL;46.859534;-18.599166;22;36
+14;Bongolava;142;Fenoarivobe;14203;Kiranomena;RURAL;46.110448;-18.293624;14;40
+14;Bongolava;142;Fenoarivobe;14204;Ambohitromby;RURAL;46.369998;-17.960508;15;34
+14;Bongolava;142;Fenoarivobe;14205;Morarano Maritampona;RURAL;47.006143;-18.675171;16;12
+14;Bongolava;142;Fenoarivobe;14206;Tsinjoarivo 22;RURAL;45.854216;-18.283819;8;19
+14;Bongolava;142;Fenoarivobe;14207;Ambatomainty Atsimo;RURAL;46.392379;-18.198545;4;7
+14;Bongolava;142;Fenoarivobe;14208;Mahajeby;RURAL;46.012575;-18.030438;4;13
+14;Bongolava;142;Fenoarivobe;14209;Andriampotsy;RURAL;46.456995;-18.578118;3;14
+14;Bongolava;142;Fenoarivobe;14210;Mangatany;RURAL;46.696731;-18.601595;4;12
+21;Haute Matsiatra;211;Fianarantsoa I;21101;Tanana Ambony;URBAIN;47.079314;-21.462253;10;42
+21;Haute Matsiatra;211;Fianarantsoa I;21102;Tanana Ambany;URBAIN;47.095421;-21.439847;11;46
+21;Haute Matsiatra;211;Fianarantsoa I;21103;Andrainjato Avaratra;URBAIN;47.120376;-21.451979;7;20
+21;Haute Matsiatra;211;Fianarantsoa I;21104;Andrainjato Sud;URBAIN;47.10621;-21.480182;5;13
+21;Haute Matsiatra;211;Fianarantsoa I;21105;Manolafaka;URBAIN;47.093302;-21.417686;5;14
+21;Haute Matsiatra;211;Fianarantsoa I;21106;Vatosola;URBAIN;47.056759;-21.445582;5;8
+21;Haute Matsiatra;211;Fianarantsoa I;21107;Lalazana;URBAIN;47.071696;-21.486699;7;12
+21;Haute Matsiatra;212;Ambohimahasoa;21201;Ambohimahasoa;URBAIN;47.211463;-21.091593;9;9
+21;Haute Matsiatra;212;Ambohimahasoa;21202;Ampitana;RURAL;47.212357;-21.139987;8;13
+21;Haute Matsiatra;212;Ambohimahasoa;21203;Ankerana;RURAL;47.175982;-21.116745;8;14
+21;Haute Matsiatra;212;Ambohimahasoa;21204;Manandroy;RURAL;47.266415;-21.126163;13;18
+21;Haute Matsiatra;212;Ambohimahasoa;21205;Ambalakindresy;RURAL;47.359238;-21.122018;11;21
+21;Haute Matsiatra;212;Ambohimahasoa;21206;Ankafina Tsarafidy;RURAL;47.233254;-21.226549;9;18
+21;Haute Matsiatra;212;Ambohimahasoa;21207;Sahave;RURAL;47.121166;-21.080093;11;20
+21;Haute Matsiatra;212;Ambohimahasoa;21208;Morafeno;RURAL;47.314895;-21.215582;6;13
+21;Haute Matsiatra;212;Ambohimahasoa;21209;Ikalalao;RURAL;47.125592;-21.187601;14;19
+21;Haute Matsiatra;212;Ambohimahasoa;21210;Vohiposa;RURAL;47.18301;-21.001396;11;25
+21;Haute Matsiatra;212;Ambohimahasoa;21211;Ambatosoa;RURAL;47.274153;-20.989634;6;18
+21;Haute Matsiatra;212;Ambohimahasoa;21212;Isaka;RURAL;47.02828;-21.133938;9;14
+21;Haute Matsiatra;212;Ambohimahasoa;21213;Vohitrarivo;RURAL;46.940311;-21.065146;7;14
+21;Haute Matsiatra;212;Ambohimahasoa;21214;Ambohinamboarina;RURAL;47.018381;-21.017726;8;17
+21;Haute Matsiatra;212;Ambohimahasoa;21215;Sahatona;RURAL;47.075615;-20.950256;7;13
+21;Haute Matsiatra;212;Ambohimahasoa;21216;Camp Robin;RURAL;47.136472;-20.913043;7;17
+21;Haute Matsiatra;212;Ambohimahasoa;21217;Befeta;RURAL;47.064134;-21.236892;8;25
+21;Haute Matsiatra;212;Ambohimahasoa;21218;Fiadanana;RURAL;47.236685;-20.868224;15;26
+21;Haute Matsiatra;213;Ikalamavony;21301;Ikalamavony;RURAL;46.487317;-21.179513;8;45
+21;Haute Matsiatra;213;Ikalamavony;21302;Ambatomainty;RURAL;46.519815;-20.881597;9;20
+21;Haute Matsiatra;213;Ikalamavony;21303;Fitampito;RURAL;46.006554;-21.163692;7;17
+21;Haute Matsiatra;213;Ikalamavony;21304;Tsitondroina;RURAL;46.154503;-21.402705;7;14
+21;Haute Matsiatra;213;Ikalamavony;21305;Tanamarina Bekisopa;RURAL;45.875451;-21.586325;7;11
+21;Haute Matsiatra;213;Ikalamavony;21306;Tanamarina Sakay;RURAL;46.555738;-21.51975;5;12
+21;Haute Matsiatra;213;Ikalamavony;21307;Solila;RURAL;46.655433;-21.40861;9;31
+21;Haute Matsiatra;213;Ikalamavony;21308;Mangidy;RURAL;46.729546;-21.221221;8;23
+21;Haute Matsiatra;214;Isandra;21401;Isorana;RURAL;46.918579;-21.303605;10;20
+21;Haute Matsiatra;214;Isandra;21402;Fanjakana;RURAL;46.801402;-21.082204;5;12
+21;Haute Matsiatra;214;Isandra;21403;Anjoma Itsara;RURAL;46.931637;-21.222165;5;11
+21;Haute Matsiatra;214;Isandra;21404;Ambondrona;RURAL;46.992733;-21.281518;11;22
+21;Haute Matsiatra;214;Isandra;21405;Ambalamidera Ii;RURAL;46.865497;-21.334251;5;8
+21;Haute Matsiatra;214;Isandra;21406;Soatanana;RURAL;46.926057;-21.392519;9;12
+21;Haute Matsiatra;214;Isandra;21407;Mahazoarivo;RURAL;46.82892;-21.396263;5;10
+21;Haute Matsiatra;214;Isandra;21408;Andoharanomaitso;RURAL;46.917586;-21.480234;23;35
+21;Haute Matsiatra;214;Isandra;21409;Ankarinarivo Manirisoa;RURAL;47.035558;-21.403991;8;14
+21;Haute Matsiatra;214;Isandra;21410;Iavonomby Vohibola;RURAL;47.090487;-21.347942;7;15
+21;Haute Matsiatra;214;Isandra;21411;Nasandratrony;RURAL;47.008322;-21.353872;8;12
+21;Haute Matsiatra;214;Isandra;21412;Andreamalama;RURAL;46.939204;-21.154745;5;13
+21;Haute Matsiatra;214;Isandra;21413;Ambalamidera Ambohimanana;RURAL;46.879769;-21.446589;2;6
+21;Haute Matsiatra;215;Lalangina;21501;Ambalakely;RURAL;47.1812;-21.389809;11;16
+21;Haute Matsiatra;215;Lalangina;21502;Andrainjato Centre;RURAL;47.137888;-21.510175;6;10
+21;Haute Matsiatra;215;Lalangina;21503;Andrainjato Est;RURAL;47.189776;-21.521835;5;6
+21;Haute Matsiatra;215;Lalangina;21504;Alakamisy Ambohimaha;RURAL;47.204571;-21.308118;11;30
+21;Haute Matsiatra;215;Lalangina;21505;Ivoamba;RURAL;47.136049;-21.384639;9;10
+21;Haute Matsiatra;215;Lalangina;21506;Taindambo;RURAL;47.184478;-21.46054;6;10
+21;Haute Matsiatra;215;Lalangina;21507;Mahatsinjony;RURAL;47.221166;-21.404473;7;16
+21;Haute Matsiatra;215;Lalangina;21508;Sahambavy;RURAL;47.28534;-21.444291;10;21
+21;Haute Matsiatra;215;Lalangina;21509;Ambalamahasoa;RURAL;47.132336;-21.327402;7;12
+21;Haute Matsiatra;215;Lalangina;21510;Androy;RURAL;47.331812;-21.336824;10;17
+21;Haute Matsiatra;215;Lalangina;21511;Alatsinainy Ialamarina;RURAL;47.351617;-21.492709;11;24
+21;Haute Matsiatra;215;Lalangina;21512;Fandrandava;RURAL;47.241002;-21.509178;4;10
+21;Haute Matsiatra;215;Lalangina;21513;Ialananindro;RURAL;47.144201;-21.439134;4;8
+21;Haute Matsiatra;215;Lalangina;21514;Safata;RURAL;47.144531;-21.259136;1;5
+21;Haute Matsiatra;215;Lalangina;21515;Vinaninoro Andrefana;RURAL;47.09472;-21.390482;5;6
+21;Haute Matsiatra;215;Lalangina;21516;Ampatsy Ampangabe;RURAL;47.374559;-21.5615;4;6
+21;Haute Matsiatra;216;Vohibato;21601;Alakamisy Itenina;RURAL;47.155181;-21.660287;13;20
+21;Haute Matsiatra;216;Vohibato;21602;Mahasoabe;RURAL;47.192626;-21.579436;20;26
+21;Haute Matsiatra;216;Vohibato;21603;Vinanitelo;RURAL;47.277194;-21.786358;6;21
+21;Haute Matsiatra;216;Vohibato;21604;Talata Ampano;RURAL;47.040266;-21.548764;13;21
+21;Haute Matsiatra;216;Vohibato;21605;Ihazoara;RURAL;47.286616;-21.585914;10;10
+21;Haute Matsiatra;216;Vohibato;21606;Ankaromalaza Mifanasoa;RURAL;47.163383;-21.74175;5;7
+21;Haute Matsiatra;216;Vohibato;21607;Vohimarina;RURAL;46.868866;-21.604718;8;12
+21;Haute Matsiatra;216;Vohibato;21608;Maneva;RURAL;47.07188;-21.593732;6;10
+21;Haute Matsiatra;216;Vohibato;21609;Vohitrafeno;RURAL;47.221333;-21.701968;7;14
+21;Haute Matsiatra;216;Vohibato;21610;Andranovorivato;RURAL;46.991191;-21.634276;16;27
+21;Haute Matsiatra;216;Vohibato;21611;Vohibato Ouest;RURAL;47.113905;-21.59972;4;6
+21;Haute Matsiatra;216;Vohibato;21612;Andranomiditra;RURAL;47.315315;-21.657337;13;21
+21;Haute Matsiatra;216;Vohibato;21613;Soaindrana;RURAL;47.027478;-21.501746;5;8
+21;Haute Matsiatra;216;Vohibato;21614;Mahaditra;RURAL;47.097272;-21.784101;8;25
+21;Haute Matsiatra;216;Vohibato;21615;Anjanomanana;RURAL;47.094999;-21.711288;5;8
+21;Haute Matsiatra;216;Vohibato;21616;Lamosina;RURAL;46.802725;-21.635132;6;11
+21;Haute Matsiatra;217;Ambalavao;21701;Ambalavao;URBAIN;46.939111;-21.830344;21;49
+21;Haute Matsiatra;217;Ambalavao;21702;Ambohimahamasina;RURAL;47.203922;-21.977545;13;37
+21;Haute Matsiatra;217;Ambalavao;21703;Ambinanindovoka;RURAL;47.109868;-21.911864;7;15
+21;Haute Matsiatra;217;Ambalavao;21704;Anjoma;RURAL;47.053269;-21.875171;12;29
+21;Haute Matsiatra;217;Ambalavao;21705;Miarinarivo;RURAL;47.070378;-22.082191;5;14
+21;Haute Matsiatra;217;Ambalavao;21706;Mahazony;RURAL;47.043215;-21.991668;12;16
+21;Haute Matsiatra;217;Ambalavao;21707;Andrainjato;RURAL;46.98401;-21.93836;5;13
+21;Haute Matsiatra;217;Ambalavao;21708;Ambohimandroso;RURAL;46.928676;-21.912345;8;17
+21;Haute Matsiatra;217;Ambalavao;21709;Sendrisoa;RURAL;46.944886;-22.042569;11;15
+21;Haute Matsiatra;217;Ambalavao;21710;Namoly;RURAL;46.938029;-22.129517;5;8
+21;Haute Matsiatra;217;Ambalavao;21711;Iarintsena;RURAL;46.825441;-21.812287;10;37
+21;Haute Matsiatra;217;Ambalavao;21712;Besoa;RURAL;46.790409;-21.908207;5;16
+21;Haute Matsiatra;217;Ambalavao;21713;Volamena;RURAL;46.673576;-21.752722;4;13
+21;Haute Matsiatra;217;Ambalavao;21714;Ankaramena;RURAL;46.647625;-21.948264;11;20
+21;Haute Matsiatra;217;Ambalavao;21715;Vohitsaoka;RURAL;46.758364;-22.072218;9;28
+21;Haute Matsiatra;217;Ambalavao;21716;Ambinaniroa;RURAL;46.495987;-21.889862;10;36
+21;Haute Matsiatra;217;Ambalavao;21717;Manamisoa;RURAL;46.937756;-21.751223;5;10
+21;Haute Matsiatra;217;Ambalavao;21718;Fenoarivo;RURAL;46.381756;-21.652974;6;19
+21;Haute Matsiatra;217;Ambalavao;21719;Kirano;RURAL;47.028554;-21.818106;6;9
+22;Amoron I Mania;221;Ambositra;22101;Ambositra I;URBAIN;47.243583;-20.533184;23;25
+22;Amoron I Mania;221;Ambositra;22102;Sahatsiho Ambohimanjaka;RURAL;47.079131;-20.222219;7;11
+22;Amoron I Mania;221;Ambositra;22103;Ilaka Centre;RURAL;47.1385;-20.30424;13;15
+22;Amoron I Mania;221;Ambositra;22104;Ambohiperivoana;RURAL;47.205452;-20.343041;5;5
+22;Amoron I Mania;221;Ambositra;22105;Mahazina Ambohimpierenana;RURAL;47.068424;-20.357356;7;7
+22;Amoron I Mania;221;Ambositra;22106;Tsarasaotra;RURAL;47.17267;-20.43631;28;29
+22;Amoron I Mania;221;Ambositra;22107;Ihadilanana;RURAL;47.034377;-20.456243;9;12
+22;Amoron I Mania;221;Ambositra;22108;Andina;RURAL;47.139902;-20.533351;15;19
+22;Amoron I Mania;221;Ambositra;22109;Ambositra Ii;RURAL;47.260691;-20.517997;21;19
+22;Amoron I Mania;221;Ambositra;22110;Ivony Miaramiasa;RURAL;47.179706;-20.575924;6;7
+22;Amoron I Mania;221;Ambositra;22111;Marosoa;RURAL;47.381534;-20.545086;15;13
+22;Amoron I Mania;221;Ambositra;22112;Fahizay;RURAL;47.335297;-20.506545;7;6
+22;Amoron I Mania;221;Ambositra;22113;Imerina Imady;RURAL;47.319149;-20.532693;10;6
+22;Amoron I Mania;221;Ambositra;22114;Ankazoambo;RURAL;47.262971;-20.594061;5;6
+22;Amoron I Mania;221;Ambositra;22115;Alakamisy Ambohijato;RURAL;47.308633;-20.592555;9;10
+22;Amoron I Mania;221;Ambositra;22116;Kianjandrakefina;RURAL;47.359578;-20.625956;16;15
+22;Amoron I Mania;221;Ambositra;22117;Ambohimitombo Ii;RURAL;47.452968;-20.649623;7;6
+22;Amoron I Mania;221;Ambositra;22118;Ankazotsararavina;RURAL;47.448769;-20.565361;4;4
+22;Amoron I Mania;221;Ambositra;22119;Ambinanindrano;RURAL;47.568136;-20.665065;14;25
+22;Amoron I Mania;221;Ambositra;22120;Ambohimitombo I;RURAL;47.417368;-20.743085;13;11
+22;Amoron I Mania;221;Ambositra;22121;Ivato Centre;RURAL;47.221075;-20.661955;18;25
+22;Amoron I Mania;221;Ambositra;22122;Vohidahy;RURAL;47.576983;-20.528714;8;13
+22;Amoron I Mania;221;Ambositra;22123;Ambalamanakana;RURAL;47.21633;-20.750718;7;10
+22;Amoron I Mania;221;Ambositra;22124;Ambatofitorahana;RURAL;47.162485;-20.794137;7;8
+22;Amoron I Mania;221;Ambositra;22125;Antoetra;RURAL;47.364662;-20.855503;17;17
+22;Amoron I Mania;222;Fandriana;22201;Fandriana;RURAL;47.368978;-20.198435;40;31
+22;Amoron I Mania;222;Fandriana;22202;Tsarazaza;RURAL;47.273743;-20.145818;36;25
+22;Amoron I Mania;222;Fandriana;22203;Tatamalaza;RURAL;47.455436;-20.184605;5;5
+22;Amoron I Mania;222;Fandriana;22204;Soanakambana;RURAL;47.453498;-20.119405;6;6
+22;Amoron I Mania;222;Fandriana;22205;Miarinavaratra;RURAL;47.57894;-20.161004;38;35
+22;Amoron I Mania;222;Fandriana;22206;Betsimisotra;RURAL;47.590654;-20.298238;11;10
+22;Amoron I Mania;222;Fandriana;22207;Milamaina;RURAL;47.38508;-20.267158;9;3
+22;Amoron I Mania;222;Fandriana;22208;Sandrandahy;RURAL;47.27292;-20.341547;38;29
+22;Amoron I Mania;222;Fandriana;22209;Sahamadio Fisakana;RURAL;47.405;-20.293361;27;17
+22;Amoron I Mania;222;Fandriana;22210;Ankarinoro;RURAL;47.555599;-20.353119;8;11
+22;Amoron I Mania;222;Fandriana;22211;Fiadanana;RURAL;47.449573;-20.370447;28;17
+22;Amoron I Mania;222;Fandriana;22212;Mahazoarivo;RURAL;47.419652;-20.408073;13;14
+22;Amoron I Mania;222;Fandriana;22213;Isandrandahy Ambony;RURAL;47.479785;-20.45817;8;14
+22;Amoron I Mania;222;Fandriana;22214;Imito;RURAL;47.331181;-20.424436;22;21
+22;Amoron I Mania;222;Fandriana;22215;Alakamisy Ambohimahazo;RURAL;47.424481;-20.491275;14;18
+22;Amoron I Mania;223;Ambatofinandrahana;22301;Ambatofinandrahana;RURAL;46.795307;-20.495251;21;43
+22;Amoron I Mania;223;Ambatofinandrahana;22302;Mangataboahangy;RURAL;46.128705;-20.224689;6;18
+22;Amoron I Mania;223;Ambatofinandrahana;22303;Mandrosonoro;RURAL;45.93353;-20.633224;7;22
+22;Amoron I Mania;223;Ambatofinandrahana;22304;Amborompotsy;RURAL;46.261209;-20.713912;10;34
+22;Amoron I Mania;223;Ambatofinandrahana;22305;Itremo;RURAL;46.620511;-20.51238;7;16
+22;Amoron I Mania;223;Ambatofinandrahana;22306;Ambatomifanongoa;RURAL;46.937536;-20.253556;8;28
+22;Amoron I Mania;223;Ambatofinandrahana;22307;Ambondromisotra;RURAL;46.848544;-20.327222;5;23
+22;Amoron I Mania;223;Ambatofinandrahana;22308;Soavina;RURAL;46.939487;-20.430965;17;34
+22;Amoron I Mania;223;Ambatofinandrahana;22309;Fenoarivo;RURAL;46.797779;-20.829492;9;32
+22;Amoron I Mania;224;Manandriana;22401;Ambovombe Centre;RURAL;47.024779;-20.761901;17;26
+22;Amoron I Mania;224;Manandriana;22402;Andakatany;RURAL;47.010118;-20.512198;4;3
+22;Amoron I Mania;224;Manandriana;22403;Ambatomarina;RURAL;47.036637;-20.560219;11;12
+22;Amoron I Mania;224;Manandriana;22404;Ilanjana;RURAL;47.003119;-20.612315;4;6
+22;Amoron I Mania;224;Manandriana;22405;Vinany Andakatanikely;RURAL;47.060613;-20.628764;6;4
+22;Amoron I Mania;224;Manandriana;22406;Anjoman'Ankona;RURAL;47.105865;-20.628576;11;9
+22;Amoron I Mania;224;Manandriana;22407;Ambohimahazo;RURAL;47.103538;-20.707833;10;7
+22;Amoron I Mania;224;Manandriana;22408;Soatanana;RURAL;47.033075;-20.661665;5;5
+22;Amoron I Mania;224;Manandriana;22409;Ambohimilanja;RURAL;47.016414;-20.702006;11;7
+22;Amoron I Mania;224;Manandriana;22410;Anjoma Nandihizana;RURAL;47.104013;-20.847945;10;16
+22;Amoron I Mania;224;Manandriana;22411;Ambohipo;RURAL;47.015294;-20.859649;5;10
+22;Amoron I Mania;224;Manandriana;22412;Talata Vohimena;RURAL;46.945127;-20.859008;9;28
+23;Fitovinany;231;Manakara Atsimo;23101;Manakara;URBAIN;48.006174;-22.144705;18;34
+23;Fitovinany;231;Manakara Atsimo;23102;Tataho;RURAL;47.947844;-22.158205;7;8
+23;Fitovinany;231;Manakara Atsimo;23103;Mangatsiotra;RURAL;47.947923;-22.238105;5;6
+23;Fitovinany;231;Manakara Atsimo;23104;Marofarihy;RURAL;47.947179;-22.042528;5;17
+23;Fitovinany;231;Manakara Atsimo;23105;Anosiala;RURAL;48.013299;-22.062796;6;17
+23;Fitovinany;231;Manakara Atsimo;23106;Ambila;RURAL;48.00716;-21.966847;11;31
+23;Fitovinany;231;Manakara Atsimo;23107;Sorombo;RURAL;47.867123;-22.142413;10;15
+23;Fitovinany;231;Manakara Atsimo;23108;Mizilo Gara;RURAL;47.905381;-21.932093;5;11
+23;Fitovinany;231;Manakara Atsimo;23109;Ambohitsara M;RURAL;47.827877;-21.910209;8;12
+23;Fitovinany;231;Manakara Atsimo;23110;Sahasinaka;RURAL;47.832587;-21.806186;12;20
+23;Fitovinany;231;Manakara Atsimo;23111;Sahanambohitra;RURAL;47.779554;-21.866025;4;6
+23;Fitovinany;231;Manakara Atsimo;23112;Ambahatrazo;RURAL;47.933114;-21.860929;5;11
+23;Fitovinany;231;Manakara Atsimo;23113;Amboanjo;RURAL;47.858448;-22.007772;12;35
+23;Fitovinany;231;Manakara Atsimo;23114;Anorombato;RURAL;47.780308;-22.025664;7;6
+23;Fitovinany;231;Manakara Atsimo;23115;Vohimasy;RURAL;47.776133;-22.086866;10;21
+23;Fitovinany;231;Manakara Atsimo;23116;Lokomby;RURAL;47.770262;-22.177234;7;16
+23;Fitovinany;231;Manakara Atsimo;23117;Vatana;RURAL;47.741012;-22.237577;6;11
+23;Fitovinany;231;Manakara Atsimo;23118;Sakoana;RURAL;47.822977;-22.216008;8;15
+23;Fitovinany;231;Manakara Atsimo;23119;Ambahive;RURAL;47.695762;-22.183973;8;19
+23;Fitovinany;231;Manakara Atsimo;23120;Ambandrika;RURAL;47.704979;-22.220446;1;7
+23;Fitovinany;231;Manakara Atsimo;23121;Ambalaroka;RURAL;47.707186;-22.146023;6;14
+23;Fitovinany;231;Manakara Atsimo;23122;Vohimanitra;RURAL;47.719846;-21.696712;5;9
+23;Fitovinany;231;Manakara Atsimo;23123;Mitanty;RURAL;47.995682;-21.679987;7;11
+23;Fitovinany;231;Manakara Atsimo;23124;Analavory;RURAL;47.941722;-21.695679;4;6
+23;Fitovinany;231;Manakara Atsimo;23125;Bekatra;RURAL;47.69116;-22.094595;10;18
+23;Fitovinany;231;Manakara Atsimo;23126;Vinanitelo;RURAL;47.693328;-22.01447;7;20
+23;Fitovinany;231;Manakara Atsimo;23127;Ampasimanjeva;RURAL;48.039765;-21.682942;7;17
+23;Fitovinany;231;Manakara Atsimo;23128;Ambotaka;RURAL;48.026818;-21.778701;5;17
+23;Fitovinany;231;Manakara Atsimo;23129;Nihaonana;RURAL;47.986448;-21.750015;2;7
+23;Fitovinany;231;Manakara Atsimo;23130;Mavorano;RURAL;47.943471;-21.797875;10;14
+23;Fitovinany;231;Manakara Atsimo;23131;Vohimasina Nord;RURAL;48.148081;-21.753508;5;12
+23;Fitovinany;231;Manakara Atsimo;23132;Vohimasina Sud;RURAL;48.074463;-21.856215;7;19
+23;Fitovinany;231;Manakara Atsimo;23133;Betampona;RURAL;48.09128;-21.729292;3;8
+23;Fitovinany;231;Manakara Atsimo;23134;Vohilava;RURAL;47.898212;-21.778589;7;11
+23;Fitovinany;231;Manakara Atsimo;23135;Fenomby;RURAL;47.771127;-21.763509;10;10
+23;Fitovinany;231;Manakara Atsimo;23136;Ambalavero;RURAL;47.750331;-21.830451;10;12
+23;Fitovinany;231;Manakara Atsimo;23137;Amborondra;RURAL;47.776185;-21.923675;5;9
+23;Fitovinany;231;Manakara Atsimo;23138;Mahabako;RURAL;47.727051;-21.749583;9;25
+23;Fitovinany;231;Manakara Atsimo;23139;Onilahy;RURAL;47.646163;-21.721605;4;8
+23;Fitovinany;231;Manakara Atsimo;23140;Mahamaibe;RURAL;47.880617;-21.73518;5;10
+23;Fitovinany;231;Manakara Atsimo;23141;Kianjanomby;RURAL;47.822888;-21.722126;1;8
+23;Fitovinany;231;Manakara Atsimo;23142;Ampasimpotsy Sud;RURAL;47.705344;-21.9268;7;11
+23;Fitovinany;231;Manakara Atsimo;23143;Anteza;RURAL;47.830852;-21.651971;13;18
+23;Fitovinany;231;Manakara Atsimo;23144;Saharefo;RURAL;47.698194;-21.65803;5;14
+23;Fitovinany;231;Manakara Atsimo;23145;Ampasimboraka;RURAL;47.628668;-21.656011;4;4
+23;Fitovinany;231;Manakara Atsimo;23146;Ambohitrova;RURAL;47.742425;-22.148888;3;6
+23;Fitovinany;231;Manakara Atsimo;23147;Manjarivo;RURAL;47.865381;-22.085169;6;14
+23;Fitovinany;231;Manakara Atsimo;23148;Namorona;RURAL;48.162065;-21.584989;11;20
+23;Fitovinany;232;Ikongo;23201;Ikongo;RURAL;47.484668;-21.890313;34;36
+23;Fitovinany;232;Ikongo;23202;Andefapony;RURAL;47.546361;-21.47801;5;5
+23;Fitovinany;232;Ikongo;23203;Ambohimisafy;RURAL;47.545658;-21.518157;4;5
+23;Fitovinany;232;Ikongo;23204;Tolongoina;RURAL;47.486308;-21.523411;15;14
+23;Fitovinany;232;Ikongo;23205;Manampatrana;RURAL;47.577215;-21.675975;10;8
+23;Fitovinany;232;Ikongo;23206;Ambinanitromby;RURAL;47.476751;-21.627186;6;7
+23;Fitovinany;232;Ikongo;23207;Maromiandra;RURAL;47.476264;-21.693789;9;13
+23;Fitovinany;232;Ikongo;23208;Ambatofotsy;RURAL;47.456443;-21.757042;11;15
+23;Fitovinany;232;Ikongo;23209;Belemoka;RURAL;47.591934;-21.807713;8;8
+23;Fitovinany;232;Ikongo;23210;Tsifenokataka;RURAL;47.659927;-21.809397;5;3
+23;Fitovinany;232;Ikongo;23211;Ambolomadinika;RURAL;47.367606;-21.951686;12;14
+23;Fitovinany;232;Ikongo;23212;Tanakambana;RURAL;47.484896;-22.061146;8;10
+23;Fitovinany;232;Ikongo;23213;Sahalanona;RURAL;47.5938;-22.075298;9;14
+23;Fitovinany;232;Ikongo;23214;Ifanirea;RURAL;47.539071;-22.182271;11;19
+23;Fitovinany;232;Ikongo;23215;Antodinga;RURAL;47.384805;-22.093058;13;17
+23;Fitovinany;232;Ikongo;23216;Ankarimbelo;RURAL;47.246972;-22.138085;9;15
+23;Fitovinany;232;Ikongo;23217;Kalafotsy;RURAL;47.351464;-22.243488;10;13
+23;Fitovinany;233;Vohipeno;23301;Vohipeno;RURAL;47.850617;-22.338995;9;20
+23;Fitovinany;233;Vohipeno;23302;Amborobe;RURAL;47.891475;-22.267297;3;7
+23;Fitovinany;233;Vohipeno;23303;Nato;RURAL;47.844881;-22.309966;3;6
+23;Fitovinany;233;Vohipeno;23304;Lanivo;RURAL;47.813899;-22.274977;7;10
+23;Fitovinany;233;Vohipeno;23305;Mahasoabe;RURAL;47.773622;-22.268517;6;9
+23;Fitovinany;233;Vohipeno;23306;Andemaka;RURAL;47.732199;-22.28718;8;27
+23;Fitovinany;233;Vohipeno;23307;Sahalava;RURAL;47.66034;-22.251427;7;16
+23;Fitovinany;233;Vohipeno;23308;Mahazoarivo;RURAL;47.513694;-22.310611;11;53
+23;Fitovinany;233;Vohipeno;23309;Zafindrafady;RURAL;47.60012;-22.406206;9;18
+23;Fitovinany;233;Vohipeno;23310;Ilakatra;RURAL;47.659019;-22.352586;11;29
+23;Fitovinany;233;Vohipeno;23311;Ankarimbary;RURAL;47.772956;-22.316151;9;10
+23;Fitovinany;233;Vohipeno;23312;Mahabo;RURAL;47.789058;-22.333135;6;9
+23;Fitovinany;233;Vohipeno;23313;Anoloka;RURAL;47.895861;-22.355585;7;5
+23;Fitovinany;233;Vohipeno;23314;Savana;RURAL;47.916309;-22.37584;4;5
+23;Fitovinany;233;Vohipeno;23315;Ivato;RURAL;47.859176;-22.377348;3;4
+23;Fitovinany;233;Vohipeno;23316;Vohitrindry;RURAL;47.803806;-22.406544;8;12
+23;Fitovinany;233;Vohipeno;23317;Ifatsy;RURAL;47.744169;-22.380289;7;16
+23;Fitovinany;233;Vohipeno;23318;Antananabo;RURAL;47.717805;-22.443384;5;9
+23;Fitovinany;233;Vohipeno;23319;Vohindava;RURAL;47.859625;-22.44741;8;15
+23;Fitovinany;233;Vohipeno;23320;Vohilany;RURAL;47.880886;-22.412851;3;2
+23;Fitovinany;233;Vohipeno;23321;Onjatsy;RURAL;47.904222;-22.417227;3;2
+24;Ihorombe;241;Ihosy;24101;Ihosy;URBAIN;46.131336;-22.392581;12;29
+24;Ihorombe;241;Ihosy;24102;Zazafotsy;RURAL;46.343135;-22.080094;14;23
+24;Ihorombe;241;Ihosy;24103;Ambia;RURAL;46.201601;-22.348432;10;20
+24;Ihorombe;241;Ihosy;24104;Sakalalina;RURAL;46.480269;-22.366888;8;26
+24;Ihorombe;241;Ihosy;24105;Sahambano;RURAL;46.334868;-22.617577;9;17
+24;Ihorombe;241;Ihosy;24106;Analavoka;RURAL;46.523296;-22.562117;8;24
+24;Ihorombe;241;Ihosy;24107;Tolohomiady;RURAL;46.158889;-22.474672;5;4
+24;Ihorombe;241;Ihosy;24108;Analaliry;RURAL;46.244502;-22.757997;7;22
+24;Ihorombe;241;Ihosy;24109;Ankily;RURAL;46.075987;-22.364532;7;10
+24;Ihorombe;241;Ihosy;24110;Irina;RURAL;46.093462;-22.474968;7;9
+24;Ihorombe;241;Ihosy;24111;Mahasoa;RURAL;45.937908;-22.014919;15;39
+24;Ihorombe;241;Ihosy;24112;Ambatolahy;RURAL;45.836653;-22.525608;15;30
+24;Ihorombe;241;Ihosy;24113;Satrokala;RURAL;45.678401;-22.097686;14;32
+24;Ihorombe;241;Ihosy;24114;Andiolava;RURAL;45.581858;-22.481742;8;20
+24;Ihorombe;241;Ihosy;24115;Ranohira;RURAL;45.408522;-22.403418;8;25
+24;Ihorombe;241;Ihosy;24116;Menamaty Iloto;RURAL;45.413562;-21.946549;9;11
+24;Ihorombe;241;Ihosy;24117;Ilakaka;RURAL;45.27224;-22.882077;11;34
+24;Ihorombe;241;Ihosy;24118;Andohan'Ilakaka;RURAL;45.206061;-22.583787;10;36
+24;Ihorombe;241;Ihosy;24119;Antsoha;RURAL;46.094993;-21.882916;7;12
+24;Ihorombe;241;Ihosy;24120;Soamatasy;RURAL;46.062596;-22.646282;6;20
+24;Ihorombe;242;Ivohibe;24201;Ivohibe;RURAL;46.802239;-22.541058;10;33
+24;Ihorombe;242;Ivohibe;24202;Antambohobe;RURAL;46.78875;-22.279382;7;25
+24;Ihorombe;242;Ivohibe;24203;Maropaika;RURAL;47.039873;-22.792235;13;27
+24;Ihorombe;242;Ivohibe;24204;Ivongo;RURAL;47.053332;-22.408892;7;17
+24;Ihorombe;242;Ivohibe;24205;Antaramena;RURAL;46.855487;-22.653926;5;16
+24;Ihorombe;242;Ivohibe;24206;Kotipa;RURAL;46.619322;-22.271171;4;10
+24;Ihorombe;243;Iakora;24301;Iakora;RURAL;46.554576;-23.086834;17;28
+24;Ihorombe;243;Iakora;24302;Ranotsara Nord;RURAL;46.623668;-22.780496;11;33
+24;Ihorombe;243;Iakora;24303;Volambita;RURAL;46.746715;-23.013113;6;7
+24;Ihorombe;243;Iakora;24304;Andranombao;RURAL;46.826563;-22.846915;5;13
+24;Ihorombe;243;Iakora;24305;Begogo;RURAL;46.682261;-23.446437;11;26
+25;Atsimo Atsinanana;251;Farafangana;25101;Farafangana;URBAIN;47.810476;-22.818052;22;38
+25;Atsimo Atsinanana;251;Farafangana;25102;Amporoforo;RURAL;47.817249;-22.530578;10;32
+25;Atsimo Atsinanana;251;Farafangana;25103;Vohilengo;RURAL;47.72294;-22.543472;13;37
+25;Atsimo Atsinanana;251;Farafangana;25104;Marovandrika;RURAL;47.65801;-22.503049;9;26
+25;Atsimo Atsinanana;251;Farafangana;25105;Sahamadio;RURAL;47.586741;-22.502461;10;18
+25;Atsimo Atsinanana;251;Farafangana;25106;Ambalatany;RURAL;47.579347;-22.571154;7;26
+25;Atsimo Atsinanana;251;Farafangana;25107;Namohora Iaborano;RURAL;47.624105;-22.62342;5;13
+25;Atsimo Atsinanana;251;Farafangana;25108;Evato;RURAL;47.700757;-22.61145;12;39
+25;Atsimo Atsinanana;251;Farafangana;25109;Tangainony;RURAL;47.75549;-22.667333;11;42
+25;Atsimo Atsinanana;251;Farafangana;25110;Anosy Tsararafa;RURAL;47.827327;-22.692593;10;49
+25;Atsimo Atsinanana;251;Farafangana;25111;Mahavelo;RURAL;47.697266;-22.71271;5;17
+25;Atsimo Atsinanana;251;Farafangana;25112;Mahafasa Centre;RURAL;47.632694;-22.674188;8;36
+25;Atsimo Atsinanana;251;Farafangana;25113;Ambalavato Nord;RURAL;47.51756;-22.635763;11;44
+25;Atsimo Atsinanana;251;Farafangana;25114;Beretra Bevoay;RURAL;47.563513;-22.709081;8;21
+25;Atsimo Atsinanana;251;Farafangana;25115;Ambohimandroso;RURAL;47.499161;-22.756572;6;25
+25;Atsimo Atsinanana;251;Farafangana;25116;Ambohigogo;RURAL;47.561681;-22.784901;12;25
+25;Atsimo Atsinanana;251;Farafangana;25117;Maheriraty;RURAL;47.632781;-22.749842;7;17
+25;Atsimo Atsinanana;251;Farafangana;25118;Vohimasy;RURAL;47.705084;-22.789354;6;14
+25;Atsimo Atsinanana;251;Farafangana;25119;Anosivelo;RURAL;47.776857;-22.771094;9;25
+25;Atsimo Atsinanana;251;Farafangana;25120;Vohilava Manapatrana;RURAL;47.739447;-22.742993;7;16
+25;Atsimo Atsinanana;251;Farafangana;25121;Vohitromby;RURAL;47.784903;-22.877691;5;18
+25;Atsimo Atsinanana;251;Farafangana;25122;Manambotra Atsimo;RURAL;47.779195;-22.95332;5;11
+25;Atsimo Atsinanana;251;Farafangana;25123;Iabohazo;RURAL;47.670648;-22.955904;12;16
+25;Atsimo Atsinanana;251;Farafangana;25124;Ivandrika;RURAL;47.730785;-22.868225;5;18
+25;Atsimo Atsinanana;251;Farafangana;25125;Tovona;RURAL;47.617557;-22.895722;10;30
+25;Atsimo Atsinanana;251;Farafangana;25126;Etrotroka Atsimo;RURAL;47.5275;-22.893123;16;65
+25;Atsimo Atsinanana;251;Farafangana;25127;Ambalavato Antevato;RURAL;47.463227;-22.996042;5;13
+25;Atsimo Atsinanana;251;Farafangana;25128;Ihorombe;RURAL;47.546727;-23.022522;10;34
+25;Atsimo Atsinanana;251;Farafangana;25129;Ankarana Miraihina;RURAL;47.687476;-23.058714;9;32
+25;Atsimo Atsinanana;251;Farafangana;25130;Mahabo Mananivo;RURAL;47.716619;-23.16302;10;19
+25;Atsimo Atsinanana;251;Farafangana;25131;Antseranambe;RURAL;47.663647;-23.152401;7;8
+25;Atsimo Atsinanana;251;Farafangana;25132;Efatsy;RURAL;47.61152;-23.136355;8;19
+25;Atsimo Atsinanana;251;Farafangana;25133;Fenoarivo;RURAL;47.524949;-23.096212;11;39
+25;Atsimo Atsinanana;252;Vondrozo;25201;Vondrozo;URBAIN;47.271933;-22.83102;4;14
+25;Atsimo Atsinanana;252;Vondrozo;25203;Vohiboreka;RURAL;47.272067;-22.343945;6;12
+25;Atsimo Atsinanana;252;Vondrozo;25204;Mahavelo;RURAL;47.384686;-22.336736;7;16
+25;Atsimo Atsinanana;252;Vondrozo;25205;Ivato;RURAL;47.24458;-22.435957;9;20
+25;Atsimo Atsinanana;252;Vondrozo;25206;Karianga;RURAL;47.391003;-22.443147;9;25
+25;Atsimo Atsinanana;252;Vondrozo;25207;Ambohimana;RURAL;47.283873;-22.554997;11;20
+25;Atsimo Atsinanana;252;Vondrozo;25208;Andakana;RURAL;47.448335;-22.553188;7;17
+25;Atsimo Atsinanana;252;Vondrozo;25209;Manato;RURAL;47.511178;-22.452955;8;28
+25;Atsimo Atsinanana;252;Vondrozo;25210;Mahazoarivo;RURAL;47.32835;-22.64043;11;20
+25;Atsimo Atsinanana;252;Vondrozo;25211;Andoharano;RURAL;47.386357;-22.840638;6;11
+25;Atsimo Atsinanana;252;Vondrozo;25212;Manambidala;RURAL;47.287388;-22.740684;23;28
+25;Atsimo Atsinanana;252;Vondrozo;25213;Iamonta;RURAL;47.417544;-22.697;6;12
+25;Atsimo Atsinanana;252;Vondrozo;25214;Ambodirano;RURAL;47.462289;-22.739312;5;14
+25;Atsimo Atsinanana;252;Vondrozo;25215;Mahatsinjo;RURAL;47.444447;-22.815493;6;16
+25;Atsimo Atsinanana;252;Vondrozo;25216;Vohimary;RURAL;47.234467;-23.015251;11;15
+25;Atsimo Atsinanana;252;Vondrozo;25217;Anandravy;RURAL;47.377622;-22.91767;4;15
+25;Atsimo Atsinanana;252;Vondrozo;25218;Antokonala;RURAL;47.371049;-23.01084;7;14
+25;Atsimo Atsinanana;252;Vondrozo;25219;Moroteza;RURAL;47.162168;-22.249688;7;20
+25;Atsimo Atsinanana;253;Vangaindrano;25301;Vangaindrano;URBAIN;47.638109;-23.370175;14;54
+25;Atsimo Atsinanana;253;Vangaindrano;25302;Iara;RURAL;47.399583;-23.120329;11;18
+25;Atsimo Atsinanana;253;Vangaindrano;25303;Bema;RURAL;47.522128;-23.159519;8;19
+25;Atsimo Atsinanana;253;Vangaindrano;25304;Karimbary;RURAL;47.205884;-23.18631;6;13
+25;Atsimo Atsinanana;253;Vangaindrano;25305;Lohafary;RURAL;47.401398;-23.235441;9;22
+25;Atsimo Atsinanana;253;Vangaindrano;25306;Anilobe;RURAL;47.492193;-23.202388;7;23
+25;Atsimo Atsinanana;253;Vangaindrano;25307;Vohitrambo;RURAL;47.522885;-23.254005;6;17
+25;Atsimo Atsinanana;253;Vangaindrano;25308;Fonilaza;RURAL;47.54758;-23.305335;6;14
+25;Atsimo Atsinanana;253;Vangaindrano;25309;Soamanova;RURAL;47.590996;-23.266537;7;16
+25;Atsimo Atsinanana;253;Vangaindrano;25310;Lopary;RURAL;47.644449;-23.217024;16;42
+25;Atsimo Atsinanana;253;Vangaindrano;25311;Tsiately;RURAL;47.664438;-23.30574;8;36
+25;Atsimo Atsinanana;253;Vangaindrano;25312;Ampasimalemy;RURAL;47.54955;-23.359324;15;32
+25;Atsimo Atsinanana;253;Vangaindrano;25313;Ampataka;RURAL;47.449593;-23.374948;6;29
+25;Atsimo Atsinanana;253;Vangaindrano;25314;Bevata;RURAL;47.268948;-23.308232;7;12
+25;Atsimo Atsinanana;253;Vangaindrano;25315;Ranomena;RURAL;47.323368;-23.443059;13;35
+25;Atsimo Atsinanana;253;Vangaindrano;25316;Ambongo;RURAL;47.225107;-23.471812;7;10
+25;Atsimo Atsinanana;253;Vangaindrano;25317;Tsianofana;RURAL;47.53137;-23.422672;9;12
+25;Atsimo Atsinanana;253;Vangaindrano;25318;Bekaraoky;RURAL;47.621258;-23.454581;2;8
+25;Atsimo Atsinanana;253;Vangaindrano;25319;Matanga;RURAL;47.552526;-23.49451;17;40
+25;Atsimo Atsinanana;253;Vangaindrano;25320;Masianaka;RURAL;47.588838;-23.584997;14;25
+25;Atsimo Atsinanana;253;Vangaindrano;25321;Vohipaho;RURAL;47.454945;-23.553578;15;37
+25;Atsimo Atsinanana;253;Vangaindrano;25322;Ambatolava;RURAL;47.25058;-23.582227;6;8
+25;Atsimo Atsinanana;253;Vangaindrano;25323;Vatanato;RURAL;47.218569;-23.677921;5;9
+25;Atsimo Atsinanana;253;Vangaindrano;25324;Isahara;RURAL;47.298569;-23.75728;8;18
+25;Atsimo Atsinanana;253;Vangaindrano;25325;Vohimalaza;RURAL;47.451408;-23.737458;8;29
+25;Atsimo Atsinanana;253;Vangaindrano;25326;Marokibo;RURAL;47.545145;-23.665694;5;5
+25;Atsimo Atsinanana;253;Vangaindrano;25327;Manambondro;RURAL;47.562287;-23.787379;6;7
+25;Atsimo Atsinanana;253;Vangaindrano;25328;Mahabe;RURAL;47.571215;-23.733864;4;5
+25;Atsimo Atsinanana;253;Vangaindrano;25329;Fenoambany;RURAL;47.496935;-23.878469;8;10
+25;Atsimo Atsinanana;253;Vangaindrano;25330;Sandravinany;RURAL;47.403918;-23.995045;6;4
+25;Atsimo Atsinanana;253;Vangaindrano;25331;Amparihy Est;RURAL;47.258666;-23.939952;7;6
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25401;Nosifeno;RURAL;47.053451;-23.604384;12;24
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25402;Soakibany;RURAL;46.94774;-23.028934;7;12
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25403;Ivondro;RURAL;47.002749;-23.232272;8;12
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25404;Maliorano;RURAL;47.063327;-23.372864;5;7
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25405;Bevaho;RURAL;47.113503;-23.471803;4;7
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25406;Andranolalina;RURAL;46.944215;-23.457143;7;15
+25;Atsimo Atsinanana;254;Midongy-Atsimo;25407;Ankazovelo;RURAL;46.980714;-23.699213;8;7
+25;Atsimo Atsinanana;255;Befotaka;25501;Befotaka Sud;RURAL;46.94803;-23.842123;8;13
+25;Atsimo Atsinanana;255;Befotaka;25502;Nosy;RURAL;46.834318;-23.67327;1;5
+25;Atsimo Atsinanana;255;Befotaka;25503;Ranotsara Sud;RURAL;46.645416;-23.694337;5;15
+25;Atsimo Atsinanana;255;Befotaka;25504;Bekofafa Sud;RURAL;46.576412;-23.825475;6;16
+25;Atsimo Atsinanana;255;Befotaka;25505;Beharena;RURAL;46.800662;-23.816949;6;8
+25;Atsimo Atsinanana;255;Befotaka;25506;Antondabe;RURAL;47.111731;-23.841826;7;11
+25;Atsimo Atsinanana;255;Befotaka;25507;Antaninarenina;RURAL;47.022117;-23.986312;5;8
+25;Atsimo Atsinanana;255;Befotaka;25508;Marovitsika Sud;RURAL;46.927335;-24.122119;5;14
+25;Atsimo Atsinanana;255;Befotaka;25509;Antokoboritelo;RURAL;46.772223;-24.017264;2;6
+26;Vatovavy;261;Mananjary;26101;Mananjary;URBAIN;48.327119;-21.220193;12;24
+26;Vatovavy;261;Mananjary;26102;Marofototra;RURAL;48.102749;-20.823402;7;18
+26;Vatovavy;261;Mananjary;26103;Mahavoky Nord;RURAL;48.325513;-20.846782;5;6
+26;Vatovavy;261;Mananjary;26104;Ambohitsara Est;RURAL;48.415512;-20.861118;7;10
+26;Vatovavy;261;Mananjary;26105;Mahela;RURAL;48.391201;-20.964669;8;13
+26;Vatovavy;261;Mananjary;26106;Andranambolava;RURAL;48.288859;-20.902881;7;8
+26;Vatovavy;261;Mananjary;26107;Andranomavo;RURAL;48.132557;-20.920338;7;20
+26;Vatovavy;261;Mananjary;26108;Vohilava;RURAL;47.996525;-21.00571;15;42
+26;Vatovavy;261;Mananjary;26109;Ambodinonoka;RURAL;47.853718;-20.921289;11;20
+26;Vatovavy;261;Mananjary;26110;Antaretra;RURAL;47.860215;-21.058891;10;14
+26;Vatovavy;261;Mananjary;26111;Morafeno;RURAL;48.149891;-21.045476;6;21
+26;Vatovavy;261;Mananjary;26112;Marosangy;RURAL;48.289631;-20.988848;9;11
+26;Vatovavy;261;Mananjary;26113;Mahatsara Iefaka;RURAL;48.333789;-21.082403;5;8
+26;Vatovavy;261;Mananjary;26114;Mahatsara Sud;RURAL;48.3343;-21.137777;5;11
+26;Vatovavy;261;Mananjary;26115;Tsiatosika;RURAL;48.219984;-21.148738;9;18
+26;Vatovavy;261;Mananjary;26116;Marokarima;RURAL;48.102571;-21.220458;8;14
+26;Vatovavy;261;Mananjary;26117;Ambohinihaonana;RURAL;47.921757;-21.210222;13;30
+26;Vatovavy;261;Mananjary;26118;Ambalahosy Nord;RURAL;47.87474;-21.303976;5;7
+26;Vatovavy;261;Mananjary;26119;Manakana Nord;RURAL;47.827394;-21.316637;7;7
+26;Vatovavy;261;Mananjary;26120;Kianjavato;RURAL;47.883416;-21.388789;9;10
+26;Vatovavy;261;Mananjary;26121;Ambohimiarina Ii;RURAL;47.992043;-21.340721;5;5
+26;Vatovavy;261;Mananjary;26122;Antsenavolo;RURAL;48.096763;-21.371687;16;18
+26;Vatovavy;261;Mananjary;26123;Ankatafana;RURAL;48.25631;-21.377674;8;15
+26;Vatovavy;261;Mananjary;26124;Anosimparihy;RURAL;48.034018;-21.498365;14;13
+26;Vatovavy;261;Mananjary;26125;Andonabe;RURAL;47.889372;-21.471791;11;13
+26;Vatovavy;261;Mananjary;26126;Vatohandrina;RURAL;47.851925;-21.548259;5;6
+26;Vatovavy;261;Mananjary;26127;Sandrohy;RURAL;47.944138;-21.600341;7;9
+26;Vatovavy;261;Mananjary;26128;Tsaravary;RURAL;48.291968;-21.234407;2;3
+26;Vatovavy;261;Mananjary;26129;Tsarahafatra;RURAL;48.208104;-21.256158;5;9
+26;Vatovavy;261;Mananjary;26130;Marofody;RURAL;48.263791;-21.268973;4;2
+26;Vatovavy;262;Nosy-Varika;26201;Nosy Varika;RURAL;48.520746;-20.528812;16;22
+26;Vatovavy;262;Nosy-Varika;26202;Soavina;RURAL;48.248022;-20.350946;29;48
+26;Vatovavy;262;Nosy-Varika;26203;Fiadanana;RURAL;48.385061;-20.424526;17;24
+26;Vatovavy;262;Nosy-Varika;26204;Ambodirian I Sahafary;RURAL;48.440825;-20.492833;17;26
+26;Vatovavy;262;Nosy-Varika;26205;Androrangavola;RURAL;48.222046;-20.545203;10;14
+26;Vatovavy;262;Nosy-Varika;26206;Ambodilafa;RURAL;48.140264;-20.482525;17;23
+26;Vatovavy;262;Nosy-Varika;26207;Ampasinambo;RURAL;47.994842;-20.509685;12;17
+26;Vatovavy;262;Nosy-Varika;26208;Antanambao;RURAL;47.874855;-20.537226;7;8
+26;Vatovavy;262;Nosy-Varika;26209;Angodogodona;RURAL;47.743282;-20.498827;8;9
+26;Vatovavy;262;Nosy-Varika;26210;Ambodiara;RURAL;47.989058;-20.646418;9;11
+26;Vatovavy;262;Nosy-Varika;26211;Ambakobe;RURAL;48.109325;-20.685125;8;9
+26;Vatovavy;262;Nosy-Varika;26212;Vohidroa;RURAL;48.195197;-20.677454;8;17
+26;Vatovavy;262;Nosy-Varika;26213;Sahavato;RURAL;48.306854;-20.583536;28;51
+26;Vatovavy;262;Nosy-Varika;26214;Vohilava;RURAL;48.391994;-20.691089;13;24
+26;Vatovavy;262;Nosy-Varika;26215;Ambahy;RURAL;48.454168;-20.743408;11;17
+26;Vatovavy;262;Nosy-Varika;26216;Andara;RURAL;48.38757;-20.795042;8;6
+26;Vatovavy;262;Nosy-Varika;26217;Vohitrandriana;RURAL;48.242624;-20.750609;22;32
+26;Vatovavy;262;Nosy-Varika;26218;Befody;RURAL;47.935387;-20.738316;12;13
+26;Vatovavy;262;Nosy-Varika;26219;Fanivelona;RURAL;48.436223;-20.612908;11;15
+26;Vatovavy;263;Ifanadiana;26301;Ifanadiana;RURAL;47.659468;-21.323412;9;13
+26;Vatovavy;263;Ifanadiana;26302;Ampasinambo;RURAL;47.69316;-20.58018;8;6
+26;Vatovavy;263;Ifanadiana;26303;Fasintsara;RURAL;47.687822;-20.745412;16;13
+26;Vatovavy;263;Ifanadiana;26304;Maroharatra;RURAL;47.79241;-20.741606;19;22
+26;Vatovavy;263;Ifanadiana;26305;Analampasina;RURAL;47.52066;-20.832836;9;11
+26;Vatovavy;263;Ifanadiana;26306;Ambohimanga Sud;RURAL;47.620917;-20.864264;23;19
+26;Vatovavy;263;Ifanadiana;26307;Antsindra;RURAL;47.737693;-20.950358;7;11
+26;Vatovavy;263;Ifanadiana;26308;Ambohimiera;RURAL;47.494407;-21.033408;21;20
+26;Vatovavy;263;Ifanadiana;26309;Tsaratanana;RURAL;47.695507;-21.133358;23;30
+26;Vatovavy;263;Ifanadiana;26310;Ranomafana;RURAL;47.463788;-21.27641;8;11
+26;Vatovavy;263;Ifanadiana;26311;Kelilalina;RURAL;47.554109;-21.290802;12;16
+26;Vatovavy;263;Ifanadiana;26312;Androrangavola;RURAL;47.70523;-21.486933;14;21
+26;Vatovavy;263;Ifanadiana;26313;Marotoko;RURAL;47.701556;-21.587925;10;15
+26;Vatovavy;263;Ifanadiana;26314;Antaretra;RURAL;47.77296;-21.362084;10;10
+26;Vatovavy;263;Ifanadiana;26315;Ambiabe;RURAL;47.587293;-21.426656;6;7
+31;Atsinanana;311;Toamasina I;31101;Ankirihiry;URBAIN;49.393486;-18.129324;38;68
+31;Atsinanana;311;Toamasina I;31102;Tanambao V;URBAIN;49.402576;-18.146827;34;39
+31;Atsinanana;311;Toamasina I;31103;Morarano;URBAIN;49.385309;-18.157515;26;51
+31;Atsinanana;311;Toamasina I;31104;Ambodimanga;URBAIN;49.414873;-18.155272;19;12
+31;Atsinanana;311;Toamasina I;31105;Anjoma;URBAIN;49.394929;-18.172478;21;26
+31;Atsinanana;312;Toamasina Ii;31201;Toamasina Suburbaine;RURAL;49.289863;-18.085265;12;50
+31;Atsinanana;312;Toamasina Ii;31202;Ampasimbe Onibe;RURAL;49.356789;-17.625775;11;30
+31;Atsinanana;312;Toamasina Ii;31203;Mahavelona Foulpointe;RURAL;49.442474;-17.775368;11;24
+31;Atsinanana;312;Toamasina Ii;31204;Andondabe;RURAL;49.358691;-17.768822;15;19
+31;Atsinanana;312;Toamasina Ii;31205;Ampisokina;RURAL;49.282957;-17.755043;6;12
+31;Atsinanana;312;Toamasina Ii;31206;Mangabe;RURAL;49.211314;-17.78102;7;13
+31;Atsinanana;312;Toamasina Ii;31207;Amporoforo;RURAL;49.128488;-17.824374;5;7
+31;Atsinanana;312;Toamasina Ii;31208;Antenina;RURAL;48.965477;-17.815725;7;13
+31;Atsinanana;312;Toamasina Ii;31209;Fito;RURAL;48.825544;-18.007018;5;14
+31;Atsinanana;312;Toamasina Ii;31210;Sahambala;RURAL;49.11058;-17.943316;12;20
+31;Atsinanana;312;Toamasina Ii;31211;Ambodiriana;RURAL;49.267028;-17.92523;9;12
+31;Atsinanana;312;Toamasina Ii;31212;Antetezambaro;RURAL;49.379472;-17.972228;13;20
+31;Atsinanana;312;Toamasina Ii;31213;Ambodilazana;RURAL;49.111751;-18.133948;11;19
+31;Atsinanana;312;Toamasina Ii;31214;Andranobolaha;RURAL;49.063599;-18.292376;8;18
+31;Atsinanana;312;Toamasina Ii;31215;Fanandrana;RURAL;49.23724;-18.245759;10;29
+31;Atsinanana;312;Toamasina Ii;31216;Amboditandroroho;RURAL;49.315819;-18.31625;11;15
+31;Atsinanana;312;Toamasina Ii;31217;Ampasimadinika Manambolo;RURAL;49.187409;-18.404399;6;8
+31;Atsinanana;312;Toamasina Ii;31218;Satrandroy;RURAL;48.982529;-18.062239;5;11
+31;Atsinanana;313;Brickaville;31301;Brickaville;RURAL;49.052497;-18.816044;18;25
+31;Atsinanana;313;Brickaville;31302;Anjahamana;RURAL;48.906376;-18.310245;8;13
+31;Atsinanana;313;Brickaville;31303;Ambalarondra;RURAL;49.034094;-18.487466;14;16
+31;Atsinanana;313;Brickaville;31304;Maroseranana;RURAL;48.758249;-18.383924;9;16
+31;Atsinanana;313;Brickaville;31305;Ambohimanana;RURAL;48.631293;-18.504327;7;11
+31;Atsinanana;313;Brickaville;31306;Ambinaninony;RURAL;49.183455;-18.562795;16;18
+31;Atsinanana;313;Brickaville;31307;Fetraomby;RURAL;48.89972;-18.631069;21;24
+31;Atsinanana;313;Brickaville;31308;Anivorano Est;RURAL;48.96986;-18.742217;7;19
+31;Atsinanana;313;Brickaville;31309;Vohitranivona;RURAL;49.087201;-18.699835;8;16
+31;Atsinanana;313;Brickaville;31310;Vohipeno Razanaka;RURAL;48.867254;-18.773616;6;11
+31;Atsinanana;313;Brickaville;31311;Fanasana;RURAL;48.798936;-18.794261;6;9
+31;Atsinanana;313;Brickaville;31312;Lohariandava;RURAL;48.702295;-18.753823;10;17
+31;Atsinanana;313;Brickaville;31313;Andekaleka;RURAL;48.566646;-18.687806;5;8
+31;Atsinanana;313;Brickaville;31314;Ampasimbe;RURAL;48.699338;-18.99452;8;19
+31;Atsinanana;313;Brickaville;31315;Ranomafana Est;RURAL;48.829081;-18.956813;9;18
+31;Atsinanana;313;Brickaville;31316;Mahatsara;RURAL;49.01105;-18.926373;7;15
+31;Atsinanana;313;Brickaville;31317;Andovoranto;RURAL;49.079261;-18.961389;12;18
+31;Atsinanana;313;Brickaville;31318;Antsapanana;RURAL;48.958787;-18.979034;9;16
+31;Atsinanana;314;Vatomandry;31401;Vatomandry;URBAIN;48.955727;-19.366545;12;15
+31;Atsinanana;314;Vatomandry;31402;Niherenana;RURAL;48.845565;-19.084819;5;9
+31;Atsinanana;314;Vatomandry;31403;Amboditavolo;RURAL;48.874431;-19.162137;10;11
+31;Atsinanana;314;Vatomandry;31404;Ambalabe;RURAL;48.637753;-19.208718;5;10
+31;Atsinanana;314;Vatomandry;31405;Ambalavolo;RURAL;48.770672;-19.206774;10;13
+31;Atsinanana;314;Vatomandry;31406;Sahamatevina;RURAL;48.932979;-19.251582;13;14
+31;Atsinanana;314;Vatomandry;31407;Ambodivoananto;RURAL;48.897848;-19.341895;6;6
+31;Atsinanana;314;Vatomandry;31408;Antanambao Mahatsara;RURAL;48.764799;-19.30657;14;22
+31;Atsinanana;314;Vatomandry;31409;Ifasina Ii;RURAL;48.620921;-19.297782;6;9
+31;Atsinanana;314;Vatomandry;31410;Ifasina Iii;RURAL;48.597197;-19.356919;5;4
+31;Atsinanana;314;Vatomandry;31411;Ifasina I;RURAL;48.681328;-19.413799;14;17
+31;Atsinanana;314;Vatomandry;31412;Iamborano;RURAL;48.766769;-19.401322;7;6
+31;Atsinanana;314;Vatomandry;31413;Tanambao Vahatrakaka;RURAL;48.809447;-19.426239;5;6
+31;Atsinanana;314;Vatomandry;31414;Tsarasambo;RURAL;48.877608;-19.433689;7;10
+31;Atsinanana;314;Vatomandry;31415;Maintinandry;RURAL;48.920485;-19.439317;3;6
+31;Atsinanana;314;Vatomandry;31416;Ilaka Est;RURAL;48.835928;-19.512615;13;23
+31;Atsinanana;314;Vatomandry;31417;Ambodinonoka Rangalana;RURAL;48.707715;-19.504512;6;13
+31;Atsinanana;314;Vatomandry;31418;Niarovana Caroline;RURAL;48.773256;-19.572185;10;15
+31;Atsinanana;314;Vatomandry;31419;Ampasimadinika;RURAL;48.679523;-19.566833;8;10
+31;Atsinanana;314;Vatomandry;31420;Ampasimazava;RURAL;48.672847;-19.654992;4;7
+31;Atsinanana;314;Vatomandry;31421;Tsivangiana;RURAL;48.790334;-19.645554;11;18
+31;Atsinanana;315;Antanambao Manampontsy;31501;Antanambao Manampontsy;RURAL;48.570284;-19.459396;10;18
+31;Atsinanana;315;Antanambao Manampontsy;31502;Manaratsandry;RURAL;48.441172;-19.396257;5;7
+31;Atsinanana;315;Antanambao Manampontsy;31503;Mahela;RURAL;48.472901;-19.504247;6;10
+31;Atsinanana;315;Antanambao Manampontsy;31504;Antanandehibe;RURAL;48.388082;-19.61396;8;12
+31;Atsinanana;315;Antanambao Manampontsy;31505;Saivaza;RURAL;48.528355;-19.648982;16;13
+31;Atsinanana;315;Antanambao Manampontsy;31506;Manakana;RURAL;48.354598;-19.766362;12;12
+31;Atsinanana;316;Mahanoro;31601;Mahanoro;RURAL;48.761848;-19.824376;21;39
+31;Atsinanana;316;Mahanoro;31602;Tsaravinany;RURAL;48.680921;-19.741044;14;25
+31;Atsinanana;316;Mahanoro;31603;Manjakandriana;RURAL;48.549888;-19.802997;12;25
+31;Atsinanana;316;Mahanoro;31604;Ambinanidilana;RURAL;48.421088;-19.889862;20;36
+31;Atsinanana;316;Mahanoro;31605;Ankazotsifantatra;RURAL;48.497421;-19.980849;10;23
+31;Atsinanana;316;Mahanoro;31606;Betsizaraina;RURAL;48.629717;-19.981141;12;35
+31;Atsinanana;316;Mahanoro;31607;Ambodiharina;RURAL;48.699889;-20.017981;13;22
+31;Atsinanana;316;Mahanoro;31608;Andranambomaro;RURAL;48.653093;-20.095559;7;20
+31;Atsinanana;316;Mahanoro;31609;Ambinanindrano;RURAL;48.325317;-20.099691;24;51
+31;Atsinanana;316;Mahanoro;31610;Masomeloka;RURAL;48.575528;-20.213847;30;59
+31;Atsinanana;316;Mahanoro;31611;Befotaka;RURAL;48.328422;-20.24044;12;34
+31;Atsinanana;316;Mahanoro;31612;Ambodibonara;RURAL;48.502331;-20.329256;18;39
+31;Atsinanana;317;Marolambo;31701;Marolambo;RURAL;48.112917;-20.024203;29;28
+31;Atsinanana;317;Marolambo;31702;Betampona;RURAL;48.069027;-20.22918;15;17
+31;Atsinanana;317;Marolambo;31703;Tanambao Rabemanana;RURAL;48.039672;-20.378088;5;5
+31;Atsinanana;317;Marolambo;31704;Andonabe Sud;RURAL;48.200095;-19.905738;11;14
+31;Atsinanana;317;Marolambo;31705;Ambalapaiso Ii;RURAL;47.900483;-20.013017;5;3
+31;Atsinanana;317;Marolambo;31706;Ambodivoangy;RURAL;47.802787;-19.96338;7;9
+31;Atsinanana;317;Marolambo;31707;Ambohimilanja;RURAL;47.933634;-19.912619;13;19
+31;Atsinanana;317;Marolambo;31708;Ambatofisaka Ii;RURAL;47.816971;-20.09664;12;13
+31;Atsinanana;317;Marolambo;31709;Androrangavola;RURAL;47.960344;-20.115801;9;10
+31;Atsinanana;317;Marolambo;31710;Anosiarivo I;RURAL;47.912926;-20.198961;6;10
+31;Atsinanana;317;Marolambo;31711;Amboasary;RURAL;47.988307;-19.798413;13;11
+31;Atsinanana;317;Marolambo;31712;Lohavanana;RURAL;48.073896;-19.815124;7;10
+31;Atsinanana;317;Marolambo;31713;Ambodinonoka;RURAL;47.776972;-20.347996;11;22
+31;Atsinanana;317;Marolambo;31714;Sahakevo;RURAL;47.865824;-20.276395;12;19
+31;Atsinanana;317;Marolambo;31715;Maromitety I;RURAL;48.254608;-19.839701;15;15
+32;Analanjirofo;321;Fenerive Est;32101;Fenerive Est;URBAIN;49.409819;-17.393069;5;56
+32;Analanjirofo;321;Fenerive Est;32102;Antsiatsiaka;RURAL;49.182216;-16.992834;14;28
+32;Analanjirofo;321;Fenerive Est;32103;Ampasimbe Manantsatrana;RURAL;49.465661;-17.095359;11;18
+32;Analanjirofo;321;Fenerive Est;32104;Ambanjan'I Sahalava;RURAL;49.391466;-17.108176;9;12
+32;Analanjirofo;321;Fenerive Est;32105;Vohipeno;RURAL;49.243502;-17.119437;22;54
+32;Analanjirofo;321;Fenerive Est;32106;Ampasina Maningory;RURAL;49.398527;-17.20974;25;44
+32;Analanjirofo;321;Fenerive Est;32107;Miorimivalana;RURAL;49.121999;-17.131703;8;16
+32;Analanjirofo;321;Fenerive Est;32108;Saranambana;RURAL;48.957026;-17.112207;16;51
+32;Analanjirofo;321;Fenerive Est;32109;Vohilengo;RURAL;49.234645;-17.296904;17;31
+32;Analanjirofo;321;Fenerive Est;32110;Ambatoharanana;RURAL;49.28304;-17.311181;18;28
+32;Analanjirofo;321;Fenerive Est;32111;Mahanoro;RURAL;49.305002;-17.359645;6;9
+32;Analanjirofo;321;Fenerive Est;32112;Ambodimanga Ii;RURAL;49.373014;-17.340843;20;31
+32;Analanjirofo;321;Fenerive Est;32113;Betampona;RURAL;49.360555;-17.423371;9;16
+32;Analanjirofo;321;Fenerive Est;32114;Mahambo;RURAL;49.386945;-17.522413;26;52
+32;Analanjirofo;322;Maroantsetra;32201;Maroantsetra;URBAIN;49.717235;-15.43091;17;49
+32;Analanjirofo;322;Maroantsetra;32202;Anjanazana;RURAL;49.753189;-15.394839;8;12
+32;Analanjirofo;322;Maroantsetra;32203;Sahasindro;RURAL;49.693094;-15.358048;7;9
+32;Analanjirofo;322;Maroantsetra;32204;Manambolo;RURAL;49.674054;-15.140787;10;23
+32;Analanjirofo;322;Maroantsetra;32205;Antakotako;RURAL;49.797729;-15.217852;12;28
+32;Analanjirofo;322;Maroantsetra;32206;Ankofa;RURAL;49.637097;-15.407188;10;17
+32;Analanjirofo;322;Maroantsetra;32207;Ambinanitelo;RURAL;49.521237;-15.149609;12;26
+32;Analanjirofo;322;Maroantsetra;32208;Mariarano;RURAL;49.59865;-15.369997;5;10
+32;Analanjirofo;322;Maroantsetra;32209;Anjahana;RURAL;49.876281;-15.355399;7;19
+32;Analanjirofo;322;Maroantsetra;32210;Ambanizana;RURAL;49.993036;-15.572394;3;4
+32;Analanjirofo;322;Maroantsetra;32211;Andranofotsy;RURAL;49.797953;-15.396428;7;16
+32;Analanjirofo;322;Maroantsetra;32212;Mahalevona;RURAL;49.946802;-15.385952;5;14
+32;Analanjirofo;322;Maroantsetra;32213;Voloina;RURAL;49.507563;-15.56783;10;21
+32;Analanjirofo;322;Maroantsetra;32214;Ankofabe;RURAL;49.618447;-15.493234;9;10
+32;Analanjirofo;322;Maroantsetra;32215;Antsirabe Sahatany;RURAL;49.307889;-15.387043;6;8
+32;Analanjirofo;322;Maroantsetra;32216;Rantabe;RURAL;49.623883;-15.698915;8;9
+32;Analanjirofo;322;Maroantsetra;32217;Morafeno;RURAL;49.4789;-15.771778;4;7
+32;Analanjirofo;322;Maroantsetra;32218;Androndrono;RURAL;49.217573;-15.729646;8;16
+32;Analanjirofo;322;Maroantsetra;32219;Ambodimanga Rantabe;RURAL;49.367027;-15.577492;7;9
+32;Analanjirofo;322;Maroantsetra;32220;Anandrivola;RURAL;49.616252;-15.837781;8;9
+32;Analanjirofo;323;Mananara-Avaratra;32301;Mananara Avaratra;RURAL;49.767271;-16.204096;19;29
+32;Analanjirofo;323;Mananara-Avaratra;32302;Vanono;RURAL;49.428841;-15.95596;12;12
+32;Analanjirofo;323;Mananara-Avaratra;32303;Mahanoro;RURAL;49.278188;-15.984141;4;7
+32;Analanjirofo;323;Mananara-Avaratra;32304;Manambolosy;RURAL;49.607799;-15.987625;18;19
+32;Analanjirofo;323;Mananara-Avaratra;32305;Andasibe I;RURAL;49.436355;-16.090008;8;9
+32;Analanjirofo;323;Mananara-Avaratra;32306;Ambodiampana;RURAL;49.579365;-16.116449;14;11
+32;Analanjirofo;323;Mananara-Avaratra;32307;Saromaona;RURAL;49.302358;-16.147691;14;13
+32;Analanjirofo;323;Mananara-Avaratra;32308;Ambodivoanio;RURAL;49.579168;-16.188985;15;17
+32;Analanjirofo;323;Mananara-Avaratra;32309;Analanampotsy;RURAL;49.714448;-16.193813;12;18
+32;Analanjirofo;323;Mananara-Avaratra;32310;Imorona;RURAL;49.81851;-16.249243;7;11
+32;Analanjirofo;323;Mananara-Avaratra;32311;Antanambaobe;RURAL;49.610437;-16.257711;12;15
+32;Analanjirofo;323;Mananara-Avaratra;32312;Antanananivo;RURAL;49.711501;-16.300827;8;11
+32;Analanjirofo;323;Mananara-Avaratra;32313;Sandrakatsy;RURAL;49.554646;-16.312085;18;24
+32;Analanjirofo;323;Mananara-Avaratra;32314;Tanibe;RURAL;49.381624;-16.369872;12;18
+32;Analanjirofo;323;Mananara-Avaratra;32315;Ambatoharanana;RURAL;49.54784;-16.482683;11;12
+32;Analanjirofo;323;Mananara-Avaratra;32316;Antanambe;RURAL;49.739281;-16.473913;23;25
+32;Analanjirofo;324;Soanierana Ivongo;32401;Soanierana Ivongo;RURAL;49.533446;-16.961768;18;44
+32;Analanjirofo;324;Soanierana Ivongo;32402;Ambinanisakana;RURAL;49.477592;-16.99598;6;11
+32;Analanjirofo;324;Soanierana Ivongo;32403;Antanifotsy;RURAL;49.658711;-16.837594;12;22
+32;Analanjirofo;324;Soanierana Ivongo;32404;Fotsialanana;RURAL;49.48212;-16.892032;9;21
+32;Analanjirofo;324;Soanierana Ivongo;32405;Manompana;RURAL;49.67388;-16.69026;7;29
+32;Analanjirofo;324;Soanierana Ivongo;32406;Ambodiampana;RURAL;49.566457;-16.810242;5;12
+32;Analanjirofo;324;Soanierana Ivongo;32407;Andapafito;RURAL;49.121865;-16.830787;16;36
+32;Analanjirofo;324;Soanierana Ivongo;32408;Ambahoabe;RURAL;49.446684;-16.718166;19;34
+32;Analanjirofo;324;Soanierana Ivongo;32409;Antenina;RURAL;49.204213;-16.560372;13;31
+32;Analanjirofo;325;Sainte Marie;32501;Sainte Marie;URBAIN;49.911135;-16.898436;17;25
+32;Analanjirofo;326;Vavatenina;32601;Vavatenina;RURAL;49.174589;-17.482819;16;47
+32;Analanjirofo;326;Vavatenina;32602;Tanamarina;RURAL;49.192292;-17.522131;7;15
+32;Analanjirofo;326;Vavatenina;32603;Andasibe;RURAL;48.972947;-17.306749;13;34
+32;Analanjirofo;326;Vavatenina;32604;Ambatoharanana;RURAL;49.116194;-17.315975;10;9
+32;Analanjirofo;326;Vavatenina;32605;Ampasimazava;RURAL;49.294437;-17.399543;7;15
+32;Analanjirofo;326;Vavatenina;32606;Maromitety;RURAL;49.268594;-17.486902;19;22
+32;Analanjirofo;326;Vavatenina;32607;Sahatavy;RURAL;48.916601;-17.440178;8;17
+32;Analanjirofo;326;Vavatenina;32608;Anjahambe;RURAL;49.142221;-17.372409;11;14
+32;Analanjirofo;326;Vavatenina;32609;Ambohibe;RURAL;49.04818;-17.531281;14;25
+32;Analanjirofo;326;Vavatenina;32610;Miarinarivo;RURAL;49.070812;-17.677519;9;43
+32;Analanjirofo;326;Vavatenina;32611;Ambodimangavalo;RURAL;48.859258;-17.580087;9;10
+33;Alaotra Mangoro;331;Ambatondrazaka;33101;Ambatondrazaka;URBAIN;48.416404;-17.815296;9;31
+33;Alaotra Mangoro;331;Ambatondrazaka;33102;Feramanga Nord;RURAL;48.548158;-17.8365;10;12
+33;Alaotra Mangoro;331;Ambatondrazaka;33103;Ambatondrazaka Suburbaine;RURAL;48.493978;-17.877706;8;13
+33;Alaotra Mangoro;331;Ambatondrazaka;33104;Ambandrika;RURAL;48.437173;-17.769587;5;6
+33;Alaotra Mangoro;331;Ambatondrazaka;33105;Ampitatsimo;RURAL;48.373357;-17.769684;7;15
+33;Alaotra Mangoro;331;Ambatondrazaka;33106;Ambohitsilaozana;RURAL;48.480288;-17.725659;10;19
+33;Alaotra Mangoro;331;Ambatondrazaka;33107;Ilafy;RURAL;48.414631;-17.935245;9;13
+33;Alaotra Mangoro;331;Ambatondrazaka;33108;Manakambahiny Andrefana;RURAL;48.308911;-17.865765;14;24
+33;Alaotra Mangoro;331;Ambatondrazaka;33109;Antsangasanga;RURAL;48.275518;-17.814439;4;6
+33;Alaotra Mangoro;331;Ambatondrazaka;33110;Ambatosoratra;RURAL;48.519977;-17.625536;6;9
+33;Alaotra Mangoro;331;Ambatondrazaka;33111;Andilanatoby;RURAL;48.229427;-18.020303;14;26
+33;Alaotra Mangoro;331;Ambatondrazaka;33112;Bejofo;RURAL;48.19492;-17.869587;7;18
+33;Alaotra Mangoro;331;Ambatondrazaka;33113;Didy;RURAL;48.529635;-18.133375;13;36
+33;Alaotra Mangoro;331;Ambatondrazaka;33114;Imerimandroso;RURAL;48.603122;-17.446304;13;15
+33;Alaotra Mangoro;331;Ambatondrazaka;33115;Amparihintsokatra;RURAL;48.626693;-17.533486;7;15
+33;Alaotra Mangoro;331;Ambatondrazaka;33116;Antanandava;RURAL;48.746419;-17.466503;7;16
+33;Alaotra Mangoro;331;Ambatondrazaka;33117;Andromba;RURAL;48.674972;-17.413266;3;6
+33;Alaotra Mangoro;331;Ambatondrazaka;33118;Manakambahiny Antsinanana;RURAL;48.695441;-17.755763;7;12
+33;Alaotra Mangoro;331;Ambatondrazaka;33119;Soalazaina;RURAL;48.025559;-17.948559;5;15
+33;Alaotra Mangoro;331;Ambatondrazaka;33120;Tanambao Besakay;RURAL;48.077786;-18.172476;4;19
+33;Alaotra Mangoro;331;Ambatondrazaka;33121;Ambohidava;RURAL;48.582758;-17.579436;6;11
+33;Alaotra Mangoro;331;Ambatondrazaka;33122;Ambohiboromanga;RURAL;48.373147;-17.86252;6;7
+33;Alaotra Mangoro;332;Andilamena;33201;Andilamena;RURAL;48.69823;-16.921105;14;44
+33;Alaotra Mangoro;332;Andilamena;33202;Maitsokely;RURAL;48.191074;-16.343727;4;8
+33;Alaotra Mangoro;332;Andilamena;33203;Ampondrabe;RURAL;48.005316;-16.484498;4;10
+33;Alaotra Mangoro;332;Andilamena;33204;Miarinarivo;RURAL;48.14391;-16.711674;5;16
+33;Alaotra Mangoro;332;Andilamena;33205;Marovato;RURAL;48.469274;-16.476045;4;7
+33;Alaotra Mangoro;332;Andilamena;33206;Maroadabo;RURAL;48.422823;-16.619956;6;6
+33;Alaotra Mangoro;332;Andilamena;33207;Tanananifololahy;RURAL;48.359915;-16.790549;5;6
+33;Alaotra Mangoro;332;Andilamena;33208;Antanimenabaka;RURAL;48.36169;-16.875157;10;22
+33;Alaotra Mangoro;332;Andilamena;33209;Bemaitso;RURAL;48.399529;-17.066574;7;14
+33;Alaotra Mangoro;333;Amparafaravola;33301;Amparafaravola;RURAL;48.266057;-17.581751;18;29
+33;Alaotra Mangoro;333;Amparafaravola;33302;Andrebakely Nord;RURAL;48.755213;-17.317163;11;20
+33;Alaotra Mangoro;333;Amparafaravola;33303;Vohimena;RURAL;48.664052;-17.253688;11;15
+33;Alaotra Mangoro;333;Amparafaravola;33304;Andilana Nord;RURAL;48.548565;-17.35596;7;10
+33;Alaotra Mangoro;333;Amparafaravola;33305;Amboavory;RURAL;48.360027;-17.184475;16;24
+33;Alaotra Mangoro;333;Amparafaravola;33306;Ambodimanga;RURAL;48.485854;-17.352484;3;6
+33;Alaotra Mangoro;333;Amparafaravola;33307;Tanambe;RURAL;48.459521;-17.433873;11;23
+33;Alaotra Mangoro;333;Amparafaravola;33308;Vohitsara;RURAL;48.508812;-17.422781;6;7
+33;Alaotra Mangoro;333;Amparafaravola;33309;Beanana;RURAL;48.336906;-17.269693;11;15
+33;Alaotra Mangoro;333;Amparafaravola;33310;Ambohijanahary;RURAL;48.274213;-17.320602;15;22
+33;Alaotra Mangoro;333;Amparafaravola;33311;Ambohitrarivo;RURAL;48.291481;-17.4419;7;19
+33;Alaotra Mangoro;333;Amparafaravola;33312;Anororo;RURAL;48.426607;-17.494226;6;12
+33;Alaotra Mangoro;333;Amparafaravola;33313;Sahamamy;RURAL;48.271574;-17.470152;5;11
+33;Alaotra Mangoro;333;Amparafaravola;33314;Ambohimandroso;RURAL;48.144956;-17.607686;5;11
+33;Alaotra Mangoro;333;Amparafaravola;33315;Bedidy;RURAL;48.040947;-17.479233;9;7
+33;Alaotra Mangoro;333;Amparafaravola;33316;Ambatomainty;RURAL;48.300964;-17.696986;6;17
+33;Alaotra Mangoro;333;Amparafaravola;33317;Ampasikely;RURAL;48.069657;-17.619996;2;7
+33;Alaotra Mangoro;333;Amparafaravola;33318;Andrebakely Sud;RURAL;48.130715;-17.676754;6;8
+33;Alaotra Mangoro;333;Amparafaravola;33319;Morarano Chrome;RURAL;48.088478;-17.762615;18;32
+33;Alaotra Mangoro;333;Amparafaravola;33320;Ranomainty;RURAL;48.102656;-17.85873;6;8
+33;Alaotra Mangoro;333;Amparafaravola;33321;Andranobe;RURAL;48.374972;-17.434244;5;8
+33;Alaotra Mangoro;333;Amparafaravola;33322;Ambodirano;RURAL;48.145049;-17.80861;6;10
+33;Alaotra Mangoro;334;Moramanga;33401;Moramanga;URBAIN;48.22971;-18.944341;13;43
+33;Alaotra Mangoro;334;Moramanga;33402;Andaingo;RURAL;48.184778;-18.254018;11;24
+33;Alaotra Mangoro;334;Moramanga;33403;Bembary;RURAL;48.263519;-18.306909;6;7
+33;Alaotra Mangoro;334;Moramanga;33404;Amboasary;RURAL;48.255878;-18.443497;8;16
+33;Alaotra Mangoro;334;Moramanga;33405;Analasoa;RURAL;48.15548;-18.476573;4;5
+33;Alaotra Mangoro;334;Moramanga;33406;Fierenana;RURAL;48.417686;-18.498993;10;21
+33;Alaotra Mangoro;334;Moramanga;33407;Antaniditra;RURAL;48.08711;-18.491734;3;9
+33;Alaotra Mangoro;334;Moramanga;33408;Mandialaza;RURAL;48.03232;-18.574536;9;21
+33;Alaotra Mangoro;334;Moramanga;33409;Morarano Gara;RURAL;48.287564;-18.689572;7;21
+33;Alaotra Mangoro;334;Moramanga;33410;Ampasipotsy Mandialaza;RURAL;48.031237;-18.683471;6;11
+33;Alaotra Mangoro;334;Moramanga;33411;Ambohidronono;RURAL;48.010935;-18.760835;8;17
+33;Alaotra Mangoro;334;Moramanga;33412;Ambohibary;RURAL;48.185972;-19.008465;12;45
+33;Alaotra Mangoro;334;Moramanga;33413;Belavabary;RURAL;48.033641;-18.833643;5;10
+33;Alaotra Mangoro;334;Moramanga;33414;Anosibe Ifody;RURAL;48.064375;-18.913974;5;11
+33;Alaotra Mangoro;334;Moramanga;33415;Sabotsy Anjiro;RURAL;47.97357;-18.921023;9;21
+33;Alaotra Mangoro;334;Moramanga;33416;Vodiriana;RURAL;48.040955;-19.002721;7;12
+33;Alaotra Mangoro;334;Moramanga;33417;Antanandava;RURAL;47.974067;-19.074532;10;17
+33;Alaotra Mangoro;334;Moramanga;33418;Mangarivotra;RURAL;48.012756;-19.1903;8;18
+33;Alaotra Mangoro;334;Moramanga;33419;Ambatovola;RURAL;48.519003;-18.847479;8;10
+33;Alaotra Mangoro;334;Moramanga;33420;Andasibe;RURAL;48.414178;-18.874831;6;14
+33;Alaotra Mangoro;334;Moramanga;33421;Ampasipotsy Gara;RURAL;48.333049;-18.978452;5;10
+33;Alaotra Mangoro;334;Moramanga;33422;Beforona;RURAL;48.581229;-19.027616;13;26
+33;Alaotra Mangoro;334;Moramanga;33423;Lakato;RURAL;48.435587;-19.191142;13;25
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33501;Anosibe An'Ala;RURAL;48.1723;-19.378981;18;31
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33502;Ampandroantraka;RURAL;48.298955;-19.350561;7;14
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33503;Tratramarina;RURAL;48.317837;-19.498768;5;7
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33504;Ambodimerana;RURAL;48.271092;-19.622932;5;9
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33505;Ambatoharanana;RURAL;48.158804;-19.618564;8;6
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33506;Niarovana Marosampanana;RURAL;48.070594;-19.528843;3;10
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33507;Ampasimaneva;RURAL;48.031243;-19.363761;4;9
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33508;Tsaravinany;RURAL;47.961584;-19.479277;5;10
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33509;Antandrokomby;RURAL;47.981995;-19.59936;16;21
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33510;Ambalaomby;RURAL;47.947382;-19.702685;8;12
+33;Alaotra Mangoro;335;Anosibe-An'Ala;33511;Longozabe;RURAL;48.191413;-19.734544;17;26
+41;Boeny;411;Mahajanga I;41101;Mahajanga Ville;URBAIN;46.315962;-15.714689;13;59
+41;Boeny;411;Mahajanga I;41102;Mahabibo;URBAIN;46.348855;-15.693536;13;83
+41;Boeny;412;Mahajanga Ii;41201;Belobaka;RURAL;46.45012;-15.728749;9;21
+41;Boeny;412;Mahajanga Ii;41202;Mariarano;RURAL;46.808433;-15.452207;11;18
+41;Boeny;412;Mahajanga Ii;41203;Betsako;RURAL;46.530069;-15.594668;5;12
+41;Boeny;412;Mahajanga Ii;41204;Andranoboka;RURAL;46.930744;-15.640336;7;12
+41;Boeny;412;Mahajanga Ii;41205;Mahajamba Usine;RURAL;47.088326;-15.664302;11;32
+41;Boeny;412;Mahajanga Ii;41206;Ambalakida;RURAL;46.651539;-15.752352;8;16
+41;Boeny;412;Mahajanga Ii;41207;Bekobay;RURAL;46.841674;-15.856978;10;15
+41;Boeny;412;Mahajanga Ii;41208;Ambalabe Befanjava;RURAL;46.992465;-15.772802;7;10
+41;Boeny;412;Mahajanga Ii;41209;Boanamary;RURAL;46.398603;-15.861785;7;7
+41;Boeny;413;Mitsinjo;41301;Mitsinjo;RURAL;45.809762;-16.120394;10;27
+41;Boeny;413;Mitsinjo;41302;Antseza;RURAL;45.841142;-16.251341;7;18
+41;Boeny;413;Mitsinjo;41303;Antongomena Bevary;RURAL;45.935649;-15.907507;9;18
+41;Boeny;413;Mitsinjo;41304;Matsakabanja;RURAL;45.731014;-15.946856;12;31
+41;Boeny;413;Mitsinjo;41305;Katsepy;RURAL;46.136254;-15.910078;7;13
+41;Boeny;413;Mitsinjo;41306;Bekipay;RURAL;46.048221;-16.264357;8;11
+41;Boeny;413;Mitsinjo;41307;Ambarimaninga;RURAL;45.950423;-16.465755;5;5
+41;Boeny;414;Marovoay;41401;Marovoay Ville;URBAIN;46.678835;-16.102159;13;37
+41;Boeny;414;Marovoay;41402;Antanambao Andranolava;RURAL;46.67793;-15.952645;8;10
+41;Boeny;414;Marovoay;41403;Marovoay Banlieue;RURAL;46.573603;-16.013866;12;22
+41;Boeny;414;Marovoay;41404;Ankazomborona;RURAL;46.998387;-16.054782;20;38
+41;Boeny;414;Marovoay;41405;Marosakoa;RURAL;46.860826;-16.245997;15;10
+41;Boeny;414;Marovoay;41406;Ambolomoty;RURAL;46.703089;-16.16572;12;14
+41;Boeny;414;Marovoay;41407;Manaratsandry;RURAL;46.487424;-16.172445;13;21
+41;Boeny;414;Marovoay;41408;Tsararano;RURAL;46.678265;-16.264438;10;13
+41;Boeny;414;Marovoay;41409;Anosinalainolona;RURAL;46.593304;-16.22549;9;15
+41;Boeny;414;Marovoay;41410;Antanimasaka;RURAL;46.496535;-16.26692;8;15
+41;Boeny;414;Marovoay;41411;Ankaboka;RURAL;46.505874;-16.06561;8;15
+41;Boeny;414;Marovoay;41412;Bemaharivo;RURAL;46.359686;-16.138284;14;21
+41;Boeny;414;Marovoay;41413;Ankaraobato;RURAL;46.216059;-16.33001;14;22
+41;Boeny;415;Soalala;41501;Soalala;RURAL;45.355799;-16.157311;13;24
+41;Boeny;415;Soalala;41502;Antsakoamileka;RURAL;45.568996;-16.253113;8;8
+41;Boeny;415;Soalala;41503;Ambohipaky;RURAL;45.078734;-16.332923;14;16
+41;Boeny;415;Soalala;41504;Andranomavo;RURAL;45.532127;-16.706937;24;24
+41;Boeny;416;Ambato Boeni;41601;Ambatoboeny;RURAL;46.667914;-16.531144;13;45
+41;Boeny;416;Ambato Boeni;41602;Manerinerina;RURAL;47.28969;-16.280033;11;37
+41;Boeny;416;Ambato Boeni;41603;Ambondromamy;RURAL;47.206043;-16.361108;7;17
+41;Boeny;416;Ambato Boeni;41604;Andranomamy;RURAL;47.148765;-16.553008;10;30
+41;Boeny;416;Ambato Boeni;41605;Tsaramandroso;RURAL;47.072708;-16.361373;12;29
+41;Boeny;416;Ambato Boeni;41606;Anjiajia;RURAL;46.950092;-16.482382;11;34
+41;Boeny;416;Ambato Boeni;41607;Andranofasika;RURAL;46.880365;-16.370564;6;21
+41;Boeny;416;Ambato Boeni;41608;Ankijabe;RURAL;46.747369;-16.405775;11;34
+41;Boeny;416;Ambato Boeni;41609;Ambesisika;RURAL;46.816691;-16.563202;7;29
+41;Boeny;416;Ambato Boeni;41610;Ankirihitra;RURAL;46.421852;-16.902284;7;17
+41;Boeny;416;Ambato Boeni;41611;Madirovalo;RURAL;46.462106;-16.495886;23;58
+41;Boeny;416;Ambato Boeni;41612;Sitampiky;RURAL;46.014764;-16.782304;21;25
+42;Sofia;421;Antsohihy;42101;Antsohihy;URBAIN;47.993549;-14.885727;9;38
+42;Sofia;421;Antsohihy;42102;Ambodimadiro;RURAL;48.070295;-14.606801;11;16
+42;Sofia;421;Antsohihy;42103;Andreba;RURAL;48.172768;-14.619164;8;15
+42;Sofia;421;Antsohihy;42104;Antsahabe;RURAL;48.290267;-14.753206;20;27
+42;Sofia;421;Antsohihy;42105;Ambodimandresy;RURAL;48.075883;-14.797801;14;23
+42;Sofia;421;Antsohihy;42106;Ankerika;RURAL;47.873042;-14.891912;12;21
+42;Sofia;421;Antsohihy;42107;Ampandriankilandy;RURAL;48.051046;-14.969518;16;25
+42;Sofia;421;Antsohihy;42108;Anjalazala;RURAL;48.221724;-14.982289;14;16
+42;Sofia;421;Antsohihy;42109;Ambodimanary;RURAL;48.082871;-15.210146;17;21
+42;Sofia;421;Antsohihy;42110;Anahidrano;RURAL;47.915889;-15.064194;14;19
+42;Sofia;421;Antsohihy;42111;Anjiamangirana;RURAL;47.821693;-15.186939;17;19
+42;Sofia;421;Antsohihy;42112;Maroala;RURAL;48.050658;-15.364724;7;10
+42;Sofia;421;Antsohihy;42113;Ambalafaminty;RURAL;47.814951;-15.329395;6;12
+42;Sofia;422;Analalava;42201;Analalava;RURAL;47.817909;-14.720331;15;17
+42;Sofia;422;Analalava;42202;Ambolobozo;RURAL;47.837626;-14.376417;21;20
+42;Sofia;422;Analalava;42203;Ambarijeby Sud;RURAL;47.687175;-14.928411;7;7
+42;Sofia;422;Analalava;42204;Befotaka Nord;RURAL;47.991586;-14.499566;17;19
+42;Sofia;422;Analalava;42205;Maromandia;RURAL;48.105736;-14.288539;10;15
+42;Sofia;422;Analalava;42206;Ankaramibe;RURAL;48.204701;-14.057496;17;25
+42;Sofia;422;Analalava;42207;Ambaliha;RURAL;48.286138;-14.472276;10;14
+42;Sofia;422;Analalava;42208;Marovantaza;RURAL;47.6291;-15.384646;6;11
+42;Sofia;422;Analalava;42209;Andrevorevo;RURAL;47.692756;-15.360837;3;7
+42;Sofia;422;Analalava;42210;Marovatolena;RURAL;47.640369;-15.148802;11;14
+42;Sofia;422;Analalava;42211;Mahadrodroka;RURAL;47.217415;-15.293976;11;13
+42;Sofia;422;Analalava;42212;Angoaka Sud;RURAL;47.375966;-15.354116;7;11
+42;Sofia;422;Analalava;42213;Bejofo;RURAL;48.341353;-14.264887;5;12
+42;Sofia;422;Analalava;42214;Antonibe;RURAL;47.360378;-15.039705;23;33
+42;Sofia;422;Analalava;42215;Andribavontsona;RURAL;47.495709;-15.371851;8;9
+42;Sofia;423;Bealanana;42301;Bealanana;RURAL;48.804631;-14.534358;22;27
+42;Sofia;423;Bealanana;42302;Beandrarezona;RURAL;48.545679;-14.495999;12;10
+42;Sofia;423;Bealanana;42303;Antananivo Haut;RURAL;48.581337;-14.313538;5;4
+42;Sofia;423;Bealanana;42304;Antsamaka;RURAL;48.493354;-14.650315;8;9
+42;Sofia;423;Bealanana;42305;Ambatosia;RURAL;48.647378;-14.748447;12;15
+42;Sofia;423;Bealanana;42306;Ambodiampana;RURAL;48.677245;-14.640031;6;9
+42;Sofia;423;Bealanana;42307;Ambatoriha Est;RURAL;48.942525;-14.495005;11;18
+42;Sofia;423;Bealanana;42308;Ambovonomby;RURAL;49.063559;-14.360252;8;13
+42;Sofia;423;Bealanana;42309;Analila;RURAL;49.024676;-14.469843;9;6
+42;Sofia;423;Bealanana;42310;Anjozoromadosy;RURAL;49.165033;-14.444848;8;5
+42;Sofia;423;Bealanana;42311;Mangindrano;RURAL;48.977399;-14.255539;13;13
+42;Sofia;423;Bealanana;42312;Ambararatabe Nord;RURAL;48.82055;-14.352201;8;7
+42;Sofia;423;Bealanana;42313;Ambodisikidy;RURAL;48.892481;-14.875438;8;5
+42;Sofia;423;Bealanana;42314;Ambararata Sofia;RURAL;48.810467;-14.767013;7;6
+42;Sofia;423;Bealanana;42315;Marotolana;RURAL;48.989357;-14.651004;17;17
+42;Sofia;423;Bealanana;42316;Ambodiadabo M;RURAL;49.144663;-14.633617;7;7
+42;Sofia;423;Bealanana;42317;Ankazotokana;RURAL;49.166103;-14.550774;6;4
+42;Sofia;423;Bealanana;42318;Ambalaromba;RURAL;49.321314;-14.60617;5;11
+42;Sofia;423;Bealanana;42319;Ambohimisondrotra;RURAL;49.01038;-14.820316;7;7
+42;Sofia;423;Bealanana;42320;Antsiradava;RURAL;49.162461;-14.702047;8;7
+42;Sofia;424;Befandriana Nord;42401;Befandriana Nord;URBAIN;48.534391;-15.256669;9;13
+42;Sofia;424;Befandriana Nord;42402;Morafeno;RURAL;48.464042;-15.275922;22;24
+42;Sofia;424;Befandriana Nord;42403;Ambodimotso Sud;RURAL;48.588697;-15.406777;12;13
+42;Sofia;424;Befandriana Nord;42404;Tsiamalao;RURAL;48.423749;-14.992518;18;28
+42;Sofia;424;Befandriana Nord;42405;Maroamalona;RURAL;48.693588;-15.315762;8;16
+42;Sofia;424;Befandriana Nord;42406;Tsarahonenana;RURAL;48.457255;-15.51687;36;32
+42;Sofia;424;Befandriana Nord;42407;Antsakanalabe;RURAL;48.230455;-15.417854;12;25
+42;Sofia;424;Befandriana Nord;42408;Ambararata;RURAL;48.627282;-15.024731;16;19
+42;Sofia;424;Befandriana Nord;42409;Ambolidibe Est;RURAL;48.772179;-15.063389;14;34
+42;Sofia;424;Befandriana Nord;42410;Ankarongana;RURAL;48.9057;-15.342409;25;35
+42;Sofia;424;Befandriana Nord;42411;Antsakabary;RURAL;49.097106;-15.145244;18;41
+42;Sofia;424;Befandriana Nord;42412;Matsondakana;RURAL;49.275659;-15.038654;8;17
+42;Sofia;424;Befandriana Nord;42413;Belalona;RURAL;49.27123;-14.855449;15;44
+42;Sofia;424;Befandriana Nord;42414;Ambodimotso Nord;RURAL;48.368854;-15.197849;8;14
+42;Sofia;425;Port-Berge;42501;Port Berge;URBAIN;47.638134;-15.578543;12;19
+42;Sofia;425;Port-Berge;42502;Tsarahasina;RURAL;47.52979;-15.78841;20;24
+42;Sofia;425;Port-Berge;42503;Port Berge Ii;RURAL;47.586997;-15.568049;16;13
+42;Sofia;425;Port-Berge;42504;Ambodivongo;RURAL;48.18516;-15.63941;15;12
+42;Sofia;425;Port-Berge;42505;Ihobaka;RURAL;48.249125;-15.802637;13;9
+42;Sofia;425;Port-Berge;42506;Ambodimahabibo;RURAL;48.123825;-15.746399;12;6
+42;Sofia;425;Port-Berge;42507;Marovato;RURAL;48.119318;-15.987861;19;17
+42;Sofia;425;Port-Berge;42508;Tsaratanana I;RURAL;47.825935;-15.660212;9;8
+42;Sofia;425;Port-Berge;42509;Andranomeva;RURAL;47.810801;-15.80194;14;13
+42;Sofia;425;Port-Berge;42510;Ambatomilahatrano;RURAL;47.916641;-15.911568;10;7
+42;Sofia;425;Port-Berge;42511;Amparihy;RURAL;47.695541;-15.774444;23;14
+42;Sofia;425;Port-Berge;42512;Ambanjabe;RURAL;47.696683;-15.601198;13;13
+42;Sofia;425;Port-Berge;42513;Leanja;RURAL;47.92807;-15.554799;34;29
+42;Sofia;425;Port-Berge;42514;Ambodisakoana;RURAL;47.931809;-15.432338;16;13
+42;Sofia;425;Port-Berge;42515;Tsinjomitondraka;RURAL;47.215772;-15.648482;33;19
+42;Sofia;425;Port-Berge;42516;Maevaranohely;RURAL;47.299877;-15.879078;14;8
+42;Sofia;425;Port-Berge;42517;Andranomena I;RURAL;47.421587;-15.67538;13;7
+42;Sofia;425;Port-Berge;42518;Tsiningia;RURAL;47.379801;-15.500363;18;14
+42;Sofia;426;Mandritsara;42601;Mandritsara;URBAIN;48.828237;-15.838965;13;25
+42;Sofia;426;Mandritsara;42602;Pont Sofia;RURAL;48.658939;-15.502746;5;7
+42;Sofia;426;Mandritsara;42603;Ankiabe Salohy;RURAL;48.776263;-15.555533;12;24
+42;Sofia;426;Mandritsara;42604;Antsatramidola;RURAL;48.96711;-15.59884;9;11
+42;Sofia;426;Mandritsara;42605;Ambilombe;RURAL;49.03478;-15.510574;7;9
+42;Sofia;426;Mandritsara;42606;Kalandy;RURAL;48.674784;-15.705728;14;25
+42;Sofia;426;Mandritsara;42607;Ambinanifango;RURAL;48.863374;-15.68471;8;7
+42;Sofia;426;Mandritsara;42608;Antsoha;RURAL;48.845657;-15.793961;11;10
+42;Sofia;426;Mandritsara;42609;Ambodiamontana Kianga;RURAL;48.938437;-15.77169;7;8
+42;Sofia;426;Mandritsara;42610;Ankiakabe Fonoko;RURAL;49.036982;-15.676856;6;7
+42;Sofia;426;Mandritsara;42611;Ambaripaika;RURAL;49.003706;-15.774496;6;7
+42;Sofia;426;Mandritsara;42612;Anjiabe;RURAL;48.334226;-15.646011;8;14
+42;Sofia;426;Mandritsara;42613;Ambalakirajy;RURAL;48.46649;-15.743065;14;25
+42;Sofia;426;Mandritsara;42614;Tsarajomoka;RURAL;48.607906;-15.820246;5;7
+42;Sofia;426;Mandritsara;42615;Amboaboa;RURAL;48.683001;-15.921796;10;7
+42;Sofia;426;Mandritsara;42616;Antanandava;RURAL;48.83464;-15.895072;12;12
+42;Sofia;426;Mandritsara;42617;Ambarikorano;RURAL;48.973119;-15.871515;3;5
+42;Sofia;426;Mandritsara;42618;Andratamarina;RURAL;49.065065;-15.880992;5;5
+42;Sofia;426;Mandritsara;42619;Manampaneva;RURAL;48.687362;-16.104152;7;10
+42;Sofia;426;Mandritsara;42620;Tsaratanana;RURAL;48.811152;-16.013095;10;8
+42;Sofia;426;Mandritsara;42621;Antsirabe Centre;RURAL;48.976147;-15.992944;8;11
+42;Sofia;426;Mandritsara;42622;Antsiatsiaka;RURAL;49.113567;-16.068061;5;11
+42;Sofia;426;Mandritsara;42623;Antanambaon'Amberina;RURAL;49.053484;-16.30682;8;16
+42;Sofia;426;Mandritsara;42624;Marotandrano;RURAL;48.877436;-16.188355;16;23
+42;Sofia;426;Mandritsara;42625;Ambodiadabo;RURAL;48.624354;-16.318608;6;8
+42;Sofia;426;Mandritsara;42626;Amborondolo;RURAL;48.457021;-16.183936;4;4
+42;Sofia;426;Mandritsara;42627;Ampatakamaroreny;RURAL;48.82205;-16.53691;6;11
+42;Sofia;426;Mandritsara;42628;Ambohisoa;RURAL;48.305816;-15.944684;8;9
+42;Sofia;426;Mandritsara;42629;Andohajango;RURAL;48.437152;-16.018796;11;15
+42;Sofia;427;Mampikony;42701;Mampikony I;URBAIN;47.645016;-16.086409;9;16
+42;Sofia;427;Mampikony;42702;Ankiririky;RURAL;47.629314;-15.854891;11;15
+42;Sofia;427;Mampikony;42703;Ambohitoaka;RURAL;47.652689;-15.994969;22;26
+42;Sofia;427;Mampikony;42704;Ampasimatera;RURAL;47.76047;-15.974981;18;21
+42;Sofia;427;Mampikony;42705;Ambodihazoambo;RURAL;47.959096;-16.049228;7;6
+42;Sofia;427;Mampikony;42706;Anovilava Nord;RURAL;48.013454;-16.18308;9;9
+42;Sofia;427;Mampikony;42707;Komajia;RURAL;47.821164;-16.234619;12;9
+42;Sofia;427;Mampikony;42708;Mampikony Ii;RURAL;47.668896;-16.290486;32;35
+42;Sofia;427;Mampikony;42709;Betaramahamay;RURAL;47.507806;-15.960142;10;11
+42;Sofia;427;Mampikony;42710;Bekoratsaka;RURAL;47.386467;-16.111879;24;33
+42;Sofia;427;Mampikony;42711;Malakialina;RURAL;47.448152;-16.318894;22;25
+43;Betsiboka;431;Maevatanana;43101;Maevatanana I;URBAIN;46.831577;-16.961315;11;21
+43;Betsiboka;431;Maevatanana;43102;Mangabe;RURAL;46.757837;-16.729003;11;19
+43;Betsiboka;431;Maevatanana;43103;Ambalanjanakomby;RURAL;47.145762;-16.67668;6;8
+43;Betsiboka;431;Maevatanana;43104;Berivotra;RURAL;47.056709;-16.819619;6;9
+43;Betsiboka;431;Maevatanana;43105;Ambalajia;RURAL;46.899346;-16.781323;6;11
+43;Betsiboka;431;Maevatanana;43106;Tsararano;RURAL;46.967524;-16.727407;10;26
+43;Betsiboka;431;Maevatanana;43107;Madiromirafy;RURAL;46.818578;-16.826057;3;7
+43;Betsiboka;431;Maevatanana;43108;Beratsimanina;RURAL;46.903879;-16.87482;9;10
+43;Betsiboka;431;Maevatanana;43109;Marokoro;RURAL;47.18444;-16.913508;4;7
+43;Betsiboka;431;Maevatanana;43110;Maevatanana Ii;RURAL;46.8858;-16.969108;19;17
+43;Betsiboka;431;Maevatanana;43111;Beanana;RURAL;46.880988;-17.041104;5;7
+43;Betsiboka;431;Maevatanana;43112;Bemokotra;RURAL;46.698359;-17.045652;9;13
+43;Betsiboka;431;Maevatanana;43113;Mahazoma;RURAL;46.605639;-17.279945;15;30
+43;Betsiboka;431;Maevatanana;43114;Maria;RURAL;46.447998;-17.319702;7;18
+43;Betsiboka;431;Maevatanana;43115;Antanimbary;RURAL;46.833849;-17.209836;6;14
+43;Betsiboka;431;Maevatanana;43116;Antsiafabositra;RURAL;47.018326;-17.344848;23;25
+43;Betsiboka;431;Maevatanana;43117;Andriba;RURAL;46.763026;-17.625928;15;16
+43;Betsiboka;431;Maevatanana;43118;Mahatsinjo;RURAL;47.010484;-17.73348;11;20
+43;Betsiboka;431;Maevatanana;43119;Morafeno;RURAL;47.24772;-17.626138;6;11
+43;Betsiboka;432;Tsaratanana;43201;Tsaratanana;RURAL;47.797957;-16.879092;20;30
+43;Betsiboka;432;Tsaratanana;43202;Sarobaratra;RURAL;47.424692;-16.535307;17;27
+43;Betsiboka;432;Tsaratanana;43203;Tsararova;RURAL;47.739678;-16.630905;11;17
+43;Betsiboka;432;Tsaratanana;43204;Bekapaika;RURAL;47.456401;-16.802526;15;21
+43;Betsiboka;432;Tsaratanana;43205;Betrandraka;RURAL;47.577507;-17.055238;13;14
+43;Betsiboka;432;Tsaratanana;43206;Sakoamadinika;RURAL;48.027977;-17.173628;12;9
+43;Betsiboka;432;Tsaratanana;43207;Keliloha;RURAL;47.657501;-17.242008;9;8
+43;Betsiboka;432;Tsaratanana;43208;Andriamena;RURAL;47.434911;-17.377557;16;12
+43;Betsiboka;432;Tsaratanana;43209;Ampandrana;RURAL;47.892397;-17.320412;8;5
+43;Betsiboka;432;Tsaratanana;43210;Ambakireny;RURAL;47.84595;-17.626781;21;24
+43;Betsiboka;432;Tsaratanana;43211;Brieville;RURAL;47.625686;-17.598486;14;13
+43;Betsiboka;432;Tsaratanana;43212;Isinko;RURAL;47.26812;-17.124736;4;3
+43;Betsiboka;432;Tsaratanana;43213;Manakana;RURAL;47.477466;-17.789359;10;11
+43;Betsiboka;433;Kandreho;43301;Kandreho;RURAL;46.114349;-17.485473;8;9
+43;Betsiboka;433;Kandreho;43302;Antanimbaribe;RURAL;45.933701;-17.210941;5;5
+43;Betsiboka;433;Kandreho;43303;Ambaliha;RURAL;45.984378;-17.483326;8;6
+43;Betsiboka;433;Kandreho;43304;Behazomaty;RURAL;46.329055;-17.460949;4;7
+43;Betsiboka;433;Kandreho;43305;Andasibe;RURAL;46.267298;-17.700134;3;4
+43;Betsiboka;433;Kandreho;43306;Mahatsinjo Sud;RURAL;46.381784;-17.628108;4;3
+43;Betsiboka;433;Kandreho;43307;Betaimboay;RURAL;46.071904;-17.759941;6;5
+44;Melaky;441;Maintirano;44101;Maintirano;URBAIN;44.0629;-18.005131;8;14
+44;Melaky;441;Maintirano;44102;Bebaboky Sud;RURAL;44.332842;-17.108099;8;12
+44;Melaky;441;Maintirano;44103;Bemokotra Sud;RURAL;44.136577;-17.305854;8;8
+44;Melaky;441;Maintirano;44104;Berevo/ranobe;RURAL;44.298148;-17.293713;5;9
+44;Melaky;441;Maintirano;44105;Antsaidoha Bebao;RURAL;44.563024;-17.410055;8;9
+44;Melaky;441;Maintirano;44106;Veromanga;RURAL;44.209957;-17.470507;5;9
+44;Melaky;441;Maintirano;44107;Tambohorano;RURAL;44.019648;-17.48316;6;7
+44;Melaky;441;Maintirano;44108;Andranovao;RURAL;44.071015;-17.641063;5;13
+44;Melaky;441;Maintirano;44109;Maromavo;RURAL;44.25891;-17.582055;3;3
+44;Melaky;441;Maintirano;44110;Marohazo;RURAL;44.38347;-17.688654;10;9
+44;Melaky;441;Maintirano;44111;Andrea;RURAL;44.131641;-17.808884;9;12
+44;Melaky;441;Maintirano;44112;Belitsaky;RURAL;44.396254;-17.926509;7;5
+44;Melaky;441;Maintirano;44113;Mafaijijo;RURAL;44.164332;-18.002096;9;9
+44;Melaky;441;Maintirano;44114;Andabotoka;RURAL;44.412326;-18.16217;12;9
+44;Melaky;441;Maintirano;44115;Betanatanana;RURAL;44.213672;-18.185488;14;14
+44;Melaky;441;Maintirano;44116;Ankisatra;RURAL;44.161864;-18.354654;8;7
+44;Melaky;441;Maintirano;44117;Antsondrodava;RURAL;44.371349;-18.404108;8;7
+44;Melaky;442;Besalampy;44201;Besalampy;RURAL;44.561964;-16.723413;8;16
+44;Melaky;442;Besalampy;44202;Ampako;RURAL;44.826198;-16.769268;6;5
+44;Melaky;442;Besalampy;44203;Marovoay Sud;RURAL;44.605038;-16.98139;6;11
+44;Melaky;442;Besalampy;44204;Soanenga;RURAL;44.563071;-16.44349;7;11
+44;Melaky;442;Besalampy;44205;Bekodoka;RURAL;45.091901;-16.875693;19;17
+44;Melaky;442;Besalampy;44206;Ambolodia Sud;RURAL;44.936626;-17.279904;9;7
+44;Melaky;442;Besalampy;44207;Ankasakasa Tsibiray;RURAL;44.810189;-16.421324;7;19
+44;Melaky;442;Besalampy;44208;Mahabe;RURAL;45.35115;-17.116087;10;8
+44;Melaky;442;Besalampy;44209;Antsirasira;RURAL;45.302797;-17.382789;5;4
+44;Melaky;443;Ambatomainty;44301;Ambatomainty;RURAL;45.730989;-17.699688;12;23
+44;Melaky;443;Ambatomainty;44302;Bemarivo;RURAL;45.712143;-17.525434;8;12
+44;Melaky;443;Ambatomainty;44303;Marotsialeha;RURAL;45.32074;-17.677406;8;12
+44;Melaky;443;Ambatomainty;44304;Sarodrano;RURAL;45.733626;-17.86881;5;12
+44;Melaky;443;Ambatomainty;44305;Makaraingo;RURAL;45.577343;-17.963408;6;12
+44;Melaky;444;Morafenobe;44401;Morafenobe;RURAL;44.938741;-17.740807;18;20
+44;Melaky;444;Morafenobe;44402;Antranokoaky;RURAL;44.571927;-17.84954;8;12
+44;Melaky;444;Morafenobe;44403;Andramy;RURAL;44.759421;-18.129376;12;11
+44;Melaky;444;Morafenobe;44404;Beravina;RURAL;45.281545;-18.105729;11;17
+44;Melaky;445;Antsalova;44501;Antsalova;RURAL;44.603957;-18.610154;14;22
+44;Melaky;445;Antsalova;44502;Soahany;RURAL;44.33327;-18.637444;7;11
+44;Melaky;445;Antsalova;44503;Bemaraha Atsinanana;RURAL;44.839182;-18.718724;4;4
+44;Melaky;445;Antsalova;44504;Masoarivo;RURAL;44.347001;-18.967622;10;20
+44;Melaky;445;Antsalova;44505;Trangahy;RURAL;44.569252;-19.047863;9;16
+44;Melaky;445;Antsalova;44506;Bekopaka;RURAL;44.862145;-19.089915;11;17
+51;Atsimo Andrefana;511;Toliary I;51101;Tanambao I;URBAIN;43.670447;-23.352285;4;7
+51;Atsimo Andrefana;511;Toliary I;51102;Tanambao Ii Tsf Nord;URBAIN;43.685585;-23.357546;8;17
+51;Atsimo Andrefana;511;Toliary I;51103;Mahavatse I;URBAIN;43.687141;-23.373266;6;13
+51;Atsimo Andrefana;511;Toliary I;51104;Mahavatse Ii;URBAIN;43.673806;-23.36252;6;23
+51;Atsimo Andrefana;511;Toliary I;51105;Betania;URBAIN;43.679495;-23.342988;6;21
+51;Atsimo Andrefana;511;Toliary I;51106;Besakoa;URBAIN;43.647579;-23.34422;6;22
+51;Atsimo Andrefana;511;Toliary I;51107;Ankenta;URBAIN;43.649627;-23.321544;5;14
+51;Atsimo Andrefana;512;Beroroha;51201;Beroroha;RURAL;45.222565;-21.469074;17;15
+51;Atsimo Andrefana;512;Beroroha;51202;Bemavo;RURAL;45.356847;-21.692393;10;13
+51;Atsimo Andrefana;512;Beroroha;51203;Fanjakana;RURAL;45.050327;-21.726205;8;10
+51;Atsimo Andrefana;512;Beroroha;51204;Behisatsy;RURAL;45.095435;-21.920994;11;10
+51;Atsimo Andrefana;512;Beroroha;51205;Marerano;RURAL;44.874997;-21.464229;13;16
+51;Atsimo Andrefana;512;Beroroha;51206;Mandronarivo;RURAL;45.604681;-21.142413;5;4
+51;Atsimo Andrefana;512;Beroroha;51207;Tanamary;RURAL;45.439638;-21.283343;5;4
+51;Atsimo Andrefana;512;Beroroha;51208;Sakena;RURAL;45.674917;-21.002068;4;3
+51;Atsimo Andrefana;512;Beroroha;51209;Tanandava;RURAL;45.113579;-21.711426;5;4
+51;Atsimo Andrefana;513;Morombe;51301;Cu Morombe;URBAIN;43.503967;-21.760956;9;31
+51;Atsimo Andrefana;513;Morombe;51302;Befandefa;RURAL;43.38994;-22.11807;10;25
+51;Atsimo Andrefana;513;Morombe;51303;Basibasy;RURAL;43.636897;-22.066023;9;28
+51;Atsimo Andrefana;513;Morombe;51304;Antongo Vaovao;RURAL;43.532016;-21.455354;5;38
+51;Atsimo Andrefana;513;Morombe;51305;Ambahikily;RURAL;43.64836;-21.586296;8;71
+51;Atsimo Andrefana;513;Morombe;51306;Tanandava Station;RURAL;43.753124;-21.72367;6;22
+51;Atsimo Andrefana;513;Morombe;51307;Ankatsakatsa Sud;RURAL;44.056677;-21.955065;7;28
+51;Atsimo Andrefana;513;Morombe;51308;Befandriana Sud;RURAL;43.971582;-22.188417;8;45
+51;Atsimo Andrefana;513;Morombe;51309;Antanimieva;RURAL;43.816084;-22.309627;9;28
+51;Atsimo Andrefana;514;Ankazoabo;51401;Ankazoabo Sud;RURAL;44.477594;-22.312667;40;51
+51;Atsimo Andrefana;514;Ankazoabo;51402;Ankeriky;RURAL;44.77385;-21.890674;6;5
+51;Atsimo Andrefana;514;Ankazoabo;51403;Tandrano;RURAL;44.593504;-22.051133;10;8
+51;Atsimo Andrefana;514;Ankazoabo;51404;Berenty;RURAL;45.067451;-22.173973;16;23
+51;Atsimo Andrefana;514;Ankazoabo;51405;Ankilivalokely;RURAL;44.895777;-22.34121;4;9
+51;Atsimo Andrefana;514;Ankazoabo;51406;Ilemby;RURAL;45.095271;-22.418906;5;3
+51;Atsimo Andrefana;514;Ankazoabo;51407;Fotivolo;RURAL;44.611058;-22.437518;9;8
+51;Atsimo Andrefana;514;Ankazoabo;51408;Andranomafana;RURAL;44.336994;-22.003809;3;3
+51;Atsimo Andrefana;514;Ankazoabo;51409;Ambatolahy;RURAL;44.216979;-22.332056;5;4
+51;Atsimo Andrefana;515;Sakaraha;51501;Sakaraha;RURAL;44.614559;-22.907924;23;41
+51;Atsimo Andrefana;515;Sakaraha;51502;Miary Taheza;RURAL;44.720476;-23.080097;6;30
+51;Atsimo Andrefana;515;Sakaraha;51503;Miary Lamatihy;RURAL;44.44708;-22.807233;7;13
+51;Atsimo Andrefana;515;Sakaraha;51504;Mahaboboka;RURAL;44.254452;-22.808454;10;17
+51;Atsimo Andrefana;515;Sakaraha;51505;Amboronabo;RURAL;44.36594;-22.621811;11;9
+51;Atsimo Andrefana;515;Sakaraha;51506;Bereketa;RURAL;44.424344;-23.108485;14;16
+51;Atsimo Andrefana;515;Sakaraha;51507;Andamasiny Vineta;RURAL;44.271405;-23.031602;8;16
+51;Atsimo Andrefana;515;Sakaraha;51508;Mihavatsy;RURAL;44.162846;-22.925424;6;8
+51;Atsimo Andrefana;515;Sakaraha;51509;Andranolava;RURAL;44.651769;-22.61355;12;23
+51;Atsimo Andrefana;515;Sakaraha;51510;Ambinany;RURAL;44.903517;-22.698226;5;40
+51;Atsimo Andrefana;515;Sakaraha;51511;Mikoboka;RURAL;44.00529;-22.556877;5;13
+51;Atsimo Andrefana;515;Sakaraha;51512;Mitsinjo;RURAL;43.894443;-22.792276;4;9
+51;Atsimo Andrefana;516;Toliary Ii;51601;Miary Ambohibola;RURAL;43.751023;-23.292545;11;10
+51;Atsimo Andrefana;516;Toliary Ii;51602;Soahazo;RURAL;43.629131;-22.439827;12;22
+51;Atsimo Andrefana;516;Toliary Ii;51603;Analamisampy;RURAL;43.572072;-22.54415;10;20
+51;Atsimo Andrefana;516;Toliary Ii;51604;Ankililoaka;RURAL;43.636595;-22.684079;23;39
+51;Atsimo Andrefana;516;Toliary Ii;51605;Milenaka;RURAL;43.594101;-22.82843;14;20
+51;Atsimo Andrefana;516;Toliary Ii;51606;Tsifota;RURAL;43.381153;-22.647176;7;9
+51;Atsimo Andrefana;516;Toliary Ii;51607;Manombo Sud;RURAL;43.504404;-22.968008;12;14
+51;Atsimo Andrefana;516;Toliary Ii;51608;Marofoty;RURAL;43.526433;-22.898818;8;9
+51;Atsimo Andrefana;516;Toliary Ii;51609;Tsianisiha;RURAL;43.634232;-22.891067;17;19
+51;Atsimo Andrefana;516;Toliary Ii;51610;Ankilimalinike;RURAL;43.614685;-22.994624;13;12
+51;Atsimo Andrefana;516;Toliary Ii;51611;Belalanda;RURAL;43.658359;-23.175815;12;19
+51;Atsimo Andrefana;516;Toliary Ii;51612;Maromiandra;RURAL;43.794878;-23.051844;11;21
+51;Atsimo Andrefana;516;Toliary Ii;51613;Behompy;RURAL;43.921425;-23.122992;10;11
+51;Atsimo Andrefana;516;Toliary Ii;51614;Andranovory;RURAL;44.130131;-23.151124;25;21
+51;Atsimo Andrefana;516;Toliary Ii;51615;Andranohinaly;RURAL;43.962983;-23.351519;9;11
+51;Atsimo Andrefana;516;Toliary Ii;51616;Mitsinjo Betanimena;RURAL;43.693884;-23.325284;9;21
+51;Atsimo Andrefana;516;Toliary Ii;51617;Betsinjaka;RURAL;43.759218;-23.359157;14;17
+51;Atsimo Andrefana;516;Toliary Ii;51618;Ambohimahavelona;RURAL;44.008774;-23.461863;12;17
+51;Atsimo Andrefana;516;Toliary Ii;51619;Ambolofoty;RURAL;43.880698;-23.521739;11;12
+51;Atsimo Andrefana;516;Toliary Ii;51620;Saint Augustin;RURAL;43.798163;-23.528343;13;31
+51;Atsimo Andrefana;516;Toliary Ii;51621;Antanimena Onilahy;RURAL;44.053221;-23.550825;6;5
+51;Atsimo Andrefana;516;Toliary Ii;51622;Manorofify;RURAL;43.924372;-23.608278;5;7
+51;Atsimo Andrefana;516;Toliary Ii;51623;Soalara Sud;RURAL;43.787977;-23.697871;7;8
+51;Atsimo Andrefana;516;Toliary Ii;51624;Anakao;RURAL;43.666206;-23.728234;4;12
+51;Atsimo Andrefana;516;Toliary Ii;51625;Beheloka;RURAL;43.881531;-23.894082;14;12
+51;Atsimo Andrefana;516;Toliary Ii;51626;Efoetse;RURAL;43.846975;-24.103536;7;9
+51;Atsimo Andrefana;517;Benenitra;51701;Benenitra;RURAL;45.136406;-23.269048;20;16
+51;Atsimo Andrefana;517;Benenitra;51702;Ehara;RURAL;44.88308;-23.481923;7;6
+51;Atsimo Andrefana;517;Benenitra;51703;Ankilimary;RURAL;44.877623;-23.238983;5;8
+51;Atsimo Andrefana;517;Benenitra;51704;Ianapera;RURAL;45.076258;-23.596334;23;10
+51;Atsimo Andrefana;517;Benenitra;51705;Benonoky;RURAL;45.24011;-23.7762;25;18
+51;Atsimo Andrefana;517;Benenitra;51706;Ambalavato;RURAL;45.32632;-23.571692;25;11
+51;Atsimo Andrefana;518;Betioky Atsimo;51801;Betioky Atsimo;RURAL;44.480307;-23.806095;26;40
+51;Atsimo Andrefana;518;Betioky Atsimo;51802;Ankilivalo;RURAL;44.628121;-23.288983;10;16
+51;Atsimo Andrefana;518;Betioky Atsimo;51803;Andranomangatsiaka;RURAL;44.511154;-23.362149;15;18
+51;Atsimo Andrefana;518;Betioky Atsimo;51804;Vatolatsaka;RURAL;44.296992;-23.291179;14;14
+51;Atsimo Andrefana;518;Betioky Atsimo;51805;Besely;RURAL;44.414715;-23.36558;15;12
+51;Atsimo Andrefana;518;Betioky Atsimo;51806;Bezaha;RURAL;44.484414;-23.502818;21;32
+51;Atsimo Andrefana;518;Betioky Atsimo;51807;Tongobory;RURAL;44.256843;-23.464524;18;25
+51;Atsimo Andrefana;518;Betioky Atsimo;51808;Manalobe;RURAL;44.618487;-23.440996;11;8
+51;Atsimo Andrefana;518;Betioky Atsimo;51809;Fenoandala;RURAL;44.655269;-23.542275;8;12
+51;Atsimo Andrefana;518;Betioky Atsimo;51810;Salobe;RURAL;44.711756;-23.501539;8;10
+51;Atsimo Andrefana;518;Betioky Atsimo;51811;Montifeno;RURAL;44.769658;-23.460452;4;4
+51;Atsimo Andrefana;518;Betioky Atsimo;51812;Tanambao Haut;RURAL;44.746998;-23.550672;13;13
+51;Atsimo Andrefana;518;Betioky Atsimo;51813;Antsavoa;RURAL;44.779932;-23.523434;3;1
+51;Atsimo Andrefana;518;Betioky Atsimo;51814;Belamoty;RURAL;44.809135;-23.532622;7;7
+51;Atsimo Andrefana;518;Betioky Atsimo;51815;Savazy Ii;RURAL;44.823328;-23.645686;7;12
+51;Atsimo Andrefana;518;Betioky Atsimo;51816;Tameantsoa;RURAL;44.267674;-23.625774;13;19
+51;Atsimo Andrefana;518;Betioky Atsimo;51817;Antohabato;RURAL;44.448594;-23.595431;12;20
+51;Atsimo Andrefana;518;Betioky Atsimo;51818;Ankazombalala;RURAL;44.600607;-23.665156;20;30
+51;Atsimo Andrefana;518;Betioky Atsimo;51819;Ankazomanga Ouest;RURAL;44.138013;-23.695179;10;13
+51;Atsimo Andrefana;518;Betioky Atsimo;51820;Maroarivo Ankazomanga;RURAL;44.100577;-23.939285;14;16
+51;Atsimo Andrefana;518;Betioky Atsimo;51821;Beantake;RURAL;44.307265;-23.851473;12;21
+51;Atsimo Andrefana;518;Betioky Atsimo;51822;Ambatry Mitsinjo;RURAL;44.413;-23.867249;9;8
+51;Atsimo Andrefana;518;Betioky Atsimo;51823;Masiaboay;RURAL;44.427299;-23.957065;27;25
+51;Atsimo Andrefana;518;Betioky Atsimo;51824;Sakamasay;RURAL;44.654892;-23.833358;10;8
+51;Atsimo Andrefana;518;Betioky Atsimo;51825;Beora;RURAL;44.713762;-23.83649;7;3
+51;Atsimo Andrefana;518;Betioky Atsimo;51826;Soamanonga;RURAL;44.781067;-23.88375;15;23
+51;Atsimo Andrefana;518;Betioky Atsimo;51827;Marosavoa;RURAL;44.834812;-23.815161;12;6
+51;Atsimo Andrefana;518;Betioky Atsimo;51828;Soaserana;RURAL;44.899766;-23.838919;8;6
+51;Atsimo Andrefana;518;Betioky Atsimo;51829;Lazarivo;RURAL;45.02358;-23.861478;27;23
+51;Atsimo Andrefana;518;Betioky Atsimo;51830;Vohimary;RURAL;44.990113;-23.725519;13;9
+51;Atsimo Andrefana;519;Ampanihy Ouest;51901;Ampanihy Centre;RURAL;44.592084;-24.833084;38;47
+51;Atsimo Andrefana;519;Ampanihy Ouest;51902;Beroy Atsimo;RURAL;44.758514;-24.010686;23;26
+51;Atsimo Andrefana;519;Ampanihy Ouest;51903;Agnavoha;RURAL;44.912639;-23.997379;12;15
+51;Atsimo Andrefana;519;Ampanihy Ouest;51904;Fotadrevo;RURAL;45.027369;-24.098821;53;79
+51;Atsimo Andrefana;519;Ampanihy Ouest;51905;Vohitany;RURAL;44.718343;-24.12708;24;23
+51;Atsimo Andrefana;519;Ampanihy Ouest;51906;Beahitse;RURAL;44.348802;-24.155148;26;36
+51;Atsimo Andrefana;519;Ampanihy Ouest;51907;Gogogogo;RURAL;44.785844;-24.285671;34;39
+51;Atsimo Andrefana;519;Ampanihy Ouest;51908;Belafike Haut;RURAL;44.627403;-24.310731;24;14
+51;Atsimo Andrefana;519;Ampanihy Ouest;51909;Ejeda;RURAL;44.461189;-24.364293;59;84
+51;Atsimo Andrefana;519;Ampanihy Ouest;51910;Beara;RURAL;44.786293;-24.373597;8;7
+51;Atsimo Andrefana;519;Ampanihy Ouest;51911;Antaly;RURAL;44.913236;-24.353259;21;15
+51;Atsimo Andrefana;519;Ampanihy Ouest;51912;Ankilimivory;RURAL;45.00243;-24.437626;20;27
+51;Atsimo Andrefana;519;Ampanihy Ouest;51913;Maniry;RURAL;44.889698;-24.497728;19;22
+51;Atsimo Andrefana;519;Ampanihy Ouest;51914;Ankilizato;RURAL;44.712276;-24.526193;25;16
+51;Atsimo Andrefana;519;Ampanihy Ouest;51915;Itampolo;RURAL;44.006808;-24.426056;33;39
+51;Atsimo Andrefana;519;Ampanihy Ouest;51916;Androimpano;RURAL;44.148079;-24.775948;19;30
+51;Atsimo Andrefana;519;Ampanihy Ouest;51917;Ankiliabo;RURAL;44.618815;-24.665177;22;33
+51;Atsimo Andrefana;519;Ampanihy Ouest;51918;Amborompotsy;RURAL;44.962348;-24.69413;42;39
+51;Atsimo Andrefana;519;Ampanihy Ouest;51919;Androka;RURAL;44.363664;-25.020831;42;57
+52;Androy;521;Ambovombe Androy;52101;Ambovombe;RURAL;46.084603;-25.069869;80;90
+52;Androy;521;Ambovombe Androy;52102;Anjeky Ankilikira;RURAL;46.198013;-25.041219;74;36
+52;Androy;521;Ambovombe Androy;52103;Maroalopoty;RURAL;46.228735;-25.161941;74;28
+52;Androy;521;Ambovombe Androy;52104;Maroalomainty;RURAL;46.174567;-25.184201;59;27
+52;Androy;521;Ambovombe Androy;52105;Ambohimalaza;RURAL;45.931195;-24.981513;38;16
+52;Androy;521;Ambovombe Androy;52106;Ambonaivo;RURAL;45.938572;-25.235825;20;12
+52;Androy;521;Ambovombe Androy;52107;Analamary;RURAL;45.90981;-25.119843;32;13
+52;Androy;521;Ambovombe Androy;52108;Ambondro;RURAL;45.862051;-25.248532;59;40
+52;Androy;521;Ambovombe Androy;52109;Ambazoa;RURAL;45.859071;-25.344865;64;18
+52;Androy;521;Ambovombe Androy;52110;Erada;RURAL;45.961207;-25.292208;34;18
+52;Androy;521;Ambovombe Androy;52111;Sihanamaro;RURAL;45.796774;-25.099078;60;38
+52;Androy;521;Ambovombe Androy;52112;Ambanisarika;RURAL;45.981383;-24.920333;36;24
+52;Androy;521;Ambovombe Androy;52113;Tsimananada;RURAL;46.020024;-25.228288;25;10
+52;Androy;522;Bekily;52201;Bekily Centre;RURAL;45.294824;-24.246351;23;29
+52;Androy;522;Bekily;52202;Maroviro;RURAL;45.350624;-23.851987;17;12
+52;Androy;522;Bekily;52203;Ambahita;RURAL;45.272334;-24.004464;40;34
+52;Androy;522;Bekily;52204;Ambatosola;RURAL;45.412355;-24.035708;11;10
+52;Androy;522;Bekily;52205;Vohimanga;RURAL;45.568315;-24.02922;9;10
+52;Androy;522;Bekily;52206;Beraketa;RURAL;45.670084;-24.151972;22;33
+52;Androy;522;Bekily;52207;Tanandava;RURAL;45.498767;-24.257051;33;29
+52;Androy;522;Bekily;52208;Tsirandrany;RURAL;45.368398;-24.139429;8;5
+52;Androy;522;Bekily;52209;Besakoa;RURAL;45.275742;-24.156519;10;5
+52;Androy;522;Bekily;52210;Ankaranabo Nord;RURAL;45.254652;-24.193142;14;6
+52;Androy;522;Bekily;52211;Mikaikarivo;RURAL;45.16203;-24.185338;10;6
+52;Androy;522;Bekily;52212;Anja Nord;RURAL;45.284138;-24.293465;10;7
+52;Androy;522;Bekily;52213;Antsakoamaro;RURAL;45.117327;-24.300357;17;10
+52;Androy;522;Bekily;52214;Tsikolaky;RURAL;45.22528;-24.345943;21;12
+52;Androy;522;Bekily;52215;Manakompy;RURAL;45.372813;-24.329979;26;13
+52;Androy;522;Bekily;52216;Anivorano Mitsinjo;RURAL;45.64009;-24.360855;14;7
+52;Androy;522;Bekily;52217;Beteza;RURAL;45.141583;-24.449647;29;16
+52;Androy;522;Bekily;52218;Bekitro;RURAL;45.276374;-24.568182;66;51
+52;Androy;522;Bekily;52219;Belindo Mahasoa;RURAL;45.455255;-24.472357;41;25
+52;Androy;522;Bekily;52220;Bevitiky;RURAL;45.399854;-24.637559;22;12
+52;Androy;523;Beloha;52301;Beloha;RURAL;45.048587;-25.085721;84;44
+52;Androy;523;Beloha;52302;Tranoroa;RURAL;45.137667;-24.781244;52;36
+52;Androy;523;Beloha;52303;Ambatotsivala;RURAL;45.296019;-24.782893;20;19
+52;Androy;523;Beloha;52304;Behabobo;RURAL;45.262818;-24.942387;19;14
+52;Androy;523;Beloha;52305;Maheny;RURAL;44.970789;-24.938477;24;10
+52;Androy;523;Beloha;52306;Kopoky;RURAL;45.233357;-25.190814;63;37
+52;Androy;523;Beloha;52307;Marolinta;RURAL;44.708758;-25.159098;22;33
+52;Androy;523;Beloha;52308;Tranovaho;RURAL;44.990492;-25.323385;70;50
+52;Androy;524;Tsihombe;52401;Tsihombe;RURAL;45.478974;-25.284313;58;38
+52;Androy;524;Tsihombe;52402;Ankilivalo;RURAL;45.565278;-25.151868;20;7
+52;Androy;524;Tsihombe;52403;Imongy;RURAL;45.674899;-25.273812;53;17
+52;Androy;524;Tsihombe;52404;Antaritarika;RURAL;45.729669;-25.374977;65;23
+52;Androy;524;Tsihombe;52405;Nikoly;RURAL;45.464836;-25.412412;40;27
+52;Androy;524;Tsihombe;52406;Behazomanga;RURAL;45.345186;-25.178577;33;11
+52;Androy;524;Tsihombe;52407;Anjampaly;RURAL;45.626066;-25.489569;21;22
+52;Androy;524;Tsihombe;52408;Betanty (faux Cap);RURAL;45.467707;-25.517297;39;28
+52;Androy;524;Tsihombe;52409;Marovato;RURAL;45.248768;-25.495034;68;36
+52;Androy;525;Antanimora Atsimo;52501;Antanimora Atsimo;RURAL;45.774178;-24.816941;49;42
+52;Androy;525;Antanimora Atsimo;52502;Ampamata;RURAL;45.659377;-24.513885;40;15
+52;Androy;525;Antanimora Atsimo;52503;Imanombo;RURAL;45.838582;-24.405902;39;28
+52;Androy;525;Antanimora Atsimo;52504;Andalatanosy;RURAL;45.574608;-24.661136;64;66
+52;Androy;525;Antanimora Atsimo;52505;Jafaro;RURAL;45.476254;-24.929101;71;55
+52;Androy;525;Antanimora Atsimo;52506;Andragnanivo;RURAL;45.587275;-25.063373;7;6
+52;Androy;525;Antanimora Atsimo;52507;Ambignany Andoharano;RURAL;45.769106;-24.599708;23;10
+52;Androy;525;Antanimora Atsimo;52508;Marovato Befeno;RURAL;45.678534;-25.134403;22;14
+53;Anosy;531;Taolagnaro;53101;Fort Dauphin;URBAIN;46.967212;-25.029595;11;49
+53;Anosy;531;Taolagnaro;53102;Soavary;RURAL;47.235262;-24.120579;5;15
+53;Anosy;531;Taolagnaro;53103;Analamary;RURAL;47.105809;-24.233658;3;10
+53;Anosy;531;Taolagnaro;53104;Manantenina;RURAL;47.273549;-24.383474;9;17
+53;Anosy;531;Taolagnaro;53105;Ampasimena;RURAL;47.159809;-24.379925;8;18
+53;Anosy;531;Taolagnaro;53106;Tanandava Mandrere;RURAL;46.967357;-24.364095;5;7
+53;Anosy;531;Taolagnaro;53107;Bevoay;RURAL;47.048989;-24.499209;9;18
+53;Anosy;531;Taolagnaro;53108;Ranomafana;RURAL;46.915024;-24.505149;10;19
+53;Anosy;531;Taolagnaro;53109;Enakara Haut;RURAL;46.876614;-24.602555;7;11
+53;Anosy;531;Taolagnaro;53110;Emagnobo;RURAL;46.992958;-24.633144;7;9
+53;Anosy;531;Taolagnaro;53111;Iaboakoho;RURAL;47.184679;-24.595276;4;6
+53;Anosy;531;Taolagnaro;53112;Mahatalaky;RURAL;47.067492;-24.755259;16;41
+53;Anosy;531;Taolagnaro;53113;Fenoevo Efita;RURAL;46.901314;-24.721132;5;7
+53;Anosy;531;Taolagnaro;53114;Enaniliha;RURAL;46.781859;-24.669797;5;7
+53;Anosy;531;Taolagnaro;53115;Ambatoabo;RURAL;46.646877;-24.790013;11;10
+53;Anosy;531;Taolagnaro;53116;Isaka Ivondro;RURAL;46.859572;-24.800123;12;19
+53;Anosy;531;Taolagnaro;53117;Mandiso;RURAL;46.80035;-24.864516;6;7
+53;Anosy;531;Taolagnaro;53118;Ifarantsa;RURAL;46.904545;-24.898541;9;24
+53;Anosy;531;Taolagnaro;53119;Mandromondromotra;RURAL;47.069707;-24.929541;5;6
+53;Anosy;531;Taolagnaro;53120;Ampasy Nahampoana;RURAL;46.980364;-24.945489;7;12
+53;Anosy;531;Taolagnaro;53121;Soanierana;RURAL;46.911861;-25.001015;7;15
+53;Anosy;531;Taolagnaro;53122;Ankaramena;RURAL;46.739894;-25.014494;12;19
+53;Anosy;531;Taolagnaro;53123;Ankariera;RURAL;46.602373;-24.981649;8;8
+53;Anosy;531;Taolagnaro;53124;Ankilivalo;RURAL;46.695407;-25.114484;6;4
+53;Anosy;531;Taolagnaro;53125;Ranopiso;RURAL;46.667379;-25.045133;15;12
+53;Anosy;531;Taolagnaro;53126;Sarisambo;RURAL;46.791702;-25.10044;10;13
+53;Anosy;531;Taolagnaro;53127;Manambaro;RURAL;46.80525;-24.979737;11;19
+53;Anosy;531;Taolagnaro;53128;Analapatsy;RURAL;46.689715;-25.156579;16;18
+53;Anosy;531;Taolagnaro;53129;Andranobory;RURAL;46.571555;-25.130979;25;14
+53;Anosy;532;Betroka;53201;Betroka;URBAIN;46.046887;-23.333545;14;22
+53;Anosy;532;Betroka;53202;Andriandampy;RURAL;45.694338;-22.802243;7;18
+53;Anosy;532;Betroka;53203;Jangany;RURAL;45.821819;-22.883468;11;23
+53;Anosy;532;Betroka;53204;Ambalasoa;RURAL;46.135291;-23.111516;7;10
+53;Anosy;532;Betroka;53205;Kelivao;RURAL;46.122059;-22.892957;3;7
+53;Anosy;532;Betroka;53206;Benato Toby;RURAL;45.882425;-23.047795;11;29
+53;Anosy;532;Betroka;53207;Beampombo I;RURAL;45.632928;-23.083824;8;13
+53;Anosy;532;Betroka;53208;Sakamahily;RURAL;45.46161;-23.019226;5;9
+53;Anosy;532;Betroka;53209;Ianakafy;RURAL;45.417177;-23.344363;18;24
+53;Anosy;532;Betroka;53210;Iaborotra;RURAL;45.571468;-23.237436;6;7
+53;Anosy;532;Betroka;53211;Analamary;RURAL;45.805053;-23.257085;9;15
+53;Anosy;532;Betroka;53212;Naninora;RURAL;46.039099;-23.271958;6;5
+53;Anosy;532;Betroka;53213;Tsaraitso;RURAL;46.299854;-23.27367;3;5
+53;Anosy;532;Betroka;53214;Ivahona;RURAL;46.254144;-23.473455;6;16
+53;Anosy;532;Betroka;53215;Ianabinda;RURAL;45.957031;-23.513694;13;25
+53;Anosy;532;Betroka;53216;Mahasoa Est;RURAL;45.686912;-23.427791;13;18
+53;Anosy;532;Betroka;53217;Beampombo Ii;RURAL;45.535649;-23.606425;5;14
+53;Anosy;532;Betroka;53218;Nanarena Besakoa;RURAL;45.749029;-23.605546;6;10
+53;Anosy;532;Betroka;53219;Mahabo;RURAL;46.232914;-23.706714;15;29
+53;Anosy;532;Betroka;53220;Bekorobo;RURAL;45.907723;-23.815077;8;12
+53;Anosy;532;Betroka;53221;Ambatomivary;RURAL;45.541266;-23.842385;15;27
+53;Anosy;532;Betroka;53222;Isoanala;RURAL;45.758981;-23.902801;20;31
+53;Anosy;533;Amboasary-Atsimo;53301;Amboasary Atsimo;RURAL;46.401255;-25.051944;28;59
+53;Anosy;533;Amboasary-Atsimo;53302;Tomboarivo;RURAL;45.887743;-24.202835;7;5
+53;Anosy;533;Amboasary-Atsimo;53303;Tsivory;RURAL;46.03545;-24.09059;16;25
+53;Anosy;533;Amboasary-Atsimo;53304;Elonty;RURAL;46.26365;-23.976052;12;21
+53;Anosy;533;Amboasary-Atsimo;53305;Mahaly;RURAL;46.44042;-24.126986;22;22
+53;Anosy;533;Amboasary-Atsimo;53306;Esira;RURAL;46.715617;-24.222302;15;18
+53;Anosy;533;Amboasary-Atsimo;53307;Magnevy;RURAL;46.805323;-24.407673;10;17
+53;Anosy;533;Amboasary-Atsimo;53308;Maromby;RURAL;46.589533;-24.390095;17;18
+53;Anosy;533;Amboasary-Atsimo;53309;Marotsiraka;RURAL;46.061965;-24.285419;25;15
+53;Anosy;533;Amboasary-Atsimo;53310;Ranobe;RURAL;46.214369;-24.422884;9;11
+53;Anosy;533;Amboasary-Atsimo;53311;Ebelo;RURAL;46.060729;-24.558056;16;23
+53;Anosy;533;Amboasary-Atsimo;53312;Tranomaro;RURAL;46.457475;-24.580745;33;23
+53;Anosy;533;Amboasary-Atsimo;53313;Ifotaka;RURAL;46.132965;-24.832311;35;38
+53;Anosy;533;Amboasary-Atsimo;53314;Mahabo;RURAL;46.232245;-24.639819;9;6
+53;Anosy;533;Amboasary-Atsimo;53315;Behara;RURAL;46.397995;-24.876895;39;36
+53;Anosy;533;Amboasary-Atsimo;53316;Tanandava Sud;RURAL;46.478509;-25.109379;34;12
+53;Anosy;533;Amboasary-Atsimo;53317;Berano;RURAL;46.383476;-25.143247;30;10
+53;Anosy;533;Amboasary-Atsimo;53318;Sampona;RURAL;46.302427;-25.148125;36;25
+54;Menabe;541;Morondava;54101;Morondava;URBAIN;44.291593;-20.300801;18;40
+54;Menabe;541;Morondava;54102;Marofandilia;RURAL;44.58644;-20.068907;7;28
+54;Menabe;541;Morondava;54103;Bemanonga;RURAL;44.400012;-20.276055;24;52
+54;Menabe;541;Morondava;54104;Analaiva;RURAL;44.505568;-20.385411;20;44
+54;Menabe;541;Morondava;54105;Befasy;RURAL;44.451211;-20.759027;17;30
+54;Menabe;541;Morondava;54106;Belo Sur Mer;RURAL;44.108378;-20.748697;14;22
+54;Menabe;542;Miandrivazo;54201;Miandrivazo;RURAL;45.511447;-19.461031;11;16
+54;Menabe;542;Miandrivazo;54202;Ankondromena;RURAL;44.975306;-18.402227;7;6
+54;Menabe;542;Miandrivazo;54203;Soaloka;RURAL;45.323178;-18.454498;11;8
+54;Menabe;542;Miandrivazo;54204;Betsipolitra;RURAL;45.086459;-18.69224;7;7
+54;Menabe;542;Miandrivazo;54205;Ankavandra;RURAL;45.274534;-18.81148;14;15
+54;Menabe;542;Miandrivazo;54206;Itondy;RURAL;45.2909;-19.049135;6;10
+54;Menabe;542;Miandrivazo;54207;Manandaza;RURAL;45.45894;-19.292694;7;7
+54;Menabe;542;Miandrivazo;54208;Ampanihy;RURAL;45.394186;-19.466493;3;4
+54;Menabe;542;Miandrivazo;54209;Bemahatazana;RURAL;45.321983;-19.536251;7;6
+54;Menabe;542;Miandrivazo;54210;Anosimena;RURAL;45.39513;-19.654719;7;9
+54;Menabe;542;Miandrivazo;54211;Andranomainty;RURAL;45.481646;-19.633807;7;13
+54;Menabe;542;Miandrivazo;54212;Dabolava;RURAL;45.691787;-19.642363;5;15
+54;Menabe;542;Miandrivazo;54213;Isalo;RURAL;45.359109;-19.760138;10;17
+54;Menabe;542;Miandrivazo;54214;Ankotrofotsy;RURAL;45.486938;-19.840208;13;19
+54;Menabe;542;Miandrivazo;54215;Ambatolahy;RURAL;45.635245;-20.004967;9;18
+54;Menabe;542;Miandrivazo;54216;Manambina;RURAL;45.453931;-20.086906;10;19
+54;Menabe;543;Belo Sur Tsiribihina;54301;Belo Sur Tsiribihina;RURAL;44.520145;-19.579542;21;30
+54;Menabe;543;Belo Sur Tsiribihina;54302;Aboalimena;RURAL;44.471747;-19.306788;8;10
+54;Menabe;543;Belo Sur Tsiribihina;54303;Andimaky Manambolo;RURAL;44.687859;-19.34088;11;11
+54;Menabe;543;Belo Sur Tsiribihina;54304;Ambiky;RURAL;45.006603;-19.367619;8;6
+54;Menabe;543;Belo Sur Tsiribihina;54305;Ankalalobe;RURAL;45.108941;-19.58028;12;20
+54;Menabe;543;Belo Sur Tsiribihina;54306;Masoarivo;RURAL;44.784499;-19.599462;12;19
+54;Menabe;543;Belo Sur Tsiribihina;54307;Bemarivo Ankirondro;RURAL;44.611951;-19.616591;8;10
+54;Menabe;543;Belo Sur Tsiribihina;54308;Antsakoamalinika;RURAL;44.446031;-19.697921;10;10
+54;Menabe;543;Belo Sur Tsiribihina;54309;Tsimafana;RURAL;44.60803;-19.770412;13;13
+54;Menabe;543;Belo Sur Tsiribihina;54310;Tsaraotana;RURAL;44.824123;-19.788397;10;11
+54;Menabe;543;Belo Sur Tsiribihina;54311;Berevo;RURAL;44.980506;-19.798397;8;9
+54;Menabe;543;Belo Sur Tsiribihina;54312;Ankiroroky;RURAL;45.137699;-19.827568;6;11
+54;Menabe;543;Belo Sur Tsiribihina;54313;Belinta;RURAL;45.141304;-19.982279;9;8
+54;Menabe;543;Belo Sur Tsiribihina;54314;Antsoha;RURAL;44.91388;-20.000644;7;8
+54;Menabe;543;Belo Sur Tsiribihina;54315;Beroboka Nord;RURAL;44.663054;-19.909438;8;14
+54;Menabe;544;Mahabo;54401;Mahabo;URBAIN;44.659347;-20.369451;7;11
+54;Menabe;544;Mahabo;54402;Befotaka;RURAL;44.91002;-20.231105;12;14
+54;Menabe;544;Mahabo;54403;Analamitsivalana;RURAL;44.701945;-20.30979;5;13
+54;Menabe;544;Mahabo;54404;Ankilivalo;RURAL;44.650403;-20.233605;9;17
+54;Menabe;544;Mahabo;54405;Bezezika;RURAL;44.618728;-20.341432;5;8
+54;Menabe;544;Mahabo;54406;Ampanihy;RURAL;44.766627;-20.57081;18;33
+54;Menabe;544;Mahabo;54407;Ankilizato;RURAL;45.204308;-20.40565;25;30
+54;Menabe;544;Mahabo;54408;Ambia;RURAL;45.179301;-20.745252;8;10
+54;Menabe;544;Mahabo;54409;Malaimbandy;RURAL;45.575324;-20.41108;18;29
+54;Menabe;544;Mahabo;54410;Tsimazava;RURAL;45.606304;-20.81051;6;8
+54;Menabe;544;Mahabo;54411;Mandabe;RURAL;44.852879;-21.058709;12;24
+54;Menabe;544;Mahabo;54412;Beronono;RURAL;45.163935;-20.967036;6;9
+54;Menabe;545;Manja;54501;Manja;RURAL;44.306667;-21.34705;12;31
+54;Menabe;545;Manja;54502;Beharona;RURAL;44.256237;-21.685696;10;29
+54;Menabe;545;Manja;54503;Anontsibe Est;RURAL;44.556668;-21.270957;11;16
+54;Menabe;545;Manja;54504;Soaserana;RURAL;44.20862;-21.105055;6;15
+54;Menabe;545;Manja;54505;Ankiliabo;RURAL;43.911212;-21.625493;18;43
+54;Menabe;545;Manja;54506;Andranopasy;RURAL;43.895907;-21.303292;8;31
+54;Menabe;545;Manja;54507;Betsioky;RURAL;44.566252;-21.573921;5;13
+61;Diana;611;Antsiranana I;61101;Diego Suarez;URBAIN;49.265073;-12.291707;25;73
+61;Diana;612;Antsiranana Ii;61201;Andranovondronina;RURAL;49.24429;-12.108416;9;4
+61;Diana;612;Antsiranana Ii;61202;Ramena;RURAL;49.359375;-12.315809;5;5
+61;Diana;612;Antsiranana Ii;61203;Antanamitarana;RURAL;49.28487;-12.37403;4;6
+61;Diana;612;Antsiranana Ii;61204;Antsahampano;RURAL;49.18909;-12.377989;8;5
+61;Diana;612;Antsiranana Ii;61205;Mangaoka;RURAL;49.095585;-12.378973;9;7
+61;Diana;612;Antsiranana Ii;61206;Andranofanjava;RURAL;49.038682;-12.48567;8;9
+61;Diana;612;Antsiranana Ii;61207;Joffre Ville;RURAL;49.209118;-12.494964;3;4
+61;Diana;612;Antsiranana Ii;61208;Sakaramy;RURAL;49.27823;-12.448974;5;4
+61;Diana;612;Antsiranana Ii;61209;Mahavanona;RURAL;49.369264;-12.448408;22;23
+61;Diana;612;Antsiranana Ii;61210;Andrafiabe;RURAL;49.447799;-12.507792;6;5
+61;Diana;612;Antsiranana Ii;61211;Anketrakabe;RURAL;49.297107;-12.566779;10;5
+61;Diana;612;Antsiranana Ii;61212;Mahalina;RURAL;48.864141;-12.491678;6;4
+61;Diana;612;Antsiranana Ii;61213;Bobakilandy;RURAL;49.027703;-12.616727;5;4
+61;Diana;612;Antsiranana Ii;61214;Antsalaka;RURAL;49.218753;-12.620175;6;8
+61;Diana;612;Antsiranana Ii;61215;Sadjaovato;RURAL;49.349658;-12.62896;3;6
+61;Diana;612;Antsiranana Ii;61216;Ankarongana;RURAL;49.510955;-12.693679;5;9
+61;Diana;612;Antsiranana Ii;61217;Ambolobozobe;RURAL;49.540842;-12.500843;3;4
+61;Diana;612;Antsiranana Ii;61218;Antsakoabe;RURAL;49.293893;-12.658086;2;4
+61;Diana;612;Antsiranana Ii;61219;Antsoha;RURAL;49.35087;-12.722784;5;7
+61;Diana;612;Antsiranana Ii;61220;Anivorano Nord;RURAL;49.308329;-12.860253;16;29
+61;Diana;612;Antsiranana Ii;61221;Ambondrona;RURAL;49.074038;-12.77719;6;5
+61;Diana;612;Antsiranana Ii;61222;Mosorolava;RURAL;48.966339;-12.703052;6;7
+61;Diana;612;Antsiranana Ii;61223;Bobasakoa;RURAL;48.963952;-12.82121;3;5
+61;Diana;613;Ambilobe;61301;Ambilobe;URBAIN;49.024063;-13.202733;11;51
+61;Diana;613;Ambilobe;61302;Antsaravibe;RURAL;49.005414;-12.970957;14;27
+61;Diana;613;Ambilobe;61303;Tanambao Marivorahona;RURAL;49.153659;-13.042741;10;32
+61;Diana;613;Ambilobe;61304;Betsiaka;RURAL;49.332541;-13.1927;12;36
+61;Diana;613;Ambilobe;61305;Ambakirano;RURAL;49.251968;-13.414228;11;18
+61;Diana;613;Ambilobe;61306;Antsohimbondrona;RURAL;48.742104;-13.003327;5;10
+61;Diana;613;Ambilobe;61307;Ambodibonara;RURAL;48.836521;-13.17837;8;7
+61;Diana;613;Ambilobe;61308;Ampondralava;RURAL;48.896406;-13.185081;7;10
+61;Diana;613;Ambilobe;61309;Mantaly;RURAL;48.948544;-13.192001;13;33
+61;Diana;613;Ambilobe;61310;Ambatoben'Anjavy;RURAL;49.038422;-13.423812;9;5
+61;Diana;613;Ambilobe;61311;Anjiabe Ambony;RURAL;48.854253;-13.245901;6;4
+61;Diana;613;Ambilobe;61312;Beramanja;RURAL;48.809088;-13.432627;18;27
+61;Diana;613;Ambilobe;61313;Ambarakaraka;RURAL;48.945555;-13.557964;11;13
+61;Diana;613;Ambilobe;61314;Anaborano Ifasy;RURAL;48.847249;-13.679078;12;23
+61;Diana;613;Ambilobe;61315;Manambato;RURAL;49.158257;-13.874743;7;7
+61;Diana;613;Ambilobe;61316;Sirama;RURAL;48.927488;-13.09297;10;15
+61;Diana;613;Ambilobe;61317;Antanabe;RURAL;49.150932;-13.461372;9;12
+61;Diana;614;Nosy Be;61401;Hell Ville;URBAIN;48.273856;-13.395503;11;27
+61;Diana;614;Nosy Be;61402;Bemanondrobe;URBAIN;48.295815;-13.304582;6;5
+61;Diana;614;Nosy Be;61403;Dzamandzar;URBAIN;48.20474;-13.329457;9;22
+61;Diana;614;Nosy Be;61404;Ambatozavavy;URBAIN;48.288741;-13.358748;5;6
+61;Diana;614;Nosy Be;61405;Ampangorina;URBAIN;48.348208;-13.469659;5;6
+61;Diana;614;Nosy Be;61406;Befotaka;URBAIN;48.269666;-13.244685;6;6
+61;Diana;615;Ambanja;61501;Ambanja;URBAIN;48.433961;-13.619273;15;48
+61;Diana;615;Ambanja;61502;Ambalahonko;RURAL;48.466444;-13.566486;7;7
+61;Diana;615;Ambanja;61503;Ambaliha;RURAL;48.150085;-13.751854;5;4
+61;Diana;615;Ambanja;61504;Ambohimarina;RURAL;48.467596;-13.955849;4;10
+61;Diana;615;Ambanja;61505;Ambodimanga Ramena;RURAL;48.523134;-13.771792;6;8
+61;Diana;615;Ambanja;61506;Antsahabe Centre;RURAL;48.71483;-13.773053;4;7
+61;Diana;615;Ambanja;61507;Ambohimena;RURAL;48.37618;-13.595917;5;17
+61;Diana;615;Ambanja;61508;Ambohitrandriana;RURAL;48.780234;-13.917395;6;9
+61;Diana;615;Ambanja;61509;Ankatafa;RURAL;48.361566;-13.654882;5;10
+61;Diana;615;Ambanja;61510;Ankingameloka;RURAL;48.264412;-13.836275;7;5
+61;Diana;615;Ambanja;61511;Anorontsangana;RURAL;47.976695;-13.857727;10;10
+61;Diana;615;Ambanja;61512;Antafiambotry;RURAL;48.507348;-13.415423;7;9
+61;Diana;615;Ambanja;61513;Antranokarany;RURAL;48.381293;-13.736237;10;17
+61;Diana;615;Ambanja;61514;Antsatsaka;RURAL;48.395231;-13.688859;6;7
+61;Diana;615;Ambanja;61515;Antsirabe;RURAL;48.136061;-13.869356;16;12
+61;Diana;615;Ambanja;61516;Bemaneviky Haut Sambirano;RURAL;48.465235;-13.847816;8;12
+61;Diana;615;Ambanja;61517;Bemaneviky Ouest;RURAL;48.014986;-13.639329;13;11
+61;Diana;615;Ambanja;61518;Benavony;RURAL;48.502697;-13.697232;4;2
+61;Diana;615;Ambanja;61519;Djangoa;RURAL;48.359249;-13.950746;6;12
+61;Diana;615;Ambanja;61520;Maevatanana;RURAL;48.543792;-13.877662;6;10
+61;Diana;615;Ambanja;61521;Maherivaratra;RURAL;48.614551;-13.522989;7;10
+61;Diana;615;Ambanja;61522;Marotolana;RURAL;48.703375;-14.108588;12;26
+61;Diana;615;Ambanja;61523;Marovato;RURAL;48.551162;-13.98566;7;16
+61;Diana;615;Ambanja;61524;Antsakoamanondro;RURAL;48.536136;-13.607568;10;9
+62;Sava;621;Sambava;62101;Sambava Cu;URBAIN;50.122027;-14.263796;16;69
+62;Sava;621;Sambava;62102;Tanambao Daoud;RURAL;50.089672;-13.916915;13;15
+62;Sava;621;Sambava;62103;Bemanevika;RURAL;50.125691;-14.129;11;16
+62;Sava;621;Sambava;62104;Anjangoveratra;RURAL;50.047896;-14.103404;25;32
+62;Sava;621;Sambava;62105;Marogaona;RURAL;49.882371;-14.203355;9;6
+62;Sava;621;Sambava;62106;Antindra;RURAL;49.840783;-14.110986;14;20
+62;Sava;621;Sambava;62107;Mahasoa;RURAL;49.786072;-14.047052;13;11
+62;Sava;621;Sambava;62108;Antsahavaribe;RURAL;49.64681;-13.992541;22;21
+62;Sava;621;Sambava;62109;Bevonotra;RURAL;49.38548;-14.080326;22;23
+62;Sava;621;Sambava;62110;Anjialava;RURAL;49.696802;-14.072364;10;10
+62;Sava;621;Sambava;62111;Ambatoafo;RURAL;49.630924;-14.17837;15;15
+62;Sava;621;Sambava;62112;Amboangibe;RURAL;49.758671;-14.157171;11;13
+62;Sava;621;Sambava;62113;Andapabe;RURAL;49.69216;-14.241958;7;12
+62;Sava;621;Sambava;62114;Andrembona;RURAL;49.779985;-14.225874;6;6
+62;Sava;621;Sambava;62115;Andrahanjo;RURAL;49.775805;-14.34187;9;13
+62;Sava;621;Sambava;62116;Ambohimitsinjo;RURAL;49.91727;-14.30478;8;9
+62;Sava;621;Sambava;62117;Analamaho;RURAL;49.920987;-14.235683;8;4
+62;Sava;621;Sambava;62118;Nosiarina;RURAL;50.03698;-14.221812;8;12
+62;Sava;621;Sambava;62119;Anjinjaomby;RURAL;49.974714;-14.278388;7;9
+62;Sava;621;Sambava;62120;Ambohimalaza;RURAL;50.03221;-14.304931;9;12
+62;Sava;621;Sambava;62121;Morafeno;RURAL;50.05144;-14.381292;12;10
+62;Sava;621;Sambava;62122;Ambodivoara;RURAL;49.962138;-14.373675;15;12
+62;Sava;621;Sambava;62123;Andratamarina;RURAL;49.88924;-14.366085;11;11
+62;Sava;621;Sambava;62124;Maroambihy;RURAL;49.774433;-14.47178;8;12
+62;Sava;621;Sambava;62125;Ambodiampana Lokoho;RURAL;49.876484;-14.530046;10;13
+62;Sava;621;Sambava;62126;Antsambaharo;RURAL;49.956038;-14.513878;7;7
+62;Sava;621;Sambava;62127;Marojala;RURAL;50.039803;-14.472584;13;19
+62;Sava;621;Sambava;62128;Farahalana;RURAL;50.141371;-14.420927;20;33
+62;Sava;622;Vohemar;62201;Vohemar;URBAIN;50.00241;-13.378222;7;16
+62;Sava;622;Vohemar;62202;Ampisikina;RURAL;49.737752;-12.944495;5;8
+62;Sava;622;Vohemar;62203;Maromokotra Loky;RURAL;49.53887;-13.040112;5;9
+62;Sava;622;Vohemar;62204;Daraina;RURAL;49.570585;-13.286742;7;12
+62;Sava;622;Vohemar;62205;Nosibe;RURAL;49.80894;-13.180431;7;16
+62;Sava;622;Vohemar;62206;Ampondra;RURAL;49.856197;-13.384556;9;20
+62;Sava;622;Vohemar;62207;Bobakindro;RURAL;49.507766;-13.49426;6;15
+62;Sava;622;Vohemar;62208;Milanoa;RURAL;49.740673;-13.576322;13;27
+62;Sava;622;Vohemar;62209;Fanambana;RURAL;49.967013;-13.608994;8;18
+62;Sava;622;Vohemar;62210;Tsarabaria;RURAL;49.977947;-13.765222;10;31
+62;Sava;622;Vohemar;62211;Ambalasatrana;RURAL;49.697466;-13.701254;8;9
+62;Sava;622;Vohemar;62212;Andrafainkona;RURAL;49.522671;-13.689536;5;9
+62;Sava;622;Vohemar;62213;Amboriala;RURAL;49.447448;-13.869062;5;14
+62;Sava;622;Vohemar;62214;Andravory;RURAL;49.612166;-13.836096;5;9
+62;Sava;622;Vohemar;62215;Ambinanin'Andravory;RURAL;49.73925;-13.86044;7;18
+62;Sava;622;Vohemar;62216;Ambodisambalahy;RURAL;49.833236;-13.860631;9;14
+62;Sava;622;Vohemar;62217;Ampanefena;RURAL;49.944428;-13.862326;14;26
+62;Sava;622;Vohemar;62218;Belambo;RURAL;49.832961;-13.987474;5;13
+62;Sava;622;Vohemar;62219;Antsirabe Nord;RURAL;49.955771;-14.014126;18;58
+62;Sava;623;Andapa;62301;Andapa;URBAIN;49.653285;-14.660837;10;28
+62;Sava;623;Andapa;62302;Anjialavabe;RURAL;49.467594;-14.199538;6;9
+62;Sava;623;Andapa;62303;Doany;RURAL;49.418618;-14.349309;14;28
+62;Sava;623;Andapa;62304;Ambalamanasy Ii;RURAL;49.558897;-14.511418;11;9
+62;Sava;623;Andapa;62305;Andasibe Kobahina;RURAL;49.606679;-14.561795;4;5
+62;Sava;623;Andapa;62306;Marovato;RURAL;49.646849;-14.549279;5;7
+62;Sava;623;Andapa;62307;Belaoka Lokoho;RURAL;49.725994;-14.570072;7;10
+62;Sava;623;Andapa;62308;Belaoka Marovato;RURAL;49.603702;-14.611934;6;5
+62;Sava;623;Andapa;62309;Matsohely;RURAL;49.568569;-14.616811;6;6
+62;Sava;623;Andapa;62310;Andranomena;RURAL;49.54067;-14.596641;5;5
+62;Sava;623;Andapa;62311;Betsakotsako Andranotsara;RURAL;49.549182;-14.568128;8;8
+62;Sava;623;Andapa;62312;Ambodiangezoka;RURAL;49.467608;-14.558552;9;17
+62;Sava;623;Andapa;62313;Ambodidivaina;RURAL;49.433089;-14.616003;10;15
+62;Sava;623;Andapa;62314;Bealampona;RURAL;49.521496;-14.695508;9;14
+62;Sava;623;Andapa;62315;Ankiakabe Nord;RURAL;49.597946;-14.674757;5;9
+62;Sava;623;Andapa;62316;Andrakata;RURAL;49.73182;-14.640438;3;5
+62;Sava;623;Andapa;62317;Ambalavelona;RURAL;49.749568;-14.700048;5;5
+62;Sava;623;Andapa;62318;Anoviara;RURAL;49.823513;-14.779312;8;9
+62;Sava;623;Andapa;62319;Tanandava;RURAL;49.661138;-14.771159;8;7
+62;Sava;623;Andapa;62320;Ambodimanga I;RURAL;49.545234;-14.792729;10;11
+62;Sava;623;Andapa;62321;Antsahamena;RURAL;49.71904;-14.936933;7;6
+62;Sava;624;Antalaha;62401;Antalaha Ambonivohitra;URBAIN;50.244973;-14.916734;16;56
+62;Sava;624;Antalaha;62402;Lanjarivo;RURAL;50.017488;-14.600266;13;21
+62;Sava;624;Antalaha;62403;Ambinanifaho;RURAL;50.117944;-14.627907;6;14
+62;Sava;624;Antalaha;62404;Ampahana;RURAL;50.167761;-14.725958;12;22
+62;Sava;624;Antalaha;62405;Antsahanoro;RURAL;50.122219;-14.814035;11;20
+62;Sava;624;Antalaha;62406;Sarahandrano;RURAL;50.023257;-14.801361;7;10
+62;Sava;624;Antalaha;62407;Antsambalahy;RURAL;49.931923;-14.716241;7;11
+62;Sava;624;Antalaha;62408;Andampy;RURAL;49.910956;-14.947778;7;10
+62;Sava;624;Antalaha;62409;Antananambo;RURAL;50.092369;-14.914311;15;20
+62;Sava;624;Antalaha;62410;Antombana;RURAL;50.156243;-14.993497;18;22
+62;Sava;624;Antalaha;62411;Ampohibe;RURAL;50.235873;-15.088881;12;22
+62;Sava;624;Antalaha;62412;Sahantaha;RURAL;50.333476;-15.094721;7;10
+62;Sava;624;Antalaha;62413;Marofinaritra;RURAL;50.014163;-15.065263;7;12
+62;Sava;624;Antalaha;62414;Manakambahiny Ankavia;RURAL;50.082274;-15.248138;5;10
+62;Sava;624;Antalaha;62415;Ambalabe;RURAL;50.358216;-15.177417;13;20
+62;Sava;624;Antalaha;62416;Ambohitralanana;RURAL;50.379327;-15.340272;11;23
+62;Sava;624;Antalaha;62417;Ampanavoana;RURAL;50.208813;-15.565714;10;15
+62;Sava;624;Antalaha;62418;Vinanivao;RURAL;50.152374;-15.812727;5;14

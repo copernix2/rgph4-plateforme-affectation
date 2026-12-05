@@ -1,0 +1,432 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "AFFECT_DICT",
+  "languages": [
+    {
+      "name": "FR",
+      "label": "Français"
+    },
+    {
+      "name": "MLG",
+      "label": "Malagasy"
+    }
+  ],
+  "labels": [
+    {
+      "text": "CARTO2027 - Affectation des îlots aux agents (chef d'équipe)",
+      "language": "FR"
+    }
+  ],
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "AFFECT_LEVEL",
+      "labels": [
+        {
+          "text": "CARTO2027 - Affectation des îlots aux agents (chef d'équipe)",
+          "language": "FR"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "AF_PHASE",
+            "labels": [
+              {
+                "text": "Phase (0 = formation, 1 = terrain)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 1,
+            "valueSets": [
+              {
+                "name": "AF_PHASE_VS1",
+                "labels": [
+                  {
+                    "text": "Phase (0 = formation, 1 = terrain)"
+                  }
+                ],
+                "values": [
+                  {
+                    "labels": [
+                      {
+                        "text": "Formation"
+                      }
+                    ],
+                    "pairs": [
+                      {
+                        "value": "0"
+                      }
+                    ]
+                  },
+                  {
+                    "labels": [
+                      {
+                        "text": "Terrain"
+                      }
+                    ],
+                    "pairs": [
+                      {
+                        "value": "1"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ],
+            "start": 2
+          },
+          {
+            "name": "AF_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (XXX du login ZXXXYY)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 3,
+            "start": 3
+          },
+          {
+            "name": "AF_PREZD",
+            "labels": [
+              {
+                "text": "Pré-ZD (C_ZDR : commune 5 + pré-ZD 3)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 8,
+            "start": 6
+          },
+          {
+            "name": "AF_ILOT",
+            "labels": [
+              {
+                "text": "Îlot (LILOT 3 + extension 2)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 5,
+            "start": 14
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "AF_REC",
+          "labels": [
+            {
+              "text": "Affectation et contrôle de l'îlot",
+              "language": "FR"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "AF_UUID",
+              "labels": [
+                {
+                  "text": "Identifiant unique",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 36
+            },
+            {
+              "name": "AF_AGENT",
+              "labels": [
+                {
+                  "text": "Agent affecté (login ZXXXYY)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 6
+            },
+            {
+              "name": "AF_ACTIF",
+              "labels": [
+                {
+                  "text": "Affectation",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "AF_ACTIF_VS1",
+                  "labels": [
+                    {
+                      "text": "Affectation"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Retirée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Active"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "AF_PAR",
+              "labels": [
+                {
+                  "text": "Affecté par (login)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 6
+            },
+            {
+              "name": "AF_DATE",
+              "labels": [
+                {
+                  "text": "Date de l'affectation (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "AF_SOURCE",
+              "labels": [
+                {
+                  "text": "Origine de l'affectation",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "AF_SOURCE_VS1",
+                  "labels": [
+                    {
+                      "text": "Origine de l'affectation"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Plateforme (cas AFFECT écrit par le bureau)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Tablette du chef"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "AF_CTRL",
+              "labels": [
+                {
+                  "text": "Contrôle du chef",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "AF_CTRL_VS1",
+                  "labels": [
+                    {
+                      "text": "Contrôle du chef"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Non contrôlé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Accepté par le chef"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "À reprendre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "AF_CTRL_COM",
+              "labels": [
+                {
+                  "text": "Commentaire du chef (bâtiments à revoir…)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 200
+            },
+            {
+              "name": "AF_CTRL_DATE",
+              "labels": [
+                {
+                  "text": "Date du contrôle",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "AF_ANNUL_OK",
+              "labels": [
+                {
+                  "text": "Réponse à la demande d'annulation",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "AF_ANNUL_OK_VS1",
+                  "labels": [
+                    {
+                      "text": "Réponse à la demande d'annulation"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Acceptée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Refusée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "AF_ANNUL_COM",
+              "labels": [
+                {
+                  "text": "Commentaire du chef sur l'annulation",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 120
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
