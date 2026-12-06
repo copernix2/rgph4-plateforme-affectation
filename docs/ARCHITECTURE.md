@@ -124,7 +124,7 @@ filtres région → district et un export CSV de chaque tableau.
 ```
 regions(code PK, nom, geom, point)
 districts(code PK, nom, region_code FK, geom, point)
-communes(code PK, nom, district_code FK, milieu, nb_fokontany, nb_zd_prevues, geom MultiPolygon 4326, point Point 4326)
+communes(code PK, nom, district_code FK, milieu, nb_fokontany, nb_zd_prevues, population_projetee (V22), geom MultiPolygon 4326, point Point 4326)
 equipes(id PK, code UNIQUE, nom, region_code FK, actif)
 utilisateurs(id PK, login UNIQUE, nom, prenom, telephone, email, role, equipe_id FK, region_code FK,
              mot_de_passe BCrypt, actif, csweb_synchro_le, derniere_connexion, cree_le, modifie_le)

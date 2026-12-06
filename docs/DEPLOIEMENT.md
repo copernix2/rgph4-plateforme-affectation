@@ -101,7 +101,7 @@ Menu **Référentiel** (ADMIN ou GEOMATICIEN), dans cet ordre :
 
 | Fichier | Colonnes (CSV, séparateur `;` ou `,`, en-tête obligatoire) |
 |---|---|
-| Communes | `region_code;region_nom;district_code;district_nom;commune_code;commune_nom[;milieu;longitude;latitude;nb_fokontany;nb_zd]` — la liste nationale du labo (`CODE_COMMUNE_AVEC_MILIEU`) convertie en CSV ; les coordonnées placent chaque commune sur la carte de situation avant l'arrivée de son contour, `nb_zd` donne les ZD prévues |
+| Communes | `region_code;region_nom;district_code;district_nom;commune_code;commune_nom[;milieu;longitude;latitude;nb_fokontany;nb_zd;population_projetee]` — la liste nationale du labo (`CODE_COMMUNE_AVEC_MILIEU`) convertie en CSV ; les coordonnées placent chaque commune sur la carte de situation avant l'arrivée de son contour, `nb_zd` donne les ZD prévues, `population_projetee` (projection INSTAT, demande d'Oumar du 06/12) est affichée au contrôle et portée dans le cahier commune de la tablette |
 | Pré-ZD | `code` au format `COMMUNE_PPP` (ex. `0101_001`)`[;population_estimee;menages_estimes]` |
 | Îlots | `pre_zd_code;numero[;structures_attendues]` |
 | Géométries | GeoJSON (propriété `code`), communes puis pré-ZD |

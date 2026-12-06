@@ -44,8 +44,8 @@ function Communes() {
   return (
     <>
       <EnTete titre="Communes" description="Cliquez sur une commune : si elle est affectée (même en partie) vous voyez sa situation ; sinon l'écran d'affectation s'ouvre."
-        actions={<BoutonExport nomFichier="communes" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Milieu", "Pré-ZD", "Pré-ZD affectées", "Situation", "Carte map", "Équipes", "Prêt pour le terrain", "Manques"]}
-          lignes={() => liste.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.milieu, c.nbPreZd, c.preZdAffectees, c.situation, c.carteCommune ? `map_${c.code}.mbtiles` : "absente", c.equipes.join(" "), prep[c.code]?.feu ?? "", prep[c.code]?.controles.filter((x) => x.etat !== "OK").map((x) => `${x.libelle} : ${x.detail ?? ""}`).join(" | ") ?? ""])} />} />
+        actions={<BoutonExport nomFichier="communes" disabled={!communes.data} colonnes={["Code", "Commune", "Région", "District", "Milieu", "Population projetée", "Pré-ZD", "Pré-ZD affectées", "Situation", "Carte map", "Équipes", "Prêt pour le terrain", "Manques"]}
+          lignes={() => liste.map((c) => [c.code, c.nom, c.regionNom ?? c.regionCode, c.districtNom, c.milieu, c.populationProjetee ?? "", c.nbPreZd, c.preZdAffectees, c.situation, c.carteCommune ? `map_${c.code}.mbtiles` : "absente", c.equipes.join(" "), prep[c.code]?.feu ?? "", prep[c.code]?.controles.filter((x) => x.etat !== "OK").map((x) => `${x.libelle} : ${x.detail ?? ""}`).join(" | ") ?? ""])} />} />
       {communes.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-7">
         <Tuile titre="Communes du périmètre" valeur={toutes.length} onClick={() => setSituation("")} actif={!situation} />
         <Tuile titre="Affectées en entier" valeur={nb("COMPLETE")} ton={TONS.ok} onClick={() => bascule("COMPLETE")} actif={situation === "COMPLETE"} />
@@ -64,13 +64,14 @@ function Communes() {
         </div>
         {communes.error ? <Erreur erreur={communes.error} /> : !communes.data ? <Chargement /> : liste.length === 0 ? <Vide>{toutes.length === 0 ? "Aucune commune dans votre périmètre." : "Aucune commune pour ces filtres."}</Vide> : (
           <div className="overflow-x-auto"><Table>
-            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead>Milieu</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Équipes</TableHead><TableHead>Prêt pour le terrain</TableHead></TableRow></TableHeader>
+            <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Commune</TableHead><TableHead>Région</TableHead><TableHead>District</TableHead><TableHead>Milieu</TableHead><TableHead className="text-right">Population projetée</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>Situation</TableHead><TableHead>Équipes</TableHead><TableHead>Prêt pour le terrain</TableHead></TableRow></TableHeader>
             <TableBody>{liste.map((c) => (
               <TableRow key={c.code} className="cursor-pointer" tabIndex={0} role="link" aria-label={`Ouvrir ${c.nom}`}
                 onClick={() => router.push(cibleCommune(c, central))} onKeyDown={(e) => { if (e.key === "Enter") router.push(cibleCommune(c, central)); }}>
                 <TableCell className="font-medium text-primary">{c.code}</TableCell>
                 <TableCell className="font-medium">{c.nom}</TableCell>
                 <TableCell>{c.regionNom ?? c.regionCode ?? "—"}</TableCell><TableCell>{c.districtNom ?? c.districtCode}</TableCell><TableCell>{c.milieu ?? "—"}</TableCell>
+                <TableCell className="text-right tabular-nums">{c.populationProjetee == null ? <span className="text-muted-foreground">—</span> : c.populationProjetee.toLocaleString("fr-FR")}</TableCell>
                 <TableCell className="text-right tabular-nums">{c.nbPreZd}</TableCell>
                 <TableCell><span className="inline-flex flex-wrap gap-1"><SituationCommune c={c} />{sansCarte(c) && <CarteAbsente c={c} />}</span></TableCell>
                 <TableCell>{c.equipes.length === 0 ? <span className="text-muted-foreground">—</span> : c.equipes.map((e) => <Badge key={e} variant="secondary" className="me-1">{e}</Badge>)}</TableCell>

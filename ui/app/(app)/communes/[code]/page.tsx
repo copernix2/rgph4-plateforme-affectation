@@ -82,7 +82,7 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
   return (
     <>
       <nav className="text-xs text-muted-foreground" aria-label="Fil d'Ariane"><Link href="/communes" className="hover:underline">Communes</Link> › {c.regionNom} › {c.districtNom} › {c.nom}</nav>
-      <EnTete titre={`${c.nom}`} description={`Code ${c.code} · ${c.milieu?.toLowerCase() ?? "milieu non renseigné"} · ${c.nbPreZd} pré-ZD · ${nombre(c.menagesEstimes)} ménages estimés`}
+      <EnTete titre={`${c.nom}`} description={`Code ${c.code} · ${c.milieu?.toLowerCase() ?? "milieu non renseigné"} · ${c.nbPreZd} pré-ZD · ${nombre(c.menagesEstimes)} ménages estimés · population projetée ${c.populationProjetee == null ? "non renseignée" : nombre(c.populationProjetee)}`}
         actions={<>
           {central && c.preZdAffectees < c.nbPreZd && <Button asChild variant={c.preZdAffectees === 0 ? "default" : "outline"}><Link href={`/affectation?commune=${c.code}`}><MapPinned className="size-4" />{c.preZdAffectees === 0 ? "Affecter la commune" : `Poursuivre l'affectation (${c.nbPreZd - c.preZdAffectees} pré-ZD restantes)`}</Link></Button>}
           {peutRecuperer && <Button onClick={recuperer} disabled={!c.sourceBreakout} title={c.sourceBreakout ? "Exporter les données de listing reçues dans CSWeb (CSV)" : "Base de breakout CSWeb non branchée"}><Download className="size-4" />Récupérer les données CSWeb</Button>}</>} />

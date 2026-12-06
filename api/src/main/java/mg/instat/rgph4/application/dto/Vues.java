@@ -36,7 +36,7 @@ public final class Vues {
                             String chef, int nbAgents, List<String> communes, int nbPreZd) {}
 
     public record CommuneVue(String code, String nom, String districtCode, String districtNom, String regionCode, String regionNom,
-                             String milieu, List<String> equipes, long nbPreZd, long preZdAffectees, long preZdIntrantsComplets, boolean carteCommune) {
+                             String milieu, Integer populationProjetee, List<String> equipes, long nbPreZd, long preZdAffectees, long preZdIntrantsComplets, boolean carteCommune) {
         /** La commune a sa carte (map_ccccc.mbtiles) et toutes ses pré-ZD ont leur carte, leur limite et les limites de leurs îlots. */
         @com.fasterxml.jackson.annotation.JsonProperty("intrantsComplets")
         public boolean intrantsComplets() { return mg.instat.rgph4.domain.service.IntrantsPreZd.communeComplete(carteCommune, nbPreZd, preZdIntrantsComplets); }
@@ -136,7 +136,7 @@ public final class Vues {
                               CarteVue raster, boolean donneesRecues, Long structures, Long menages, Instant derniereMaj,
                               Instant derniereSynchro, boolean retard, String alerte) {}
 
-    public record DetailCommune(String code, String nom, String milieu, String districtCode, String districtNom,
+    public record DetailCommune(String code, String nom, String milieu, Integer populationProjetee, String districtCode, String districtNom,
                                 String regionCode, String regionNom, List<EquipeAffectee> equipes, CarteVue vecteur,
                                 int nbPreZd, int preZdAffectees, int preZdAvecCarte, int preZdAvecDonnees, int preZdValidees,
                                 int preZdEnRetard, Integer menagesEstimes, Long menagesListes, Long structuresListees,

@@ -103,7 +103,7 @@ public class ServiceCommune {
                 membres.get(e.getId()).stream().filter(u -> u.getRole() == Role.CHEF_EQUIPE && u.isActif()).map(Utilisateur::nomComplet).findFirst().orElse(null),
                 (int) membres.get(e.getId()).stream().filter(u -> u.getRole() == Role.AGENT && u.isActif()).count(),
                 pz.stream().filter(p -> e.getId().equals(p.getEquipeId())).map(PreZd::getNumero).toList())).toList();
-        return new Vues.DetailCommune(c.getCode(), c.getNom(), c.getMilieu(), c.getDistrictCode(), d == null ? null : d.getNom(),
+        return new Vues.DetailCommune(c.getCode(), c.getNom(), c.getMilieu(), c.getPopulationProjetee(), c.getDistrictCode(), d == null ? null : d.getNom(),
                 d == null ? null : d.getRegionCode(), r == null ? null : r.getNom(), ea, vecteur, pz.size(), affectees, avecCarte,
                 avecDonnees, validees, enRetard, menEst, bo.isPresent() ? menages : null, bo.isPresent() ? structures : null,
                 bo.isPresent(), !synchros.isEmpty(), lignes);

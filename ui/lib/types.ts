@@ -53,7 +53,7 @@ export interface Equipe {
 export type SituationCommune = "NON_AFFECTEE" | "PARTIELLE" | "COMPLETE";
 export interface Commune {
   code: string; nom: string; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
-  milieu?: string; equipes: string[]; nbPreZd: number; preZdAffectees: number; situation: SituationCommune;
+  milieu?: string; populationProjetee?: number; equipes: string[]; nbPreZd: number; preZdAffectees: number; situation: SituationCommune;
   /** Pré-ZD dont la carte, la limite et les limites d'îlots sont publiées. */
   preZdIntrantsComplets: number; intrantsComplets: boolean;
   /** Carte de la commune map_ccccc.mbtiles présente dans CSWeb. */
@@ -148,7 +148,7 @@ export interface DetailPreZd {
   menages?: number; derniereMaj?: string; derniereSynchro?: string; retard: boolean; alerte?: string;
 }
 export interface DetailCommune {
-  code: string; nom: string; milieu?: string; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
+  code: string; nom: string; milieu?: string; populationProjetee?: number; districtCode: string; districtNom?: string; regionCode?: string; regionNom?: string;
   equipes: EquipeAffectee[]; vecteur?: Carte; nbPreZd: number; preZdAffectees: number; preZdAvecCarte: number; preZdAvecDonnees: number;
   preZdValidees: number; preZdEnRetard: number; menagesEstimes?: number; menagesListes?: number; structuresListees?: number;
   sourceBreakout: boolean; sourceSynchro: boolean; preZd: DetailPreZd[];

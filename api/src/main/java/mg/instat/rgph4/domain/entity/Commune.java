@@ -14,4 +14,6 @@ public class Commune {
     /** Nombre de fokontany et de ZD prévues selon la liste nationale des communes (labo SIG). */
     @Column(name = "nb_fokontany") private Integer nbFokontany;
     @Column(name = "nb_zd_prevues") private Integer nbZdPrevues;
+    /** Population projetée (projection INSTAT), montrée au contrôle sur le web et dans le cahier commune de la tablette. */
+    @Column(name = "population_projetee") private Integer populationProjetee;
 }

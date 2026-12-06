@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 /**
  * Référentiel géographique : régions, districts, communes, pré-ZD, îlots, importés depuis le labo SIG (CSV et GeoJSON).
  * Formats CSV (séparateur ; ou ,, ligne d'en-tête obligatoire) :
- *  - communes : region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu[;longitude;latitude;nb_fokontany;nb_zd]
+ *  - communes : region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu[;longitude;latitude;nb_fokontany;nb_zd;population_projetee]
  *  - pre_zd   : pre_zd_code;population_estimee;menages_estimes     (pre_zd_code = COMMUNE_PPP)
  *  - ilots    : pre_zd_code;ilot_numero;structures_attendues
  */
@@ -74,7 +74,7 @@ public class ServiceReferentiel {
         return liste.stream().map(c -> {
             District d = ds.get(c.getDistrictCode());
             return new Vues.CommuneVue(c.getCode(), c.getNom(), c.getDistrictCode(), d == null ? null : d.getNom(),
-                    d == null ? null : d.getRegionCode(), d == null ? null : rs.get(d.getRegionCode()), c.getMilieu(),
+                    d == null ? null : d.getRegionCode(), d == null ? null : rs.get(d.getRegionCode()), c.getMilieu(), c.getPopulationProjetee(),
                     eqParCommune.getOrDefault(c.getCode(), List.of()).stream().sorted().toList(), nbPreZd.getOrDefault(c.getCode(), 0L),
                     affectees.getOrDefault(c.getCode(), 0L), completes.getOrDefault(c.getCode(), 0L), avecCarte.contains(c.getCode()));
         }).toList();
@@ -116,6 +116,7 @@ public class ServiceReferentiel {
             c.setMilieu(l.length > 6 ? vide(l[6]) : null);
             if (l.length > 9) c.setNbFokontany(entier(l[9]));
             if (l.length > 10) c.setNbZdPrevues(entier(l[10]));
+            if (l.length > 11) c.setPopulationProjetee(entier(l[11]));
             communes.saveAndFlush(c);
             Double lon = l.length > 7 ? reel(l[7]) : null, lat = l.length > 8 ? reel(l[8]) : null;
             if (lon != null && lat != null) {
@@ -231,9 +232,9 @@ public class ServiceReferentiel {
     /** Modèle de fichier (en-tête + exemple) proposé au téléchargement sur chaque import. */
     public static String modele(String type) {
         return switch (type) {
-            case "communes" -> "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu;longitude;latitude;nb_fokontany;nb_zd\n"
-                    + "11;Analamanga;111;Antananarivo Renivohitra;11105;5e Arrondissement;URBAIN;47.539501;-18.880245;27;224\n"
-                    + "11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15\n";
+            case "communes" -> "region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu;longitude;latitude;nb_fokontany;nb_zd;population_projetee\n"
+                    + "11;Analamanga;111;Antananarivo Renivohitra;11105;5e Arrondissement;URBAIN;47.539501;-18.880245;27;224;98500\n"
+                    + "11;Analamanga;116;Antananarivo Avaradrano;11614;Masindray;RURAL;47.629687;-18.98742;11;15;12300\n";
             case "pre-zd" -> "pre_zd_code;population_estimee;menages_estimes\n110101_001;950;190\n";
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
             case "materiel" -> "type;numero_serie;modele;identifiant_appareil;zone\nTABLETTE;SN-2026-0001;Samsung Tab A9;a1b2c3d4e5f6;116\nPOWER_BANK;PB-0001;Anker 20000;;116\nGPS;GPS-0001;Garmin eTrex 10;;\nCARTE_SIM;8926100000000000001;Telma;;\n";

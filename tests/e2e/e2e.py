@@ -479,7 +479,13 @@ csvc=open(S+"/communes_madagascar.csv","rb").read()
 body,ct=multipart("communes_madagascar.csv",csvc); c,r=req("POST","/api/referentiel/import/communes",adm,raw=body,ct=ct)
 check("import liste des communes : 22 régions, 114 districts, 1726 communes créées (Analamanga/116/Masindray existaient), 1727 points",
       c==200 and r.get("regions")==22 and r.get("districts")==114 and r.get("communes")==1726 and r.get("points")==1727, r)
-c,m=req("GET","/api/referentiel/modeles/communes",cen); check("modèle communes avec colonnes longitude;latitude;nb_fokontany;nb_zd", c==200 and "longitude;latitude;nb_fokontany;nb_zd" in str(m), (c,str(m)[:120]))
+c,m=req("GET","/api/referentiel/modeles/communes",cen); check("modèle communes avec colonnes longitude;latitude;nb_fokontany;nb_zd;population_projetee", c==200 and "longitude;latitude;nb_fokontany;nb_zd;population_projetee" in str(m), (c,str(m)[:120]))
+# population projetée (demande d'Oumar du 06/12) : colonne facultative de l'import, affichée sur le web pour le contrôle
+csvp="region_code;region_nom;district_code;district_nom;commune_code;commune_nom;milieu;longitude;latitude;nb_fokontany;nb_zd;population_projetee\n11;Analamanga;111;Antananarivo Renivohitra;11105;5e Arrondissement;URBAIN;47.539501;-18.880245;27;224;98500\n"
+body,ct=multipart("communes_pop.csv",csvp.encode()); c,r=req("POST","/api/referentiel/import/communes",adm,raw=body,ct=ct)
+c,coms=req("GET","/api/referentiel/communes?district=111",cen); c5=next((x for x in coms if x["code"]=="11105"),{})
+check("population projetée de la commune 11105 importée et exposée (98 500)", c5.get("populationProjetee")==98500, c5.get("populationProjetee"))
+c,dc=req("GET","/api/communes/11105/detail",cen); check("détail de commune : population projetée", c==200 and dc.get("populationProjetee")==98500, (c,dc.get("populationProjetee")))
 c,j=req("GET","/api/carte/regions",cen); fts=json.loads(j["geojson"])["features"] if c==200 else []
 types={f["properties"]["code"]:f["geometry"]["type"] for f in fts}
 check("carte régions : 24 unités (23 + région test), toutes positionnées, Analamanga en contour, les autres en point",
