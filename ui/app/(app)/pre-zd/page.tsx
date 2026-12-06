@@ -14,7 +14,7 @@ import { BoutonExport, Chargement, Choix, EnTete, Erreur, nombre, Statut, Tuile,
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_PREZD, type PreZd, type StatutPreZd } from "@/lib/types";
+import { LIBELLES_PREZD, type Equipe, type PreZd, type StatutPreZd } from "@/lib/types";
 import { BadgesProblemes, problemes } from "@/components/commun/pre-zd";
 import { DialogueLocalites, DialogueImportLocalites } from "@/components/commun/localites";
 import { MapPin, Upload } from "lucide-react";
@@ -43,7 +43,15 @@ export default function PagePreZd() {
     && (!texte || `${p.code} ${p.codeCsweb} ${p.communeNom} ${p.districtNom} ${p.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase())));
   const pag = usePagination(liste, 25, `${region}|${district}|${commune}|${statut}|${equipeF}|${probleme}|${texte}`);
   const affecter = useMutation({
-    mutationFn: (eq: number | null) => api.affecterPreZd([...sel], eq),
+    // Affecter : commune par commune, par l'affectation « une partie de la commune », qui rattache l'équipe à la commune si ce n'est pas
+    // déjà fait (et pose son cahier commune) ; désaffecter : directement sur les pré-ZD.
+    mutationFn: async (eq: number | null) => {
+      if (eq === null) return api.affecterPreZd([...sel], null);
+      const parCommune = new Map<string, string[]>();
+      toutes.filter((p) => sel.has(p.code)).forEach((p) => parCommune.set(p.communeCode, [...(parCommune.get(p.communeCode) ?? []), p.code]));
+      for (const [commune, codes] of parCommune) await api.affecterCommune(commune, eq, false, codes);
+      return toutes.filter((p) => sel.has(p.code));
+    },
     onSuccess: (r) => { toast.success(`${r.length} pré-ZD mise(s) à jour`); setSel(new Set()); qc.invalidateQueries({ queryKey: ["pre-zd"] }); qc.invalidateQueries({ queryKey: ["equipes"] }); qc.invalidateQueries({ queryKey: ["communes"] }); },
     onError: (e) => toast.error(messageErreur(e)),
   });
@@ -51,9 +59,10 @@ export default function PagePreZd() {
   const n = (f: (p: PreZd) => boolean) => toutes.filter(f).length;
   const basculeStatut = (s: string) => setStatut(statut === s ? "" : s);
   const basculeProbleme = (s: string) => setProbleme(probleme === s ? "" : s);
-  // Équipes proposées : celles affectées aux communes des pré-ZD sélectionnées
+  // Équipes proposées : toutes les équipes actives ; celles déjà affectées aux communes des pré-ZD sélectionnées sont signalées
   const communesSel = new Set(toutes.filter((p) => sel.has(p.code)).map((p) => p.communeCode));
-  const equipesPossibles = (equipes.data ?? []).filter((e) => e.actif && (communesSel.size === 0 || [...communesSel].every((c) => e.communes.includes(c))));
+  const surLaCommune = (e: Equipe) => communesSel.size > 0 && [...communesSel].every((c) => e.communes.includes(c));
+  const equipesPossibles = (equipes.data ?? []).filter((e) => e.actif).sort((x, y) => Number(surLaCommune(y)) - Number(surLaCommune(x)) || x.code.localeCompare(y.code));
 
   return (
     <>
@@ -89,11 +98,12 @@ export default function PagePreZd() {
             <span className="text-sm">{sel.size} sélectionnée(s)</span>
             <Choix value={equipe} onChange={setEquipe} aria-label="Équipe destinataire">
               <option value="">Équipe…</option>
-              {equipesPossibles.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.chef ?? "sans chef"}</option>)}
+              {equipesPossibles.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.chef ?? "sans chef"}{surLaCommune(e) ? " · déjà sur la commune" : ""}</option>)}
             </Choix>
             <Button size="sm" disabled={!equipe || affecter.isPending} onClick={() => affecter.mutate(Number(equipe))}>Affecter</Button>
             <Button size="sm" variant="outline" disabled={affecter.isPending} onClick={() => affecter.mutate(null)}>Désaffecter</Button>
-            {equipesPossibles.length === 0 && <span className="text-xs text-muted-foreground">Aucune équipe n&apos;est affectée à ces communes : passez d&apos;abord par <Link href="/affectation" className="underline">Communes → équipes</Link>.</span>}
+            {equipesPossibles.length === 0 ? <span className="text-xs text-muted-foreground">Aucune équipe active : créez-en une dans <Link href="/equipes" className="underline">Équipes</Link>.</span>
+              : <span className="text-xs text-muted-foreground">Une équipe qui n&apos;est pas encore sur la commune y est rattachée en même temps (comme dans <Link href="/affectation" className="underline">Communes → équipes</Link>).</span>}
           </div>
         )}
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune pré-ZD pour ces filtres.</Vide> : (

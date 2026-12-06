@@ -15,7 +15,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BoutonExport, Chargement, Choix, EnTete, Erreur, Statut, Vide, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
-import type { Commune } from "@/lib/types";
+import type { Commune, PreZd } from "@/lib/types";
+import { COULEURS_SITUATION, situationPreZd } from "@/lib/situation-pre-zd";
 import { FILTRE_VIDE, FiltresCommunes, filtrerCommune, IntrantsCommune, SituationCommune, type FiltreCommunes } from "@/components/commun/communes";
 import { useAuth } from "@/lib/auth";
 
@@ -38,6 +39,7 @@ function Affectation() {
   const [mode, setMode] = useState<"toute" | "partie">("toute");
   const [equipe, setEquipe] = useState("");
   const [choisies, setChoisies] = useState<Set<string>>(new Set());
+  const [rechEquipe, setRechEquipe] = useState(""); const [rechPreZd, setRechPreZd] = useState("");
   const [fEquipe, setFEquipe] = useState(""); const [fTexte, setFTexte] = useState("");
   // filtres : intrants, pré-ZD et territoire selon le niveau de l'utilisateur
   const { a } = useAuth();
@@ -49,6 +51,11 @@ function Affectation() {
   const idParCode = useMemo(() => Object.fromEntries((equipes.data ?? []).map((e) => [e.code, e.id])), [equipes.data]);
   const rafraichir = () => { qc.invalidateQueries({ queryKey: ["communes"] }); qc.invalidateQueries({ queryKey: ["equipes"] }); qc.invalidateQueries({ queryKey: ["pre-zd"] }); };
   const libres = (preZd.data ?? []).filter((p) => !p.equipeId);
+  // Équipes proposées : actives, filtrées par la recherche (code, chef, nom) ; l'équipe déjà choisie reste visible
+  const equipesProposees = (equipes.data ?? []).filter((e) => e.actif)
+    .filter((e) => String(e.id) === equipe || !rechEquipe || `${e.code} ${e.chef ?? ""} ${e.nom ?? ""}`.toLowerCase().includes(rechEquipe.toLowerCase()));
+  // Pré-ZD montrées quel que soit le mode : libres (cochables en mode « partie », toutes incluses en mode « toute ») et déjà affectées (lecture seule)
+  const preZdVisibles = (preZd.data ?? []).filter((p) => !rechPreZd || `${p.numero} ${p.code} ${p.equipeCode ?? ""}`.toLowerCase().includes(rechPreZd.toLowerCase()));
 
   const affecter = useMutation({
     mutationFn: () => api.affecterCommune(code!, Number(equipe), mode === "toute", mode === "partie" ? [...choisies] : undefined),
@@ -113,36 +120,44 @@ function Affectation() {
               <div className="text-sm font-medium">{commune.situation === "PARTIELLE" ? "Poursuivre l'affectation" : "Nouvelle affectation"}</div>
               {!sansPreZd && !commune.carteCommune && <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-900">La carte de la commune <span className="font-mono">map_{commune.code}.mbtiles</span> est absente de CSWeb. L&apos;affectation reste possible, mais déposez-la dans <Link href="/paquets" className="underline">Paquets de cartes</Link> avant le départ de l&apos;équipe.</p>}
               {sansPreZd && <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Cette commune n&apos;a pas encore de pré-ZD : elle ne peut pas être affectée. Importez d&apos;abord son dossier SIG (ou ses pré-ZD) dans <Link href="/referentiel" className="underline">Référentiel</Link>.</p>}
+              <div className="space-y-1">
+                <Label htmlFor="eq">Équipe</Label>
+                <div className="flex flex-wrap gap-2">
+                  <Input placeholder="Rechercher une équipe (code, chef)" value={rechEquipe} onChange={(e) => setRechEquipe(e.target.value)} className="max-w-xs" aria-label="Rechercher une équipe" />
+                  <Choix id="eq" className="min-w-64 flex-1" value={equipe} onChange={setEquipe}>
+                    <option value="">Choisir une équipe…</option>
+                    {equipesProposees.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.chef ?? "sans chef"} · {e.nbPreZd} pré-ZD</option>)}
+                  </Choix>
+                </div>
+                {equipes.data && equipesProposees.length === 0 && <p className="text-xs text-muted-foreground">Aucune équipe active ne correspond à la recherche.</p>}
+              </div>
               <div className="flex flex-wrap gap-2">
                 <label className={`flex flex-1 cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${mode === "toute" ? "border-primary bg-primary/5" : ""}`}>
                   <input type="radio" name="mode" checked={mode === "toute"} onChange={() => setMode("toute")} />{commune.situation === "PARTIELLE" ? "Tout le reste de la commune" : "Toute la commune"} <span className="text-muted-foreground">({libres.length} pré-ZD libres)</span></label>
                 <label className={`flex flex-1 cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${mode === "partie" ? "border-primary bg-primary/5" : ""}`}>
                   <input type="radio" name="mode" checked={mode === "partie"} onChange={() => setMode("partie")} />Une partie : choisir les pré-ZD</label>
               </div>
-              {mode === "partie" && (preZd.isLoading ? <Chargement lignes={2} /> : libres.length === 0 ? <Vide>Toutes les pré-ZD de cette commune sont déjà affectées.</Vide> : (
-                <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
-                  {libres.map((p) => (
-                    <label key={p.code} className={`flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm ${choisies.has(p.code) ? "border-primary bg-primary/5" : ""}`}>
-                      <input type="checkbox" checked={choisies.has(p.code)} onChange={() => basculer(p.code)} />
-                      <span className="font-medium">{p.numero}</span><span className="text-muted-foreground">· {p.menagesEstimes ?? "?"} mén.</span>
-                    </label>))}
-                </div>))}
-              {mode === "partie" && libres.length > 0 && <div className="text-xs text-muted-foreground">{choisies.size} sélectionnée{choisies.size > 1 ? "s" : ""} ·
-                <button type="button" className="ms-1 underline" onClick={() => setChoisies(new Set(libres.map((p) => p.code)))}>tout cocher</button></div>}
-              <div className="flex flex-wrap items-end gap-3">
-                <div className="min-w-56 flex-1 space-y-1"><Label htmlFor="eq">Équipe</Label>
-                  <Choix id="eq" className="w-full" value={equipe} onChange={setEquipe}>
-                    <option value="">Choisir une équipe…</option>
-                    {equipes.data?.filter((e) => e.actif).map((e) => <option key={e.id} value={e.id}>{e.code} · {e.chef ?? "sans chef"} · {e.nbPreZd} pré-ZD</option>)}
-                  </Choix></div>
-                <Button disabled={!pret || affecter.isPending} onClick={() => affecter.mutate()}>
-                  {affecter.isPending ? "Affectation…" : mode === "toute" ? `Affecter ${libres.length} pré-ZD` : `Affecter ${choisies.size} pré-ZD`}</Button>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="text-sm font-medium">Pré-ZD de la commune <span className="font-normal text-muted-foreground">({preZdVisibles.length}{preZdVisibles.length !== (preZd.data?.length ?? 0) ? ` sur ${preZd.data?.length ?? 0}` : ""})</span></div>
+                <Input placeholder="Rechercher une pré-ZD (numéro, équipe)" value={rechPreZd} onChange={(e) => setRechPreZd(e.target.value)} className="max-w-xs" aria-label="Rechercher une pré-ZD" />
               </div>
-              {preZd.data && preZd.data.some((p) => p.equipeId) && <div className="space-y-1 border-t pt-3 text-sm">
-                <div className="text-xs font-medium text-muted-foreground">Pré-ZD déjà affectées</div>
-                <div className="flex flex-wrap gap-1">{preZd.data.filter((p) => p.equipeId).map((p) => <Badge key={p.code} variant="outline" className="gap-1">{p.numero} · {p.equipeCode} <Statut valeur={p.statut} /></Badge>)}</div>
+              <Legende />
+              {preZd.isLoading ? <Chargement lignes={2} /> : (preZd.data?.length ?? 0) === 0 ? <Vide>Aucune pré-ZD dans cette commune.</Vide> : preZdVisibles.length === 0 ? <Vide>Aucune pré-ZD ne correspond à la recherche.</Vide> : (
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-3">
+                  {preZdVisibles.map((p) => <TuilePreZd key={p.code} p={p} mode={mode} cochee={mode === "toute" ? !p.equipeId : choisies.has(p.code)} onBascule={() => basculer(p.code)} />)}
+                </div>)}
+              {libres.length > 0 && <div className="text-xs text-muted-foreground">
+                {mode === "toute" ? `Les ${libres.length} pré-ZD libres seront affectées.` : <>{choisies.size} sélectionnée{choisies.size > 1 ? "s" : ""} ·
+                  <button type="button" className="ms-1 underline" onClick={() => setChoisies(new Set(libres.map((p) => p.code)))}>tout cocher</button>
+                  {choisies.size > 0 && <> · <button type="button" className="underline" onClick={() => setChoisies(new Set())}>tout décocher</button></>}</>}
               </div>}
-              <p className="text-xs text-muted-foreground">Une fois affectée, l&apos;équipe reçoit dans CSWeb son manifeste : les cartes des pré-ZD et la mosaïque vectorielle de la commune.</p>
+              {libres.length === 0 && (preZd.data?.length ?? 0) > 0 && <Vide>Toutes les pré-ZD de cette commune sont déjà affectées.</Vide>}
+              <div className="flex flex-wrap items-end gap-3">
+                <Button disabled={!pret || affecter.isPending} onClick={() => affecter.mutate()}>
+                  {affecter.isPending ? "Affectation…" : mode === "toute" ? `Affecter ${libres.length} pré-ZD` : `Affecter ${choisies.size} pré-ZD`}{equipe && equipes.data ? ` à ${equipes.data.find((e) => String(e.id) === equipe)?.code ?? ""}` : ""}</Button>
+                {!equipe && <span className="text-xs text-muted-foreground">Choisissez d&apos;abord l&apos;équipe.</span>}
+              </div>
+              <p className="text-xs text-muted-foreground">Une fois affectée, l&apos;équipe reçoit dans CSWeb ses pré-ZD, ses bâtis et son cahier commune ; les cartes des pré-ZD se récupèrent ensuite depuis la tablette.</p>
             </CardContent>
           </>)}
         </Card>
@@ -186,5 +201,33 @@ function LigneCommune({ c, active, onClick }: { c: Commune; active: boolean; onC
         <span className="flex flex-col items-end gap-1"><SituationCommune c={c} /><IntrantsCommune c={c} /></span>
       </button>
     </li>
+  );
+}
+
+/** Légende des couleurs : la situation d'une pré-ZD suit les données disponibles pour la tablette (carte, limite, îlots, limites d'îlots). */
+function Legende() {
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+      {(["complete", "partielle", "vide"] as const).map((n) => <span key={n} className="inline-flex items-center gap-1"><span className="inline-block size-3 rounded-sm border" style={{ background: COULEURS_SITUATION[n].fond, borderColor: COULEURS_SITUATION[n].couleur }} />{COULEURS_SITUATION[n].libelle}</span>)}
+      <span className="inline-flex items-center gap-1"><span className="inline-block size-3 rounded-sm border border-dashed bg-muted" />Déjà affectée</span>
+    </div>
+  );
+}
+
+/** Une pré-ZD de la commune : couleur selon sa situation, cochable si elle est libre et que l'on choisit une partie ; une pré-ZD déjà affectée reste visible avec son équipe. */
+function TuilePreZd({ p, mode, cochee, onBascule }: { p: PreZd; mode: "toute" | "partie"; cochee: boolean; onBascule: () => void }) {
+  const s = situationPreZd(p);
+  const c = COULEURS_SITUATION[s.niveau];
+  const titre = `${p.code} · ${c.libelle}${s.manques.length ? ` · manque : ${s.manques.join(", ")}` : ""}${p.nbLocalites ? ` · ${p.nbLocalites} localité(s)` : ""}`;
+  const affectee = !!p.equipeId;
+  const classes = `flex items-center gap-2 rounded-md border-s-4 px-3 py-2 text-sm ${affectee ? "border border-dashed bg-muted/60 text-muted-foreground" : "border"} ${!affectee && cochee ? "ring-2 ring-primary/40" : ""}`;
+  return (
+    <label title={titre} data-situation={s.niveau} className={`${classes} ${affectee || mode === "toute" ? "" : "cursor-pointer"}`} style={{ borderInlineStartColor: c.couleur, background: affectee ? undefined : c.fond }}>
+      <input type="checkbox" checked={affectee ? false : cochee} disabled={affectee || mode === "toute"} onChange={onBascule} aria-label={`Pré-ZD ${p.numero}`} />
+      <span className="min-w-0 flex-1">
+        <span className="font-medium">{p.numero}</span><span className="text-muted-foreground"> · {p.menagesEstimes ?? "?"} mén.</span>
+        <span className="block truncate text-xs" style={{ color: affectee ? undefined : c.couleur }}>{affectee ? <>{p.equipeCode} <Statut valeur={p.statut} /></> : s.manques.length ? `manque : ${s.manques.join(", ")}` : c.libelle}</span>
+      </span>
+    </label>
   );
 }
