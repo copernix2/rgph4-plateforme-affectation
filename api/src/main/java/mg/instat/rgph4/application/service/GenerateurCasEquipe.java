@@ -61,6 +61,7 @@ public class GenerateurCasEquipe {
         Equipe e = equipes.findById(equipeId).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
         String phase = String.valueOf(e.getPhase());
         String numero = mg.instat.rgph4.domain.service.IdentifiantsTablette.numeroEquipe(e.getCode());
+        String univers = e.univers();
         List<Utilisateur> membres = utilisateurs.findByEquipeIdOrderByNom(equipeId);
         Map<Long, Utilisateur> parId = membres.stream().collect(Collectors.toMap(Utilisateur::getId, u -> u));
         String chef = membres.stream().filter(u -> u.getRole() == Role.CHEF_EQUIPE && u.isActif()).map(Utilisateur::getLogin).findFirst().orElse("");
@@ -70,24 +71,23 @@ public class GenerateurCasEquipe {
         Map<String, Integer> versionsCartes = liste.isEmpty() ? Map.of() : paquets.findByStatutAndPreZdCodeIn(StatutPaquet.PUBLIE, liste.stream().map(PreZd::getCode).toList())
                 .stream().filter(p -> p.getType() == TypePaquet.RASTER_PREZD).collect(Collectors.toMap(PaquetCarte::getPreZdCode, PaquetCarte::getVersion, Math::max));
         for (PreZd p : liste) {
-            Map<String, Object> ids = new LinkedHashMap<>();
             String codeCsweb = prezd8(NommageCsweb.codeCsweb(p.getCode()));
-            ids.put("RP_PHASE", phase); ids.put("RP_EQUIPE", numero); ids.put("RP_PREZD", codeCsweb);
+            Map<String, Object> ids = identifiants(dicos.refPrezd(), phase, numero, univers, Map.of("RP_PREZD", codeCsweb));
             try {
                 voulus.add(refPrezd(e, p, ids, codeCsweb, versionsCartes.get(p.getCode())));
                 for (Ilot i : ilots.findByPreZdCodeOrderByNumero(p.getCode())) {
                     Utilisateur agent = i.getAgentId() == null ? null : parId.get(i.getAgentId());
                     if (agent == null) continue;
-                    voulus.add(affect(e, p, i, agent, chef, phase, numero, codeCsweb));
+                    voulus.add(affect(e, p, i, agent, chef, phase, numero, univers, codeCsweb));
                 }
-                voulus.addAll(batis(p, phase, numero, codeCsweb));
+                voulus.addAll(batis(p, phase, numero, univers, codeCsweb));
             } catch (IllegalArgumentException ex) {
                 avertissements.add("pré-ZD " + p.getCode() + " : " + ex.getMessage());
             }
         }
         if (dicos.commune().isPresent() && e.isActif()) {
             for (AffectationCommune a : affectationsCommunes.findByEquipeId(equipeId)) {
-                try { voulus.add(cahierCommune(dicos.commune().get(), a.getCommuneCode(), phase, numero)); }
+                try { voulus.add(cahierCommune(dicos.commune().get(), a.getCommuneCode(), phase, numero, univers)); }
                 catch (IllegalArgumentException ex) { avertissements.add("commune " + a.getCommuneCode() + " : " + ex.getMessage()); }
             }
         }
@@ -140,10 +140,9 @@ public class GenerateurCasEquipe {
         return new CasVoulu(DictionnairesCarto2027.REF_PREZD, d.cle(ids), p.getCode() + (c == null ? "" : " " + c.getNom()), d.cas(ids, lignes), p.getCode());
     }
 
-    private CasVoulu affect(Equipe e, PreZd p, Ilot i, Utilisateur agent, String chef, String phase, String numero, String codeCsweb) {
+    private CasVoulu affect(Equipe e, PreZd p, Ilot i, Utilisateur agent, String chef, String phase, String numero, String univers, String codeCsweb) {
         DispositionCspro d = dicos.affect();
-        Map<String, Object> ids = new LinkedHashMap<>();
-        ids.put("AF_PHASE", phase); ids.put("AF_EQUIPE", numero); ids.put("AF_PREZD", codeCsweb); ids.put("AF_ILOT", ilot5(i.getNumero()));
+        Map<String, Object> ids = identifiants(d, phase, numero, univers, Map.of("AF_PREZD", codeCsweb, "AF_ILOT", ilot5(i.getNumero())));
         String cle = d.cle(ids);
         Map<String, Object> v = new LinkedHashMap<>();
         v.put("AF_UUID", mg.instat.rgph4.domain.service.cspro.CasCspro.identifiant(DictionnairesCarto2027.AFFECT, cle).toString());
@@ -158,13 +157,11 @@ public class GenerateurCasEquipe {
                 d.cas(ids, List.of(new DispositionCspro.Ligne("AF_REC", v))), p.getCode());
     }
 
-    private List<CasVoulu> batis(PreZd p, String phase, String numero, String codeCsweb) {
+    private List<CasVoulu> batis(PreZd p, String phase, String numero, String univers, String codeCsweb) {
         DispositionCspro d = dicos.bati();
         return jdbc.query("SELECT code, ilot_numero, numero, ST_Y(point) AS lat, ST_X(point) AS lon FROM batiments WHERE pre_zd_code = ? AND point IS NOT NULL ORDER BY ilot_numero, numero",
                 (rs, n) -> {
-                    Map<String, Object> ids = new LinkedHashMap<>();
-                    ids.put("BT_PHASE", phase); ids.put("BT_EQUIPE", numero); ids.put("BT_PREZD", codeCsweb);
-                    ids.put("BT_ILOT", ilot5(rs.getString("ilot_numero"))); ids.put("BT_NUM", num3(rs.getString("numero")));
+                    Map<String, Object> ids = identifiants(d, phase, numero, univers, Map.of("BT_PREZD", codeCsweb, "BT_ILOT", ilot5(rs.getString("ilot_numero")), "BT_NUM", num3(rs.getString("numero"))));
                     Map<String, Object> v = new LinkedHashMap<>();
                     v.put("BT_LAT", rs.getBigDecimal("lat")); v.put("BT_LON", rs.getBigDecimal("lon")); v.put("BT_SOURCE", SOURCE_LABO);
                     return new CasVoulu(DictionnairesCarto2027.BATI, d.cle(ids), rs.getString("code"), d.cas(ids, List.of(new DispositionCspro.Ligne("BT_REC", v))), p.getCode());
@@ -183,20 +180,17 @@ public class GenerateurCasEquipe {
         return e.items().stream().filter(i -> i.nom().equals(item)).findFirst().map(i -> valeur.strip().length() <= i.longueur() ? valeur : null).orElse(null);
     }
 
-    private CasVoulu cahierCommune(DispositionCspro d, String communeCode, String phase, String numero) {
+    private CasVoulu cahierCommune(DispositionCspro d, String communeCode, String phase, String numero, String univers) {
         Commune c = communes.findById(communeCode).orElseThrow(() -> new IllegalArgumentException("commune inconnue"));
         District di = districts.findById(c.getDistrictCode()).orElse(null);
         Region r = di == null ? null : regions.findById(di.getRegionCode()).orElse(null);
-        List<DispositionCspro.Item> ids = d.ids();
-        if (ids.size() < 3) throw new IllegalArgumentException("le dictionnaire " + d.nom() + " doit avoir au moins trois identifiants (phase, équipe, commune)");
-        Map<String, Object> cle = new LinkedHashMap<>();
-        cle.put(ids.get(0).nom(), phase);
-        cle.put(ids.get(1).nom(), numero);
-        for (int i = 2; i < ids.size(); i++) {
-            DispositionCspro.Item id = ids.get(i);
+        Map<String, Object> cle = identifiants(d, phase, numero, univers, Map.of());
+        for (DispositionCspro.Item id : d.ids()) {
+            if (cle.containsKey(id.nom())) continue;
             if (id.longueur() == 5) cle.put(id.nom(), communeCode);
             else throw new IllegalArgumentException("identifiant " + id.nom() + " du cahier commune non pris en charge (attendu : code commune sur 5)");
         }
+        if (!cle.containsValue(communeCode)) throw new IllegalArgumentException("le dictionnaire " + d.nom() + " doit avoir un identifiant commune sur 5 positions");
         Map<String, Object> v = new LinkedHashMap<>();
         // COM1 du CAHIER_COMMUNE.dcf final (06/12) : LCOM11 province, IDREG/LCOM12 région, IDDIS/LCOM13 district, IDCOM/LCOM14 commune,
         // COM_POP_PROJ ; les libellés sont courts (15, 20, 25, 30) et tronqués par la disposition. COM11 à COM14 (codes séparés) et
@@ -209,6 +203,21 @@ public class GenerateurCasEquipe {
         v.put("COM_POP_PROJ", c.getPopulationProjetee());
         String texte = d.cas(cle, List.of(new DispositionCspro.Ligne("COM1", v)));
         return new CasVoulu(DictionnairesCarto2027.COMMUNE, d.cle(cle), c.getNom(), texte, null);
+    }
+
+    /**
+     * Identifiants d'un cas selon la disposition du dictionnaire (décision d'Oumar du 06/12/2026 : la phase peut disparaître des clés,
+     * l'identifiant d'équipe portant déjà la phase) : un item *_PHASE reçoit la phase ; l'item *_EQUIPE reçoit l'univers ZXXX s'il fait
+     * 4 positions, le numéro XXX sinon ; les autres identifiants viennent de « autres », par nom, dans l'ordre du .dcf.
+     */
+    static Map<String, Object> identifiants(DispositionCspro d, String phase, String numero, String univers, Map<String, Object> autres) {
+        Map<String, Object> ids = new LinkedHashMap<>();
+        for (DispositionCspro.Item id : d.ids()) {
+            if (id.nom().endsWith("_PHASE")) ids.put(id.nom(), phase);
+            else if (id.nom().endsWith("_EQUIPE")) ids.put(id.nom(), id.longueur() >= 4 ? univers : numero);
+            else if (autres.containsKey(id.nom())) ids.put(id.nom(), autres.get(id.nom()));
+        }
+        return ids;
     }
 
     private CasVoulu membre(Utilisateur u) {

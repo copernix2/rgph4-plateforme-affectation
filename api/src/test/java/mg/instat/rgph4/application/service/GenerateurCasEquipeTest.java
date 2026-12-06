@@ -61,4 +61,17 @@ class GenerateurCasEquipeTest {
         when(equipes.findById(1L)).thenReturn(Optional.of(Equipe.builder().id(1L).code("001").phase(0).actif(false).build()));
         assertThat(g.generer(1L, avertissements)).isEmpty();
     }
+
+    /** Décision d'Oumar du 06/12/2026 : la phase peut disparaître des clés, l'item d'équipe sur 4 positions recevant alors l'univers ZXXX. */
+    @Test
+    void identifiantsSelonLaDispositionDuDictionnaire() {
+        DispositionCspro.Item phase = new DispositionCspro.Item("RP_PHASE", 1, true, 0, false), eq3 = new DispositionCspro.Item("RP_EQUIPE", 3, true, 0, false),
+                eq4 = new DispositionCspro.Item("RP_EQUIPE", 4, true, 0, false), prezd = new DispositionCspro.Item("RP_PREZD", 8, true, 0, false);
+        DispositionCspro ancien = new DispositionCspro("REF_PREZD", List.of(phase, eq3, prezd), List.of());
+        DispositionCspro nouveau = new DispositionCspro("REF_PREZD", List.of(eq4, prezd), List.of());
+        Map<String, Object> autres = Map.of("RP_PREZD", "11105001");
+        assertThat(ancien.cle(GenerateurCasEquipe.identifiants(ancien, "0", "001", "0001", autres))).isEqualTo("000111105001");
+        assertThat(nouveau.cle(GenerateurCasEquipe.identifiants(nouveau, "0", "001", "0001", autres))).isEqualTo("000111105001");
+        assertThat(GenerateurCasEquipe.identifiants(nouveau, "0", "001", "0001", autres)).containsExactly(Map.entry("RP_EQUIPE", "0001"), Map.entry("RP_PREZD", "11105001"));
+    }
 }
