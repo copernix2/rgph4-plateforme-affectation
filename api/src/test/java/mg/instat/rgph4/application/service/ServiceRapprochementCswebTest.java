@@ -99,7 +99,7 @@ class ServiceRapprochementCswebTest {
         Vues.Rapprochement r = service.rapprocher();
         assertThat(r.inchanges()).isEqualTo(1);
         assertThat(r.nouveaux()).isZero();
-        verifyNoInteractions(fichiers, depot);
+        verify(fichiers, never()).enregistrerDepuisCsweb(any(), any()); verify(fichiers, never()).publierIlotsReunis(any()); verifyNoInteractions(depot);
     }
 
     @Test
@@ -123,7 +123,7 @@ class ServiceRapprochementCswebTest {
                 .thenReturn(List.of(publie(TypePaquet.LIMITE_PREZD, 2L, md5, maintenant.minusSeconds(300))));
         assertThat(service.rapprocher().inchanges()).isEqualTo(1);
         assertThat(service.rapprocher().inchanges()).isEqualTo(1); // second passage : signature mémorisée
-        verifyNoInteractions(fichiers);
+        verify(fichiers, never()).enregistrerDepuisCsweb(any(), any()); verify(fichiers, never()).publierIlotsReunis(any());
     }
 
     @Test

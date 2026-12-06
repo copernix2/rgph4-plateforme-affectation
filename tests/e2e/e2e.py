@@ -283,7 +283,7 @@ if c==200:
     check("les 5 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
     check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson","lim/ilots_"+c7+".geojson"}, chemins)
     reunis=[d for d in depo if d["type"]=="LIMITE_ILOTS_PREZD"]
-    check("ilots réunis : un seul fichier lim/ilots_<prezd>.geojson, version 1, généré par la plateforme", len(reunis)==1 and reunis[0]["version"]==1 and reunis[0]["cheminCsweb"]=="lim/ilots_"+c7+".geojson", reunis)
+    check("ilots réunis : un seul fichier lim/ilots_<prezd>.geojson, généré par la plateforme", len(reunis)==1 and reunis[0]["version"]>=1 and reunis[0]["cheminCsweb"]=="lim/ilots_"+c7+".geojson", reunis)
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); pzd={p["code"]:p for p in pz}
 check("pré-ZD "+cible+" : carte, limite, 6 îlots avec GeoJSON (contours démo + 2 déposés)", pzd[cible].get("carte") and pzd[cible].get("limite") and pzd[cible]["nbIlotsAvecGeojson"]==6 and pzd[cible]["nbIlots"]==6, {k:pzd[cible][k] for k in ("carte","limite","nbIlotsAvecGeojson","nbIlots")})
 body,ct=multiparts([("lim_"+c7+".geojson",poly(0.03))]); c,dep2=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct)

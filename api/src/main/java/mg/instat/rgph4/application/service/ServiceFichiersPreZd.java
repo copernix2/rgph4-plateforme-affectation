@@ -97,6 +97,17 @@ public class ServiceFichiersPreZd {
         return deposerUn(p, nomFichier, new java.io.ByteArrayInputStream(contenu), null, OrigineFichier.utilisateur(courant.utilisateur().login(), nomFichier));
     }
 
+    /** Pré-ZD qui ont des contours d'îlots mais pas encore de fichier ilots_<code>.geojson publié (reprise après mise à jour). */
+    @Transactional(readOnly = true)
+    public List<PreZd> preZdSansIlotsReunis() {
+        List<String> codes = jdbc.queryForList("""
+                SELECT p.code FROM pre_zd p
+                WHERE EXISTS (SELECT 1 FROM ilots i WHERE i.pre_zd_code = p.code AND i.geom IS NOT NULL)
+                  AND NOT EXISTS (SELECT 1 FROM paquets_cartes q WHERE q.type = 'LIMITE_ILOTS_PREZD' AND q.statut = 'PUBLIE' AND q.pre_zd_code = p.code)
+                ORDER BY p.code""", String.class);
+        return codes.isEmpty() ? List.of() : preZds.findAllById(codes);
+    }
+
     /**
      * Publie (ou republie) le fichier lim/ilots_<code>.geojson réunissant tous les îlots de la pré-ZD qui ont un contour,
      * une Feature par îlot (propriétés pre_zd, code_csweb, ilot). Rien n'est publié tant qu'aucun îlot n'a de contour.

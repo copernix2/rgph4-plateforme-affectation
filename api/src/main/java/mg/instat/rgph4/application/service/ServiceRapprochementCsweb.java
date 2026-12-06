@@ -126,6 +126,9 @@ public class ServiceRapprochementCsweb {
                 log.warn("Rapprochement CSWeb, lim/{} : {}", nom, e.getMessage());
             }
         }
+        for (PreZd p : fichiersPreZd.preZdSansIlotsReunis()) { // pré-ZD importées avant la mise en place du fichier réuni
+            if (!ilotsAReunir.containsKey(p.getCode())) { ilotsAReunir.put(p.getCode(), p); if (p.getEquipeId() != null) equipes.add(p.getEquipeId()); }
+        }
         for (PreZd p : ilotsAReunir.values()) {
             try { fichiersPreZd.publierIlotsReunis(p).ifPresent(x -> enregistres.add(x.cheminCsweb() + " régénéré")); }
             catch (IOException | RuntimeException e) { erreurs.add("lim/ilots_" + NommageCsweb.codeCsweb(p.getCode()) + ".geojson : " + e.getMessage()); }
