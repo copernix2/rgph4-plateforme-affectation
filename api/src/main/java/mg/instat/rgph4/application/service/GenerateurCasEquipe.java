@@ -41,15 +41,17 @@ public class GenerateurCasEquipe {
     private final LocaliteRepository localites;
     private final PaquetCarteRepository paquets;
     private final DecoupageRepository decoupages;
+    private final AffectationCommuneRepository affectationsCommunes;
     private final JdbcTemplate jdbc;
     private final ZoneId fuseau;
 
     public GenerateurCasEquipe(DictionnairesCarto2027 dicos, EquipeRepository equipes, UtilisateurRepository utilisateurs, PreZdRepository preZds,
                                CommuneRepository communes, DistrictRepository districts, RegionRepository regions, IlotRepository ilots,
-                               LocaliteRepository localites, PaquetCarteRepository paquets, DecoupageRepository decoupages, JdbcTemplate jdbc,
+                               LocaliteRepository localites, PaquetCarteRepository paquets, DecoupageRepository decoupages,
+                               AffectationCommuneRepository affectationsCommunes, JdbcTemplate jdbc,
                                @org.springframework.beans.factory.annotation.Value("${app.alertes.metier.fuseau:Indian/Antananarivo}") String fuseau) {
         this.dicos = dicos; this.equipes = equipes; this.utilisateurs = utilisateurs; this.preZds = preZds; this.communes = communes;
-        this.districts = districts; this.regions = regions; this.ilots = ilots; this.localites = localites; this.paquets = paquets; this.decoupages = decoupages; this.jdbc = jdbc;
+        this.districts = districts; this.regions = regions; this.ilots = ilots; this.localites = localites; this.paquets = paquets; this.decoupages = decoupages; this.affectationsCommunes = affectationsCommunes; this.jdbc = jdbc;
         ZoneId z; try { z = ZoneId.of(fuseau); } catch (Exception e) { z = ZoneId.of("Indian/Antananarivo"); } this.fuseau = z;
     }
 
@@ -80,6 +82,12 @@ public class GenerateurCasEquipe {
                 voulus.addAll(batis(p, phase, numero, codeCsweb));
             } catch (IllegalArgumentException ex) {
                 avertissements.add("pré-ZD " + p.getCode() + " : " + ex.getMessage());
+            }
+        }
+        if (dicos.commune().isPresent() && e.isActif()) {
+            for (AffectationCommune a : affectationsCommunes.findByEquipeId(equipeId)) {
+                try { voulus.add(cahierCommune(dicos.commune().get(), a.getCommuneCode(), phase, numero)); }
+                catch (IllegalArgumentException ex) { avertissements.add("commune " + a.getCommuneCode() + " : " + ex.getMessage()); }
             }
         }
         for (Utilisateur u : membres) {
@@ -160,6 +168,35 @@ public class GenerateurCasEquipe {
                     v.put("BT_LAT", rs.getBigDecimal("lat")); v.put("BT_LON", rs.getBigDecimal("lon")); v.put("BT_SOURCE", SOURCE_LABO);
                     return new CasVoulu(DictionnairesCarto2027.BATI, d.cle(ids), rs.getString("code"), d.cas(ids, List.of(new DispositionCspro.Ligne("BT_REC", v))), p.getCode());
                 }, p.getCode());
+    }
+
+    /**
+     * Cahier commune (COM_DICT, demande d'Oumar du 06/12) : posé à l'affectation de la commune à l'équipe. Clé = phase + équipe + code
+     * commune complet (les identifiants sont pris dans l'ordre du .dcf : les deux premiers sont la phase et l'équipe, le dernier reçoit le
+     * code commune). La plateforme ne renseigne que ses items de COM1 (libellés, codes, population projetée) ; les autres items et
+     * enregistrements sont au chef et sont préservés à l'envoi (voir ServiceCasCsweb).
+     */
+    private CasVoulu cahierCommune(DispositionCspro d, String communeCode, String phase, String numero) {
+        Commune c = communes.findById(communeCode).orElseThrow(() -> new IllegalArgumentException("commune inconnue"));
+        District di = districts.findById(c.getDistrictCode()).orElse(null);
+        Region r = di == null ? null : regions.findById(di.getRegionCode()).orElse(null);
+        List<DispositionCspro.Item> ids = d.ids();
+        if (ids.size() < 3) throw new IllegalArgumentException("le dictionnaire " + d.nom() + " doit avoir au moins trois identifiants (phase, équipe, commune)");
+        Map<String, Object> cle = new LinkedHashMap<>();
+        cle.put(ids.get(0).nom(), phase);
+        cle.put(ids.get(1).nom(), numero);
+        for (int i = 2; i < ids.size(); i++) {
+            DispositionCspro.Item id = ids.get(i);
+            if (id.longueur() == 5) cle.put(id.nom(), communeCode);
+            else throw new IllegalArgumentException("identifiant " + id.nom() + " du cahier commune non pris en charge (attendu : code commune sur 5)");
+        }
+        Map<String, Object> v = new LinkedHashMap<>();
+        v.put("IDREG", di == null ? null : di.getRegionCode()); v.put("LCOM11", r == null ? null : r.getNom());
+        v.put("IDDIS", c.getDistrictCode()); v.put("LCOM12", di == null ? null : di.getNom());
+        v.put("IDCOM", communeCode); v.put("LCOM13", c.getNom()); v.put("LCOM14", c.getNom());
+        v.put("COM_POP_PROJ", c.getPopulationProjetee());
+        String texte = d.cas(cle, List.of(new DispositionCspro.Ligne("COM1", v)));
+        return new CasVoulu(DictionnairesCarto2027.COMMUNE, d.cle(cle), c.getNom(), texte, null);
     }
 
     private CasVoulu membre(Utilisateur u) {

@@ -67,6 +67,7 @@ public class ServiceAffectation {
             if (!r.communeCode().equals(p.getCommuneCode())) throw ErreurMetier.invalide("La pré-ZD " + c + " n'est pas dans la commune " + r.communeCode());
         }
         if (!codes.isEmpty()) affecterPreZd(new Requetes.AffecterPreZd(codes, r.equipeId()));
+        else depot.demanderManifestes(Set.of(r.equipeId())); // le cahier commune part dans CSWeb même sans pré-ZD choisie
     }
 
     @Transactional
