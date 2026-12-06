@@ -170,10 +170,10 @@ public class ServiceCasCsweb {
      * Rapproche les cas à envoyer de ceux que CSWeb détient déjà (lus par univers) : avant le premier envoi, reprend le guid d'un cas de
      * même clé écrit par un autre rédacteur (chef d'équipe sur AFFECT, par exemple), car CSWeb n'identifie un cas que par son guid et un
      * second guid pour la même clé ferait un doublon sur la tablette ; pour un dictionnaire partagé (cahier commune), relit le cas à
-     * chaque envoi pour n'en remplacer que les enregistrements de la plateforme et repartir de son horloge.
+     * chaque envoi pour n'en réécrire que les items de la plateforme et repartir de son horloge.
      */
     private Map<Long, CasCspro.Distant> rapprocher(String dictionnaire, List<CasCsweb> liste) {
-        boolean partage = dicos.enregistrementsPlateforme(dictionnaire).isPresent();
+        boolean partage = dicos.itemsPlateforme(dictionnaire).isPresent();
         Map<String, List<CasCsweb>> parUnivers = new TreeMap<>();
         for (CasCsweb c : liste) {
             if ((partage || c.getEnvoyeVersion() == 0) && c.getCle().length() >= 4) parUnivers.computeIfAbsent(c.getCle().substring(0, 4), k -> new ArrayList<>()).add(c);
@@ -199,7 +199,7 @@ public class ServiceCasCsweb {
     /** Le cas tel qu'il part vers CSWeb : texte entier de la plateforme, ou fusion avec le cas distant pour un dictionnaire partagé. */
     private CasCspro aEnvoyer(String dictionnaire, CasCsweb c, CasCspro.Distant distant) {
         String texte = c.getTexte();
-        Optional<Set<String>> partage = dicos.enregistrementsPlateforme(dictionnaire);
+        Optional<Set<String>> partage = dicos.itemsPlateforme(dictionnaire);
         if (partage.isPresent() && distant != null) texte = dicos.disposition(dictionnaire).fusionner(distant.texte(), texte, partage.get());
         return new CasCspro(c.getGuid(), c.getCle(), c.getLibelle(), texte, c.isSupprime(), c.getVersion(), distant == null ? null : distant.horloge());
     }

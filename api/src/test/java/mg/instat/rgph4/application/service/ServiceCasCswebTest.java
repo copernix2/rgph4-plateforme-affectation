@@ -167,12 +167,12 @@ class ServiceCasCswebTest {
     void cahierCommunePartageNeRemplaceQueSesLignes() {
         DispositionCspro.Item id = new DispositionCspro.Item("COM_ID", 9, true, 0, false);
         DispositionCspro com = new DispositionCspro(DictionnairesCarto2027.COMMUNE, List.of(id), List.of(
-                new DispositionCspro.Enregistrement("COM1", "1", 1, List.of(new DispositionCspro.Item("COM_POP_PROJ", 8, false, 0, true))),
+                new DispositionCspro.Enregistrement("COM1", "1", 1, List.of(new DispositionCspro.Item("COM_POP_PROJ", 8, false, 0, true), new DispositionCspro.Item("COM15", 1, false, 0, false))),
                 new DispositionCspro.Enregistrement("COM2", "2", 99, List.of(new DispositionCspro.Item("COM_FKT", 3, true, 0, false)))));
         Map<String, DispositionCspro> d = new LinkedHashMap<>(dicos.dispositions()); d.put(DictionnairesCarto2027.COMMUNE, com);
         service = new ServiceCasCsweb(repo, generateur, new DictionnairesCarto2027(d, Map.of()), csweb, tx, Clock.fixed(Instant.parse("2026-12-06T06:00:00Z"), ZoneOffset.UTC));
         String cle = "000111105"; UUID guidTablette = UUID.randomUUID();
-        String texteChef = "1" + cle + "00000000" + "\n2" + cle + "001" + "\n2" + cle + "002";
+        String texteChef = "1" + cle + "00000000" + "3" + "\n2" + cle + "001" + "\n2" + cle + "002"; // COM15 = 3 : réponse du chef dans COM1
         when(generateur.generer(eq(1L), any())).thenReturn(List.of(new GenerateurCasEquipe.CasVoulu(DictionnairesCarto2027.COMMUNE, cle, "11105",
                 com.cas(Map.of("COM_ID", cle), List.of(new DispositionCspro.Ligne("COM1", Map.of("COM_POP_PROJ", 98500)))), null)));
         when(csweb.casDistants(DictionnairesCarto2027.COMMUNE, "0001")).thenReturn(Map.of(cle,
@@ -182,7 +182,7 @@ class ServiceCasCswebTest {
         verify(csweb).deposerCas(eq(DictionnairesCarto2027.COMMUNE), envoi.capture());
         CasCspro c = envoi.getValue().get(0);
         assertThat(c.id()).isEqualTo(guidTablette);
-        assertThat(c.texte()).isEqualTo("1" + cle + "00098500" + "\n2" + cle + "001" + "\n2" + cle + "002");
+        assertThat(c.texte()).isEqualTo("1" + cle + "00098500" + "3" + "\n2" + cle + "001" + "\n2" + cle + "002");
         assertThat(c.horloge()).containsExactly(Map.of("deviceId", "tablette-1", "revision", 3));
         assertThat(c.supprime()).isFalse();
         // la commune n'est plus voulue : le cahier reste tel quel dans CSWeb, rien n'est renvoyé

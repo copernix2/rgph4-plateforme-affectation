@@ -236,7 +236,7 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
      commune sur 5), la plateforme ne rédige que l'enregistrement `COM1` (libellés région/district/commune, `COM_POP_PROJ` = population
      projetée) ; le chef remplit le reste sur la tablette (synchro BOTH), dont le tableau des fokontany `COM2` d'où le mobile tire le
      cahier fokontany. Dictionnaire « partagé » (`DictionnairesCarto2027.enregistrementsPlateforme`) : à chaque envoi le cas distant est
-     relu, seules les lignes `COM1` sont remplacées (`DispositionCspro.fusionner`), l'horloge vectorielle de la tablette est reprise avec
+     relu, seules les positions de ses items dans `COM1` sont réécrites (`DispositionCspro.fusionner`, le reste de COM1 est au chef), l'horloge vectorielle de la tablette est reprise avec
      l'entrée `plateforme` incrémentée, et le cahier n'est jamais supprimé ni renvoyé au retrait (le retrait d'une commune passe par
      `RP_STATUT` 9 de ses pré-ZD). Plus de LOOK_COM/LOOK_FKT : la plateforme ne publie aucun référentiel de lookup.
    Les cas sont écrits au format texte CSPro, ligne par enregistrement, d'après les `.dcf` embarqués dans l'API

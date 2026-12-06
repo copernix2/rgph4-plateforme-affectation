@@ -10,8 +10,8 @@ import java.util.*;
  *  - AFFECT_DICT : lots d'îlots confiés aux agents depuis le bureau (clé … + îlot) ;
  *  - EQUIPE_TERRAIN_DICT : la liste des chefs et agents (clé = login), reçue en entier par toutes les tablettes ;
  *  - COM_DICT (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune (clé phase + équipe + commune) ;
- *    la plateforme ne rédige que l'enregistrement COM1 (libellés, population projetée), le chef remplit le reste sur la tablette :
- *    à chaque écriture le cas est relu dans CSWeb et seules les lignes COM1 sont remplacées ; jamais supprimé.
+ *    la plateforme ne rédige que ses items de COM1 (libellés, population projetée), le chef remplit le reste sur la tablette :
+ *    à chaque écriture le cas est relu dans CSWeb et seules les positions de ces items sont réécrites ; jamais supprimé.
  */
 public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions, Map<String, String> sources) {
 
@@ -21,8 +21,9 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
     public static final String EQUIPE_TERRAIN = "EQUIPE_TERRAIN_DICT";
     public static final String COMMUNE = "COM_DICT";
 
-    /** Enregistrements rédigés par la plateforme dans un dictionnaire partagé avec la tablette (les autres lignes sont conservées). */
-    private static final Map<String, Set<String>> ENREGISTREMENTS_PLATEFORME = Map.of(COMMUNE, Set.of("COM1"));
+    /** Items rédigés par la plateforme dans un dictionnaire partagé avec la tablette (tout le reste du cas est conservé).
+     *  COM_DICT : libellés région/district/commune de COM1 et population projetée (liste à confirmer avec le .dcf final de CARTO2027). */
+    private static final Map<String, Set<String>> ITEMS_PLATEFORME = Map.of(COMMUNE, Set.of("LCOM11", "IDREG", "LCOM12", "IDDIS", "LCOM13", "IDCOM", "LCOM14", "COM_POP_PROJ"));
 
     public DictionnairesCarto2027(DispositionCspro refPrezd, DispositionCspro bati, DispositionCspro affect, DispositionCspro equipeTerrain) {
         this(ordonnes(refPrezd, bati, affect, equipeTerrain), Map.of());
@@ -54,6 +55,6 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
         return d;
     }
 
-    /** Enregistrements que la plateforme rédige seule dans ce dictionnaire ; vide si elle rédige le cas entier. */
-    public Optional<Set<String>> enregistrementsPlateforme(String nom) { return Optional.ofNullable(ENREGISTREMENTS_PLATEFORME.get(nom)); }
+    /** Items que la plateforme rédige seule dans ce dictionnaire partagé ; vide si elle rédige le cas entier. */
+    public Optional<Set<String>> itemsPlateforme(String nom) { return Optional.ofNullable(ITEMS_PLATEFORME.get(nom)); }
 }

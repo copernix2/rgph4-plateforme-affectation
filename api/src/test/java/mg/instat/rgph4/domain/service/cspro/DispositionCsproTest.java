@@ -72,12 +72,22 @@ class DispositionCsproTest {
     }
 
     @Test
-    void fusionGardeLesLignesDesAutresEnregistrements() {
-        String notre = "1000111105001" + "X";
-        assertThat(refPrezd.fusionner("", notre, java.util.Set.of("RP_REC"))).isEqualTo(notre);
-        assertThat(refPrezd.fusionner("2000111105001001\n1000111105001ANCIEN\n3000111105001", notre, java.util.Set.of("RP_REC")))
-                .isEqualTo("2000111105001001\n" + notre + "\n3000111105001");
-        assertThat(refPrezd.fusionner("2000111105001001", notre, java.util.Set.of("RP_REC"))).isEqualTo(notre + "\n2000111105001001");
+    void fusionNeReecritQueLesItemsDeLaPlateforme() {
+        // REF_PREZD : la plateforme ne « possède » ici que RP_STATUT (301) et RP_VERSION (281-300) ; le reste de RP_REC et les RP_FKT restent
+        String cle = "000111105001";
+        String notre = refPrezd.cas(Map.of("RP_PHASE", "0", "RP_EQUIPE", "001", "RP_PREZD", "11105001"),
+                List.of(new DispositionCspro.Ligne("RP_REC", Map.of("RP_VERSION", "7", "RP_STATUT", 9, "RP_PROV", 2))));
+        String distant = ("1" + cle + "A" + " ".repeat(266) + "v1" + " ".repeat(18) + "1" + " ".repeat(123)) + "\n2" + cle + "001FKT";
+        String fusion = refPrezd.fusionner(distant, notre, java.util.Set.of("RP_VERSION", "RP_STATUT"));
+        String[] l = fusion.split("\n");
+        assertThat(l).hasSize(2);
+        assertThat(l[0].charAt(13)).isEqualTo('A'); // RP_PROV du distant conservé, pas le 2 de la plateforme
+        assertThat(l[0].substring(280, 300)).isEqualTo(String.format("%-20s", "7"));
+        assertThat(l[0].charAt(300)).isEqualTo('9');
+        assertThat(l[0]).hasSize(424);
+        assertThat(l[1]).isEqualTo("2" + cle + "001FKT");
+        assertThat(refPrezd.fusionner("", notre, java.util.Set.of("RP_STATUT"))).isEqualTo(notre);
+        assertThat(refPrezd.fusionner("2" + cle + "001FKT", notre, java.util.Set.of("RP_STATUT"))).isEqualTo(notre + "\n2" + cle + "001FKT");
         assertThatThrownBy(() -> refPrezd.fusionner("", notre, java.util.Set.of("ABSENT"))).isInstanceOf(IllegalArgumentException.class);
     }
 }

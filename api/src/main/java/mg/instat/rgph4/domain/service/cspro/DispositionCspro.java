@@ -48,25 +48,46 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
     }
 
     /**
-     * Fusionne le texte d'un cas détenu par CSWeb avec la part de la plateforme : les lignes des enregistrements que la plateforme
-     * rédige sont remplacées par les siennes (à la place de la première d'entre elles, sinon en tête), toutes les autres lignes
-     * (questionnaire rempli par le chef sur la tablette) sont gardées telles quelles. Un texte distant vide donne la part de la plateforme.
+     * Fusionne le texte d'un cas détenu par CSWeb avec la part de la plateforme : dans chaque ligne distante d'un enregistrement où la
+     * plateforme a des items, seules les positions de ces items sont recopiées depuis la ligne de la plateforme ; tout le reste (réponses
+     * du chef dans le même enregistrement, autres enregistrements) est gardé tel quel. Une ligne de la plateforme dont l'enregistrement
+     * n'existe pas encore à distance est insérée (en tête). Un texte distant vide donne la part de la plateforme.
      */
-    public String fusionner(String texteDistant, String textePlateforme, Set<String> enregistrementsPlateforme) {
-        Set<String> types = new HashSet<>();
-        for (Enregistrement e : enregistrements) if (enregistrementsPlateforme.contains(e.nom())) types.add(e.type());
-        if (types.isEmpty()) throw new IllegalArgumentException("Aucun enregistrement " + enregistrementsPlateforme + " dans le dictionnaire " + nom);
-        if (texteDistant == null || texteDistant.isBlank()) return textePlateforme;
-        List<String> lignes = new ArrayList<>();
-        boolean inseree = false;
-        for (String l : texteDistant.split("\n", -1)) {
-            if (!l.isEmpty() && types.contains(l.substring(0, 1))) {
-                if (!inseree) { lignes.add(textePlateforme); inseree = true; }
-                continue;
+    public String fusionner(String texteDistant, String textePlateforme, Set<String> itemsPlateforme) {
+        int debutItems = 1 + ids.stream().mapToInt(Item::longueur).sum();
+        Map<String, List<int[]>> plages = new HashMap<>(); // type d'enregistrement → [début, fin) de chaque item de la plateforme
+        for (Enregistrement e : enregistrements) {
+            int debut = debutItems;
+            for (Item i : e.items()) {
+                if (itemsPlateforme.contains(i.nom())) plages.computeIfAbsent(e.type(), k -> new ArrayList<>()).add(new int[]{debut, debut + i.longueur()});
+                debut += i.longueur();
             }
-            if (!l.isEmpty()) lignes.add(l);
         }
-        if (!inseree) lignes.add(0, textePlateforme);
+        if (plages.isEmpty()) throw new IllegalArgumentException("Aucun item " + itemsPlateforme + " dans le dictionnaire " + nom);
+        if (texteDistant == null || texteDistant.isBlank()) return textePlateforme;
+        Map<String, String> notres = new LinkedHashMap<>();
+        for (String l : textePlateforme.split("\n", -1)) if (!l.isEmpty()) notres.putIfAbsent(l.substring(0, 1), l);
+        List<String> lignes = new ArrayList<>();
+        Set<String> vus = new HashSet<>();
+        for (String l : texteDistant.split("\n", -1)) {
+            if (l.isEmpty()) continue;
+            String type = l.substring(0, 1);
+            String notre = notres.get(type);
+            if (notre != null && plages.containsKey(type)) {
+                StringBuilder sb = new StringBuilder(l);
+                for (int[] p : plages.get(type)) {
+                    while (sb.length() < p[1]) sb.append(' ');
+                    String v = notre.length() >= p[1] ? notre.substring(p[0], p[1]) : String.format("%-" + (p[1] - p[0]) + "s", notre.length() > p[0] ? notre.substring(p[0]) : "");
+                    sb.replace(p[0], p[1], v);
+                }
+                l = sb.toString();
+                vus.add(type);
+            }
+            lignes.add(l);
+        }
+        List<String> manquantes = new ArrayList<>();
+        for (Map.Entry<String, String> n : notres.entrySet()) if (plages.containsKey(n.getKey()) && !vus.contains(n.getKey())) manquantes.add(n.getValue());
+        lignes.addAll(0, manquantes);
         return String.join("\n", lignes);
     }
 
