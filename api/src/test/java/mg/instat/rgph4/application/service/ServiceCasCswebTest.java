@@ -149,7 +149,7 @@ class ServiceCasCswebTest {
         UUID guidTablette = UUID.randomUUID();
         GenerateurCasEquipe.CasVoulu b = bati("001", "11105001");
         when(generateur.generer(eq(1L), any())).thenReturn(List.of(b));
-        when(csweb.identifiantsDesCas(DictionnairesCarto2027.BATI, "0001")).thenReturn(Map.of(b.cle(), guidTablette));
+        when(csweb.casDistants(DictionnairesCarto2027.BATI, "0001")).thenReturn(Map.of(b.cle(), new CasCspro.Distant(guidTablette, "", List.of())));
         assertThat(service.publier(1L).envoyes()).isEqualTo(1);
         ArgumentCaptor<List<CasCspro>> envoi = ArgumentCaptor.captor();
         verify(csweb).deposerCas(eq(DictionnairesCarto2027.BATI), envoi.capture());
@@ -159,6 +159,38 @@ class ServiceCasCswebTest {
         clearInvocations(csweb);
         when(generateur.generer(eq(1L), any())).thenReturn(List.of());
         service.publier(1L);
-        verify(csweb, never()).identifiantsDesCas(any(), any());
+        verify(csweb, never()).casDistants(any(), any());
+    }
+
+    /** Cahier commune : la plateforme ne rédige que COM1 ; le questionnaire du chef (autres lignes) et l'horloge de la tablette sont repris. */
+    @Test
+    void cahierCommunePartageNeRemplaceQueSesLignes() {
+        DispositionCspro.Item id = new DispositionCspro.Item("COM_ID", 9, true, 0, false);
+        DispositionCspro com = new DispositionCspro(DictionnairesCarto2027.COMMUNE, List.of(id), List.of(
+                new DispositionCspro.Enregistrement("COM1", "1", 1, List.of(new DispositionCspro.Item("COM_POP_PROJ", 8, false, 0, true))),
+                new DispositionCspro.Enregistrement("COM2", "2", 99, List.of(new DispositionCspro.Item("COM_FKT", 3, true, 0, false)))));
+        Map<String, DispositionCspro> d = new LinkedHashMap<>(dicos.dispositions()); d.put(DictionnairesCarto2027.COMMUNE, com);
+        service = new ServiceCasCsweb(repo, generateur, new DictionnairesCarto2027(d, Map.of()), csweb, tx, Clock.fixed(Instant.parse("2026-12-06T06:00:00Z"), ZoneOffset.UTC));
+        String cle = "000111105"; UUID guidTablette = UUID.randomUUID();
+        String texteChef = "1" + cle + "00000000" + "\n2" + cle + "001" + "\n2" + cle + "002";
+        when(generateur.generer(eq(1L), any())).thenReturn(List.of(new GenerateurCasEquipe.CasVoulu(DictionnairesCarto2027.COMMUNE, cle, "11105",
+                com.cas(Map.of("COM_ID", cle), List.of(new DispositionCspro.Ligne("COM1", Map.of("COM_POP_PROJ", 98500)))), null)));
+        when(csweb.casDistants(DictionnairesCarto2027.COMMUNE, "0001")).thenReturn(Map.of(cle,
+                new CasCspro.Distant(guidTablette, texteChef, List.of(Map.of("deviceId", "tablette-1", "revision", 3)))));
+        assertThat(service.publier(1L).envoyes()).isEqualTo(1);
+        ArgumentCaptor<List<CasCspro>> envoi = ArgumentCaptor.captor();
+        verify(csweb).deposerCas(eq(DictionnairesCarto2027.COMMUNE), envoi.capture());
+        CasCspro c = envoi.getValue().get(0);
+        assertThat(c.id()).isEqualTo(guidTablette);
+        assertThat(c.texte()).isEqualTo("1" + cle + "00098500" + "\n2" + cle + "001" + "\n2" + cle + "002");
+        assertThat(c.horloge()).containsExactly(Map.of("deviceId", "tablette-1", "revision", 3));
+        assertThat(c.supprime()).isFalse();
+        // la commune n'est plus voulue : le cahier reste tel quel dans CSWeb, rien n'est renvoyé
+        clearInvocations(csweb);
+        when(generateur.generer(eq(1L), any())).thenReturn(List.of());
+        assertThat(service.publier(1L).envoyes()).isZero();
+        verify(csweb, never()).deposerCas(any(), any());
+        assertThat(base.get(0).isActif()).isFalse();
+        assertThat(base.get(0).isSupprime()).isFalse();
     }
 }

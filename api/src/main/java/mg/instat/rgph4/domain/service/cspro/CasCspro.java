@@ -7,10 +7,18 @@ import java.util.UUID;
  * remplace la précédente), clé, libellé, texte à largeur fixe, indicateur de suppression et révision de l'horloge vectorielle
  * de la plateforme (incrémentée à chaque envoi : CSWeb ne garde une mise à jour que si son horloge dépasse celle qu'il connaît).
  */
-public record CasCspro(UUID id, String cle, String libelle, String texte, boolean supprime, int revision) {
+public record CasCspro(UUID id, String cle, String libelle, String texte, boolean supprime, int revision,
+                       java.util.List<java.util.Map<String, Object>> horloge) {
+
+    public CasCspro(UUID id, String cle, String libelle, String texte, boolean supprime, int revision) {
+        this(id, cle, libelle, texte, supprime, revision, null);
+    }
 
     /** Appareil déclaré à CSWeb pour les cas écrits par la plateforme (entrée de l'horloge vectorielle et historique de synchro). */
     public static final String APPAREIL = "plateforme";
+
+    /** Un cas tel que CSWeb le détient : son guid, son texte et son horloge vectorielle (tous appareils). */
+    public record Distant(UUID id, String texte, java.util.List<java.util.Map<String, Object>> horloge) {}
 
     public static UUID identifiant(String dictionnaire, String cle) {
         return UUID.nameUUIDFromBytes((dictionnaire + "|" + cle).getBytes(java.nio.charset.StandardCharsets.UTF_8));

@@ -81,7 +81,8 @@ public class ServiceCasCsweb {
             CasCsweb c = e.getValue();
             if (vus.contains(e.getKey()) || !c.isActif()) continue;
             retirer(c);
-            c.setVersion(c.getVersion() + 1); c.setErreur(null); c.setModifieLe(maintenant);
+            if (!DictionnairesCarto2027.COMMUNE.equals(c.getDictionnaire())) c.setVersion(c.getVersion() + 1); // le cahier commune n'est pas renvoyé
+            c.setErreur(null); c.setModifieLe(maintenant);
             cas.save(c);
         }
     }
@@ -93,7 +94,8 @@ public class ServiceCasCsweb {
         for (CasCsweb c : cas.findByEquipeIdOrderByDictionnaireAscCleAsc(equipeId)) {
             if (!c.isActif()) continue;
             retirer(c);
-            c.setVersion(c.getVersion() + 1); c.setErreur(null); c.setModifieLe(maintenant);
+            if (!DictionnairesCarto2027.COMMUNE.equals(c.getDictionnaire())) c.setVersion(c.getVersion() + 1); // le cahier commune n'est pas renvoyé
+            c.setErreur(null); c.setModifieLe(maintenant);
             cas.save(c);
         }
     }
@@ -108,6 +110,7 @@ public class ServiceCasCsweb {
                 else c.setSupprime(true);
             }
             case DictionnairesCarto2027.EQUIPE_TERRAIN -> c.setTexte(d.remplacer(c.getTexte(), "CX106", GenerateurCasEquipe.CX106_REMPLACE));
+            case DictionnairesCarto2027.COMMUNE -> { /* le cahier déjà rempli par le chef reste dans CSWeb (retrait porté par REF_PREZD à 9) */ }
             default -> c.setSupprime(true);
         }
     }
@@ -123,8 +126,9 @@ public class ServiceCasCsweb {
         List<String> messages = new ArrayList<>();
         for (Map.Entry<String, List<CasCsweb>> e : parDico.entrySet()) {
             List<CasCsweb> liste = e.getValue();
+            Map<Long, CasCspro.Distant> distants;
             try {
-                adopterIdentifiants(e.getKey(), liste);
+                distants = rapprocher(e.getKey(), liste);
             } catch (RuntimeException ex) {
                 marquer(liste, ex.getMessage() == null ? ex.toString() : ex.getMessage());
                 echecs += liste.size();
@@ -134,7 +138,7 @@ public class ServiceCasCsweb {
             for (int i = 0; i < liste.size(); i += LOT) {
                 List<CasCsweb> lot = liste.subList(i, Math.min(liste.size(), i + LOT));
                 try {
-                    List<CasCspro> envoi = lot.stream().map(c -> new CasCspro(c.getGuid(), c.getCle(), c.getLibelle(), c.getTexte(), c.isSupprime(), c.getVersion())).toList();
+                    List<CasCspro> envoi = lot.stream().map(c -> aEnvoyer(e.getKey(), c, distants.get(c.getId()))).toList();
                     try {
                         csweb.deposerCas(e.getKey(), envoi);
                     } catch (mg.instat.rgph4.domain.service.cspro.DictionnaireInconnuException inconnu) {
@@ -162,25 +166,42 @@ public class ServiceCasCsweb {
         return new Bilan(envoyes, echecs, messages);
     }
 
-    /** Avant le premier envoi d'un cas, reprend le guid d'un cas de même clé déjà écrit dans CSWeb par un autre rédacteur (chef d'équipe
-     *  sur AFFECT, par exemple) : CSWeb n'identifie un cas que par son guid, un second guid pour la même clé ferait un doublon sur la tablette. */
-    private void adopterIdentifiants(String dictionnaire, List<CasCsweb> liste) {
-        Map<String, List<CasCsweb>> premiersParUnivers = new TreeMap<>();
+    /**
+     * Rapproche les cas à envoyer de ceux que CSWeb détient déjà (lus par univers) : avant le premier envoi, reprend le guid d'un cas de
+     * même clé écrit par un autre rédacteur (chef d'équipe sur AFFECT, par exemple), car CSWeb n'identifie un cas que par son guid et un
+     * second guid pour la même clé ferait un doublon sur la tablette ; pour un dictionnaire partagé (cahier commune), relit le cas à
+     * chaque envoi pour n'en remplacer que les enregistrements de la plateforme et repartir de son horloge.
+     */
+    private Map<Long, CasCspro.Distant> rapprocher(String dictionnaire, List<CasCsweb> liste) {
+        boolean partage = dicos.enregistrementsPlateforme(dictionnaire).isPresent();
+        Map<String, List<CasCsweb>> parUnivers = new TreeMap<>();
         for (CasCsweb c : liste) {
-            if (c.getEnvoyeVersion() == 0 && c.getCle().length() >= 4) premiersParUnivers.computeIfAbsent(c.getCle().substring(0, 4), k -> new ArrayList<>()).add(c);
+            if ((partage || c.getEnvoyeVersion() == 0) && c.getCle().length() >= 4) parUnivers.computeIfAbsent(c.getCle().substring(0, 4), k -> new ArrayList<>()).add(c);
         }
-        for (Map.Entry<String, List<CasCsweb>> u : premiersParUnivers.entrySet()) {
-            Map<String, UUID> existants = csweb.identifiantsDesCas(dictionnaire, u.getKey());
+        Map<Long, CasCspro.Distant> distants = new HashMap<>();
+        for (Map.Entry<String, List<CasCsweb>> u : parUnivers.entrySet()) {
+            Map<String, CasCspro.Distant> existants = csweb.casDistants(dictionnaire, u.getKey());
             if (existants.isEmpty()) continue;
             List<CasCsweb> adoptes = new ArrayList<>();
             for (CasCsweb c : u.getValue()) {
-                UUID guid = existants.get(c.getCle());
-                if (guid != null && !guid.equals(c.getGuid())) { c.setGuid(guid); adoptes.add(c); }
+                CasCspro.Distant d = existants.get(c.getCle());
+                if (d == null) continue;
+                distants.put(c.getId(), d);
+                if (!d.id().equals(c.getGuid())) { c.setGuid(d.id()); adoptes.add(c); }
             }
             if (adoptes.isEmpty()) continue;
             tx.executeWithoutResult(s -> { for (CasCsweb c : adoptes) cas.findById(c.getId()).ifPresent(e -> { e.setGuid(c.getGuid()); cas.save(e); }); });
             log.info("Cas {} : {} identifiant(s) repris de CSWeb (univers {})", dictionnaire, adoptes.size(), u.getKey());
         }
+        return distants;
+    }
+
+    /** Le cas tel qu'il part vers CSWeb : texte entier de la plateforme, ou fusion avec le cas distant pour un dictionnaire partagé. */
+    private CasCspro aEnvoyer(String dictionnaire, CasCsweb c, CasCspro.Distant distant) {
+        String texte = c.getTexte();
+        Optional<Set<String>> partage = dicos.enregistrementsPlateforme(dictionnaire);
+        if (partage.isPresent() && distant != null) texte = dicos.disposition(dictionnaire).fusionner(distant.texte(), texte, partage.get());
+        return new CasCspro(c.getGuid(), c.getCle(), c.getLibelle(), texte, c.isSupprime(), c.getVersion(), distant == null ? null : distant.horloge());
     }
 
     private void marquer(List<CasCsweb> lot, String erreur) {

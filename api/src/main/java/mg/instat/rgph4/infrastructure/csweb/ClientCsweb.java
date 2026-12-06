@@ -163,7 +163,7 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
             m.put("level-1", c.texte());
             m.put("deleted", c.supprime());
             m.put("verified", false);
-            m.put("clock", java.util.List.of(Map.of("deviceId", mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL, "revision", c.revision())));
+            m.put("clock", horloge(c));
             corps.add(m);
         }
         try {
@@ -178,10 +178,10 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
         }
     }
 
-    /** GET /dictionaries/{dict}/cases filtré par l'en-tête x-csw-universe : clé du cas → guid. Un cas écrit d'abord par une tablette
-     *  (AFFECT du chef, par exemple) garde ainsi son guid quand la plateforme le réécrit, au lieu d'en créer un second de même clé. */
-    @Override public java.util.Map<String, java.util.UUID> identifiantsDesCas(String dictionnaire, String univers) {
-        java.util.Map<String, java.util.UUID> parCle = new LinkedHashMap<>();
+    /** GET /dictionaries/{dict}/cases filtré par l'en-tête x-csw-universe : clé du cas → guid, texte et horloge. Un cas écrit d'abord par
+     *  une tablette (AFFECT du chef, cahier commune) garde ainsi son guid et ses autres enregistrements quand la plateforme le réécrit. */
+    @Override public java.util.Map<String, mg.instat.rgph4.domain.service.cspro.CasCspro.Distant> casDistants(String dictionnaire, String univers) {
+        java.util.Map<String, mg.instat.rgph4.domain.service.cspro.CasCspro.Distant> parCle = new LinkedHashMap<>();
         try {
             com.fasterxml.jackson.databind.JsonNode liste = http.get().uri("/dictionaries/{dict}/cases", dictionnaire)
                     .header("Authorization", "Bearer " + jeton())
@@ -191,7 +191,16 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
             if (liste == null || !liste.isArray()) return parCle; // CSWeb répond un tableau, vide s'il n'y a aucun cas
             for (com.fasterxml.jackson.databind.JsonNode c : liste) {
                 if (!c.hasNonNull("id") || !c.hasNonNull("caseids")) continue;
-                try { parCle.put(c.get("caseids").asText(), java.util.UUID.fromString(c.get("id").asText())); } catch (IllegalArgumentException ignore) { /* guid illisible */ }
+                java.util.List<Map<String, Object>> horloge = new java.util.ArrayList<>();
+                if (c.get("clock") != null && c.get("clock").isArray()) {
+                    for (com.fasterxml.jackson.databind.JsonNode h : c.get("clock")) {
+                        if (h.hasNonNull("deviceId")) horloge.add(Map.of("deviceId", h.get("deviceId").asText(), "revision", h.path("revision").asInt(0)));
+                    }
+                }
+                try {
+                    parCle.put(c.get("caseids").asText(), new mg.instat.rgph4.domain.service.cspro.CasCspro.Distant(
+                            java.util.UUID.fromString(c.get("id").asText()), c.path("level-1").asText(""), horloge));
+                } catch (IllegalArgumentException ignore) { /* guid illisible */ }
             }
             return parCle;
         } catch (HttpClientErrorException.NotFound e) {
@@ -199,6 +208,17 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
         } catch (RestClientException e) {
             throw new IllegalStateException("Lecture des cas " + dictionnaire + " refusée par CSWeb : " + e.getMessage());
         }
+    }
+
+    /** Horloge vectorielle envoyée : celle que CSWeb détient (autres appareils) avec l'entrée de la plateforme portée à sa révision,
+     *  pour que la mise à jour soit strictement postérieure et ne passe pas par la fusion de conflit de CSWeb. */
+    private static java.util.List<Map<String, Object>> horloge(mg.instat.rgph4.domain.service.cspro.CasCspro c) {
+        java.util.List<Map<String, Object>> h = new java.util.ArrayList<>();
+        if (c.horloge() != null) for (Map<String, Object> e : c.horloge()) {
+            if (!mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL.equals(e.get("deviceId"))) h.add(e);
+        }
+        h.add(Map.of("deviceId", mg.instat.rgph4.domain.service.cspro.CasCspro.APPAREIL, "revision", c.revision()));
+        return h;
     }
 
     /** Déclare le dictionnaire dans CSWeb (ou le met à jour s'il existe) : POST /dictionaries/ avec le texte du .dcf. */

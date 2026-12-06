@@ -70,4 +70,14 @@ class DispositionCsproTest {
         assertThat(ligne.substring(302, 304)).isEqualTo("02");
         assertThat(ligne.substring(304)).startsWith("Limite nord fausse");
     }
+
+    @Test
+    void fusionGardeLesLignesDesAutresEnregistrements() {
+        String notre = "1000111105001" + "X";
+        assertThat(refPrezd.fusionner("", notre, java.util.Set.of("RP_REC"))).isEqualTo(notre);
+        assertThat(refPrezd.fusionner("2000111105001001\n1000111105001ANCIEN\n3000111105001", notre, java.util.Set.of("RP_REC")))
+                .isEqualTo("2000111105001001\n" + notre + "\n3000111105001");
+        assertThat(refPrezd.fusionner("2000111105001001", notre, java.util.Set.of("RP_REC"))).isEqualTo(notre + "\n2000111105001001");
+        assertThatThrownBy(() -> refPrezd.fusionner("", notre, java.util.Set.of("ABSENT"))).isInstanceOf(IllegalArgumentException.class);
+    }
 }

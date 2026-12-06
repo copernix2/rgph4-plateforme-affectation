@@ -47,6 +47,29 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
         return sj.toString();
     }
 
+    /**
+     * Fusionne le texte d'un cas détenu par CSWeb avec la part de la plateforme : les lignes des enregistrements que la plateforme
+     * rédige sont remplacées par les siennes (à la place de la première d'entre elles, sinon en tête), toutes les autres lignes
+     * (questionnaire rempli par le chef sur la tablette) sont gardées telles quelles. Un texte distant vide donne la part de la plateforme.
+     */
+    public String fusionner(String texteDistant, String textePlateforme, Set<String> enregistrementsPlateforme) {
+        Set<String> types = new HashSet<>();
+        for (Enregistrement e : enregistrements) if (enregistrementsPlateforme.contains(e.nom())) types.add(e.type());
+        if (types.isEmpty()) throw new IllegalArgumentException("Aucun enregistrement " + enregistrementsPlateforme + " dans le dictionnaire " + nom);
+        if (texteDistant == null || texteDistant.isBlank()) return textePlateforme;
+        List<String> lignes = new ArrayList<>();
+        boolean inseree = false;
+        for (String l : texteDistant.split("\n", -1)) {
+            if (!l.isEmpty() && types.contains(l.substring(0, 1))) {
+                if (!inseree) { lignes.add(textePlateforme); inseree = true; }
+                continue;
+            }
+            if (!l.isEmpty()) lignes.add(l);
+        }
+        if (!inseree) lignes.add(0, textePlateforme);
+        return String.join("\n", lignes);
+    }
+
     /** Une ligne d'un cas : enregistrement et valeurs par nom d'item (les items absents restent à blanc). */
     public record Ligne(String enregistrement, Map<String, ?> valeurs) {}
 

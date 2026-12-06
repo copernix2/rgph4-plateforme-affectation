@@ -1,35 +1,59 @@
 package mg.instat.rgph4.domain.service.cspro;
 
+import java.util.*;
+
 /**
  * Les dictionnaires de CARTO2027 que la plateforme alimente dans CSWeb (décision d'Oumar du 05/12/2026 : plus de manifeste,
  * tout ce qui va vers la tablette passe par les dictionnaires synchronisés avec l'univers ZXXX) :
  *  - REF_PREZD_DICT : une pré-ZD affectée à une équipe (clé phase + équipe + pré-ZD) ; RP_STATUT 1 affectée, 9 retirée ;
  *  - BATI_DICT : bâtis du labo d'une pré-ZD affectée (clé … + îlot + numéro) ;
  *  - AFFECT_DICT : lots d'îlots confiés aux agents depuis le bureau (clé … + îlot) ;
- *  - EQUIPE_TERRAIN_DICT : la liste des chefs et agents (clé = login), reçue en entier par toutes les tablettes.
+ *  - EQUIPE_TERRAIN_DICT : la liste des chefs et agents (clé = login), reçue en entier par toutes les tablettes ;
+ *  - COM_DICT (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune (clé phase + équipe + commune) ;
+ *    la plateforme ne rédige que l'enregistrement COM1 (libellés, population projetée), le chef remplit le reste sur la tablette :
+ *    à chaque écriture le cas est relu dans CSWeb et seules les lignes COM1 sont remplacées ; jamais supprimé.
  */
-public record DictionnairesCarto2027(DispositionCspro refPrezd, DispositionCspro bati, DispositionCspro affect, DispositionCspro equipeTerrain,
-                                     java.util.Map<String, String> sources) {
-
-    public DictionnairesCarto2027(DispositionCspro refPrezd, DispositionCspro bati, DispositionCspro affect, DispositionCspro equipeTerrain) {
-        this(refPrezd, bati, affect, equipeTerrain, java.util.Map.of());
-    }
-
-    /** Texte du .dcf embarqué, pour déclarer le dictionnaire dans CSWeb ; vide si la copie n'est pas chargée. */
-    public java.util.Optional<String> source(String nom) { return java.util.Optional.ofNullable(sources.get(nom)); }
+public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions, Map<String, String> sources) {
 
     public static final String REF_PREZD = "REF_PREZD_DICT";
     public static final String BATI = "BATI_DICT";
     public static final String AFFECT = "AFFECT_DICT";
     public static final String EQUIPE_TERRAIN = "EQUIPE_TERRAIN_DICT";
+    public static final String COMMUNE = "COM_DICT";
+
+    /** Enregistrements rédigés par la plateforme dans un dictionnaire partagé avec la tablette (les autres lignes sont conservées). */
+    private static final Map<String, Set<String>> ENREGISTREMENTS_PLATEFORME = Map.of(COMMUNE, Set.of("COM1"));
+
+    public DictionnairesCarto2027(DispositionCspro refPrezd, DispositionCspro bati, DispositionCspro affect, DispositionCspro equipeTerrain) {
+        this(ordonnes(refPrezd, bati, affect, equipeTerrain), Map.of());
+    }
+
+    public DictionnairesCarto2027(DispositionCspro refPrezd, DispositionCspro bati, DispositionCspro affect, DispositionCspro equipeTerrain, Map<String, String> sources) {
+        this(ordonnes(refPrezd, bati, affect, equipeTerrain), sources);
+    }
+
+    private static Map<String, DispositionCspro> ordonnes(DispositionCspro... d) {
+        Map<String, DispositionCspro> m = new LinkedHashMap<>();
+        for (DispositionCspro x : d) if (x != null) m.put(x.nom(), x);
+        return m;
+    }
+
+    public DispositionCspro refPrezd() { return disposition(REF_PREZD); }
+    public DispositionCspro bati() { return disposition(BATI); }
+    public DispositionCspro affect() { return disposition(AFFECT); }
+    public DispositionCspro equipeTerrain() { return disposition(EQUIPE_TERRAIN); }
+    /** Le cahier commune n'est alimenté que si son .dcf est embarqué. */
+    public Optional<DispositionCspro> commune() { return Optional.ofNullable(dispositions.get(COMMUNE)); }
+
+    /** Texte du .dcf embarqué, pour déclarer le dictionnaire dans CSWeb ; vide si la copie n'est pas chargée. */
+    public Optional<String> source(String nom) { return Optional.ofNullable(sources.get(nom)); }
 
     public DispositionCspro disposition(String nom) {
-        return switch (nom) {
-            case REF_PREZD -> refPrezd;
-            case BATI -> bati;
-            case AFFECT -> affect;
-            case EQUIPE_TERRAIN -> equipeTerrain;
-            default -> throw new IllegalArgumentException("Dictionnaire inconnu : " + nom);
-        };
+        DispositionCspro d = dispositions.get(nom);
+        if (d == null) throw new IllegalArgumentException("Dictionnaire inconnu : " + nom);
+        return d;
     }
+
+    /** Enregistrements que la plateforme rédige seule dans ce dictionnaire ; vide si elle rédige le cas entier. */
+    public Optional<Set<String>> enregistrementsPlateforme(String nom) { return Optional.ofNullable(ENREGISTREMENTS_PLATEFORME.get(nom)); }
 }
