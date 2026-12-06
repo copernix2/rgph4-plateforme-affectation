@@ -219,10 +219,10 @@ lance avec `php bin/console csweb:process-cases-by-dict UD_DICT` dans le contene
 
 Les noms de tables dépendent du breakout généré par CSWeb pour le dictionnaire ; seules les colonnes de la vue
 comptent. Avec CARTO2027 refondue (04/12/2026), la clé de chaque cas commence par l'univers de synchronisation
-`ZXXX` (phase + numéro d'équipe) : `REF_PREZD` = ZXXX + pré-ZD (8), `BATI` = ZXXX + pré-ZD + îlot (5) + n° (3),
-`UD` = ZXXX + pré-ZD + îlot + agent (6) + n° (4). Les items `*_PHASE` et `*_EQUIPE` sont donc disponibles dans les tables
-du breakout : exposer `s.ud_phase AS phase` et `s.ud_equipe AS equipe` dans les vues (colonnes facultatives, utiles pour
-distinguer la formation du terrain et pour purger les cas d'une équipe réaffectée), et dériver `pre_zd_code` de l'item
+`ZXXX` (phase + numéro d'équipe, un seul item `*_EQUIPE` sur 4 positions depuis le 06/12/2026, plus d'item `*_PHASE`) :
+`REF_PREZD` = ZXXX + pré-ZD (8), `BATI` = ZXXX + pré-ZD + îlot (5) + n° (3), `UD` = ZXXX + pré-ZD + îlot + agent (6) + n° (4).
+L'item `*_EQUIPE` est donc disponible dans les tables du breakout : exposer `s.ud_equipe AS equipe` dans les vues (colonne
+facultative, son premier chiffre distingue la formation du terrain ; utile pour purger les cas d'une équipe réaffectée), et dériver `pre_zd_code` de l'item
 pré-ZD plutôt que des codes géographiques. Sans cette vue, la carte reste disponible et le tableau de bord d'une pré-ZD indique que les données
 terrain ne sont pas branchées (en démonstration, `APP_DEMO=true`, des points de démonstration sont générés dans
 les contours des pré-ZD affectées).

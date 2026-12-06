@@ -42,7 +42,7 @@ class GenerateurCasEquipeTest {
         GenerateurCasEquipe.CasVoulu c = voulus.get(0);
         assertThat(c.dictionnaire()).isEqualTo(DictionnairesCarto2027.COMMUNE);
         assertThat(c.cle()).isEqualTo("000111105");
-        // CAHIER_COMMUNE.dcf final : COM_PHASE a1@2, COM_EQUIPE a3@3, COM_COMMUNE a5@6 ; COM11-14 (5) laissés au chef, LCOM11 a15@16 province,
+        // CAHIER_COMMUNE.dcf final (06/12, clé sans phase) : COM_EQUIPE a4@2 = ZXXX, COM_COMMUNE a5@6 ; COM11-14 (5) laissés au chef, LCOM11 a15@16 province,
         // IDREG n2@31, LCOM12 a20@33 région, IDDIS n3@53, LCOM13 a25@56 district (tronqué à 25), IDCOM n5@81, LCOM14 a30@86, COM_POP_PROJ n8@116
         String t = c.texte();
         assertThat(t.split("\n")).hasSize(1);

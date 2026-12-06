@@ -223,21 +223,24 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
    **Cas CSPro (décision d'Oumar du 05/12/2026 : le mobile ne lit plus le manifeste, tout passe par les dictionnaires
    synchronisés avec l'univers ZXXX).** Au même signal que le manifeste, `ServiceCasCsweb` calcule ce que l'équipe doit
    trouver dans CSWeb (`GenerateurCasEquipe`) et n'écrit que ce qui change (table `cas_csweb`, V21) :
-   - `REF_PREZD_DICT` : un cas par pré-ZD affectée, clé `RP_PHASE(1) + RP_EQUIPE(3) + RP_PREZD(8)` (= univers + code CSWeb de
+   - `REF_PREZD_DICT` : un cas par pré-ZD affectée, clé `RP_EQUIPE(4) + RP_PREZD(8)` (= univers ZXXX + code CSWeb de
      la pré-ZD), `RP_STATUT` 1 affectée / 9 retirée, `RP_VERSION` = version de la carte raster publiée, fokontany
      (ceux de la commune qui couvrent au moins 1 % de la pré-ZD) et localités (fokontany par point dans le contour) ;
    - `BATI_DICT` : les bâtis du labo de la pré-ZD (clé … + îlot(5) + numéro(3), latitude/longitude, source 1) ;
    - `AFFECT_DICT` : les lots d'îlots confiés aux agents depuis le bureau (clé … + îlot(5), `AF_SOURCE` 1) ;
    - `EQUIPE_TERRAIN_DICT` : chefs et agents (clé = login), reçus en entier par toutes les tablettes (CX107A vide).
+   Décision d'Oumar du 06/12/2026 : plus d'item `*_PHASE` dans les clés, l'item d'équipe sur 4 positions porte l'univers ZXXX (la phase
+   est son premier chiffre) ; `GenerateurCasEquipe.identifiants` remplit les identifiants d'après la disposition du .dcf, ce qui laisse la
+   chaîne de clé et toutes les positions inchangées.
    Deux rédacteurs peuvent écrire `AFFECT` (bureau et chef d'équipe) : avant le premier envoi d'un cas, la plateforme lit dans CSWeb
    (`GET /dictionaries/{dict}/cases`, en-tête `x-csw-universe`) les cas de même clé déjà présents et reprend leur guid, car CSWeb
    n'identifie un cas que par son guid et un second guid pour la même clé ferait un doublon sur la tablette.
-   - `COM_DICT` (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune à une équipe (clé phase + équipe +
-     commune sur 5 : `COM_PHASE`, `COM_EQUIPE`, `COM_COMMUNE`), la plateforme ne rédige que ses items de l'enregistrement `COM1` du
+   - `COM_DICT` (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune à une équipe (clé équipe ZXXX +
+     commune sur 5 : `COM_EQUIPE`, `COM_COMMUNE`), la plateforme ne rédige que ses items de l'enregistrement `COM1` du
      `CAHIER_COMMUNE.dcf` final du 06/12 : `LCOM11` province (d'après le premier chiffre du code, `CodesSig.nomProvince`), `IDREG`/`LCOM12`
      région, `IDDIS`/`LCOM13` district, `IDCOM`/`LCOM14` commune, `COM_POP_PROJ` population projetée (libellés courts, tronqués à 15/20/25/30) ;
      `COM11` à `COM14` et tout ce qui suit `COM_POP_PROJ` sont au chef, qui remplit le reste sur la tablette (synchro BOTH), dont le tableau
-     des fokontany `COM2` d'où le mobile tire le cahier fokontany (`CAHIER_FOKONTANY`, clé phase + équipe + commune(5) + fokontany(3), que la
+     des fokontany `COM2` d'où le mobile tire le cahier fokontany (`CAHIER_FOKONTANY`, clé équipe ZXXX + commune(5) + fokontany(3), que la
      plateforme ne lit ni n'écrit). Si le chef ouvre le cahier avant l'envoi de la plateforme, le mobile crée le cas : son guid est repris
      comme pour `AFFECT`. Dictionnaire « partagé » (`DictionnairesCarto2027.itemsPlateforme`) : à chaque envoi le cas distant est
      relu, seules les positions de ses items dans `COM1` sont réécrites (`DispositionCspro.fusionner`, le reste de COM1 est au chef), l'horloge vectorielle de la tablette est reprise avec

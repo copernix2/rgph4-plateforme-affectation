@@ -28,8 +28,8 @@ $$;
 -- Une ligne par unité de dénombrement active (fiche non supprimée, cas non supprimé dans CSWeb).
 CREATE OR REPLACE VIEW public.v_unites_ud AS
 SELECT u."level-1-id"                                   AS lid,
-       u.ud_phase || u.ud_equipe || u.ud_prezd || u.ud_ilot || u.ud_agent || u.ud_num AS cle,
-       u.ud_phase                                       AS phase,
+       u.ud_equipe || u.ud_prezd || u.ud_ilot || u.ud_agent || u.ud_num AS cle,
+       left(u.ud_equipe, 1)                             AS phase,   -- UD_EQUIPE = ZXXX (phase + numéro) depuis le 06/12/2026, plus d'item UD_PHASE
        u.ud_equipe                                      AS equipe,
        rgph4_pre_zd(u.ud_prezd)                         AS pre_zd_code,
        rgph4_ilot(u.ud_ilot)                            AS ilot_numero,

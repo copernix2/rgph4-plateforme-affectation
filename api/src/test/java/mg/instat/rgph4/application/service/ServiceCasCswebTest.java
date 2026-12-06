@@ -51,14 +51,14 @@ class ServiceCasCswebTest {
 
     private GenerateurCasEquipe.CasVoulu refPrezd(String equipe, String prezd, String version) {
         DispositionCspro d = dicos.refPrezd();
-        Map<String, Object> ids = Map.of("RP_PHASE", "0", "RP_EQUIPE", equipe, "RP_PREZD", prezd);
+        Map<String, Object> ids = Map.of("RP_EQUIPE", "0" + equipe, "RP_PREZD", prezd);
         return new GenerateurCasEquipe.CasVoulu(DictionnairesCarto2027.REF_PREZD, d.cle(ids), prezd,
                 d.cas(ids, List.of(new DispositionCspro.Ligne("RP_REC", Map.of("RP_VERSION", version, "RP_STATUT", 1)))), prezd);
     }
 
     private GenerateurCasEquipe.CasVoulu bati(String equipe, String prezd) {
         DispositionCspro d = dicos.bati();
-        Map<String, Object> ids = Map.of("BT_PHASE", "0", "BT_EQUIPE", equipe, "BT_PREZD", prezd, "BT_ILOT", "00001", "BT_NUM", "001");
+        Map<String, Object> ids = Map.of("BT_EQUIPE", "0" + equipe, "BT_PREZD", prezd, "BT_ILOT", "00001", "BT_NUM", "001");
         return new GenerateurCasEquipe.CasVoulu(DictionnairesCarto2027.BATI, d.cle(ids), "b", d.cas(ids, List.of(new DispositionCspro.Ligne("BT_REC", Map.of("BT_SOURCE", 1)))), prezd);
     }
 

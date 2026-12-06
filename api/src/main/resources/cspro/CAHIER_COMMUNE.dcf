@@ -35,26 +35,15 @@
       "ids": {
         "items": [
           {
-            "name": "COM_PHASE",
-            "labels": [
-              {
-                "text": "Phase (0 = formation, 1 = terrain)"
-              }
-            ],
-            "contentType": "alpha",
-            "length": 1,
-            "start": 2
-          },
-          {
             "name": "COM_EQUIPE",
             "labels": [
               {
-                "text": "Équipe (XXX du login ZXXXYY)"
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)"
               }
             ],
             "contentType": "alpha",
-            "length": 3,
-            "start": 3
+            "length": 4,
+            "start": 2
           },
           {
             "name": "COM_COMMUNE",

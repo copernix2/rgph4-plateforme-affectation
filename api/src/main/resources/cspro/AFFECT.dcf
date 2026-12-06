@@ -41,64 +41,16 @@
       "ids": {
         "items": [
           {
-            "name": "AF_PHASE",
-            "labels": [
-              {
-                "text": "Phase (0 = formation, 1 = terrain)",
-                "language": "FR"
-              }
-            ],
-            "contentType": "alpha",
-            "length": 1,
-            "valueSets": [
-              {
-                "name": "AF_PHASE_VS1",
-                "labels": [
-                  {
-                    "text": "Phase (0 = formation, 1 = terrain)"
-                  }
-                ],
-                "values": [
-                  {
-                    "labels": [
-                      {
-                        "text": "Formation"
-                      }
-                    ],
-                    "pairs": [
-                      {
-                        "value": "0"
-                      }
-                    ]
-                  },
-                  {
-                    "labels": [
-                      {
-                        "text": "Terrain"
-                      }
-                    ],
-                    "pairs": [
-                      {
-                        "value": "1"
-                      }
-                    ]
-                  }
-                ]
-              }
-            ],
-            "start": 2
-          },
-          {
             "name": "AF_EQUIPE",
             "labels": [
               {
-                "text": "Équipe (XXX du login ZXXXYY)",
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)",
                 "language": "FR"
               }
             ],
             "contentType": "alpha",
-            "length": 3,
-            "start": 3
+            "length": 4,
+            "start": 2
           },
           {
             "name": "AF_PREZD",
