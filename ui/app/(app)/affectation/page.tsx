@@ -19,6 +19,7 @@ import type { Commune, PreZd } from "@/lib/types";
 import { COULEURS_SITUATION, situationPreZd } from "@/lib/situation-pre-zd";
 import { FILTRE_VIDE, FiltresCommunes, filtrerCommune, IntrantsCommune, SituationCommune, type FiltreCommunes } from "@/components/commun/communes";
 import { useAuth } from "@/lib/auth";
+import { SelecteurEquipe } from "@/components/commun/equipes";
 
 export default function PageAffectation() {
   return <Suspense fallback={<Chargement />}><Affectation /></Suspense>;
@@ -39,7 +40,7 @@ function Affectation() {
   const [mode, setMode] = useState<"toute" | "partie">("toute");
   const [equipe, setEquipe] = useState("");
   const [choisies, setChoisies] = useState<Set<string>>(new Set());
-  const [rechEquipe, setRechEquipe] = useState(""); const [rechPreZd, setRechPreZd] = useState("");
+  const [rechPreZd, setRechPreZd] = useState("");
   const [fEquipe, setFEquipe] = useState(""); const [fTexte, setFTexte] = useState("");
   // filtres : intrants, pré-ZD et territoire selon le niveau de l'utilisateur
   const { a } = useAuth();
@@ -51,9 +52,6 @@ function Affectation() {
   const idParCode = useMemo(() => Object.fromEntries((equipes.data ?? []).map((e) => [e.code, e.id])), [equipes.data]);
   const rafraichir = () => { qc.invalidateQueries({ queryKey: ["communes"] }); qc.invalidateQueries({ queryKey: ["equipes"] }); qc.invalidateQueries({ queryKey: ["pre-zd"] }); };
   const libres = (preZd.data ?? []).filter((p) => !p.equipeId);
-  // Équipes proposées : actives, filtrées par la recherche (code, chef, nom) ; l'équipe déjà choisie reste visible
-  const equipesProposees = (equipes.data ?? []).filter((e) => e.actif)
-    .filter((e) => String(e.id) === equipe || !rechEquipe || `${e.code} ${e.chef ?? ""} ${e.nom ?? ""}`.toLowerCase().includes(rechEquipe.toLowerCase()));
   // Pré-ZD montrées quel que soit le mode : libres (cochables en mode « partie », toutes incluses en mode « toute ») et déjà affectées (lecture seule)
   const preZdVisibles = (preZd.data ?? []).filter((p) => !rechPreZd || `${p.numero} ${p.code} ${p.equipeCode ?? ""}`.toLowerCase().includes(rechPreZd.toLowerCase()));
 
@@ -122,14 +120,8 @@ function Affectation() {
               {sansPreZd && <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Cette commune n&apos;a pas encore de pré-ZD : elle ne peut pas être affectée. Importez d&apos;abord son dossier SIG (ou ses pré-ZD) dans <Link href="/referentiel" className="underline">Référentiel</Link>.</p>}
               <div className="space-y-1">
                 <Label htmlFor="eq">Équipe</Label>
-                <div className="flex flex-wrap gap-2">
-                  <Input placeholder="Rechercher une équipe (code, chef)" value={rechEquipe} onChange={(e) => setRechEquipe(e.target.value)} className="max-w-xs" aria-label="Rechercher une équipe" />
-                  <Choix id="eq" className="min-w-64 flex-1" value={equipe} onChange={setEquipe}>
-                    <option value="">Choisir une équipe…</option>
-                    {equipesProposees.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.chef ?? "sans chef"} · {e.nbPreZd} pré-ZD</option>)}
-                  </Choix>
-                </div>
-                {equipes.data && equipesProposees.length === 0 && <p className="text-xs text-muted-foreground">Aucune équipe active ne correspond à la recherche.</p>}
+                <SelecteurEquipe id="eq" equipes={(equipes.data ?? []).filter((e) => e.actif)} choisie={equipe ? Number(equipe) : null} onChange={(id) => setEquipe(id === null ? "" : String(id))}
+                  detail={(e) => `${e.nbPreZd} pré-ZD${e.communes.includes(commune.code) ? " · déjà sur la commune" : ""}`} />
               </div>
               <div className="flex flex-wrap gap-2">
                 <label className={`flex flex-1 cursor-pointer items-center gap-2 rounded-md border p-3 text-sm ${mode === "toute" ? "border-primary bg-primary/5" : ""}`}>

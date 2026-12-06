@@ -13,7 +13,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BoutonExport, Choix } from "@/components/commun/commun";
 import { api, type AgentTerrainSaisi } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
-import { LIBELLES_ROLE, type AgentTerrain, type CompteGenere, type District, type Region } from "@/lib/types";
+import { LIBELLES_ROLE, type AgentTerrain, type CompteGenere, type District, type Equipe, type Region } from "@/lib/types";
 
 export const nomComplet = (a: { nom: string; prenom?: string }) => (a.prenom ? `${a.prenom} ${a.nom}` : a.nom);
 
@@ -135,6 +135,63 @@ export function SelecteurAgents({ agents, multiple, choisis, onChange, exclus = 
                 <span className="min-w-0 flex-1 truncate">{nomComplet(a)}</span>
                 <span className="text-xs text-muted-foreground">{a.telephone ?? ""}</span>
                 <span className="hidden w-40 truncate text-end text-xs text-muted-foreground sm:inline">{libelleZone(a.regionCode, a.districtCode, regions, districts)}</span>
+              </li>))}
+        </ul>)}
+    </div>
+  );
+}
+
+/**
+ * Choix d'une équipe dans un champ de recherche, sur le modèle du choix des personnes à la création des équipes : la liste s'ouvre
+ * à la saisie ou au clic et se filtre sur le code, le chef, le nom ou le détail ; l'équipe choisie remonte dans le champ avec une croix.
+ */
+export function SelecteurEquipe({ equipes, choisie, onChange, detail, id, placeholder = "Code, chef ou nom de l'équipe" }: {
+  equipes: Equipe[]; choisie: number | null; onChange: (id: number | null) => void; detail?: (e: Equipe) => string; id?: string; placeholder?: string;
+}) {
+  const [texte, setTexte] = useState("");
+  const [ouvert, setOuvert] = useState(false);
+  const [actif, setActif] = useState(0);
+  const saisie = useRef<HTMLInputElement>(null);
+  const selection = choisie === null ? null : equipes.find((e) => e.id === choisie) ?? null;
+  const liste = useMemo(() => {
+    const t = texte.trim().toLowerCase();
+    return equipes.filter((e) => !t || `${e.code} ${e.chef ?? ""} ${e.nom ?? ""} ${e.univers ?? ""} ${detail?.(e) ?? ""}`.toLowerCase().includes(t));
+  }, [equipes, texte, detail]);
+  const choisir = (e: Equipe) => { onChange(e.id); setTexte(""); setActif(0); setOuvert(false); };
+  const enlever = () => { onChange(null); setTimeout(() => saisie.current?.focus(), 0); };
+  const clavier = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "ArrowDown") { e.preventDefault(); setOuvert(true); setActif((i) => Math.min(i + 1, liste.length - 1)); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); setActif((i) => Math.max(i - 1, 0)); }
+    else if (e.key === "Enter") { e.preventDefault(); if (ouvert && liste[actif]) choisir(liste[actif]); }
+    else if (e.key === "Escape") { if (ouvert) { e.preventDefault(); e.stopPropagation(); setOuvert(false); } }
+    else if (e.key === "Backspace" && !texte && selection) enlever();
+  };
+  return (
+    <div onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setOuvert(false); }}>
+      <div className="flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-md border border-input bg-transparent px-2 py-1 shadow-xs focus-within:border-ring focus-within:ring-[3px] focus-within:ring-ring/50"
+        onClick={() => { if (!selection) { saisie.current?.focus(); setOuvert(true); } }}>
+        {selection && (
+          <span className="inline-flex max-w-full items-center gap-1 rounded bg-primary/10 py-0.5 ps-2 pe-1 text-sm">
+            <span className="truncate font-medium">{selection.code}</span>
+            <span className="truncate text-xs text-muted-foreground">{selection.chef ?? "sans chef"}{detail ? ` · ${detail(selection)}` : ""}</span>
+            <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-primary/15 hover:text-foreground" aria-label={`Enlever l'équipe ${selection.code}`}
+              onClick={(e) => { e.stopPropagation(); enlever(); }}><X className="size-3.5" /></button>
+          </span>)}
+        {!selection && <input id={id} ref={saisie} value={texte} placeholder={placeholder}
+          className="h-7 min-w-32 flex-1 bg-transparent text-sm outline-none placeholder:text-muted-foreground" aria-label="Rechercher une équipe"
+          role="combobox" aria-expanded={ouvert} aria-autocomplete="list" aria-controls="liste-equipes"
+          onChange={(e) => { setTexte(e.target.value); setOuvert(true); setActif(0); }} onFocus={() => setOuvert(true)} onKeyDown={clavier} />}
+      </div>
+      {ouvert && !selection && (
+        <ul id="liste-equipes" role="listbox" className="mt-1 max-h-56 overflow-y-auto rounded-md border bg-popover py-1 text-sm shadow-md">
+          {liste.length === 0 ? <li className="px-3 py-2 text-muted-foreground">{equipes.length ? "Aucune équipe ne correspond." : "Aucune équipe active : créez-en une dans Équipes."}</li>
+            : liste.map((e, i) => (
+              <li key={e.id} role="option" aria-selected={i === actif} tabIndex={-1}
+                className={`flex cursor-pointer items-center gap-3 px-3 py-1.5 ${i === actif ? "bg-muted" : ""}`}
+                onMouseEnter={() => setActif(i)} onMouseDown={(ev) => ev.preventDefault()} onClick={() => choisir(e)}>
+                <span className="w-16 shrink-0 font-medium">{e.code}</span>
+                <span className="min-w-0 flex-1 truncate">{e.chef ?? "sans chef"}</span>
+                <span className="hidden truncate text-end text-xs text-muted-foreground sm:inline">{detail ? detail(e) : `${e.nbPreZd} pré-ZD`}</span>
               </li>))}
         </ul>)}
     </div>

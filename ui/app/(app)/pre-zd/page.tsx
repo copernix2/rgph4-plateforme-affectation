@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BoutonExport, Chargement, Choix, EnTete, Erreur, nombre, Statut, Tuile, TONS, Vide, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
+import { SelecteurEquipe } from "@/components/commun/equipes";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LIBELLES_PREZD, type Equipe, type PreZd, type StatutPreZd } from "@/lib/types";
@@ -96,10 +97,8 @@ export default function PagePreZd() {
         {peutAffecter && sel.size > 0 && (
           <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-1.5">
             <span className="text-sm">{sel.size} sélectionnée(s)</span>
-            <Choix value={equipe} onChange={setEquipe} aria-label="Équipe destinataire">
-              <option value="">Équipe…</option>
-              {equipesPossibles.map((e) => <option key={e.id} value={e.id}>{e.code} · {e.chef ?? "sans chef"}{surLaCommune(e) ? " · déjà sur la commune" : ""}</option>)}
-            </Choix>
+            <div className="min-w-72 flex-1"><SelecteurEquipe equipes={equipesPossibles} choisie={equipe ? Number(equipe) : null} onChange={(id) => setEquipe(id === null ? "" : String(id))}
+              detail={(e) => `${e.nbPreZd} pré-ZD${surLaCommune(e) ? " · déjà sur la commune" : ""}`} /></div>
             <Button size="sm" disabled={!equipe || affecter.isPending} onClick={() => affecter.mutate(Number(equipe))}>Affecter</Button>
             <Button size="sm" variant="outline" disabled={affecter.isPending} onClick={() => affecter.mutate(null)}>Désaffecter</Button>
             {equipesPossibles.length === 0 ? <span className="text-xs text-muted-foreground">Aucune équipe active : créez-en une dans <Link href="/equipes" className="underline">Équipes</Link>.</span>
