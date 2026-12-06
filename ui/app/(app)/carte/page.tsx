@@ -136,7 +136,7 @@ function Carte() {
                 <TableBody>{[...unites].sort((a, b) => a.tauxAvancement - b.tauxAvancement || a.nom.localeCompare(b.nom)).map((u) => (
                   <TableRow key={u.code} className="cursor-pointer" onMouseEnter={() => setSelection(u.code)} onMouseLeave={() => setSelection(null)} onClick={() => descendre(u)}>
                     <TableCell className="font-medium"><span className="mr-2 inline-block size-2.5 rounded-sm align-middle" style={{ background: couleurUnite(u) }} />{u.nom}{u.equipes.length > 0 && <span className="ml-1 text-xs text-muted-foreground">({u.equipes.join(", ")})</span>}</TableCell>
-                    <TableCell className="text-xs">{u.situation === "SANS_DECOUPAGE" ? "Non chargé" : u.situation === "NON_AFFECTEE" ? "Non affectée" : u.situation === "AFFECTEE" ? "Sans données" : u.situation === "EN_COURS" ? "En cours" : "Terminée"}</TableCell>
+                    <TableCell className="text-xs">{u.situation === "SANS_DECOUPAGE" ? "Non chargé" : u.situation === "NON_AFFECTEE" ? "Non affectée" : u.situation === "PARTIELLE" ? "Partiellement affectée" : u.situation === "AFFECTEE" ? "Sans données" : u.situation === "EN_COURS" ? "En cours" : "Terminée"}</TableCell>
                     <TableCell className="text-right tabular-nums" title={u.zdPrevues ? `${nombre(u.zdPrevues)} ZD prévues` : undefined}>{u.nbPreZd ? `${u.preZdAffectees}/${u.nbPreZd}` : u.zdPrevues ? <span className="text-muted-foreground">0/{nombre(u.zdPrevues)}</span> : "–"}</TableCell>
                     <TableCell className="text-right tabular-nums" title="Part des pré-ZD avec données reçues">{u.nbPreZd ? `${u.tauxDonnees} %` : "–"}</TableCell>
                     <TableCell className="text-right tabular-nums">{u.tauxAvancement} %</TableCell>

@@ -1,14 +1,15 @@
 import type { SituationCarte } from "@/lib/types";
 
 /**
- * Couleurs de situation, communes à la carte, à la liste et à la légende. Cinq teintes franchement différentes
- * (gris clair, violet, bleu, orange, vert) pour rester lisibles côte à côte et en petit (remarque d'Oumar, 05/12/2026).
+ * Couleurs de situation, communes à la carte, à la liste et à la légende. Six teintes franchement différentes
+ * (gris clair, violet, turquoise, bleu, orange, vert) pour rester lisibles côte à côte et en petit (remarque d'Oumar, 05/12/2026 ;
+ * teinte « partiellement affectée » demandée le 06/12/2026).
  */
 export const COULEURS_SITUATION: Record<SituationCarte, string> = {
-  SANS_DECOUPAGE: "#E5E7EB", NON_AFFECTEE: "#A78BDA", AFFECTEE: "#2F6FD6", EN_COURS: "#F28C28", TERMINEE: "#2E9E5B",
+  SANS_DECOUPAGE: "#E5E7EB", NON_AFFECTEE: "#A78BDA", PARTIELLE: "#22B8CF", AFFECTEE: "#2F6FD6", EN_COURS: "#F28C28", TERMINEE: "#2E9E5B",
 };
 export const LIBELLES_SITUATION: Record<SituationCarte, string> = {
-  SANS_DECOUPAGE: "Découpage non chargé", NON_AFFECTEE: "Non affectée", AFFECTEE: "Affectée, sans données", EN_COURS: "En cours", TERMINEE: "Terminée",
+  SANS_DECOUPAGE: "Découpage non chargé", NON_AFFECTEE: "Non affectée", PARTIELLE: "Partiellement affectée", AFFECTEE: "Affectée en entier, sans données", EN_COURS: "En cours", TERMINEE: "Terminée",
 };
 /** Couleurs par type d'unité de dénombrement (P_00 du dictionnaire CARTO2027). */
 export const COULEURS_TYPE: Record<number, string> = { 1: "#1F4E79", 2: "#6D28D9", 3: "#B4541A", 4: "#9B2C2C" };

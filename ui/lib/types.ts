@@ -174,7 +174,7 @@ export const LIBELLES_PREZD: Record<StatutPreZd, string> = {
 export const LIBELLES_ILOT: Record<StatutIlot, string> = { A_FAIRE: "À faire", EN_COURS: "En cours", TERMINE: "Terminé" };
 
 // ---------------------------------------------------------------- carte en cascade
-export type SituationCarte = "SANS_DECOUPAGE" | "NON_AFFECTEE" | "AFFECTEE" | "EN_COURS" | "TERMINEE";
+export type SituationCarte = "SANS_DECOUPAGE" | "NON_AFFECTEE" | "PARTIELLE" | "AFFECTEE" | "EN_COURS" | "TERMINEE";
 export type NiveauCarte = "region" | "district" | "commune" | "prezd";
 export interface UniteCarte {
   niveau: NiveauCarte; code: string; nom: string; parentCode?: string; situation: SituationCarte;
