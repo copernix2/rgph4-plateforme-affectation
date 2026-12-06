@@ -134,7 +134,7 @@ pre_zd(code PK 'CCCC_PPP', commune_code FK, numero, population_estimee, menages_
        equipe_id FK NULL, statut, affecte_par, affecte_le, geom MultiPolygon 4326)
 ilots(id PK, pre_zd_code FK, numero, agent_id FK NULL, statut, affecte_par, affecte_le,
       structures_attendues, UNIQUE(pre_zd_code, numero))
-paquets_cartes(id PK, type RASTER_PREZD|VECTEUR_COMMUNE|LIMITE_PREZD|LIMITE_ILOT, commune_code, pre_zd_code NULL, ilot_numero NULL, version,
+paquets_cartes(id PK, type RASTER_PREZD|VECTEUR_COMMUNE|LIMITE_PREZD|LIMITE_ILOT|LIMITE_ILOTS_PREZD|CARTE_COMMUNE|LIMITE_ZD, commune_code, pre_zd_code NULL, ilot_numero NULL, version,
                depot_csweb SANS_OBJET|EN_ATTENTE|DEPOSE|ECHEC, depot_erreur, depose_le (V11 ; index uniques : une version par clé, un seul PUBLIE par clé),
                nom_fichier UNIQUE, taille_octets, md5, sha256, zone_tampon_m, statut BROUILLON|PUBLIE|RETIRE,
                chemin_stockage, chemin_csweb, cree_par, cree_le, publie_par, publie_le, commentaire)
@@ -156,6 +156,7 @@ précédente est retirée mais conservée (historique, MD5, SHA-256). `xxxxxxx` 
 | n'importe quel `.mbtiles` (base SQLite vérifiée) | carte raster de la pré-ZD, zone tampon demandée | `map/map_xxxxxxx.mbtiles` |
 | `lim_*.geojson` (ou tout `.geojson` sans préfixe `ilot_`) | limite de la pré-ZD (géométrie stockée dans `pre_zd.geom`) | `lim/lim_xxxxxxx.geojson` |
 | `ilot_*_zzzz.geojson` | limite d'un îlot (créé s'il n'existe pas ; géométrie dans `ilots.geom`) | `lim/ilot_xxxxxxx_zzzz.geojson` |
+| *(généré)* | tous les îlots de la pré-ZD en un seul fichier, une Feature par îlot (`pre_zd`, `code_csweb`, `ilot`) ; régénéré à chaque changement de contour d'îlot (import SIG, dépôt, fichier trouvé dans CSWeb) ; décision du 06/12/2026, un seul téléchargement sur la tablette | `lim/ilots_xxxxxxx.geojson` |
 | n'importe quel `.mbtiles` (écran Paquets, carte « Cartes des communes », `POST /api/paquets/commune/{code}`) | carte de la commune (`ccccc` = code de la commune) | `map/map_ccccc.mbtiles` |
 
 Quand le nom du fichier choisi diffère du nom que CSWeb recevra (carte de pré-ZD, limite, îlot, carte de commune), l'écran
@@ -170,7 +171,7 @@ contrôle `COMMUNE_SANS_CARTE`). Une commune n'a ses intrants complets qu'avec s
 le dossier de fichiers de CSWeb toutes les 10 minutes (`APP_RAPPROCHEMENT_CSWEB_INTERVALLE_MS`) et sur le bouton « Fichiers
 déposés dans CSWeb » de l'écran Paquets (`POST /api/paquets/rapprochement`, ADMIN/GEOMATICIEN ; `GET` = dernier résultat).
 Un fichier de `map/` ou `lim/` dont le nom suit la convention (`map_ccccc.mbtiles`, `map_cccccppp.mbtiles`,
-`lim_cccccppp.geojson`, `ilot_cccccppp_zzzz.geojson`, `zd_cccccppp_nn.geojson`) est comparé à la version publiée :
+`lim_cccccppp.geojson`, `ilots_cccccppp.geojson`, `ilot_cccccppp_zzzz.geojson`, `zd_cccccppp_nn.geojson`) est comparé à la version publiée :
 même taille et date antérieure au dépôt par la plateforme → rien ; sinon MD5 (mémorisé par taille et date) ; s'il diffère,
 il est enregistré comme **nouvelle version déjà déposée** (`creePar = csweb`, `depotCsweb = DEPOSE`, commentaire « Trouvé
 dans le dossier de fichiers de CSWeb »), copié dans le stockage de la plateforme avec ses empreintes, la géométrie d'un

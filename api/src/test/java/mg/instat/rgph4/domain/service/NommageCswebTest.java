@@ -15,6 +15,7 @@ class NommageCswebTest {
         assertThat(NommageCsweb.chemin(TypePaquet.RASTER_PREZD, "11614_004", null)).isEqualTo("map/map_11614004.mbtiles");
         assertThat(NommageCsweb.chemin(TypePaquet.LIMITE_PREZD, "11614_004", null)).isEqualTo("lim/lim_11614004.geojson");
         assertThat(NommageCsweb.chemin(TypePaquet.LIMITE_ILOT, "11614_004", "029")).isEqualTo("lim/ilot_11614004_029.geojson");
+        assertThat(NommageCsweb.chemin(TypePaquet.LIMITE_ILOTS_PREZD, "11614_004", null)).isEqualTo("lim/ilots_11614004.geojson");
     }
 
     @Test

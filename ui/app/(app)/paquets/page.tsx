@@ -18,7 +18,7 @@ import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import type { Commune, EtatDepot, PreZd, TypePaquet } from "@/lib/types";
 
-const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)", CARTE_COMMUNE: "Carte de commune (map)", LIMITE_ZD: "ZD validée (zd)" };
+const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)", LIMITE_ILOTS_PREZD: "Îlots réunis (ilots)", CARTE_COMMUNE: "Carte de commune (map)", LIMITE_ZD: "ZD validée (zd)" };
 
 /** État des fichiers d'une pré-ZD pour la tablette : complet, incomplet, critique (affectée sans carte). */
 function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; ton: string; texte: string } {

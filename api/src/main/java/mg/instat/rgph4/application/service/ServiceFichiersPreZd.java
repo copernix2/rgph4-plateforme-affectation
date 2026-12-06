@@ -42,6 +42,7 @@ public class ServiceFichiersPreZd {
 
     private static final Pattern NOM_ZD = Pattern.compile("^zd[_-].*?[_-]([0-9]{1,4})\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
     private static final Pattern NOM_ILOT = Pattern.compile("^ilot[_-].*?[_-]([0-9A-Za-z]{1,6})\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
+    private static final Pattern NOM_ILOTS = Pattern.compile("^ilots[_-].*\\.(geo)?json$", Pattern.CASE_INSENSITIVE);
     private static final byte[] ENTETE_SQLITE = "SQLite format 3\0".getBytes(StandardCharsets.US_ASCII);
 
     private final UtilisateurCourant courant;
@@ -75,6 +76,7 @@ public class ServiceFichiersPreZd {
             ControleFichiers.verifierEspace(Files.createDirectories(stockage.racine()), f.getSize());
             try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM, OrigineFichier.utilisateur(courant.utilisateur().login(), nom))); }
         }
+        if (res.stream().anyMatch(f -> f.type() == TypePaquet.LIMITE_ILOT)) publierIlotsReunis(p).ifPresent(res::add);
         if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
         else depot.traiterApresValidation();
         return res;
@@ -96,6 +98,28 @@ public class ServiceFichiersPreZd {
     }
 
     /**
+     * Publie (ou republie) le fichier lim/ilots_<code>.geojson réunissant tous les îlots de la pré-ZD qui ont un contour,
+     * une Feature par îlot (propriétés pre_zd, code_csweb, ilot). Rien n'est publié tant qu'aucun îlot n'a de contour.
+     * Appelé après tout changement de contour d'îlot (import SIG, dépôt d'un ilot_*.geojson, fichier trouvé dans CSWeb).
+     */
+    @Transactional
+    public Optional<Vues.FichierDepose> publierIlotsReunis(PreZd p) throws IOException {
+        List<Map<String, Object>> lignes = jdbc.queryForList("SELECT numero, ST_AsGeoJSON(geom, 7) AS g FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL ORDER BY numero", p.getCode());
+        if (lignes.isEmpty()) return Optional.empty();
+        String codeCsweb = NommageCsweb.codeCsweb(p.getCode());
+        StringBuilder sb = new StringBuilder("{\"type\":\"FeatureCollection\",\"features\":[");
+        for (int i = 0; i < lignes.size(); i++) {
+            if (i > 0) sb.append(',');
+            sb.append("{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"").append(p.getCode()).append("\",\"code_csweb\":\"").append(codeCsweb)
+              .append("\",\"ilot\":\"").append(lignes.get(i).get("numero")).append("\"},\"geometry\":").append(lignes.get(i).get("g")).append('}');
+        }
+        sb.append("]}");
+        String nom = NommageCsweb.nomFichier(TypePaquet.LIMITE_ILOTS_PREZD, p.getCode(), null);
+        return Optional.of(deposerUn(p, nom, new java.io.ByteArrayInputStream(sb.toString().getBytes(StandardCharsets.UTF_8)), null,
+                OrigineFichier.utilisateur(courant.utilisateur().login(), nom)));
+    }
+
+    /**
      * Enregistre un fichier trouvé directement dans le dossier map/ ou lim/ de CSWeb (copié à la main, sans passer par l'écran) :
      * nouvelle version déjà déposée, géométrie mise à jour pour un GeoJSON. Le manifeste est à republier par l'appelant.
      */
@@ -114,10 +138,11 @@ public class ServiceFichiersPreZd {
         if (minuscule.endsWith(".mbtiles")) type = TypePaquet.RASTER_PREZD;
         else if (minuscule.endsWith(".geojson") || minuscule.endsWith(".json")) {
             Matcher m = NOM_ILOT.matcher(nomOrigine), z = NOM_ZD.matcher(nomOrigine);
-            if (m.matches()) { type = TypePaquet.LIMITE_ILOT; ilot = numeroIlot(p, m.group(1)); }
+            if (NOM_ILOTS.matcher(nomOrigine).matches()) type = TypePaquet.LIMITE_ILOTS_PREZD;
+            else if (m.matches()) { type = TypePaquet.LIMITE_ILOT; ilot = numeroIlot(p, m.group(1)); }
             else if (z.matches()) { type = TypePaquet.LIMITE_ZD; ilot = z.group(1); }
             else type = TypePaquet.LIMITE_PREZD;
-        } else throw ErreurMetier.invalide("Fichier « " + nomOrigine + " » : attendu .mbtiles (carte), lim_*.geojson (limite) ou ilot_*_zzzz.geojson (îlot)");
+        } else throw ErreurMetier.invalide("Fichier « " + nomOrigine + " » : attendu .mbtiles (carte), lim_*.geojson (limite), ilot_*_zzzz.geojson (îlot) ou ilots_*.geojson (îlots réunis)");
 
         int version = paquets.derniereVersionPreZd(type, p.getCode(), ilot) + 1;
         String nomCsweb = NommageCsweb.nomFichier(type, p.getCode(), ilot);
@@ -196,8 +221,8 @@ public class ServiceFichiersPreZd {
         String union = "ST_Multi(ST_CollectionExtract(ST_Union(ARRAY[" + String.join(",", Collections.nCopies(geoms.size(), "ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)")) + "]), 3))";
         List<Object> args = new ArrayList<>(geoms);
         try {
-            if (type == TypePaquet.LIMITE_ZD) {
-                jdbc.queryForObject("SELECT ST_IsValid(" + union + ")", Boolean.class, args.toArray()); // vérifie seulement la lisibilité : la ZD n'a pas de table
+            if (type == TypePaquet.LIMITE_ZD || type == TypePaquet.LIMITE_ILOTS_PREZD) {
+                jdbc.queryForObject("SELECT ST_IsValid(" + union + ")", Boolean.class, args.toArray()); // vérifie seulement la lisibilité : la ZD n'a pas de table ; les îlots réunis sont dérivés des îlots
             } else if (type == TypePaquet.LIMITE_PREZD) {
                 args.add(p.getCode());
                 jdbc.update("UPDATE pre_zd SET geom = " + union + " WHERE code = ?", args.toArray());

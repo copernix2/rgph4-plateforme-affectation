@@ -60,6 +60,8 @@ public class ServiceManifeste {
                     .findFirst().map(x -> paquet(x, racine)).orElse(null));
             m.put("limite", publies.stream().filter(x -> x.getType() == TypePaquet.LIMITE_PREZD && p.getCode().equals(x.getPreZdCode()))
                     .findFirst().map(x -> paquet(x, racine)).orElse(null));
+            m.put("ilots_limite", publies.stream().filter(x -> x.getType() == TypePaquet.LIMITE_ILOTS_PREZD && p.getCode().equals(x.getPreZdCode()))
+                    .findFirst().map(x -> paquet(x, racine)).orElse(null)); // un seul fichier pour tous les îlots (06/12/2026)
             m.put("zds", publies.stream().filter(x -> x.getType() == TypePaquet.LIMITE_ZD && p.getCode().equals(x.getPreZdCode()))
                     .sorted(Comparator.comparing(PaquetCarte::getIlotNumero)).map(x -> { Map<String, Object> mz = new LinkedHashMap<>(); mz.put("numero", x.getIlotNumero()); mz.put("limite", paquet(x, racine)); return mz; }).toList());
             m.put("localites", localites.findByPreZdCodeOrderByOrdreAscNomAsc(p.getCode()).stream().map(l -> {

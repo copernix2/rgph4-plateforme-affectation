@@ -277,11 +277,13 @@ check("pré-ZD : carte publiée visible (carte.version)", pzd[codes[0]].get("car
 poly=lambda d: json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[47.5,-18.9],[47.5+d,-18.9],[47.5+d,-18.9-d],[47.5,-18.9-d],[47.5,-18.9]]]}}]}).encode()
 cible=codes[1]; c7=cible.replace("_","")
 body,ct=multiparts([("carte_quelconque.mbtiles",mbt(os.path.join(S,"m2.mbtiles"))),("lim_"+c7+".geojson",poly(0.02)),("ilot_"+c7+"_01.geojson",poly(0.01)),("ilot_"+c7+"_2.geojson",poly(0.005))],{"zoneTamponM":"150"})
-c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible,c==200 and len(depo)==4,depo)
+c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible+" (+ ilots_ réunis généré)",c==200 and len(depo)==5,depo)
 if c==200:
     chemins={d["cheminCsweb"] for d in depo}
-    check("les 4 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
-    check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson"}, chemins)
+    check("les 5 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
+    check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson","lim/ilots_"+c7+".geojson"}, chemins)
+    reunis=[d for d in depo if d["type"]=="LIMITE_ILOTS_PREZD"]
+    check("ilots réunis : un seul fichier lim/ilots_<prezd>.geojson, version 1, généré par la plateforme", len(reunis)==1 and reunis[0]["version"]==1 and reunis[0]["cheminCsweb"]=="lim/ilots_"+c7+".geojson", reunis)
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); pzd={p["code"]:p for p in pz}
 check("pré-ZD "+cible+" : carte, limite, 6 îlots avec GeoJSON (contours démo + 2 déposés)", pzd[cible].get("carte") and pzd[cible].get("limite") and pzd[cible]["nbIlotsAvecGeojson"]==6 and pzd[cible]["nbIlots"]==6, {k:pzd[cible][k] for k in ("carte","limite","nbIlotsAvecGeojson","nbIlots")})
 body,ct=multiparts([("lim_"+c7+".geojson",poly(0.03))]); c,dep2=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct)
@@ -442,7 +444,7 @@ body,ct=multipart("SHP_COM_MASINDRAY.zip",zipc); c,r=req("POST","/api/referentie
 check("départemental n'importe pas de dossier SIG", c==403, c)
 c,r=req("POST","/api/referentiel/import/sig-commune",adm,raw=body,ct=ct)
 check("import dossier SIG Masindray : 11 fokontany, 15 pré-ZD, 414 îlots, 9957 bâtis, 429 limites publiées",
-      c==200 and r.get("commune")=="11614" and r.get("fokontany")==11 and r.get("preZd")==15 and r.get("ilots")==414 and r.get("batiments")==9957 and r.get("limitesPubliees")==429, r)
+      c==200 and r.get("commune")=="11614" and r.get("fokontany")==11 and r.get("preZd")==15 and r.get("ilots")==414 and r.get("batiments")==9957 and r.get("limitesPubliees")==444, r)
 c,r2=req("POST","/api/referentiel/import/sig-commune",adm,raw=body,ct=ct)
 check("import SIG rejoué : mêmes effectifs, pas de doublon", c==200 and r2.get("preZd")==15 and r2.get("ilots")==414 and r2.get("batiments")==9957, r2)
 c,regs=req("GET","/api/referentiel/regions",cen); check("région 11 Analamanga créée", any(x["code"]=="11" and x["nom"]=="Analamanga" for x in regs), regs)

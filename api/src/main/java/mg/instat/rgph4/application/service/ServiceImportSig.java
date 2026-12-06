@@ -169,6 +169,7 @@ public class ServiceImportSig {
                 fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_ILOT, code, (String) i.get("numero")), feature(code, (String) i.get("numero"), (String) i.get("g")));
                 publiees++;
             }
+            if (fichiers.publierIlotsReunis(p).isPresent()) publiees++; // lim/ilots_<code>.geojson : tous les îlots en un seul téléchargement
             if (p.getEquipeId() != null) equipesTouchees.add(p.getEquipeId());
         }
         if (!equipesTouchees.isEmpty()) depot.demanderManifestes(equipesTouchees);

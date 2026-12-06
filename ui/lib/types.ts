@@ -66,7 +66,7 @@ export interface PreZd {
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
   carte?: Carte; limite?: Carte; nbLocalites: number;
 }
-export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "CARTE_COMMUNE" | "LIMITE_ZD";
+export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "LIMITE_ILOTS_PREZD" | "CARTE_COMMUNE" | "LIMITE_ZD";
 /** Résultat du rapprochement avec le dossier de fichiers de CSWeb (cartes copiées à la main dans map/ ou lim/). */
 export interface DeclarationDictionnaire { dictionnaire: string; ok: boolean; erreur: string | null }
 export interface Rapprochement { le: string; cswebLisible: boolean; examines: number; nouveaux: number; inchanges: number; enregistres: string[]; ignores: string[]; erreurs: string[] }

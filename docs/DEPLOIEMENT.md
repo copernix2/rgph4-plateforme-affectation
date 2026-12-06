@@ -116,7 +116,8 @@ réservée aux profils web et aux contrôleurs.
 
 Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mbtiles`), la limite (`lim_*.geojson`)
 et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`,
-`files/lim/lim_xxxxxxx.geojson` et `files/lim/ilot_xxxxxxx_zzzz.geojson` (`xxxxxxx` = code de la pré-ZD sans tiret bas).
+`files/lim/lim_xxxxxxx.geojson` et `files/lim/ilot_xxxxxxx_zzzz.geojson` (`xxxxxxx` = code de la pré-ZD sans tiret bas) ; la plateforme
+génère en plus `files/lim/ilots_xxxxxxx.geojson`, tous les îlots de la pré-ZD en un seul fichier (un téléchargement sur la tablette).
 
 ### Dossier SIG d'une commune (recommandé)
 
@@ -125,7 +126,7 @@ Le labo cartographique livre, par commune, un dossier de shapefiles WGS84 : `lim
 pré-ZD. Menu **Référentiel → Dossier SIG d'une commune** : déposer le zip du dossier (le modèle téléchargeable décrit les
 attributs attendus). L'import crée ou met à jour la région, le district, la commune, les fokontany, les pré-ZD (population et
 ménages estimés) et les îlots (bâtis attendus) avec leurs contours, charge les bâtis comme **données test des concessions** de la
-carte de situation, puis publie dans CSWeb `lim_<code>.geojson` et `ilot_<code>_<ilot>.geojson`. Il est rejouable.
+carte de situation, puis publie dans CSWeb `lim_<code>.geojson`, `ilot_<code>_<ilot>.geojson` et `ilots_<code>.geojson` (îlots réunis). Il est rejouable.
 
 Les MBTiles se déposent ensuite pré-ZD par pré-ZD (menu Paquets de cartes), ou d'un coup avec le script :
 
