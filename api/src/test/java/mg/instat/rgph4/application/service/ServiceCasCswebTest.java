@@ -92,7 +92,7 @@ class ServiceCasCswebTest {
         assertThat(ancien.isSupprime()).isFalse();
         assertThat(ancien.getVersion()).isEqualTo(2);
         assertThat(ancien.getEnvoyeVersion()).isEqualTo(2);
-        assertThat(ancien.getTexte().split("\n")[0].charAt(300)).isEqualTo('9'); // RP_STATUT 9 = retirée (position 301 du .dcf final)
+        assertThat(ancien.getTexte()).contains("\"RP_STATUT\":9").doesNotContain("\"RP_STATUT\":1"); // RP_STATUT 9 = retirée
         CasCsweb ancienBati = base.stream().filter(c -> c.getCle().startsWith("0001") && c.getDictionnaire().equals(DictionnairesCarto2027.BATI)).findFirst().orElseThrow();
         assertThat(ancienBati.isSupprime()).isTrue();
         assertThat(base.stream().filter(c -> c.getCle().startsWith("0002") && c.isActif()).count()).isEqualTo(2);
@@ -172,7 +172,7 @@ class ServiceCasCswebTest {
         Map<String, DispositionCspro> d = new LinkedHashMap<>(dicos.dispositions()); d.put(DictionnairesCarto2027.COMMUNE, com);
         service = new ServiceCasCsweb(repo, generateur, new DictionnairesCarto2027(d, Map.of()), csweb, tx, Clock.fixed(Instant.parse("2026-12-06T06:00:00Z"), ZoneOffset.UTC));
         String cle = "000111105"; UUID guidTablette = UUID.randomUUID();
-        String texteChef = "1" + cle + "00000000" + "3" + "\n2" + cle + "001" + "\n2" + cle + "002"; // COM15 = 3 : réponse du chef dans COM1
+        String texteChef = "{\"id\":{\"COM_ID\":\"" + cle + "\"},\"COM1\":{\"COM_POP_PROJ\":0,\"COM15\":3},\"COM2\":[{\"COM_FKT\":\"001\"},{\"COM_FKT\":\"002\"}]}"; // COM15 = 3 : réponse du chef dans COM1
         when(generateur.generer(eq(1L), any())).thenReturn(List.of(new GenerateurCasEquipe.CasVoulu(DictionnairesCarto2027.COMMUNE, cle, "11105",
                 com.cas(Map.of("COM_ID", cle), List.of(new DispositionCspro.Ligne("COM1", Map.of("COM_POP_PROJ", 98500)))), null)));
         when(csweb.casDistants(DictionnairesCarto2027.COMMUNE, "0001")).thenReturn(Map.of(cle,
@@ -182,7 +182,7 @@ class ServiceCasCswebTest {
         verify(csweb).deposerCas(eq(DictionnairesCarto2027.COMMUNE), envoi.capture());
         CasCspro c = envoi.getValue().get(0);
         assertThat(c.id()).isEqualTo(guidTablette);
-        assertThat(c.texte()).isEqualTo("1" + cle + "00098500" + "3" + "\n2" + cle + "001" + "\n2" + cle + "002");
+        assertThat(c.texte()).isEqualTo("{\"id\":{\"COM_ID\":\"" + cle + "\"},\"COM1\":{\"COM_POP_PROJ\":98500,\"COM15\":3},\"COM2\":[{\"COM_FKT\":\"001\"},{\"COM_FKT\":\"002\"}]}");
         assertThat(c.horloge()).containsExactly(Map.of("deviceId", "tablette-1", "revision", 3));
         assertThat(c.supprime()).isFalse();
         // la commune n'est plus voulue : le cahier reste tel quel dans CSWeb, rien n'est renvoyé

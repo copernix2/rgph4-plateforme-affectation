@@ -106,10 +106,13 @@ public class ServiceCasCsweb {
         DispositionCspro d = dicos.disposition(c.getDictionnaire());
         switch (c.getDictionnaire()) {
             case DictionnairesCarto2027.REF_PREZD -> {
-                if (d.aItem("RP_STATUT")) c.setTexte(d.remplacer(c.getTexte(), "RP_STATUT", GenerateurCasEquipe.STATUT_RETIREE));
+                if (d.aItem("RP_STATUT") && DispositionCspro.estJson(c.getTexte())) c.setTexte(d.remplacer(c.getTexte(), "RP_STATUT", GenerateurCasEquipe.STATUT_RETIREE));
+                else c.setSupprime(true); // sans RP_STATUT, ou cas encore à l'ancien format texte (illisible pour la tablette) : supprimé
+            }
+            case DictionnairesCarto2027.EQUIPE_TERRAIN -> {
+                if (DispositionCspro.estJson(c.getTexte())) c.setTexte(d.remplacer(c.getTexte(), "CX106", GenerateurCasEquipe.CX106_REMPLACE));
                 else c.setSupprime(true);
             }
-            case DictionnairesCarto2027.EQUIPE_TERRAIN -> c.setTexte(d.remplacer(c.getTexte(), "CX106", GenerateurCasEquipe.CX106_REMPLACE));
             case DictionnairesCarto2027.COMMUNE -> { /* le cahier déjà rempli par le chef reste dans CSWeb (retrait porté par REF_PREZD à 9) */ }
             default -> c.setSupprime(true);
         }

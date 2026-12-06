@@ -243,11 +243,14 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
      des fokontany `COM2` d'où le mobile tire le cahier fokontany (`CAHIER_FOKONTANY`, clé équipe ZXXX + commune(5) + fokontany(3), que la
      plateforme ne lit ni n'écrit). Si le chef ouvre le cahier avant l'envoi de la plateforme, le mobile crée le cas : son guid est repris
      comme pour `AFFECT`. Dictionnaire « partagé » (`DictionnairesCarto2027.itemsPlateforme`) : à chaque envoi le cas distant est
-     relu, seules les positions de ses items dans `COM1` sont réécrites (`DispositionCspro.fusionner`, le reste de COM1 est au chef), l'horloge vectorielle de la tablette est reprise avec
+     relu, seuls ses items dans `COM1` sont réécrits (`DispositionCspro.fusionner`, le reste de COM1 est au chef), l'horloge vectorielle de la tablette est reprise avec
      l'entrée `plateforme` incrémentée, et le cahier n'est jamais supprimé ni renvoyé au retrait (le retrait d'une commune passe par
      `RP_STATUT` 9 de ses pré-ZD). Plus de LOOK_COM/LOOK_FKT : la plateforme ne publie aucun référentiel de lookup.
-   Les cas sont écrits au format texte CSPro, ligne par enregistrement, d'après les `.dcf` embarqués dans l'API
-   (`src/main/resources/cspro/`, copies de ceux de CARTO2027 : les positions suivent toujours le dictionnaire), puis envoyés par
+   Les cas sont écrits au format JSON de CSPro 8 (constat du 06/12/2026 : CSEntry 8.1 refuse le texte 7.x avec « JSON parsing
+   error ») : `level-1` = `{"id":{identifiants},"ENREGISTREMENT":{items}}`, tableau pour un enregistrement à plusieurs occurrences,
+   nombres pour les numériques, chaînes sans espaces de fin, items à blanc absents (`DispositionCspro`, même forme que
+   `SyncCaseV2JsonWriter` de CSPro). Les `.dcf` embarqués dans l'API (`src/main/resources/cspro/`, copies de ceux de CARTO2027)
+   donnent les noms, types et largeurs (une valeur trop large est refusée). Les cas sont envoyés par
    `POST /api/dictionaries/{dict}/cases` avec l'appareil `plateforme` et une horloge vectorielle dont la révision monte à chaque
    changement (CSWeb ignore une mise à jour d'horloge inférieure). À la réaffectation ou désaffectation, jamais deux équipes
    actives sur la même pré-ZD (précaution d'Oumar contre les doublons) : le cas REF_PREZD de l'ancienne équipe passe à 9, ses

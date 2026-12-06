@@ -1,14 +1,21 @@
 package mg.instat.rgph4.domain.service.cspro;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
 /**
- * Disposition d'un dictionnaire CSPro (positions relatives) : sert à écrire un cas au format texte, tel que CSWeb le stocke et
- * que l'application des tablettes le relit. Une ligne par enregistrement : type d'enregistrement (1 caractère), identifiants
- * du niveau, puis les items de l'enregistrement à largeur fixe (alpha cadré à gauche, numérique cadré à droite ou complété
- * de zéros, décimales avec le point). Mêmes règles que le script importer_referentiels.py de CARTO2027.
+ * Disposition d'un dictionnaire CSPro : sert à écrire un cas tel que CSEntry 8 l'échange avec CSWeb (constat du 06/12/2026 : la
+ * tablette refuse le format texte 7.x avec « JSON parsing error »). Le contenu du niveau (« level-1 » de l'API CSWeb) est un JSON
+ * compact : {"id":{identifiants}, "ENREGISTREMENT":{items} ou [{items}…] si le dictionnaire en admet plusieurs}. Les items
+ * numériques sont des nombres (décimales selon le dictionnaire), les alpha des chaînes sans espaces de fin, les items à blanc sont
+ * absents ; voir SyncCaseV2JsonWriter dans les sources de CSPro. La clé du cas (caseids) reste la concaténation à largeur fixe des
+ * identifiants. Les largeurs servent encore à refuser une valeur qui ne tiendrait pas dans l'item.
  */
 public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> enregistrements) {
 
@@ -31,86 +38,115 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
         return sb.toString();
     }
 
-    /** Texte complet d'un cas : une ligne par enregistrement fourni, dans l'ordre fourni. */
+    private static final ObjectMapper JSON = new ObjectMapper();
+
+    /** Le JSON du niveau est un objet : un texte qui ne commence pas par « { » est un cas de l'ancien format texte, illisible pour CSEntry 8. */
+    public static boolean estJson(String texte) {
+        return texte != null && texte.stripLeading().startsWith("{");
+    }
+
+    /** Contenu complet d'un cas (JSON compact du niveau) : les identifiants puis, dans l'ordre du dictionnaire, les enregistrements fournis. */
     public String cas(Map<String, ?> valeursIds, List<Ligne> lignes) {
-        String cle = cle(valeursIds);
-        Map<String, Integer> occurrences = new HashMap<>();
-        StringJoiner sj = new StringJoiner("\n");
-        for (Ligne l : lignes) {
-            Enregistrement e = enregistrement(l.enregistrement());
-            int n = occurrences.merge(e.nom(), 1, Integer::sum);
-            if (n > e.maximum()) throw new IllegalArgumentException(e.nom() + " : plus de " + e.maximum() + " occurrence(s) dans le dictionnaire " + nom);
-            StringBuilder sb = new StringBuilder(e.type()).append(cle);
-            for (Item i : e.items()) sb.append(champ(i, l.valeurs().get(i.nom()), false));
-            sj.add(sb.toString());
+        cle(valeursIds); // contrôle de la largeur des identifiants
+        ObjectNode racine = JSON.createObjectNode();
+        ObjectNode id = racine.putObject("id");
+        for (Item i : ids) { JsonNode v = valeur(i, valeursIds.get(i.nom()), true); if (v != null) id.set(i.nom(), v); }
+        Map<String, List<Ligne>> parEnregistrement = new LinkedHashMap<>();
+        for (Ligne l : lignes) { enregistrement(l.enregistrement()); parEnregistrement.computeIfAbsent(l.enregistrement(), k -> new ArrayList<>()).add(l); }
+        for (Enregistrement e : enregistrements) {
+            List<Ligne> ls = parEnregistrement.get(e.nom());
+            if (ls == null) continue;
+            if (ls.size() > e.maximum()) throw new IllegalArgumentException(e.nom() + " : plus de " + e.maximum() + " occurrence(s) dans le dictionnaire " + nom);
+            if (e.maximum() > 1) { ArrayNode a = racine.putArray(e.nom()); for (Ligne l : ls) a.add(objet(e, l.valeurs())); }
+            else racine.set(e.nom(), objet(e, ls.get(0).valeurs()));
         }
-        return sj.toString();
+        return racine.toString();
+    }
+
+    private static ObjectNode objet(Enregistrement e, Map<String, ?> valeurs) {
+        ObjectNode o = JSON.createObjectNode();
+        for (Item i : e.items()) { JsonNode v = valeur(i, valeurs.get(i.nom()), false); if (v != null) o.set(i.nom(), v); }
+        return o;
+    }
+
+    /** Valeur JSON d'un item (null à blanc) : chaîne sans espaces de fin pour un alpha (tronquée, sauf identifiant), nombre sinon. */
+    static JsonNode valeur(Item i, Object valeur, boolean strict) {
+        String v = valeur == null ? "" : String.valueOf(valeur).strip();
+        if (v.isEmpty()) return null;
+        if (i.alpha()) {
+            if (v.length() > i.longueur()) {
+                if (strict) throw new IllegalArgumentException(i.nom() + " : « " + v + " » dépasse " + i.longueur() + " caractère(s)");
+                v = v.substring(0, i.longueur()).stripTrailing();
+            }
+            return JSON.getNodeFactory().textNode(v);
+        }
+        BigDecimal n = new BigDecimal(v.replace(',', '.')).setScale(i.decimales(), RoundingMode.HALF_UP);
+        if (n.toPlainString().length() > i.longueur()) throw new IllegalArgumentException(i.nom() + " : " + v + " dépasse " + i.longueur() + " position(s)");
+        return i.decimales() > 0 ? JSON.getNodeFactory().numberNode(n) : JSON.getNodeFactory().numberNode(n.longValueExact());
+    }
+
+    private static ObjectNode lire(String texte) {
+        try {
+            JsonNode n = JSON.readTree(texte);
+            if (!(n instanceof ObjectNode o)) throw new IllegalArgumentException("cas CSPro attendu en JSON");
+            return o;
+        } catch (java.io.IOException ex) {
+            throw new IllegalArgumentException("cas CSPro illisible : " + ex.getMessage());
+        }
+    }
+
+    /** Les occurrences d'un enregistrement dans un cas lu : tableau ou objet unique (CSEntry écrit un objet quand le maximum est 1). */
+    private static List<ObjectNode> occurrences(JsonNode n) {
+        List<ObjectNode> l = new ArrayList<>();
+        if (n instanceof ArrayNode a) { for (JsonNode x : a) if (x instanceof ObjectNode o) l.add(o); }
+        else if (n instanceof ObjectNode o) l.add(o);
+        return l;
     }
 
     /**
-     * Fusionne le texte d'un cas détenu par CSWeb avec la part de la plateforme : dans chaque ligne distante d'un enregistrement où la
-     * plateforme a des items, seules les positions de ces items sont recopiées depuis la ligne de la plateforme ; tout le reste (réponses
-     * du chef dans le même enregistrement, autres enregistrements) est gardé tel quel. Une ligne de la plateforme dont l'enregistrement
-     * n'existe pas encore à distance est insérée (en tête). Un texte distant vide donne la part de la plateforme.
+     * Fusionne le cas détenu par CSWeb avec la part de la plateforme : dans chaque occurrence distante d'un enregistrement où la plateforme
+     * a des items, seuls ces items sont recopiés (posés ou retirés) depuis l'occurrence de la plateforme ; tout le reste (réponses du chef
+     * dans le même enregistrement, autres enregistrements, identifiants) est gardé tel quel. Un enregistrement de la plateforme absent à
+     * distance est ajouté. Un cas distant vide, ou encore à l'ancien format texte, est remplacé par la part de la plateforme.
      */
     public String fusionner(String texteDistant, String textePlateforme, Set<String> itemsPlateforme) {
-        int debutItems = 1 + ids.stream().mapToInt(Item::longueur).sum();
-        Map<String, List<int[]>> plages = new HashMap<>(); // type d'enregistrement → [début, fin) de chaque item de la plateforme
-        for (Enregistrement e : enregistrements) {
-            int debut = debutItems;
-            for (Item i : e.items()) {
-                if (itemsPlateforme.contains(i.nom())) plages.computeIfAbsent(e.type(), k -> new ArrayList<>()).add(new int[]{debut, debut + i.longueur()});
-                debut += i.longueur();
-            }
-        }
-        if (plages.isEmpty()) throw new IllegalArgumentException("Aucun item " + itemsPlateforme + " dans le dictionnaire " + nom);
-        if (texteDistant == null || texteDistant.isBlank()) return textePlateforme;
-        Map<String, String> notres = new LinkedHashMap<>();
-        for (String l : textePlateforme.split("\n", -1)) if (!l.isEmpty()) notres.putIfAbsent(l.substring(0, 1), l);
-        List<String> lignes = new ArrayList<>();
-        Set<String> vus = new HashSet<>();
-        for (String l : texteDistant.split("\n", -1)) {
-            if (l.isEmpty()) continue;
-            String type = l.substring(0, 1);
-            String notre = notres.get(type);
-            if (notre != null && plages.containsKey(type)) {
-                StringBuilder sb = new StringBuilder(l);
-                for (int[] p : plages.get(type)) {
-                    while (sb.length() < p[1]) sb.append(' ');
-                    String v = notre.length() >= p[1] ? notre.substring(p[0], p[1]) : String.format("%-" + (p[1] - p[0]) + "s", notre.length() > p[0] ? notre.substring(p[0]) : "");
-                    sb.replace(p[0], p[1], v);
+        List<Enregistrement> concernes = enregistrements.stream().filter(e -> e.items().stream().anyMatch(i -> itemsPlateforme.contains(i.nom()))).toList();
+        if (concernes.isEmpty()) throw new IllegalArgumentException("Aucun item " + itemsPlateforme + " dans le dictionnaire " + nom);
+        if (!estJson(texteDistant)) return textePlateforme;
+        ObjectNode distant = lire(texteDistant), notre = lire(textePlateforme);
+        if (!distant.has("id") && notre.has("id")) distant.set("id", notre.get("id"));
+        for (Enregistrement e : concernes) {
+            JsonNode n = notre.get(e.nom());
+            if (n == null) continue;
+            if (!distant.has(e.nom())) { distant.set(e.nom(), n); continue; }
+            List<ObjectNode> leurs = occurrences(distant.get(e.nom())), notres = occurrences(n);
+            for (int k = 0; k < notres.size(); k++) {
+                if (k >= leurs.size()) {
+                    if (distant.get(e.nom()) instanceof ArrayNode a) a.add(notres.get(k));
+                    continue;
                 }
-                l = sb.toString();
-                vus.add(type);
+                for (Item i : e.items()) {
+                    if (!itemsPlateforme.contains(i.nom())) continue;
+                    JsonNode v = notres.get(k).get(i.nom());
+                    if (v == null) leurs.get(k).remove(i.nom()); else leurs.get(k).set(i.nom(), v);
+                }
             }
-            lignes.add(l);
         }
-        List<String> manquantes = new ArrayList<>();
-        for (Map.Entry<String, String> n : notres.entrySet()) if (plages.containsKey(n.getKey()) && !vus.contains(n.getKey())) manquantes.add(n.getValue());
-        lignes.addAll(0, manquantes);
-        return String.join("\n", lignes);
+        return distant.toString();
     }
 
     /** Une ligne d'un cas : enregistrement et valeurs par nom d'item (les items absents restent à blanc). */
     public record Ligne(String enregistrement, Map<String, ?> valeurs) {}
 
-    /** Remplace la valeur d'un item dans le texte d'un cas déjà écrit (toutes les lignes de son enregistrement). */
+    /** Remplace la valeur d'un item dans un cas déjà écrit (toutes les occurrences de son enregistrement) ; une valeur à blanc retire l'item. */
     public String remplacer(String texte, String nomItem, Object valeur) {
         for (Enregistrement e : enregistrements) {
-            int debut = 1 + ids.stream().mapToInt(Item::longueur).sum();
             for (Item i : e.items()) {
-                if (i.nom().equals(nomItem)) {
-                    String v = champ(i, valeur, false);
-                    StringJoiner sj = new StringJoiner("\n");
-                    for (String ligne : texte.split("\n", -1)) {
-                        if (ligne.startsWith(e.type()) && ligne.length() >= debut + i.longueur()) {
-                            ligne = ligne.substring(0, debut) + v + ligne.substring(debut + i.longueur());
-                        }
-                        sj.add(ligne);
-                    }
-                    return sj.toString();
-                }
-                debut += i.longueur();
+                if (!i.nom().equals(nomItem)) continue;
+                ObjectNode racine = lire(texte);
+                JsonNode v = valeur(i, valeur, false);
+                for (ObjectNode o : occurrences(racine.get(e.nom()))) { if (v == null) o.remove(nomItem); else o.set(nomItem, v); }
+                return racine.toString();
             }
         }
         throw new IllegalArgumentException("Item " + nomItem + " absent du dictionnaire " + nom);

@@ -149,7 +149,7 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
 
     /**
      * Écrit des cas dans un dictionnaire : POST /dictionaries/{dict}/cases, le format de synchronisation des tablettes (CSPro 7.5+ :
-     * « level-1 » = texte du cas, horloge vectorielle). L'appareil déclaré est « plateforme » ; CSWeb garde une mise à jour
+     * « level-1 » = JSON compact du niveau tel que CSEntry 8 le lit, horloge vectorielle). L'appareil déclaré est « plateforme » ; CSWeb garde une mise à jour
      * quand l'horloge envoyée n'est pas inférieure à la sienne, d'où la révision incrémentée à chaque envoi.
      */
     @Override public void deposerCas(String dictionnaire, java.util.List<mg.instat.rgph4.domain.service.cspro.CasCspro> cas) {

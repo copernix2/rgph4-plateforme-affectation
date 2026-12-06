@@ -43,20 +43,22 @@ class GenerateurCasEquipeTest {
         assertThat(c.dictionnaire()).isEqualTo(DictionnairesCarto2027.COMMUNE);
         assertThat(c.cle()).isEqualTo("000111105");
         // CAHIER_COMMUNE.dcf final (06/12, clé sans phase) : COM_EQUIPE a4@2 = ZXXX, COM_COMMUNE a5@6 ; COM11-14 (5) laissés au chef, LCOM11 a15@16 province,
-        // IDREG n2@31, LCOM12 a20@33 région, IDDIS n3@53, LCOM13 a25@56 district (tronqué à 25), IDCOM n5@81, LCOM14 a30@86, COM_POP_PROJ n8@116
-        String t = c.texte();
-        assertThat(t.split("\n")).hasSize(1);
-        assertThat(t.substring(0, 10)).isEqualTo("1000111105");
-        assertThat(t.substring(10, 15)).isEqualTo("     ");
-        assertThat(t.substring(15, 30)).isEqualTo(String.format("%-15s", "Antananarivo"));
-        assertThat(t.substring(30, 32)).isEqualTo("11");
-        assertThat(t.substring(32, 52)).isEqualTo(String.format("%-20s", "Analamanga"));
-        assertThat(t.substring(52, 55)).isEqualTo("111");
-        assertThat(t.substring(55, 80)).isEqualTo("Antananarivo Renivohitra ");
-        assertThat(t.substring(80, 85)).isEqualTo("11105");
-        assertThat(t.substring(85, 115)).isEqualTo(String.format("%-30s", "5e Arrondissement"));
-        assertThat(t.substring(115, 123)).isEqualTo("00098500");
-        assertThat(t.substring(123).trim()).isEmpty();
+        // IDREG n2, LCOM12 a20 région, IDDIS n3, LCOM13 a25 district (tronqué à 25), IDCOM n5, LCOM14 a30, COM_POP_PROJ n8 ; cas en JSON CSPro 8
+        com.fasterxml.jackson.databind.JsonNode j; try { j = new com.fasterxml.jackson.databind.ObjectMapper().readTree(c.texte()); } catch (Exception ex) { throw new AssertionError(ex); }
+        assertThat(j.get("id").get("COM_EQUIPE").asText()).isEqualTo("0001");
+        assertThat(j.get("id").get("COM_COMMUNE").asText()).isEqualTo("11105");
+        com.fasterxml.jackson.databind.JsonNode c1 = j.get("COM1");
+        assertThat(c1.isObject()).isTrue();
+        assertThat(c1.get("LCOM11").asText()).isEqualTo("Antananarivo");
+        assertThat(c1.get("IDREG").asInt()).isEqualTo(11);
+        assertThat(c1.get("LCOM12").asText()).isEqualTo("Analamanga");
+        assertThat(c1.get("IDDIS").asInt()).isEqualTo(111);
+        assertThat(c1.get("LCOM13").asText()).isEqualTo("Antananarivo Renivohitra");
+        assertThat(c1.get("IDCOM").asInt()).isEqualTo(11105);
+        assertThat(c1.get("LCOM14").asText()).isEqualTo("5e Arrondissement");
+        assertThat(c1.get("COM_POP_PROJ").asInt()).isEqualTo(98500);
+        assertThat(c1.size()).as("seuls les items de la plateforme, rien du chef").isEqualTo(8);
+        assertThat(j.size()).as("id + COM1 seulement").isEqualTo(2);
         // équipe désactivée : plus de cahier voulu (le cas déjà écrit reste dans CSWeb, voir ServiceCasCsweb)
         when(equipes.findById(1L)).thenReturn(Optional.of(Equipe.builder().id(1L).code("001").phase(0).actif(false).build()));
         assertThat(g.generer(1L, avertissements)).isEmpty();

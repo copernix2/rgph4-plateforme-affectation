@@ -4,7 +4,7 @@ import java.util.UUID;
 
 /**
  * Un cas CSPro à écrire dans CSWeb : identifiant stable (déduit du dictionnaire et de la clé, pour que chaque nouvelle version
- * remplace la précédente), clé, libellé, texte à largeur fixe, indicateur de suppression et révision de l'horloge vectorielle
+ * remplace la précédente), clé, libellé, contenu du niveau (JSON compact CSPro 8, voir DispositionCspro), indicateur de suppression et révision de l'horloge vectorielle
  * de la plateforme (incrémentée à chaque envoi : CSWeb ne garde une mise à jour que si son horloge dépasse celle qu'il connaît).
  */
 public record CasCspro(UUID id, String cle, String libelle, String texte, boolean supprime, int revision,
