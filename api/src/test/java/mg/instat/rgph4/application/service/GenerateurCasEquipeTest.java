@@ -19,14 +19,8 @@ class GenerateurCasEquipeTest {
 
     @Test
     void cahierCommuneParCommuneAffectee() {
-        DispositionCspro com = new DispositionCspro(DictionnairesCarto2027.COMMUNE,
-                List.of(new DispositionCspro.Item("COM_PHASE", 1, true, 0, false), new DispositionCspro.Item("COM_EQUIPE", 3, true, 0, false), new DispositionCspro.Item("COM_CODE", 5, true, 0, false)),
-                List.of(new DispositionCspro.Enregistrement("COM1", "1", 1, List.of(
-                        new DispositionCspro.Item("LCOM11", 15, true, 0, false), new DispositionCspro.Item("IDREG", 2, true, 0, false),
-                        new DispositionCspro.Item("COM_POP_PROJ", 8, false, 0, true), new DispositionCspro.Item("COM15", 1, false, 0, false)))));
         Map<String, DispositionCspro> d = new LinkedHashMap<>();
-        for (String f : List.of("REF_PREZD.dcf", "BATI.dcf", "AFFECT.dcf", "EQUIPE_TERRAIN.dcf")) { DispositionCspro x = LecteurDictionnaireCspro.depuisRessource(f); d.put(x.nom(), x); }
-        d.put(DictionnairesCarto2027.COMMUNE, com);
+        for (String f : List.of("REF_PREZD.dcf", "BATI.dcf", "AFFECT.dcf", "EQUIPE_TERRAIN.dcf", "CAHIER_COMMUNE.dcf")) { DispositionCspro x = LecteurDictionnaireCspro.depuisRessource(f); d.put(x.nom(), x); }
         EquipeRepository equipes = mock(EquipeRepository.class); UtilisateurRepository utilisateurs = mock(UtilisateurRepository.class);
         PreZdRepository preZds = mock(PreZdRepository.class); CommuneRepository communes = mock(CommuneRepository.class);
         DistrictRepository districts = mock(DistrictRepository.class); RegionRepository regions = mock(RegionRepository.class);
@@ -48,7 +42,21 @@ class GenerateurCasEquipeTest {
         GenerateurCasEquipe.CasVoulu c = voulus.get(0);
         assertThat(c.dictionnaire()).isEqualTo(DictionnairesCarto2027.COMMUNE);
         assertThat(c.cle()).isEqualTo("000111105");
-        assertThat(c.texte()).isEqualTo("1" + "000111105" + String.format("%-15s", "Analamanga") + "11" + "00098500" + " ");
+        // CAHIER_COMMUNE.dcf final : COM_PHASE a1@2, COM_EQUIPE a3@3, COM_COMMUNE a5@6 ; COM11-14 (5) laissés au chef, LCOM11 a15@16 province,
+        // IDREG n2@31, LCOM12 a20@33 région, IDDIS n3@53, LCOM13 a25@56 district (tronqué à 25), IDCOM n5@81, LCOM14 a30@86, COM_POP_PROJ n8@116
+        String t = c.texte();
+        assertThat(t.split("\n")).hasSize(1);
+        assertThat(t.substring(0, 10)).isEqualTo("1000111105");
+        assertThat(t.substring(10, 15)).isEqualTo("     ");
+        assertThat(t.substring(15, 30)).isEqualTo(String.format("%-15s", "Antananarivo"));
+        assertThat(t.substring(30, 32)).isEqualTo("11");
+        assertThat(t.substring(32, 52)).isEqualTo(String.format("%-20s", "Analamanga"));
+        assertThat(t.substring(52, 55)).isEqualTo("111");
+        assertThat(t.substring(55, 80)).isEqualTo("Antananarivo Renivohitra ");
+        assertThat(t.substring(80, 85)).isEqualTo("11105");
+        assertThat(t.substring(85, 115)).isEqualTo(String.format("%-30s", "5e Arrondissement"));
+        assertThat(t.substring(115, 123)).isEqualTo("00098500");
+        assertThat(t.substring(123).trim()).isEmpty();
         // équipe désactivée : plus de cahier voulu (le cas déjà écrit reste dans CSWeb, voir ServiceCasCsweb)
         when(equipes.findById(1L)).thenReturn(Optional.of(Equipe.builder().id(1L).code("001").phase(0).actif(false).build()));
         assertThat(g.generer(1L, avertissements)).isEmpty();

@@ -233,9 +233,13 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
    (`GET /dictionaries/{dict}/cases`, en-tête `x-csw-universe`) les cas de même clé déjà présents et reprend leur guid, car CSWeb
    n'identifie un cas que par son guid et un second guid pour la même clé ferait un doublon sur la tablette.
    - `COM_DICT` (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune à une équipe (clé phase + équipe +
-     commune sur 5), la plateforme ne rédige que l'enregistrement `COM1` (libellés région/district/commune, `COM_POP_PROJ` = population
-     projetée) ; le chef remplit le reste sur la tablette (synchro BOTH), dont le tableau des fokontany `COM2` d'où le mobile tire le
-     cahier fokontany. Dictionnaire « partagé » (`DictionnairesCarto2027.enregistrementsPlateforme`) : à chaque envoi le cas distant est
+     commune sur 5 : `COM_PHASE`, `COM_EQUIPE`, `COM_COMMUNE`), la plateforme ne rédige que ses items de l'enregistrement `COM1` du
+     `CAHIER_COMMUNE.dcf` final du 06/12 : `LCOM11` province (d'après le premier chiffre du code, `CodesSig.nomProvince`), `IDREG`/`LCOM12`
+     région, `IDDIS`/`LCOM13` district, `IDCOM`/`LCOM14` commune, `COM_POP_PROJ` population projetée (libellés courts, tronqués à 15/20/25/30) ;
+     `COM11` à `COM14` et tout ce qui suit `COM_POP_PROJ` sont au chef, qui remplit le reste sur la tablette (synchro BOTH), dont le tableau
+     des fokontany `COM2` d'où le mobile tire le cahier fokontany (`CAHIER_FOKONTANY`, clé phase + équipe + commune(5) + fokontany(3), que la
+     plateforme ne lit ni n'écrit). Si le chef ouvre le cahier avant l'envoi de la plateforme, le mobile crée le cas : son guid est repris
+     comme pour `AFFECT`. Dictionnaire « partagé » (`DictionnairesCarto2027.itemsPlateforme`) : à chaque envoi le cas distant est
      relu, seules les positions de ses items dans `COM1` sont réécrites (`DispositionCspro.fusionner`, le reste de COM1 est au chef), l'horloge vectorielle de la tablette est reprise avec
      l'entrée `plateforme` incrémentée, et le cahier n'est jamais supprimé ni renvoyé au retrait (le retrait d'une commune passe par
      `RP_STATUT` 9 de ses pré-ZD). Plus de LOOK_COM/LOOK_FKT : la plateforme ne publie aucun référentiel de lookup.

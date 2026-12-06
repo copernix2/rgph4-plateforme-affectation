@@ -10,6 +10,15 @@ import java.util.Locale;
 public final class CodesSig {
     private CodesSig() {}
 
+    /** Nom de la province (ex-faritany) d'après le premier chiffre d'un code commune, région ou district ; vide si inconnu. */
+    public static String nomProvince(String code) {
+        if (code == null || code.isBlank()) return "";
+        return switch (code.trim().charAt(0)) {
+            case '1' -> "Antananarivo"; case '2' -> "Antsiranana"; case '3' -> "Fianarantsoa";
+            case '4' -> "Mahajanga"; case '5' -> "Toamasina"; case '6' -> "Toliara"; default -> "";
+        };
+    }
+
     /** « 11614002 » → « 11614_002 » ; un code déjà au format plateforme est rendu tel quel. */
     public static String codePreZd(String cZdr) {
         String c = cZdr == null ? "" : cZdr.trim();

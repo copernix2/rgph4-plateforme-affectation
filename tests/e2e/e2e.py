@@ -88,6 +88,8 @@ c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen)
 c,cas=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); univ=man.get("univers")
 rp={x["cle"]:x for x in cas if x["dictionnaire"]=="REF_PREZD_DICT"}
 check("cas REF_PREZD : un par pré-ZD affectée, clé = univers ZXXX + code pré-ZD sur 8", c==200 and all((univ+cd.replace("_","").zfill(8)) in rp and rp[univ+cd.replace("_","").zfill(8)]["actif"] for cd in codes[:2]), (univ,list(rp)[:4]))
+com=[x for x in cas if x["dictionnaire"]=="COM_DICT"]
+check("cas COM_DICT (cahier commune) : un par commune affectée, clé = univers ZXXX + code commune, actif", len(com)==1 and com[0]["cle"].startswith(univ+"9901") and com[0]["actif"], [(x["cle"],x["actif"]) for x in com])
 check("cas EQUIPE_TERRAIN : aucun pour les comptes de démonstration (logins hors ZXXXYY)", not [x for x in cas if x["dictionnaire"]=="EQUIPE_TERRAIN_DICT"], [x["cle"] for x in cas if x["dictionnaire"]=="EQUIPE_TERRAIN_DICT"])
 check("cas CSWeb : envoyés ou en erreur explicite (dictionnaire à déclarer dans CSWeb)", all(x["envoyeVersion"]==x["version"] or x.get("erreur") for x in cas), [(x["cle"],x["version"],x["envoyeVersion"],x.get("erreur")) for x in cas][:3])
 c,j=req("GET",f"/api/equipes/{e1}/cas-csweb",login("departemental.demo")); check("cas CSWeb réservés à l'administration",c==403,c)
@@ -505,7 +507,7 @@ check("carte : 11105 passe en contour, 15 pré-ZD, 224 ZD prévues, NON_AFFECTEE
 c,t=req("GET","/api/carte/pre-zd/11105_004",cen); check("tableau pré-ZD 11105_004 : source SIG, bâtis 446 ≈ NBATI_AV", c==200 and t["source"]=="SIG" and t["concessions"]>400, {k:t.get(k) for k in ("source","concessions","menages")} if c==200 else t)
 c,j=req("GET","/api/systeme/etat",ch); check("état système lisible par tout profil : CSWeb branché (mock), pas de breakout, aucun dépôt en attente ni en échec", c==200 and j["cswebActif"] is True and j["sourceBreakout"] is False and j["depotsEnAttente"]==0 and j["depotsEnEchec"]==0, j)
 c,j=req("GET","/api/systeme/etat"); check("état système refusé sans jeton", c==401, c)
-c,j=req("POST","/api/systeme/csweb/dictionnaires",adm); check("dictionnaires CSPro (re)déclarés dans CSWeb par l'administrateur : 4 OK", c==200 and len(j)==4 and all(d["ok"] for d in j), j)
+c,j=req("POST","/api/systeme/csweb/dictionnaires",adm); check("dictionnaires CSPro (re)déclarés dans CSWeb par l'administrateur : 5 OK (dont COM_DICT)", c==200 and len(j)==5 and all(d["ok"] for d in j) and any(d["dictionnaire"]=="COM_DICT" for d in j), j)
 c,j=req("POST","/api/systeme/csweb/dictionnaires",cen); check("déclaration des dictionnaires refusée au superviseur national", c==403, c)
 c,j=req("GET","/api/systeme/sonde"); check("sonde publique sans jeton : OK ou DEGRADE avec codes seulement",c in (200,503) and j.get("etat") in ("OK","DEGRADE") and isinstance(j.get("problemes"),list) and all(isinstance(x,str) for x in j["problemes"]),(c,j))
 c,j=req("GET","/api/systeme/etat",ch); check("état système : problèmes de surveillance et sauvegarde exposés", "problemes" in j and isinstance(j["problemes"],list) and "sauvegarde" in j,{k:j.get(k) for k in ("problemes","sauvegarde")})

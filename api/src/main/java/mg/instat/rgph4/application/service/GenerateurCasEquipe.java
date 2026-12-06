@@ -3,6 +3,7 @@ package mg.instat.rgph4.application.service;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.domain.service.NommageCsweb;
+import mg.instat.rgph4.domain.service.CodesSig;
 import mg.instat.rgph4.domain.service.cspro.DictionnairesCarto2027;
 import mg.instat.rgph4.domain.service.cspro.DispositionCspro;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -176,6 +177,12 @@ public class GenerateurCasEquipe {
      * code commune). La plateforme ne renseigne que ses items de COM1 (libellés, codes, population projetée) ; les autres items et
      * enregistrements sont au chef et sont préservés à l'envoi (voir ServiceCasCsweb).
      */
+    /** Un code numérique n'est repris que s'il tient dans l'item (les codes de démonstration sortent du découpage réel) : le mobile redéduit ces codes de la clé. */
+    private static Object siTient(DispositionCspro.Enregistrement e, String item, String valeur) {
+        if (valeur == null) return null;
+        return e.items().stream().filter(i -> i.nom().equals(item)).findFirst().map(i -> valeur.strip().length() <= i.longueur() ? valeur : null).orElse(null);
+    }
+
     private CasVoulu cahierCommune(DispositionCspro d, String communeCode, String phase, String numero) {
         Commune c = communes.findById(communeCode).orElseThrow(() -> new IllegalArgumentException("commune inconnue"));
         District di = districts.findById(c.getDistrictCode()).orElse(null);
@@ -191,9 +198,14 @@ public class GenerateurCasEquipe {
             else throw new IllegalArgumentException("identifiant " + id.nom() + " du cahier commune non pris en charge (attendu : code commune sur 5)");
         }
         Map<String, Object> v = new LinkedHashMap<>();
-        v.put("IDREG", di == null ? null : di.getRegionCode()); v.put("LCOM11", r == null ? null : r.getNom());
-        v.put("IDDIS", c.getDistrictCode()); v.put("LCOM12", di == null ? null : di.getNom());
-        v.put("IDCOM", communeCode); v.put("LCOM13", c.getNom()); v.put("LCOM14", c.getNom());
+        // COM1 du CAHIER_COMMUNE.dcf final (06/12) : LCOM11 province, IDREG/LCOM12 région, IDDIS/LCOM13 district, IDCOM/LCOM14 commune,
+        // COM_POP_PROJ ; les libellés sont courts (15, 20, 25, 30) et tronqués par la disposition. COM11 à COM14 (codes séparés) et
+        // tout ce qui suit sont au chef : le mobile les redéduit de la clé.
+        DispositionCspro.Enregistrement com1 = d.enregistrement("COM1");
+        v.put("LCOM11", CodesSig.nomProvince(communeCode));
+        v.put("IDREG", siTient(com1, "IDREG", di == null ? null : di.getRegionCode())); v.put("LCOM12", r == null ? null : r.getNom());
+        v.put("IDDIS", siTient(com1, "IDDIS", c.getDistrictCode())); v.put("LCOM13", di == null ? null : di.getNom());
+        v.put("IDCOM", siTient(com1, "IDCOM", communeCode)); v.put("LCOM14", c.getNom());
         v.put("COM_POP_PROJ", c.getPopulationProjetee());
         String texte = d.cas(cle, List.of(new DispositionCspro.Ligne("COM1", v)));
         return new CasVoulu(DictionnairesCarto2027.COMMUNE, d.cle(cle), c.getNom(), texte, null);
