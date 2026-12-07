@@ -22,6 +22,9 @@ public final class NommageCsweb {
     /** Code CSWeb d'une pré-ZD : le code plateforme sans le tiret bas. */
     public static String codeCsweb(String codePreZd) { return codePreZd.replace("_", ""); }
 
+    /** Code complet d'un îlot, tel que la tablette le cite dans une ZD (ZDI_ILOT, 13 car.) : code CSWeb de la pré-ZD + numéro d'îlot. */
+    public static String codeIlot(String codePreZd, String numeroIlot) { return codeCsweb(codePreZd) + numeroIlot; }
+
     public static String nomFichier(TypePaquet type, String codePreZd, String ilot) {
         String c = codeCsweb(codePreZd);
         return switch (type) {

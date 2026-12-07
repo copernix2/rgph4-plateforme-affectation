@@ -124,21 +124,28 @@ c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); check("manifeste : localit�
 csvl=("pre_zd_code;nom;type;menages_estimes;longitude;latitude\n"+f"{codes[1]};Soamahamanina;village;40;;\n{codes[1]};Mauvais;CHATEAU;;;\n9999_999;Ailleurs;;;;\n").encode("utf-8")
 body,ct=multipart("localites.csv",csvl); c,j=req("POST","/api/localites/import",cen,raw=body,ct=ct); check("import CSV des localités : 1 pré-ZD, 1 localité, 2 erreurs",c==200 and j.get("preZd")==1 and j.get("localites")==1 and j.get("erreurs")==2,j)
 c,m=req("GET","/api/referentiel/modeles/localites",cen); check("modèle CSV des localités",c==200 and "pre_zd_code;nom;type;menages_estimes;longitude;latitude" in str(m),(c,str(m)[:100]))
-c,j=req("POST","/api/decoupages",ch,{"preZdCode":codes[0],"zds":[{"numero":"1","ilots":nums[:2],"menages":120},{"numero":"2","ilots":nums[3:],"menages":110}]})
-check("découpage incomplet refusé",c>=400,(c,j))
-c,d=req("POST","/api/decoupages",ch,{"preZdCode":codes[0],"zds":[{"numero":"1","ilots":nums[:3],"menages":120},{"numero":"2","ilots":nums[3:],"menages":110}],"commentaire":"test"})
-check("découpage soumis",c in(200,201),d)
+# découpage en ZD à l'échelle de la commune (07/12/2026) : îlots en code complet (code CSWeb de la pré-ZD + numéro), ZD à cheval sur 2 pré-ZD
+c,il1=req("GET",f"/api/pre-zd/{codes[1]}/ilots",ch); il1=il1 if isinstance(il1,list) else []
+k0=[codes[0].replace("_","")+n for n in nums]; k1=[codes[1].replace("_","")+i["numero"] for i in il1]
+c,j=req("POST","/api/decoupages",ch,{"communeCode":"9901","zds":[{"numero":"1","ilots":k0[:2],"menages":120},{"numero":"2","ilots":k0[3:]+k1,"menages":110}]})
+check("découpage de commune incomplet refusé",c>=400,(c,j))
+c,d=req("POST","/api/decoupages",ch,{"communeCode":"9901","zds":[{"numero":"1","ilots":k0[:3],"menages":120},{"numero":"2","ilots":k0[3:]+k1,"menages":110}],"commentaire":"test"})
+check("découpage de la commune soumis (ZD 2 à cheval sur 2 pré-ZD)",c in(200,201) and d.get("communeCode")=="9901" and set(d.get("preZds",[]))>=set(codes[:2]) and d.get("source")=="WEB",d)
+c,j=req("GET","/api/decoupages?commune=9901",cen); check("découpages filtrés par commune",c==200 and any(x["id"]==d.get("id") for x in j),j)
 c,j=req("POST",f"/api/decoupages/{d.get('id')}/valider",ch); check("chef ne peut pas valider",c==403,(c,j))
 c,j=req("POST",f"/api/decoupages/{d.get('id')}/valider",cen); check("superviseur national valide le découpage",c==200,j)
-c,pz=req("GET","/api/pre-zd?commune=9901",cen); st={p["code"]:p["statut"] for p in pz}; check("pré-ZD VALIDEE",st.get(codes[0])=="VALIDEE",st)
+c,pz=req("GET","/api/pre-zd?commune=9901",cen); st={p["code"]:p["statut"] for p in pz}; check("les 2 pré-ZD de l'équipe dans la commune passent VALIDEE",st.get(codes[0])=="VALIDEE" and st.get(codes[1])=="VALIDEE",st)
+check("pré-ZD : clôture exposée (non clôturée)",all("cloture" in p and p["cloture"]["cloturee"] is False for p in pz if p["code"] in codes[:2]),[(p["code"],p.get("cloture")) for p in pz][:3])
+c,j=req("POST","/api/systeme/csweb/remontee",cen); check("relecture des tablettes (ZD soumises, clôtures) à la demande",c==200 and "decoupagesRecus" in j,(c,j))
+c,j=req("POST","/api/systeme/csweb/remontee",ch); check("relecture des tablettes refusée au chef",c==403,c)
 # ZD validées (sprints G11/G12)
 c,hp=req("GET",f"/api/paquets/pre-zd/{codes[0]}",cen); zdp=[x for x in hp if x.get("type")=="LIMITE_ZD"] if isinstance(hp,list) else []
-check("limites zd_ des 2 ZD publiées à la validation (lim/zd_<pré-ZD>_<ZD>.geojson)",c==200 and {x.get("ilotNumero") for x in zdp}=={"1","2"} and all(x.get("cheminCsweb","").startswith("lim/zd_") and x.get("statut")=="PUBLIE" for x in zdp),[(x.get("ilotNumero"),x.get("cheminCsweb"),x.get("statut")) for x in zdp])
-c,j=req("GET","/api/zd",cen); check("synthèse des ZD validées : 2 ZD, 1 pré-ZD, géométries présentes",c==200 and j.get("zd")==2 and j.get("preZd")==1 and j.get("sansGeometrie")==0 and j.get("menages")==230,j)
+check("limites zd_ des 2 ZD publiées à la validation (rattachées à la pré-ZD de leur premier îlot)",c==200 and {x.get("ilotNumero") for x in zdp}=={"1","2"} and all(x.get("cheminCsweb","").startswith("lim/zd_") and x.get("statut")=="PUBLIE" for x in zdp),[(x.get("ilotNumero"),x.get("cheminCsweb"),x.get("statut")) for x in zdp])
+c,j=req("GET","/api/zd",cen); check("synthèse des ZD validées : 2 ZD, 2 pré-ZD, géométries présentes",c==200 and j.get("zd")==2 and j.get("preZd")==2 and j.get("sansGeometrie")==0 and j.get("menages")==230,j)
 c,j=req("GET","/api/zd?commune=9902",cen); check("synthèse filtrée sur une autre commune : vide",c==200 and j.get("zd")==0,j)
-c,gj=req("GET","/api/zd/export.geojson",cen); check("export GeoJSON des ZD : 2 entités avec géométrie et code_zd",c==200 and isinstance(gj,dict) and len(gj.get("features",[]))==2 and all(f["geometry"] and f["properties"]["code_zd"].endswith("_"+f["properties"]["zd"]) for f in gj["features"]),gj if not isinstance(gj,dict) else list(gj)[:3])
+c,gj=req("GET","/api/zd/export.geojson",cen); check("export GeoJSON des ZD : 2 entités avec géométrie et code_zd",c==200 and isinstance(gj,dict) and len(gj.get("features",[]))==2 and all(f["geometry"] and f["properties"]["code_zd"]=="9901_"+f["properties"]["zd"].zfill(3) for f in gj["features"]),gj if not isinstance(gj,dict) else list(gj)[:3])
 depz=login("departemental.demo"); c,csv=req("GET","/api/zd/correspondance.csv",depz); lignes=csv.decode("utf-8-sig").strip().split("\n") if isinstance(csv,bytes) else []
-check("table de correspondance pré-ZD → ZD → îlot (départemental)",c==200 and len(lignes)==1+len(nums) and lignes[0].startswith("code_zd;pre_zd;zd;ilot"),lignes[:3])
+check("table de correspondance pré-ZD → ZD → îlot (départemental)",c==200 and len(lignes)==1+len(nums)+len(il1) and lignes[0].startswith("code_zd;pre_zd;zd;ilot"),lignes[:3])
 c,zp=req("GET","/api/zd/export.zip",cen)
 import zipfile,io,struct
 try:

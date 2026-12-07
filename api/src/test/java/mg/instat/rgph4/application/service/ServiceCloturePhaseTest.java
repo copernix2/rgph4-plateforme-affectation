@@ -69,15 +69,15 @@ class ServiceCloturePhaseTest {
         PreZd p = PreZd.builder().code("9901_001").communeCode("9901").equipeId(5L).statut(StatutPreZd.EN_COURS).affectePar("admin").affecteLe(T).build();
         Ilot i1 = Ilot.builder().id(1L).preZdCode("9901_001").numero("001").agentId(51L).statut(StatutIlot.EN_COURS).build();
         Ilot i2 = Ilot.builder().id(2L).preZdCode("9901_001").numero("002").build();
-        Decoupage d = Decoupage.builder().id(9L).preZdCode("9901_001").version(1).soumisPar("000100").soumisLe(T).build();
-        d.getZds().add(Zd.builder().decoupage(d).numero("1").ilots(new String[]{"001", "002"}).menages(50).build());
+        Decoupage d = Decoupage.builder().id(9L).equipeId(5L).communeCode("9901").version(1).soumisPar("000100").soumisLe(T).build();
+        d.getZds().add(Zd.builder().decoupage(d).numero("1").ilots(new String[]{"9901001001", "9901001002"}).menages(50).build());
         AffectationCommune ac = AffectationCommune.builder().id(3L).communeCode("9901").equipeId(5L).affectePar("admin").build();
         when(equipes.findByPhaseOrderByCode(0)).thenReturn(List.of(e));
         when(utilisateurs.findByEquipeIdOrderByNom(5L)).thenReturn(List.of(chef, agent));
         when(affectations.findByEquipeId(5L)).thenReturn(List.of(ac));
         when(preZds.findByEquipeIdOrderByCode(5L)).thenReturn(List.of(p));
         when(ilots.findByPreZdCodeOrderByNumero("9901_001")).thenReturn(List.of(i1, i2));
-        when(decoupages.findByPreZdCodeOrderByVersionDesc("9901_001")).thenReturn(List.of(d));
+        when(decoupages.findByEquipeIdOrderByCommuneCodeAscVersionDesc(5L)).thenReturn(List.of(d));
         when(stockage.racine()).thenReturn(racine);
         when(courant.utilisateur()).thenReturn(new UtilisateurSession(1L, "admin", Role.ADMIN, null, null, null));
 

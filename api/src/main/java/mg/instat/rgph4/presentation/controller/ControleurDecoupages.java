@@ -22,8 +22,8 @@ public class ControleurDecoupages {
 
     @GetMapping
     public List<Vues.DecoupageVue> lister(@RequestParam(required = false) StatutDecoupage statut,
-                                          @RequestParam(required = false) String preZd) {
-        return service.lister(statut, preZd);
+                                          @RequestParam(required = false) String commune) {
+        return service.lister(statut, commune);
     }
 
     @PostMapping

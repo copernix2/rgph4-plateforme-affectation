@@ -18,7 +18,10 @@ public record CasCspro(UUID id, String cle, String libelle, String texte, boolea
     public static final String APPAREIL = "plateforme";
 
     /** Un cas tel que CSWeb le détient : son guid, son texte et son horloge vectorielle (tous appareils). */
-    public record Distant(UUID id, String texte, java.util.List<java.util.Map<String, Object>> horloge) {}
+    /** Cas lu dans CSWeb ; supprime = cas marqué supprimé par son dernier rédacteur. */
+    public record Distant(UUID id, String texte, java.util.List<java.util.Map<String, Object>> horloge, boolean supprime) {
+        public Distant(UUID id, String texte, java.util.List<java.util.Map<String, Object>> horloge) { this(id, texte, horloge, false); }
+    }
 
     public static UUID identifiant(String dictionnaire, String cle) {
         return UUID.nameUUIDFromBytes((dictionnaire + "|" + cle).getBytes(java.nio.charset.StandardCharsets.UTF_8));

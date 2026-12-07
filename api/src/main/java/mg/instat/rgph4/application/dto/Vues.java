@@ -50,11 +50,15 @@ public final class Vues {
                            String regionCode, String regionNom, String numero, Integer populationEstimee,
                            Integer menagesEstimes, Long equipeId, String equipeCode, StatutPreZd statut,
                            int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, int nbIlotsAvecGeojson, Integer versionRaster,
-                           CarteVue carte, CarteVue limite, int nbLocalites) {}
+                           CarteVue carte, CarteVue limite, int nbLocalites, ClotureVue cloture) {}
+    /** Clôture de la pré-ZD saisie par le chef sur la tablette (REF_PREZD, RP_CLOT*). */
+    public record ClotureVue(boolean cloturee, Instant le, String par, Integer ilots, Integer unites, Integer menages) {}
 
     /** Résultat d'un dépôt de fichiers pour une pré-ZD. */
     /** depotCsweb : DEPOSE si le fichier a atteint CSWeb pendant la requête, sinon EN_ATTENTE/ECHEC (relance automatique). */
     /** Résultat d'un rapprochement avec le dossier de fichiers de CSWeb (fichiers copiés à la main dans map/ ou lim/). */
+    /** Relecture des tablettes dans CSWeb : ZD soumises (découpages reçus) et clôtures de pré-ZD. */
+    public record Remontee(Instant le, boolean cswebActif, int equipes, int decoupagesRecus, int clotures, List<String> erreurs) {}
     public record Rapprochement(Instant le, boolean cswebLisible, int examines, int nouveaux, int inchanges, List<String> enregistres, List<String> ignores, List<String> erreurs) {}
 
     public record FichierDepose(Long id, String nomOrigine, TypePaquet type, String ilotNumero, String cheminCsweb, int version, long tailleOctets, String md5,
@@ -100,9 +104,10 @@ public final class Vues {
 
     public record ZdVue(String numero, List<String> ilots, Integer menages, Integer population) {}
 
-    public record DecoupageVue(Long id, String preZdCode, String equipeCode, int version, StatutDecoupage statut,
-                               String soumisPar, Instant soumisLe, String decidePar, Instant decideLe,
-                               String commentaire, String motifRejet, List<ZdVue> zds) {}
+    /** Découpage d'une commune en ZD par une équipe ; preZds = pré-ZD de la commune tenues par l'équipe. */
+    public record DecoupageVue(Long id, String communeCode, String communeNom, String equipeCode, List<String> preZds, int version, StatutDecoupage statut,
+                               String source, String soumisPar, Instant soumisLe, String decidePar, Instant decideLe,
+                               String commentaire, String motifRejet, String anomalies, List<ZdVue> zds) {}
 
     public record AvancementEquipe(Long equipeId, String equipeCode, int phase, String equipeNom, String regionCode, String districtCode, String chef,
                                    int nbAgents, int nbCommunes, int nbPreZd, int preZdEnCours, int preZdSoumises,
@@ -201,7 +206,7 @@ public final class Vues {
                                    int appareilsPartages, int versionsInconnues, int enRetardDeMiseAJour, List<AppareilVue> lignes) {}
 
     // ---------------------------------------------------------------- ZD validées (sprint G11)
-    public record ZdValideeVue(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
+    public record ZdValideeVue(List<String> preZds, String numero, String codeZd, String communeCode, String communeNom, String districtNom, String regionNom,
                                String equipeCode, List<String> ilots, Integer menages, Integer population, int version, String validePar, Instant valideLe, boolean geometrie) {}
     /** Sprint G10 : fiche de visite de contrôle. */
     public record VisiteVue(Long id, Long equipeId, String equipeCode, String preZdCode, java.time.LocalDate dateVisite, String controleurLogin, String controleurNom,

@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BoutonExport, Chargement, Choix, EnTete, Erreur, nombre, Statut, Tuile, TONS, Vide, Pagination, usePagination } from "@/components/commun/commun";
+import { BoutonExport, Chargement, Choix, dateHeure, EnTete, Erreur, nombre, Statut, Tuile, TONS, Vide, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { SelecteurEquipe } from "@/components/commun/equipes";
 import { messageErreur } from "@/lib/api/client";
@@ -121,7 +121,7 @@ export default function PagePreZd() {
                 <TableCell data-label="Commune"><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
                 <TableCell data-label="Ménages est." className="text-right tabular-nums">{nombre(p.menagesEstimes)}</TableCell>
                 <TableCell data-label="Équipe">{p.equipeCode ? <Link href={`/equipes/${p.equipeId}`} className="underline-offset-4 hover:underline">{p.equipeCode}</Link> : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell data-label="Statut"><Statut valeur={p.statut as StatutPreZd} /></TableCell>
+                <TableCell data-label="Statut"><div className="flex flex-wrap gap-1"><Statut valeur={p.statut as StatutPreZd} />{p.cloture?.cloturee && <Badge variant="secondary" title={`Clôturée par le chef${p.cloture.le ? " le " + dateHeure(p.cloture.le) : ""}${p.cloture.menages != null ? " · " + p.cloture.menages + " ménages" : ""}`}>Clôturée</Badge>}</div></TableCell>
                 <TableCell data-label="Îlots confiés" className="text-right tabular-nums">{p.nbIlotsAffectes} / {p.nbIlots}</TableCell>
                 <TableCell data-label="Carte">{p.carte ? <Badge variant="secondary" title={p.carte.nomFichier}>map v{String(p.carte.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
                 <TableCell data-label="Limite GeoJSON">{p.limite ? <Badge variant="secondary" title={p.limite.nomFichier}>lim v{String(p.limite.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>

@@ -64,7 +64,7 @@ export interface PreZd {
   regionCode?: string; regionNom?: string; numero: string; populationEstimee?: number;
   menagesEstimes?: number; equipeId?: number; equipeCode?: string; statut: StatutPreZd;
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
-  carte?: Carte; limite?: Carte; nbLocalites: number;
+  carte?: Carte; limite?: Carte; nbLocalites: number; cloture?: CloturePreZd;
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "LIMITE_ILOTS_PREZD" | "CARTE_COMMUNE" | "LIMITE_ZD";
 /** Résultat du rapprochement avec le dossier de fichiers de CSWeb (cartes copiées à la main dans map/ ou lim/). */
@@ -98,11 +98,14 @@ export interface Paquet {
   depotCsweb: EtatDepot; depotErreur?: string; deposeLe?: string;
 }
 export interface Zd { numero: string; ilots: string[]; menages?: number; population?: number }
+/** Découpage d'une commune en ZD par une équipe (îlots en code complet : code CSWeb de la pré-ZD + numéro d'îlot). */
 export interface Decoupage {
-  id: number; preZdCode: string; equipeCode?: string; version: number; statut: StatutDecoupage;
-  soumisPar: string; soumisLe: string; decidePar?: string; decideLe?: string; commentaire?: string;
-  motifRejet?: string; zds: Zd[];
+  id: number; communeCode: string; communeNom?: string; equipeCode?: string; preZds: string[]; version: number; statut: StatutDecoupage;
+  source: "WEB" | "TABLETTE"; soumisPar: string; soumisLe: string; decidePar?: string; decideLe?: string; commentaire?: string;
+  motifRejet?: string; anomalies?: string; zds: Zd[];
 }
+/** Clôture d'une pré-ZD saisie par le chef sur la tablette. */
+export interface CloturePreZd { cloturee: boolean; le?: string; par?: string; ilots?: number; unites?: number; menages?: number }
 export interface AvancementEquipe {
   equipeId: number; equipeCode: string; phase: number; equipeNom: string; regionCode?: string; districtCode?: string; chef?: string; nbAgents: number;
   nbCommunes: number; nbPreZd: number; preZdEnCours: number; preZdSoumises: number; preZdValidees: number;
@@ -259,7 +262,7 @@ export interface TableauAppareils {
 
 // ---------------------------------------------------------------- ZD validées (sprint G11)
 export interface ZdValidee {
-  preZdCode: string; numero: string; codeZd: string; communeCode: string; communeNom: string; districtNom?: string; regionNom?: string; equipeCode?: string;
+  preZds: string[]; numero: string; codeZd: string; communeCode: string; communeNom: string; districtNom?: string; regionNom?: string; equipeCode?: string;
   ilots: string[]; menages?: number; population?: number; version: number; validePar?: string; valideLe?: string; geometrie: boolean;
 }
 export interface SyntheseExportStructures {
@@ -302,3 +305,6 @@ export interface Rapport { id: number; type: "HEBDOMADAIRE"; titre: string; regi
 
 /** Réglages de la plateforme modifiables sur le web (administrateur). */
 export interface Parametres { phaseParDefaut: number; phaseParDefautLibelle: string; modifieLe: string | null; modifiePar: string | null }
+
+/** Relecture des tablettes dans CSWeb : ZD soumises (découpages reçus) et clôtures de pré-ZD. */
+export interface Remontee { le: string; cswebActif: boolean; equipes: number; decoupagesRecus: number; clotures: number; erreurs: string[] }

@@ -22,7 +22,7 @@ export default function PageZdValidees() {
   const t = q.data;
   const districts = Array.from(new Map((communes.data ?? []).map((c) => [c.districtCode, c.districtNom ?? c.districtCode])).entries()).sort((a, b) => a[1].localeCompare(b[1]));
   const choixCommunes = (communes.data ?? []).filter((c) => !district || c.districtCode === district);
-  const lignes = (t?.lignes ?? []).filter((l) => !texte || `${l.codeZd} ${l.preZdCode} ${l.communeNom} ${l.equipeCode ?? ""} ${l.ilots.join(" ")}`.toLowerCase().includes(texte.toLowerCase()));
+  const lignes = (t?.lignes ?? []).filter((l) => !texte || `${l.codeZd} ${l.preZds.join(" ")} ${l.communeNom} ${l.equipeCode ?? ""} ${l.ilots.join(" ")}`.toLowerCase().includes(texte.toLowerCase()));
   const params = { commune: commune || undefined, district: district || undefined };
   const suffixe = commune ? `_${commune}` : district ? `_${district}` : "";
   const exporter = (format: "geojson" | "zip" | "csv") => telechargerDepuisApi(api.urlExportZd(format, params), format === "csv" ? `correspondance_zd${suffixe}.csv` : format === "zip" ? `zd_validees${suffixe}_shp.zip` : `zd_validees${suffixe}.geojson`).catch((e) => toast.error(messageErreur(e)));
@@ -54,7 +54,7 @@ export default function PageZdValidees() {
             <TableBody>{lignes.map((l) => (
               <TableRow key={l.codeZd}>
                 <TableCell className="font-medium">{l.codeZd}</TableCell>
-                <TableCell>{l.preZdCode}</TableCell>
+                <TableCell>{l.preZds.join(", ")}</TableCell>
                 <TableCell>{l.numero}</TableCell>
                 <TableCell>{l.communeNom} <span className="text-muted-foreground">({l.communeCode})</span></TableCell>
                 <TableCell>{l.districtNom ?? "—"}</TableCell>

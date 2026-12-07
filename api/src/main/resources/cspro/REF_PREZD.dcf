@@ -419,6 +419,113 @@
               ],
               "contentType": "alpha",
               "length": 120
+            },
+            {
+              "name": "RP_CLOTURE",
+              "labels": [
+                {
+                  "text": "Pré-ZD clôturée par le chef",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "RP_CLOTURE_VS1",
+                  "labels": [
+                    {
+                      "text": "Pré-ZD clôturée par le chef"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Clôturée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RP_CLOT_DATE",
+              "labels": [
+                {
+                  "text": "Date de clôture (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_CLOT_PAR",
+              "labels": [
+                {
+                  "text": "Clôturée par (login)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 6
+            },
+            {
+              "name": "RP_CLOT_ILOTS",
+              "labels": [
+                {
+                  "text": "Îlots à la clôture",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_CLOT_UD",
+              "labels": [
+                {
+                  "text": "Unités à la clôture",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_CLOT_MEN",
+              "labels": [
+                {
+                  "text": "Ménages à la clôture",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
             }
           ]
         },

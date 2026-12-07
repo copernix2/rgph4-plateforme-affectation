@@ -49,64 +49,94 @@ public class ServiceZd {
 
     // ------------------------------------------------------------------ G12 : limites vers CSWeb
 
-    /** Publie la limite de chaque ZD du découpage validé ; retourne les numéros publiés (les ZD sans géométrie d'îlot sont ignorées). */
+    /**
+     * Publie la limite de chaque ZD du découpage validé de la commune (union des îlots, éventuellement de plusieurs pré-ZD) ; le fichier
+     * lim/zd_<pré-ZD>_<ZD>.geojson est rattaché à la pré-ZD de son premier îlot. Retourne les numéros publiés (ZD sans géométrie ignorées).
+     */
     @Transactional
-    public List<String> publierLimites(Decoupage d, PreZd p) {
+    public List<String> publierLimites(Decoupage d, List<PreZd> ps) {
         List<String> publies = new ArrayList<>();
+        Map<String, PreZd> parCsweb = new LinkedHashMap<>();
+        ps.forEach(p -> parCsweb.put(NommageCsweb.codeCsweb(p.getCode()), p));
         for (Zd z : d.getZds()) {
-            String g = geometrie(p.getCode(), z.getIlots());
-            if (g == null) { log.info("ZD {} de {} : aucune limite d'îlot importée, pas de fichier zd_", z.getNumero(), p.getCode()); continue; }
+            List<String[]> il = ilots(z.getIlots(), parCsweb.keySet().stream().map(c -> parCsweb.get(c).getCode()).toList());
+            String g = geometrie(il);
+            if (g == null || il.isEmpty()) { log.info("ZD {} de la commune {} : aucune limite d'îlot importée, pas de fichier zd_", z.getNumero(), d.getCommuneCode()); continue; }
+            PreZd p = preZds.findById(il.get(0)[0]).orElse(null);
+            if (p == null) continue;
             ObjectNode f = json.createObjectNode().put("type", "Feature");
             try { f.set("geometry", json.readTree(g)); } catch (IOException e) { continue; }
-            ObjectNode pr = f.putObject("properties").put("zd", z.getNumero()).put("pre_zd", p.getCode()).put("code_csweb", NommageCsweb.codeCsweb(p.getCode()))
-                    .put("commune", p.getCommuneCode()).put("version", d.getVersion());
-            ArrayNode il = pr.putArray("ilots"); Arrays.stream(z.getIlots()).forEach(il::add);
+            ObjectNode pr = f.putObject("properties").put("zd", z.getNumero()).put("code_zd", codeZd(d.getCommuneCode(), z.getNumero()))
+                    .put("commune", d.getCommuneCode()).put("pre_zd", p.getCode()).put("code_csweb", NommageCsweb.codeCsweb(p.getCode())).put("version", d.getVersion());
+            ArrayNode arr = pr.putArray("ilots"); Arrays.stream(z.getIlots()).forEach(arr::add);
             if (z.getMenages() != null) pr.put("menages", z.getMenages());
             if (z.getPopulation() != null) pr.put("population", z.getPopulation());
             try {
                 fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_ZD, p.getCode(), z.getNumero()), f.toString().getBytes(StandardCharsets.UTF_8));
                 publies.add(z.getNumero());
-            } catch (IOException e) { log.warn("Limite de la ZD {} de {} non publiée : {}", z.getNumero(), p.getCode(), e.getMessage()); }
+            } catch (IOException e) { log.warn("Limite de la ZD {} de la commune {} non publiée : {}", z.getNumero(), d.getCommuneCode(), e.getMessage()); }
         }
         return publies;
     }
 
+    /** Code d'une ZD : commune + numéro de ZD sur 3 chiffres (la clé ZD_DICT y ajoute l'équipe, qui n'est pas une donnée géographique). */
+    public static String codeZd(String commune, String numero) {
+        String n = numero.replaceAll("\\D", "");
+        return commune + "_" + (n.isEmpty() ? numero : String.format("%03d", Integer.parseInt(n)));
+    }
+
+    /** Îlots d'une ZD en (pré-ZD plateforme, numéro), à partir des codes complets ; un code hors des pré-ZD données est ignoré. */
+    static List<String[]> ilots(String[] codes, Collection<String> preZdCodes) {
+        List<String[]> r = new ArrayList<>();
+        if (codes == null) return r;
+        List<String> tries = preZdCodes.stream().sorted(Comparator.comparingInt(String::length).reversed()).toList();
+        for (String c : codes) {
+            for (String p : tries) {
+                String pref = NommageCsweb.codeCsweb(p);
+                if (c.startsWith(pref) && c.length() > pref.length()) { r.add(new String[]{p, c.substring(pref.length())}); break; }
+            }
+        }
+        return r;
+    }
+
     // ------------------------------------------------------------------ G11 : export
 
-    public record ZdExport(String preZdCode, String numero, String codeZd, String communeCode, String communeNom, String districtCode, String districtNom,
+    public record ZdExport(List<String> preZds, String numero, String codeZd, String communeCode, String communeNom, String districtCode, String districtNom,
                            String regionCode, String regionNom, String equipeCode, List<String> ilots, Integer menages, Integer population, int version,
                            String validePar, java.time.Instant valideLe, String geometrie) {}
 
-    /** ZD des découpages validés du périmètre (dernière version validée par pré-ZD), filtrées par commune ou district. */
+    /** ZD des découpages validés du périmètre (dernière version validée par commune et équipe), filtrées par commune ou district. */
     @Transactional(readOnly = true)
     public List<ZdExport> zdValidees(String commune, String district) {
         Optional<Set<String>> visibles = perimetre.communesVisibles();
         Map<String, Commune> cs = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, c -> c));
         Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, x -> x, (a, b) -> a));
         Map<String, Region> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, x -> x, (a, b) -> a));
-        Map<String, PreZd> pz = preZds.findAll().stream().collect(Collectors.toMap(PreZd::getCode, x -> x));
         Map<String, Decoupage> dernier = new TreeMap<>();
         for (Decoupage d : decoupages.findByStatutOrderBySoumisLe(StatutDecoupage.VALIDE)) {
-            Decoupage prev = dernier.get(d.getPreZdCode());
-            if (prev == null || prev.getVersion() < d.getVersion()) dernier.put(d.getPreZdCode(), d);
+            String cle = d.getCommuneCode() + "/" + d.getEquipeId();
+            Decoupage prev = dernier.get(cle);
+            if (prev == null || prev.getVersion() < d.getVersion()) dernier.put(cle, d);
         }
+        Map<Long, String> codesEquipes = perimetre.equipesVisibles().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode, (a, b) -> a));
         List<ZdExport> res = new ArrayList<>();
         for (Decoupage d : dernier.values()) {
-            PreZd p = pz.get(d.getPreZdCode());
-            if (p == null || p.getStatut() != StatutPreZd.VALIDEE) continue;
-            Commune c = cs.get(p.getCommuneCode());
+            Commune c = cs.get(d.getCommuneCode());
             if (c == null) continue;
             if (visibles.isPresent() && !visibles.get().contains(c.getCode())) continue;
             if (commune != null && !commune.isBlank() && !commune.equals(c.getCode())) continue;
             if (district != null && !district.isBlank() && !district.equals(c.getDistrictCode())) continue;
+            List<String> pzCommune = preZds.findByCommuneCodeOrderByCode(c.getCode()).stream().map(PreZd::getCode).toList();
             District di = ds.get(c.getDistrictCode());
             Region r = di == null ? null : rs.get(di.getRegionCode());
-            String equipe = p.getEquipeId() == null ? null : perimetre.equipesVisibles().stream().filter(e -> e.getId().equals(p.getEquipeId())).map(Equipe::getCode).findFirst().orElse(null);
+            String equipe = d.getEquipeId() == null ? null : codesEquipes.get(d.getEquipeId());
             List<Zd> zds = d.getZds().stream().sorted(Comparator.comparing(Zd::getNumero)).toList();
             for (Zd z : zds) {
-                res.add(new ZdExport(p.getCode(), z.getNumero(), NommageCsweb.codeCsweb(p.getCode()) + "_" + z.getNumero(), c.getCode(), c.getNom(), c.getDistrictCode(),
+                List<String[]> il = ilots(z.getIlots(), pzCommune);
+                List<String> pz = il.stream().map(x -> x[0]).distinct().sorted().toList();
+                res.add(new ZdExport(pz, z.getNumero(), codeZd(c.getCode(), z.getNumero()), c.getCode(), c.getNom(), c.getDistrictCode(),
                         di == null ? null : di.getNom(), di == null ? null : di.getRegionCode(), r == null ? null : r.getNom(), equipe, Arrays.asList(z.getIlots()),
-                        z.getMenages(), z.getPopulation(), d.getVersion(), d.getDecidePar(), d.getDecideLe(), geometrie(p.getCode(), z.getIlots())));
+                        z.getMenages(), z.getPopulation(), d.getVersion(), d.getDecidePar(), d.getDecideLe(), geometrie(il)));
             }
         }
         return res;
@@ -115,10 +145,10 @@ public class ServiceZd {
     @Transactional(readOnly = true)
     public Vues.SyntheseZd synthese(String commune, String district) {
         List<ZdExport> l = zdValidees(commune, district);
-        return new Vues.SyntheseZd(l.size(), (int) l.stream().map(ZdExport::preZdCode).distinct().count(), (int) l.stream().map(ZdExport::communeCode).distinct().count(),
+        return new Vues.SyntheseZd(l.size(), (int) l.stream().flatMap(z -> z.preZds().stream()).distinct().count(), (int) l.stream().map(ZdExport::communeCode).distinct().count(),
                 (int) l.stream().filter(z -> z.geometrie() == null).count(), l.stream().mapToLong(z -> z.menages() == null ? 0 : z.menages()).sum(),
                 l.stream().mapToLong(z -> z.population() == null ? 0 : z.population()).sum(),
-                l.stream().map(z -> new Vues.ZdValideeVue(z.preZdCode(), z.numero(), z.codeZd(), z.communeCode(), z.communeNom(), z.districtNom(), z.regionNom(), z.equipeCode(),
+                l.stream().map(z -> new Vues.ZdValideeVue(z.preZds(), z.numero(), z.codeZd(), z.communeCode(), z.communeNom(), z.districtNom(), z.regionNom(), z.equipeCode(),
                         z.ilots(), z.menages(), z.population(), z.version(), z.validePar(), z.valideLe(), z.geometrie() != null)).toList());
     }
 
@@ -129,7 +159,7 @@ public class ServiceZd {
         for (ZdExport z : zdValidees(commune, district)) {
             ObjectNode f = features.addObject().put("type", "Feature");
             try { f.set("geometry", z.geometrie() == null ? json.nullNode() : json.readTree(z.geometrie())); } catch (IOException e) { f.putNull("geometry"); }
-            ObjectNode pr = f.putObject("properties").put("code_zd", z.codeZd()).put("zd", z.numero()).put("pre_zd", z.preZdCode()).put("commune", z.communeCode())
+            ObjectNode pr = f.putObject("properties").put("code_zd", z.codeZd()).put("zd", z.numero()).put("pre_zd", String.join(" ", z.preZds())).put("commune", z.communeCode())
                     .put("commune_nom", z.communeNom()).put("district", z.districtCode()).put("district_nom", z.districtNom()).put("region", z.regionCode())
                     .put("region_nom", z.regionNom()).put("equipe", z.equipeCode()).put("menages", z.menages()).put("population", z.population())
                     .put("version", z.version()).put("valide_par", z.validePar()).put("valide_le", z.valideLe() == null ? null : z.valideLe().toString());
@@ -144,7 +174,7 @@ public class ServiceZd {
         StringBuilder sb = new StringBuilder("code_zd;pre_zd;zd;ilot;commune;commune_nom;district;district_nom;region;region_nom;equipe;menages_zd;population_zd;nb_ilots_zd;version;valide_par;valide_le\n");
         for (ZdExport z : zdValidees(commune, district)) {
             for (String i : z.ilots()) {
-                sb.append(String.join(";", z.codeZd(), z.preZdCode(), z.numero(), i, z.communeCode(), csv(z.communeNom()), n(z.districtCode()), csv(z.districtNom()), n(z.regionCode()),
+                sb.append(String.join(";", z.codeZd(), String.join(" ", z.preZds()), z.numero(), i, z.communeCode(), csv(z.communeNom()), n(z.districtCode()), csv(z.districtNom()), n(z.regionCode()),
                         csv(z.regionNom()), n(z.equipeCode()), n(z.menages()), n(z.population()), String.valueOf(z.ilots().size()), String.valueOf(z.version()), n(z.validePar()),
                         z.valideLe() == null ? "" : z.valideLe().toString())).append('\n');
             }
@@ -154,7 +184,7 @@ public class ServiceZd {
 
     @Transactional(readOnly = true)
     public byte[] shapefile(String commune, String district) throws IOException {
-        List<EcrivainShapefile.Champ> champs = List.of(new EcrivainShapefile.Champ("CODE_ZD", 'C', 16), new EcrivainShapefile.Champ("PRE_ZD", 'C', 12),
+        List<EcrivainShapefile.Champ> champs = List.of(new EcrivainShapefile.Champ("CODE_ZD", 'C', 12), new EcrivainShapefile.Champ("PRE_ZD", 'C', 120),
                 new EcrivainShapefile.Champ("ZD", 'C', 4), new EcrivainShapefile.Champ("COMMUNE", 'C', 10), new EcrivainShapefile.Champ("COMMUNE_N", 'C', 60),
                 new EcrivainShapefile.Champ("DISTRICT", 'C', 10), new EcrivainShapefile.Champ("DISTRICT_N", 'C', 60), new EcrivainShapefile.Champ("REGION", 'C', 4),
                 new EcrivainShapefile.Champ("REGION_N", 'C', 60), new EcrivainShapefile.Champ("EQUIPE", 'C', 20), new EcrivainShapefile.Champ("ILOTS", 'C', 254),
@@ -165,7 +195,7 @@ public class ServiceZd {
             List<List<double[]>> anneaux = new ArrayList<>(); List<Boolean> ext = new ArrayList<>();
             if (z.geometrie() != null) anneaux(json.readTree(z.geometrie()), anneaux, ext);
             Map<String, Object> a = new LinkedHashMap<>();
-            a.put("CODE_ZD", z.codeZd()); a.put("PRE_ZD", z.preZdCode()); a.put("ZD", z.numero()); a.put("COMMUNE", z.communeCode()); a.put("COMMUNE_N", z.communeNom());
+            a.put("CODE_ZD", z.codeZd()); a.put("PRE_ZD", String.join(" ", z.preZds())); a.put("ZD", z.numero()); a.put("COMMUNE", z.communeCode()); a.put("COMMUNE_N", z.communeNom());
             a.put("DISTRICT", z.districtCode()); a.put("DISTRICT_N", z.districtNom()); a.put("REGION", z.regionCode()); a.put("REGION_N", z.regionNom()); a.put("EQUIPE", z.equipeCode());
             a.put("ILOTS", String.join(" ", z.ilots())); a.put("NB_ILOTS", z.ilots().size()); a.put("MENAGES", z.menages()); a.put("POPULATION", z.population());
             a.put("VERSION", z.version()); a.put("VALIDE_PAR", z.validePar()); a.put("VALIDE_LE", z.valideLe() == null ? null : z.valideLe().toString().substring(0, 10));
@@ -178,10 +208,11 @@ public class ServiceZd {
     // ------------------------------------------------------------------ outils
 
     /** Union des limites des îlots (MultiPolygon GeoJSON), ou null si aucun îlot n'a de géométrie. */
-    String geometrie(String preZd, String[] ilots) {
-        if (ilots == null || ilots.length == 0) return null;
-        return jdbc.query("SELECT ST_AsGeoJSON(ST_Multi(ST_Union(geom)), 6) FROM ilots WHERE pre_zd_code = ? AND numero = ANY(?) AND geom IS NOT NULL",
-                rs -> rs.next() ? rs.getString(1) : null, preZd, ilots);
+    String geometrie(List<String[]> ilots) {
+        if (ilots == null || ilots.isEmpty()) return null;
+        String[] cles = ilots.stream().map(x -> x[0] + "/" + x[1]).toArray(String[]::new);
+        return jdbc.query("SELECT ST_AsGeoJSON(ST_Multi(ST_Union(geom)), 6) FROM ilots WHERE pre_zd_code || '/' || numero = ANY(?) AND geom IS NOT NULL",
+                rs -> rs.next() ? rs.getString(1) : null, (Object) cles);
     }
 
     private static void anneaux(JsonNode g, List<List<double[]>> anneaux, List<Boolean> ext) {

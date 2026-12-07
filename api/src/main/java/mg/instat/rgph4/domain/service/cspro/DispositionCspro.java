@@ -117,6 +117,11 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
         if (!distant.has("id") && notre.has("id")) distant.set("id", notre.get("id"));
         for (Enregistrement e : concernes) {
             JsonNode n = notre.get(e.nom());
+            // enregistrement entièrement rédigé par la plateforme (fokontany, localités de REF_PREZD) : remplacé tel quel, occurrences comprises
+            if (e.items().stream().allMatch(i -> itemsPlateforme.contains(i.nom()))) {
+                if (n == null) distant.remove(e.nom()); else distant.set(e.nom(), n);
+                continue;
+            }
             if (n == null) continue;
             if (!distant.has(e.nom())) { distant.set(e.nom(), n); continue; }
             List<ObjectNode> leurs = occurrences(distant.get(e.nom())), notres = occurrences(n);

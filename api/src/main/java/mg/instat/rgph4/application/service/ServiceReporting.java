@@ -318,14 +318,13 @@ public class ServiceReporting {
 
         // Découpages soumis : taille des ZD hors fourchette
         for (Decoupage dc : decoupages.findByStatutOrderBySoumisLe(StatutDecoupage.SOUMIS)) {
-            PreZd p = pzParCode.get(dc.getPreZdCode()); if (p == null) continue;
-            Commune c = cs.get(p.getCommuneCode()); if (c == null) continue;
+            Commune c = cs.get(dc.getCommuneCode()); if (c == null) continue;
             District d = ds.get(c.getDistrictCode());
-            Equipe e = p.getEquipeId() == null ? null : eqs.get(p.getEquipeId());
+            Equipe e = dc.getEquipeId() == null ? null : eqs.get(dc.getEquipeId());
             for (Zd z : dc.getZds()) {
                 if (z.getMenages() == null || (z.getMenages() >= zdMenagesMin && z.getMenages() <= zdMenagesMax)) continue;
                 res.add(new Vues.Anomalie("ZD_HORS_FOURCHETTE", "ZD proposée hors de la fourchette de " + zdMenagesMin + " à " + zdMenagesMax + " ménages",
-                        d == null ? null : d.getRegionCode(), c.getDistrictCode(), c.getCode(), c.getNom(), p.getCode(), e == null ? null : e.getCode(),
+                        d == null ? null : d.getRegionCode(), c.getDistrictCode(), c.getCode(), c.getNom(), null, e == null ? null : e.getCode(),
                         null, (long) z.getMenages(), "ZD " + z.getNumero() + " · " + z.getIlots().length + " îlots"));
             }
         }

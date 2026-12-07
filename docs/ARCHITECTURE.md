@@ -224,6 +224,14 @@ Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
    **Cas CSPro (décision d'Oumar du 05/12/2026 : le mobile ne lit plus le manifeste, tout passe par les dictionnaires
    synchronisés avec l'univers ZXXX).** Au même signal que le manifeste, `ServiceCasCsweb` calcule ce que l'équipe doit
    trouver dans CSWeb (`GenerateurCasEquipe`) et n'écrit que ce qui change (table `cas_csweb`, V21) :
+   - **Depuis le 07/12/2026** (décision d'Oumar) : `REF_PREZD_DICT` est synchronisé dans les deux sens. Le chef y saisit la clôture
+     de la pré-ZD (`RP_CLOTURE`, `RP_CLOT_DATE` AAMMJJHHMM, `RP_CLOT_PAR`, `RP_CLOT_ILOTS`, `RP_CLOT_UD`, `RP_CLOT_MEN`) ; la plateforme
+     relit le cas dans CSWeb avant chaque réécriture et ne remplace que ses propres items (`DictionnairesCarto2027.ITEMS_TABLETTE`).
+     Le découpage en ZD se fait **par commune** : `ZD_DICT` (clé `ZD_EQUIPE(4) + ZD_COMMUNE(5) + ZD_NUM(3)`, îlots `ZDI_ILOT` en code
+     complet = code CSWeb de la pré-ZD + îlot, une ZD pouvant réunir plusieurs pré-ZD). `ServiceRemonteeTablettes` relit toutes les
+     10 minutes (et via `POST /api/systeme/csweb/remontee`) les ZD au statut 2 et les clôtures ; une commune soumise devient un
+     découpage (équipe + commune + version = `ZD_VERSION`) à valider, avec ses anomalies (îlots oubliés, inconnus, en double).
+     La validation porte `RP_DECOUP`/`RP_DECOUP_V`/`RP_DECOUP_COM` sur chaque pré-ZD de la commune tenue par l'équipe (migration V25).
    - `REF_PREZD_DICT` : un cas par pré-ZD affectée, clé `RP_EQUIPE(4) + RP_PREZD(8)` (= univers ZXXX + code CSWeb de
      la pré-ZD), `RP_STATUT` 1 affectée / 9 retirée, `RP_VERSION` = version de la carte raster publiée, fokontany
      (ceux de la commune qui couvrent au moins 1 % de la pré-ZD) et localités (fokontany par point dans le contour) ;

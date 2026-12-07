@@ -66,10 +66,8 @@ public class ServiceCloturePhase {
             communes += affectations.findByEquipeId(e.getId()).size();
             List<PreZd> ps = preZds.findByEquipeIdOrderByCode(e.getId());
             preZd += ps.size();
-            for (PreZd p : ps) {
-                ilotsAff += (int) ilots.findByPreZdCodeOrderByNumero(p.getCode()).stream().filter(i -> i.getAgentId() != null).count();
-                decoup += decoupages.findByPreZdCodeOrderByVersionDesc(p.getCode()).size();
-            }
+            for (PreZd p : ps) ilotsAff += (int) ilots.findByPreZdCodeOrderByNumero(p.getCode()).stream().filter(i -> i.getAgentId() != null).count();
+            decoup += decoupages.findByEquipeIdOrderByCommuneCodeAscVersionDesc(e.getId()).size();
         }
         return new Vues.ApercuPhaseFormation(es.size(), comptes, communes, preZd, ilotsAff, decoup, es.stream().map(Equipe::getCode).toList());
     }
@@ -101,16 +99,19 @@ public class ServiceCloturePhase {
                     if (i.getAgentId() != null || i.getStatut() != StatutIlot.A_FAIRE) ni.addObject().put("numero", i.getNumero()).put("agentId", i.getAgentId()).put("statut", i.getStatut().name());
                     i.setAgentId(null); i.setAffecteLe(null); i.setAffectePar(null); i.setStatut(StatutIlot.A_FAIRE);
                 }
-                ArrayNode nd = pn.putArray("decoupages");
-                List<Decoupage> ds = decoupages.findByPreZdCodeOrderByVersionDesc(p.getCode());
-                for (Decoupage d : ds) {
-                    ObjectNode dn = nd.addObject().put("version", d.getVersion()).put("statut", d.getStatut().name()).put("soumisPar", d.getSoumisPar()).put("soumisLe", d.getSoumisLe().toString());
-                    ArrayNode nz = dn.putArray("zds");
-                    d.getZds().forEach(z -> nz.addObject().put("numero", z.getNumero()).put("menages", z.getMenages()).put("ilots", String.join(",", z.getIlots() == null ? new String[0] : z.getIlots())));
-                }
-                decoupages.deleteAll(ds);
                 p.setEquipeId(null); p.setStatut(StatutPreZd.A_AFFECTER); p.setAffectePar(null); p.setAffecteLe(null);
+                p.setCloturee(false); p.setClotureLe(null); p.setCloturePar(null); p.setClotureIlots(null); p.setClotureUd(null); p.setClotureMenages(null);
             }
+            // découpages par commune de l'équipe (décision du 07/12/2026)
+            ArrayNode nd = ne.putArray("decoupages");
+            List<Decoupage> ds = decoupages.findByEquipeIdOrderByCommuneCodeAscVersionDesc(e.getId());
+            for (Decoupage d : ds) {
+                ObjectNode dn = nd.addObject().put("commune", d.getCommuneCode()).put("version", d.getVersion()).put("statut", d.getStatut().name())
+                        .put("source", d.getSource()).put("soumisPar", d.getSoumisPar()).put("soumisLe", d.getSoumisLe().toString());
+                ArrayNode nz = dn.putArray("zds");
+                d.getZds().forEach(z -> nz.addObject().put("numero", z.getNumero()).put("menages", z.getMenages()).put("ilots", String.join(",", z.getIlots() == null ? new String[0] : z.getIlots())));
+            }
+            decoupages.deleteAll(ds);
             affectations.deleteAll(ac);
             membres.forEach(serviceEquipe::supprimerCompte);
             utilisateurs.flush();

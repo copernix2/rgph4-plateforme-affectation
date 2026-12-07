@@ -199,7 +199,7 @@ public class ClientCsweb implements mg.instat.rgph4.application.port.PasserelleC
                 }
                 try {
                     parCle.put(c.get("caseids").asText(), new mg.instat.rgph4.domain.service.cspro.CasCspro.Distant(
-                            java.util.UUID.fromString(c.get("id").asText()), c.path("level-1").asText(""), horloge));
+                            java.util.UUID.fromString(c.get("id").asText()), c.path("level-1").asText(""), horloge, c.path("deleted").asBoolean(false)));
                 } catch (IllegalArgumentException ignore) { /* guid illisible */ }
             }
             return parCle;
