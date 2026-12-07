@@ -83,6 +83,10 @@ check("manifeste contient raster publié", any(x.get("raster") for x in man.get(
 check("manifeste : « fichier » = nom fixe dans CSWeb, sans version (le mobile télécharge « chemin »)", all(x["raster"]["fichier"]==x["raster"]["chemin"].split("/")[-1] and "_v0" not in x["raster"]["fichier"] for x in man.get("pre_zd",[]) if x.get("raster")), [x.get("raster") for x in man.get("pre_zd",[])][:2])
 check("manifeste : univers de synchronisation = phase + numéro d'équipe", man.get("univers")==f"{man.get('phase')}{int(''.join(ch for ch in str(man.get('equipe','')) if ch.isdigit()) or 0):03d}" and len(str(man.get("univers")))==4, (man.get("univers"),man.get("phase"),man.get("equipe")))
 c,j=req("GET","/api/equipes",cen); check("équipes : univers ZXXX exposé", c==200 and all(len(e.get("univers",""))==4 and e["univers"].startswith(str(e["phase"])) for e in j), [(e["code"],e.get("univers")) for e in j][:5])
+c,j=req("GET","/api/parametres",cen); check("paramètres : phase par défaut lisible (terrain au départ)", c==200 and j.get("phaseParDefaut")==1, (c,j))
+c,j=req("PUT","/api/parametres/phase-par-defaut",cen,{"phase":0}); check("phase par défaut : réservée à l'admin", c==403, c)
+c,j=req("PUT","/api/parametres/phase-par-defaut",adm,{"phase":5}); check("phase par défaut : valeur hors 0/1 refusée", c==400, c)
+c,j=req("PUT","/api/parametres/phase-par-defaut",adm,{"phase":0}); c2,j2=req("PUT","/api/parametres/phase-par-defaut",adm,{"phase":1}); check("phase par défaut : l'admin la change puis la remet", c==200 and j.get("phaseParDefaut")==0 and c2==200 and j2.get("phaseParDefaut")==1, (c,j,c2,j2))
 # cas CSPro écrits dans CSWeb à l'affectation (REF_PREZD par pré-ZD, EQUIPE_TERRAIN par membre) : la passe de dépôt est synchrone via « publier »
 c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen)
 c,cas=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); univ=man.get("univers")

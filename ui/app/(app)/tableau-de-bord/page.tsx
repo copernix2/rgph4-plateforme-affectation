@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BoutonExport, Chargement, Choix, dateCourte, dateHeure, EnTete, Erreur, nombre, Vide } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
+import { usePhaseParDefaut } from "@/lib/parametres";
 import { useAuth } from "@/lib/auth";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import type { Anomalie, AvancementTerritoire, TypeAnomalie } from "@/lib/types";
@@ -86,7 +87,9 @@ export default function TableauDeBord() {
   const an = useQuery({ queryKey: ["anomalies"], queryFn: api.anomalies, refetchInterval: 120_000 });
   const [region, setRegion] = useState("");
   const [district, setDistrict] = useState("");
-  const [phase, setPhase] = useState("1");
+  const phaseDefaut = usePhaseParDefaut();
+  const [phaseChoisie, setPhase] = useState<string | null>(null);
+  const phase = phaseChoisie ?? phaseDefaut;
   const [ouvert, setOuvert] = useState<{ cle: string; titre: string } | null>(null);
   const communes = useQuery({ queryKey: ["communes"], queryFn: () => api.communes() });
   const regions = (t.data ?? []).filter((l) => !l.districtCode);

@@ -46,7 +46,8 @@ public final class Requetes {
      * Composition d'une équipe à partir du vivier : le chef puis les agents. Le code (001…) et le nom (celui du chef) sont attribués
      * par la plateforme ; la zone vient du chef quand elle n'est pas donnée.
      */
-    public record CreerEquipe(@NotNull @Min(0) @Max(9) Integer phase, @NotNull Long chefId, List<Long> agentIds, String regionCode, String districtCode) {}
+    /** phase absente : la phase par défaut réglée sur le web. */
+    public record CreerEquipe(@Min(0) @Max(9) Integer phase, @NotNull Long chefId, List<Long> agentIds, String regionCode, String districtCode) {}
 
     /** phase : 0 formation, 1 terrain ; la changer renomme les identifiants des membres (Z de ZXXXYY) et leur donne un nouveau code. */
     public record ModifierEquipe(String regionCode, String districtCode, Boolean actif, @Min(0) @Max(9) Integer phase) {}
@@ -78,4 +79,7 @@ public final class Requetes {
     public record TraiterSignalement(mg.instat.rgph4.domain.entity.Signalement.Responsable responsable, mg.instat.rgph4.domain.entity.Signalement.Statut statut,
                                      mg.instat.rgph4.domain.entity.Signalement.Priorite priorite, @Size(max = 4000) String reponse) {}
     public record Commenter(@NotBlank @Size(max = 4000) String texte) {}
+
+    /** Phase proposée d'office : 0 formation, 1 terrain. */
+    public record PhaseParDefaut(@NotNull @Min(0) @Max(1) Integer phase) {}
 }

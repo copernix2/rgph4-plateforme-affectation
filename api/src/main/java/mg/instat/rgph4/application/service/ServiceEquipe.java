@@ -46,6 +46,7 @@ public class ServiceEquipe {
     private final ServiceCasCsweb serviceCas;
     private final ServicePerimetre perimetre;
     private final ServiceJournal journal;
+    private final ServiceParametres parametres;
 
     @Transactional(readOnly = true)
     public List<Vues.EquipeVue> lister() {
@@ -58,7 +59,7 @@ public class ServiceEquipe {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public Vues.EquipeComposee creer(Requetes.CreerEquipe r) {
-        int phase = r.phase();
+        int phase = r.phase() != null ? r.phase() : parametres.phaseParDefaut().chiffre;
         Phase.de(phase);
         List<Long> agentIds = r.agentIds() == null ? List.of() : r.agentIds().stream().distinct().toList();
         if (agentIds.contains(r.chefId())) throw ErreurMetier.invalide("Le chef d'équipe ne peut pas être aussi agent de l'équipe");
