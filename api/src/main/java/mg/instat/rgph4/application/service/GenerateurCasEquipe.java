@@ -202,7 +202,20 @@ public class GenerateurCasEquipe {
         v.put("IDDIS", siTient(com1, "IDDIS", c.getDistrictCode())); v.put("LCOM13", di == null ? null : di.getNom());
         v.put("IDCOM", siTient(com1, "IDCOM", communeCode)); v.put("LCOM14", c.getNom());
         v.put("COM_POP_PROJ", c.getPopulationProjetee());
-        String texte = d.cas(cle, List.of(new DispositionCspro.Ligne("COM1", v)));
+        List<DispositionCspro.Ligne> lignes = new ArrayList<>();
+        lignes.add(new DispositionCspro.Ligne("COM1", v));
+        // COM2 (07/12/2026) : fokontany de la commune pré-remplis (COM22A numéro, COM22B nom) ; le chef complète sur la tablette et
+        // la fusion par numéro (DictionnairesCarto2027.clesOccurrences) ne retire ni ne réécrit jamais ses lignes
+        if (d.enregistrements().stream().anyMatch(x -> x.nom().equals("COM2")) && d.aItem("COM22A")) {
+            int max = d.enregistrement("COM2").maximum();
+            List<Map<String, Object>> fkts = fokontanyDeLaCommune(communeCode);
+            for (Map<String, Object> f : fkts.subList(0, Math.min(fkts.size(), max))) {
+                Map<String, Object> l = new LinkedHashMap<>();
+                l.put("COM22A", f.get("numero")); l.put("COM22B", f.get("nom"));
+                lignes.add(new DispositionCspro.Ligne("COM2", l));
+            }
+        }
+        String texte = d.cas(cle, lignes);
         return new CasVoulu(DictionnairesCarto2027.COMMUNE, d.cle(cle), c.getNom(), texte, null);
     }
 
@@ -239,6 +252,11 @@ public class GenerateurCasEquipe {
                 SELECT f.numero, f.nom FROM fokontany f JOIN pre_zd p ON p.commune_code = f.commune_code
                 WHERE p.code = ? AND (p.geom IS NULL OR f.geom IS NULL OR ST_Area(ST_Intersection(f.geom, p.geom)) > ST_Area(p.geom) * 0.01)
                 ORDER BY f.numero""", preZd);
+    }
+
+    /** Fokontany d'une commune (numéro sur 3 positions et nom), dans l'ordre des numéros. */
+    List<Map<String, Object>> fokontanyDeLaCommune(String communeCode) {
+        return jdbc.queryForList("SELECT numero, nom FROM fokontany WHERE commune_code = ? AND numero ~ '^[0-9]{1,3}$' ORDER BY numero", communeCode);
     }
 
     /** Numéro du fokontany qui contient chaque localité géolocalisée de la pré-ZD. */

@@ -110,6 +110,16 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
      * distance est ajouté. Un cas distant vide, ou encore à l'ancien format texte, est remplacé par la part de la plateforme.
      */
     public String fusionner(String texteDistant, String textePlateforme, Set<String> itemsPlateforme) {
+        return fusionner(texteDistant, textePlateforme, itemsPlateforme, Map.of());
+    }
+
+    /**
+     * Comme {@link #fusionner(String, String, Set)}, avec des enregistrements « pré-remplis » (enregistrement → item clé de l'occurrence,
+     * ex. COM2 → COM22A, décision du 07/12/2026) : la plateforme propose des lignes que le chef complète sur la tablette. Les occurrences
+     * distantes sont toutes gardées, dans leur ordre ; une ligne de la plateforme dont la clé existe déjà ne fait que remplir les items de
+     * la plateforme restés à blanc ; une ligne nouvelle est ajoutée en fin (dans la limite du maximum). Rien n'est jamais retiré.
+     */
+    public String fusionner(String texteDistant, String textePlateforme, Set<String> itemsPlateforme, Map<String, String> clesOccurrences) {
         List<Enregistrement> concernes = enregistrements.stream().filter(e -> e.items().stream().anyMatch(i -> itemsPlateforme.contains(i.nom()))).toList();
         if (concernes.isEmpty()) throw new IllegalArgumentException("Aucun item " + itemsPlateforme + " dans le dictionnaire " + nom);
         if (!estJson(texteDistant)) return textePlateforme;
@@ -117,6 +127,8 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
         if (!distant.has("id") && notre.has("id")) distant.set("id", notre.get("id"));
         for (Enregistrement e : concernes) {
             JsonNode n = notre.get(e.nom());
+            String cleOcc = clesOccurrences.get(e.nom());
+            if (cleOcc != null) { preRemplir(distant, e, n, cleOcc, itemsPlateforme); continue; }
             // enregistrement entièrement rédigé par la plateforme (fokontany, localités de REF_PREZD) : remplacé tel quel, occurrences comprises
             if (e.items().stream().allMatch(i -> itemsPlateforme.contains(i.nom()))) {
                 if (n == null) distant.remove(e.nom()); else distant.set(e.nom(), n);
@@ -138,6 +150,24 @@ public record DispositionCspro(String nom, List<Item> ids, List<Enregistrement> 
             }
         }
         return distant.toString();
+    }
+
+    private static void preRemplir(ObjectNode distant, Enregistrement e, JsonNode notre, String cle, Set<String> itemsPlateforme) {
+        if (notre == null) return;
+        if (!distant.has(e.nom()) || occurrences(distant.get(e.nom())).isEmpty()) { distant.set(e.nom(), notre); return; }
+        ArrayNode leurs;
+        if (distant.get(e.nom()) instanceof ArrayNode a) leurs = a;
+        else { leurs = JSON.createArrayNode(); leurs.add(distant.get(e.nom())); distant.set(e.nom(), leurs); }
+        for (ObjectNode o : occurrences(notre)) {
+            JsonNode k = o.get(cle);
+            ObjectNode meme = null;
+            for (ObjectNode l : occurrences(leurs)) if (k != null && k.asText().equals(l.path(cle).asText(null))) { meme = l; break; }
+            if (meme == null) { if (leurs.size() < e.maximum()) leurs.add(o); continue; }
+            for (Item i : e.items()) {
+                if (!itemsPlateforme.contains(i.nom()) || meme.has(i.nom()) || !o.has(i.nom())) continue;
+                meme.set(i.nom(), o.get(i.nom()));
+            }
+        }
     }
 
     /** Une ligne d'un cas : enregistrement et valeurs par nom d'item (les items absents restent à blanc). */

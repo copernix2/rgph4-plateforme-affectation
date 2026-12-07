@@ -203,7 +203,7 @@ public class ServiceCasCsweb {
     private CasCspro aEnvoyer(String dictionnaire, CasCsweb c, CasCspro.Distant distant) {
         String texte = c.getTexte();
         Optional<Set<String>> partage = dicos.itemsPlateforme(dictionnaire);
-        if (partage.isPresent() && distant != null) texte = dicos.disposition(dictionnaire).fusionner(distant.texte(), texte, partage.get());
+        if (partage.isPresent() && distant != null) texte = dicos.disposition(dictionnaire).fusionner(distant.texte(), texte, partage.get(), dicos.clesOccurrences(dictionnaire));
         return new CasCspro(c.getGuid(), c.getCle(), c.getLibelle(), texte, c.isSupprime(), c.getVersion(), distant == null ? null : distant.horloge());
     }
 
