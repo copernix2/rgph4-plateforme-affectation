@@ -5,6 +5,7 @@ import lombok.RequiredArgsConstructor;
 import mg.instat.rgph4.application.service.ServiceDepotCsweb;
 import mg.instat.rgph4.application.service.ServiceEtatSysteme;
 import mg.instat.rgph4.application.service.ServiceJournal;
+import mg.instat.rgph4.application.dto.Vues;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,6 +24,7 @@ public class ControleurSysteme {
     private final ServiceDepotCsweb depot;
     private final mg.instat.rgph4.application.service.ServiceCasCsweb serviceCas;
     private final ServiceJournal journal;
+    private final mg.instat.rgph4.application.service.ServiceRemonteeTablettes remontee;
     private final mg.instat.rgph4.application.service.ServiceSurveillance surveillance;
 
     /** Sonde publique pour une supervision externe (uptime) : 200 si tout va bien, 503 avec les codes des problèmes critiques sinon. */
@@ -45,6 +47,11 @@ public class ControleurSysteme {
                 "echecs", r.stream().filter(x -> !x.ok()).map(x -> x.dictionnaire() + " : " + x.erreur()).toList()));
         return r;
     }
+
+    /** Relit tout de suite dans CSWeb les ZD soumises par les chefs (ZD_DICT) et les clôtures de pré-ZD (REF_PREZD) ; sinon toutes les 10 minutes. */
+    @PostMapping("/csweb/remontee")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
+    public Vues.Remontee remontee() { return remontee.lire(); }
 
     /** Rejoue tout de suite les dépôts CSWeb en attente ou en échec (paquets publiés, manifestes d'équipe). */
     @PostMapping("/depots/relancer")

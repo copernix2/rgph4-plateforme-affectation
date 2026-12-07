@@ -17,4 +17,11 @@ public class PreZd {
     @Builder.Default @Enumerated(EnumType.STRING) @Column(nullable = false) private StatutPreZd statut = StatutPreZd.A_AFFECTER;
     @Column(name = "affecte_par") private String affectePar;
     @Column(name = "affecte_le") private Instant affecteLe;
+    /** Clôture saisie par le chef sur la tablette (items RP_CLOT* de REF_PREZD), relue dans CSWeb. */
+    @Builder.Default @Column(nullable = false) private boolean cloturee = false;
+    @Column(name = "cloture_le") private Instant clotureLe;
+    @Column(name = "cloture_par") private String cloturePar;
+    @Column(name = "cloture_ilots") private Integer clotureIlots;
+    @Column(name = "cloture_ud") private Integer clotureUd;
+    @Column(name = "cloture_menages") private Integer clotureMenages;
 }

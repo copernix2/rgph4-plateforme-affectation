@@ -117,7 +117,8 @@ public class GenerateurCasEquipe {
         v.put("RP_VERSION", versionCarte == null ? "" : String.valueOf(versionCarte));
         v.put("RP_STATUT", STATUT_AFFECTEE);
         // découpage en ZD (proposé au fil CARTO2027 le 05/12 : items en fin de RP_REC, écrits seulement s'ils existent dans le .dcf)
-        decoupages.findByPreZdCodeOrderByVersionDesc(p.getCode()).stream().findFirst().ifPresent(dc -> {
+        // découpage par commune (07/12/2026) : le même statut est posé sur chaque pré-ZD de la commune tenue par l'équipe
+        decoupages.findByEquipeIdAndCommuneCodeOrderByVersionDesc(e.getId(), p.getCommuneCode()).stream().findFirst().ifPresent(dc -> {
             v.put("RP_DECOUP", switch (dc.getStatut()) { case SOUMIS -> 1; case VALIDE -> 2; case REJETE -> 3; });
             v.put("RP_DECOUP_V", dc.getVersion());
             v.put("RP_DECOUP_COM", dc.getStatut() == StatutDecoupage.REJETE ? dc.getMotifRejet() : dc.getCommentaire());

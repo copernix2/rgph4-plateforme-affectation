@@ -11,6 +11,7 @@ export const api = {
   logout: () => p<void>("/api/auth/logout", {}),
   moi: () => g<T.Utilisateur>("/api/auth/me"),
   etatSysteme: () => g<T.EtatSysteme>("/api/systeme/etat"),
+  remonteeTablettes: () => p<T.Remontee>("/api/systeme/csweb/remontee"),
   relancerDepots: () => p<T.BilanDepots>("/api/systeme/depots/relancer"),
   changerMotDePasse: (ancien: string, nouveau: string) => p<void>("/api/auth/mot-de-passe", { ancien, nouveau }),
   motDePasseOublie: (identifiant: string) => p<T.DemandeReinitialisation>("/api/auth/mot-de-passe-oublie", { identifiant }),
@@ -153,8 +154,8 @@ export const api = {
   publierPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/publier`),
   retirerPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/retirer`),
 
-  decoupages: (params?: { statut?: string; preZd?: string }) => g<T.Decoupage[]>("/api/decoupages", params),
-  soumettreDecoupage: (b: { preZdCode: string; zds: T.Zd[]; commentaire?: string }) => p<T.Decoupage>("/api/decoupages", b),
+  decoupages: (params?: { statut?: string; commune?: string }) => g<T.Decoupage[]>("/api/decoupages", params),
+  soumettreDecoupage: (b: { communeCode: string; zds: T.Zd[]; commentaire?: string }) => p<T.Decoupage>("/api/decoupages", b),
   validerDecoupage: (id: number) => p<T.Decoupage>(`/api/decoupages/${id}/valider`),
   rejeterDecoupage: (id: number, motif: string) => p<T.Decoupage>(`/api/decoupages/${id}/rejeter`, { motif }),
 

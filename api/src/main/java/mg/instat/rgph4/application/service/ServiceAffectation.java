@@ -246,7 +246,8 @@ public class ServiceAffectation {
                         (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
                         (int) is.stream().filter(i -> Boolean.TRUE.equals(i.getAvecGeometrie())).count(),
                         carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())),
-                        nbLocalites.getOrDefault(p.getCode(), 0L).intValue());
+                        nbLocalites.getOrDefault(p.getCode(), 0L).intValue(),
+                        new Vues.ClotureVue(p.isCloturee(), p.getClotureLe(), p.getCloturePar(), p.getClotureIlots(), p.getClotureUd(), p.getClotureMenages()));
             }).toList();
         });
     }

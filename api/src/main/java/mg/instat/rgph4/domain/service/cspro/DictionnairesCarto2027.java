@@ -5,7 +5,8 @@ import java.util.*;
 /**
  * Les dictionnaires de CARTO2027 que la plateforme alimente dans CSWeb (décision d'Oumar du 05/12/2026 : plus de manifeste,
  * tout ce qui va vers la tablette passe par les dictionnaires synchronisés avec l'univers ZXXX) :
- *  - REF_PREZD_DICT : une pré-ZD affectée à une équipe (clé phase + équipe + pré-ZD) ; RP_STATUT 1 affectée, 9 retirée ;
+ *  - REF_PREZD_DICT : une pré-ZD affectée à une équipe (clé phase + équipe + pré-ZD) ; RP_STATUT 1 affectée, 9 retirée ; synchronisé dans
+ *    les deux sens depuis le 07/12 : les items de clôture RP_CLOT* du chef sont conservés quand la plateforme réécrit le cas ;
  *  - BATI_DICT : bâtis du labo d'une pré-ZD affectée (clé … + îlot + numéro) ;
  *  - AFFECT_DICT : lots d'îlots confiés aux agents depuis le bureau (clé … + îlot) ;
  *  - EQUIPE_TERRAIN_DICT : la liste des chefs et agents (clé = login), reçue en entier par toutes les tablettes ;
@@ -55,6 +56,19 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
         return d;
     }
 
+    /** Items que la tablette rédige dans un dictionnaire que la plateforme rédige pour le reste (décision du 07/12/2026 : la clôture de la
+     *  pré-ZD est saisie par le chef dans REF_PREZD, synchronisé dans les deux sens) : la plateforme ne les écrase jamais. */
+    public static final Map<String, Set<String>> ITEMS_TABLETTE = Map.of(REF_PREZD,
+            Set.of("RP_CLOTURE", "RP_CLOT_DATE", "RP_CLOT_PAR", "RP_CLOT_ILOTS", "RP_CLOT_UD", "RP_CLOT_MEN"));
+
     /** Items que la plateforme rédige seule dans ce dictionnaire partagé ; vide si elle rédige le cas entier. */
-    public Optional<Set<String>> itemsPlateforme(String nom) { return Optional.ofNullable(ITEMS_PLATEFORME.get(nom)); }
+    public Optional<Set<String>> itemsPlateforme(String nom) {
+        if (ITEMS_PLATEFORME.containsKey(nom)) return Optional.of(ITEMS_PLATEFORME.get(nom));
+        Set<String> tablette = ITEMS_TABLETTE.get(nom);
+        DispositionCspro d = dispositions.get(nom);
+        if (tablette == null || d == null || tablette.stream().noneMatch(d::aItem)) return Optional.empty(); // .dcf antérieur : cas entier
+        Set<String> p = new LinkedHashSet<>();
+        d.enregistrements().forEach(e -> e.items().forEach(i -> { if (!tablette.contains(i.nom())) p.add(i.nom()); }));
+        return Optional.of(p);
+    }
 }

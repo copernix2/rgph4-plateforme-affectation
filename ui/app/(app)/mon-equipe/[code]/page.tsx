@@ -1,6 +1,6 @@
 "use client";
 
-import { use, useMemo, useState } from "react";
+import { use, useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -8,7 +8,6 @@ import { ArrowLeft } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -17,7 +16,7 @@ import { Chargement, Choix, EnTete, Erreur, Statut, Vide, dateHeure } from "@/co
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
-import { LIBELLES_ILOT, type StatutIlot, type Zd } from "@/lib/types";
+import { LIBELLES_ILOT, type StatutIlot } from "@/lib/types";
 
 export default function PreZdChef({ params }: { params: Promise<{ code: string }> }) {
   const code = decodeURIComponent(use(params).code);
@@ -26,17 +25,15 @@ export default function PreZdChef({ params }: { params: Promise<{ code: string }
   const pz = useQuery({ queryKey: ["pre-zd", { equipeId: utilisateur?.equipeId }], queryFn: () => api.preZd({ equipeId: utilisateur?.equipeId }) });
   const ilots = useQuery({ queryKey: ["ilots", code], queryFn: () => api.ilots(code) });
   const membres = useQuery({ queryKey: ["utilisateurs", utilisateur?.equipeId], queryFn: () => api.utilisateurs(utilisateur?.equipeId) });
-  const histo = useQuery({ queryKey: ["decoupages", code], queryFn: () => api.decoupages({ preZd: code }) });
   const p = pz.data?.find((x) => x.code === code);
+  // découpage en ZD par commune (07/12/2026) : composé sur la tablette du chef pour toute la commune
+  const histo = useQuery({ queryKey: ["decoupages", p?.communeCode], queryFn: () => api.decoupages({ commune: p!.communeCode }), enabled: !!p });
   const agents = (membres.data ?? []).filter((u) => u.role === "AGENT" && u.actif);
   const close = p?.statut === "DECOUPAGE_SOUMIS" || p?.statut === "VALIDEE";
 
   const [sel, setSel] = useState<Set<number>>(new Set());
   const [agent, setAgent] = useState("");
   const [nouveaux, setNouveaux] = useState("");
-  const [zdParIlot, setZdParIlot] = useState<Record<string, string>>({});
-  const [chiffres, setChiffres] = useState<Record<string, { menages?: string; population?: string }>>({});
-  const [commentaire, setCommentaire] = useState("");
 
   const maj = () => { qc.invalidateQueries({ queryKey: ["ilots", code] }); qc.invalidateQueries({ queryKey: ["pre-zd"] }); qc.invalidateQueries({ queryKey: ["avancement-agents"] }); };
   const affecter = useMutation({
@@ -51,22 +48,6 @@ export default function PreZdChef({ params }: { params: Promise<{ code: string }
   const creer = useMutation({
     mutationFn: () => api.creerIlots(code, nouveaux.split(/[\s,;]+/).filter(Boolean)),
     onSuccess: (r) => { toast.success(`${r.length} îlot(s) ajouté(s)`); setNouveaux(""); maj(); },
-    onError: (e) => toast.error(messageErreur(e)),
-  });
-
-  const zds: Zd[] = useMemo(() => {
-    const g: Record<string, string[]> = {};
-    for (const [ilot, zd] of Object.entries(zdParIlot)) if (zd.trim()) (g[zd.trim()] ??= []).push(ilot);
-    return Object.keys(g).sort((a, b) => Number(a) - Number(b)).map((n) => ({
-      numero: n, ilots: g[n].sort(),
-      menages: chiffres[n]?.menages ? Number(chiffres[n].menages) : undefined,
-      population: chiffres[n]?.population ? Number(chiffres[n].population) : undefined,
-    }));
-  }, [zdParIlot, chiffres]);
-  const nonPlaces = (ilots.data ?? []).filter((i) => !zdParIlot[i.numero]?.trim()).length;
-  const soumettre = useMutation({
-    mutationFn: () => api.soumettreDecoupage({ preZdCode: code, zds, commentaire: commentaire || undefined }),
-    onSuccess: () => { toast.success("Découpage soumis à la cellule centrale"); maj(); qc.invalidateQueries({ queryKey: ["decoupages"] }); },
     onError: (e) => toast.error(messageErreur(e)),
   });
 
@@ -116,38 +97,14 @@ export default function PreZdChef({ params }: { params: Promise<{ code: string }
           )}
         </CardContent></Card>
 
-      {!close && liste.length > 0 && (
-        <Card><CardHeader><CardTitle className="text-base">Découpage final en ZD</CardTitle>
-          <CardDescription>En fin de processus, indiquez le numéro de ZD de chaque îlot. Chaque îlot doit être placé dans une seule ZD.</CardDescription></CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
-              {liste.map((i) => (
-                <div key={i.id} className="space-y-1"><Label htmlFor={`zd-${i.numero}`} className="text-xs">Îlot {i.numero}</Label>
-                  <Input id={`zd-${i.numero}`} inputMode="numeric" placeholder="N° ZD" value={zdParIlot[i.numero] ?? ""}
-                    onChange={(e) => setZdParIlot((s) => ({ ...s, [i.numero]: e.target.value.replace(/\D/g, "").slice(0, 4) }))} /></div>
-              ))}
-            </div>
-            {zds.length > 0 && (
-              <Table><TableHeader><TableRow><TableHead>ZD</TableHead><TableHead>Îlots</TableHead><TableHead>Ménages</TableHead><TableHead>Population</TableHead></TableRow></TableHeader>
-                <TableBody>{zds.map((z) => (
-                  <TableRow key={z.numero}><TableCell className="font-medium">{z.numero}</TableCell><TableCell>{z.ilots.join(", ")}</TableCell>
-                    <TableCell><Input className="w-28" inputMode="numeric" aria-label={`Ménages de la ZD ${z.numero}`} value={chiffres[z.numero]?.menages ?? ""}
-                      onChange={(e) => setChiffres((s) => ({ ...s, [z.numero]: { ...s[z.numero], menages: e.target.value.replace(/\D/g, "") } }))} /></TableCell>
-                    <TableCell><Input className="w-28" inputMode="numeric" aria-label={`Population de la ZD ${z.numero}`} value={chiffres[z.numero]?.population ?? ""}
-                      onChange={(e) => setChiffres((s) => ({ ...s, [z.numero]: { ...s[z.numero], population: e.target.value.replace(/\D/g, "") } }))} /></TableCell></TableRow>))}
-                </TableBody></Table>
-            )}
-            <div className="space-y-1"><Label htmlFor="commentaire">Commentaire pour la cellule centrale</Label>
-              <Textarea id="commentaire" value={commentaire} onChange={(e) => setCommentaire(e.target.value)} /></div>
-            <div className="flex items-center gap-3">
-              <Button onClick={() => soumettre.mutate()} disabled={nonPlaces > 0 || zds.length === 0 || soumettre.isPending}>{soumettre.isPending ? "Envoi…" : "Soumettre le découpage"}</Button>
-              {nonPlaces > 0 && <span className="text-sm text-muted-foreground">{nonPlaces} îlot(s) sans ZD</span>}
-            </div>
-          </CardContent></Card>
-      )}
+      <Alert><AlertDescription>
+        Le découpage en ZD se compose sur la tablette (CARTO2027), pour toute la commune : une ZD peut réunir des îlots de plusieurs pré-ZD.
+        Il remonte à la synchronisation et la cellule centrale le valide pour la commune entière.
+        {p?.cloture?.cloturee && <> Pré-ZD clôturée{p.cloture.le ? ` le ${dateHeure(p.cloture.le)}` : ""}{p.cloture.par ? ` par ${p.cloture.par}` : ""}.</>}
+      </AlertDescription></Alert>
 
       {histo.data && histo.data.length > 0 && (
-        <Card><CardHeader><CardTitle className="text-base">Découpages soumis</CardTitle></CardHeader><CardContent>
+        <Card><CardHeader><CardTitle className="text-base">Découpages de la commune {p?.communeNom}</CardTitle></CardHeader><CardContent>
           <Table><TableHeader><TableRow><TableHead>Version</TableHead><TableHead>Soumis le</TableHead><TableHead>Statut</TableHead><TableHead>ZD</TableHead><TableHead>Motif du rejet</TableHead></TableRow></TableHeader>
             <TableBody>{histo.data.map((d) => <TableRow key={d.id}><TableCell>v{d.version}</TableCell><TableCell>{dateHeure(d.soumisLe)}</TableCell>
               <TableCell><Statut valeur={d.statut} /></TableCell><TableCell>{d.zds.length}</TableCell><TableCell className="max-w-md whitespace-normal">{d.motifRejet ?? "—"}</TableCell></TableRow>)}</TableBody></Table>

@@ -65,10 +65,12 @@ public final class Requetes {
 
     public record StatutIlotMaj(@NotNull StatutIlot statut) {}
 
+    /** Une ZD : numéro dans la commune, îlots en code complet (code CSWeb de la pré-ZD + numéro d'îlot). */
     public record ZdSoumise(@NotBlank @Pattern(regexp = "[0-9]{1,4}") String numero,
                             @NotEmpty List<String> ilots, @PositiveOrZero Integer menages, @PositiveOrZero Integer population) {}
 
-    public record SoumettreDecoupage(@NotBlank String preZdCode, @NotEmpty List<@Valid ZdSoumise> zds, String commentaire) {}
+    /** Découpage d'une commune en ZD par l'équipe du chef connecté (décision du 07/12/2026 : à l'échelle de la commune). */
+    public record SoumettreDecoupage(@NotBlank String communeCode, @NotEmpty List<@Valid ZdSoumise> zds, String commentaire) {}
 
     public record Rejet(@NotBlank String motif) {}
 
