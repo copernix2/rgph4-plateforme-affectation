@@ -234,4 +234,7 @@ public final class Vues {
                                            Map<String, Long> parType, List<String> sources) {}
 
     public record SyntheseZd(int zd, int preZd, int communes, int sansGeometrie, long menages, long population, List<ZdValideeVue> lignes) {}
+
+    /** Réglages de la plateforme modifiables sur le web. */
+    public record Parametres(int phaseParDefaut, String phaseParDefautLibelle, Instant modifieLe, String modifiePar) {}
 }

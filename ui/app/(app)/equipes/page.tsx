@@ -20,6 +20,7 @@ import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LIBELLES_PHASE, LIBELLES_ROLE, type AgentTerrain, type CompteGenere } from "@/lib/types";
 import { DialogueCloturePhase } from "@/components/commun/cloture-phase";
+import { usePhaseParDefaut } from "@/lib/parametres";
 
 export default function PageEquipes() {
   const { a } = useAuth();
@@ -29,12 +30,17 @@ export default function PageEquipes() {
   const q = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
-  const [phase, setPhase] = useState("");
+  const vivier = useQuery({ queryKey: ["agents-terrain"], queryFn: () => api.agentsTerrain(), enabled: gerer });
+  const phaseDefaut = usePhaseParDefaut();
+  const [phaseChoisie, setPhase] = useState<string | null>(null);
+  const phase = phaseChoisie ?? phaseDefaut;
   const [creation, setCreation] = useState(false);
   const [agent, setAgent] = useState<{ ouvert: boolean; a: AgentTerrain | null }>({ ouvert: false, a: null });
   const [comptes, setComptes] = useState<{ titre: string; c: CompteGenere[] } | null>(null);
   const [cloture, setCloture] = useState(false);
   const nbFormation = (q.data ?? []).filter((e) => e.phase === 0).length;
+  const equipesVisibles = (q.data ?? []).filter((e) => !phase || String(e.phase) === phase);
+  const nbDisponibles = (vivier.data ?? []).filter((x) => x.disponible).length;
 
   const tableEquipes = (
     <Card><CardContent className="space-y-3">
@@ -43,7 +49,7 @@ export default function PageEquipes() {
         <div className="overflow-x-auto"><Table>
           <TableHeader><TableRow><TableHead>Code</TableHead><TableHead>Phase</TableHead><TableHead title="Univers de synchronisation CSPro : phase + numéro d'équipe">Univers</TableHead><TableHead>Équipe (chef)</TableHead><TableHead>Zone</TableHead>
             <TableHead className="text-right">Agents</TableHead><TableHead>Communes</TableHead><TableHead className="text-right">Pré-ZD</TableHead><TableHead>État</TableHead></TableRow></TableHeader>
-          <TableBody>{q.data.filter((e) => !phase || String(e.phase) === phase).map((e) => (
+          <TableBody>{equipesVisibles.map((e) => (
             <TableRow key={e.id}>
               <TableCell className="font-medium"><Link className="text-primary underline-offset-4 hover:underline" href={`/equipes/${e.id}`}>{e.code}</Link></TableCell>
               <TableCell><Badge variant={e.phase === 1 ? "secondary" : "outline"}>{LIBELLES_PHASE[e.phase] ?? e.phase}</Badge></TableCell>
@@ -65,13 +71,15 @@ export default function PageEquipes() {
     <>
       <EnTete titre="Équipes" description="On constitue d'abord le vivier des agents (import ou saisie), puis on crée chaque équipe en choisissant son chef et ses agents. Le code, le nom (celui du chef), les identifiants tablette et les mots de passe à 4 chiffres sont attribués automatiquement."
         actions={gerer && <>
+          {admin && <PhaseParDefaut />}
           <Button asChild variant="outline"><Link href="/equipes/import"><Upload className="size-4" />Importer des agents</Link></Button>
           <Button variant="outline" onClick={() => setAgent({ ouvert: true, a: null })}><UserPlus className="size-4" />Ajouter un agent</Button>
           {admin && nbFormation > 0 && <Button variant="outline" onClick={() => setCloture(true)}><Archive className="size-4" />Clore la phase 0</Button>}
           {admin && <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button>}</>} />
       {gerer ? (
         <Tabs defaultValue="equipes">
-          <TabsList><TabsTrigger value="equipes">Équipes</TabsTrigger><TabsTrigger value="vivier">Vivier des agents</TabsTrigger></TabsList>
+          <TabsList><TabsTrigger value="equipes">Équipes{q.data ? ` (${equipesVisibles.length})` : ""}</TabsTrigger>
+            <TabsTrigger value="vivier" title="Personnes du vivier qui ne sont dans aucune équipe">Vivier des agents{vivier.data ? ` (${nbDisponibles} disponible${nbDisponibles > 1 ? "s" : ""})` : ""}</TabsTrigger></TabsList>
           <TabsContent value="equipes">{tableEquipes}</TabsContent>
           <TabsContent value="vivier"><Vivier onModifier={(x) => setAgent({ ouvert: true, a: x })} /></TabsContent>
         </Tabs>
@@ -81,6 +89,25 @@ export default function PageEquipes() {
       {admin && <DialogueCloturePhase ouvert={cloture} onOpenChange={setCloture} />}
       <DialogueComptes titre={comptes?.titre ?? ""} comptes={comptes?.c ?? null} onClose={() => setComptes(null)} />
     </>
+  );
+}
+
+/** Réglage de l'administrateur : phase proposée d'office (création d'équipe, filtres des équipes et du tableau de bord). */
+function PhaseParDefaut() {
+  const qc = useQueryClient();
+  const phase = usePhaseParDefaut();
+  const changer = useMutation({
+    mutationFn: (v: string) => api.changerPhaseParDefaut(Number(v)),
+    onSuccess: (r) => { qc.setQueryData(["parametres"], r); toast.success(`Phase par défaut : ${r.phaseParDefautLibelle.toLowerCase()}`); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  return (
+    <div className="flex items-center gap-2">
+      <Label htmlFor="phase-defaut" className="whitespace-nowrap text-sm font-normal text-muted-foreground">Phase par défaut</Label>
+      <Choix id="phase-defaut" value={phase} onChange={(v) => changer.mutate(v)} disabled={changer.isPending}
+        title="Phase proposée d'office à la création d'une équipe et dans les filtres (équipes, tableau de bord)">
+        <option value="1">Terrain (Z = 1)</option><option value="0">Formation (Z = 0)</option></Choix>
+    </div>
   );
 }
 
@@ -141,13 +168,16 @@ function DialogueCreation({ ouvert, onOpenChange, onCree }: { ouvert: boolean; o
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
   const equipes = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
-  const [phase, setPhase] = useState("1");
+  const phaseDefaut = usePhaseParDefaut();
+  // tant que l'utilisateur n'a rien choisi : la phase par défaut réglée par l'administrateur
+  const [phaseChoisie, setPhase] = useState<string | null>(null);
+  const phase = phaseChoisie ?? phaseDefaut;
   const [chef, setChef] = useState<number[]>([]);
   const [agents, setAgents] = useState<number[]>([]);
   const [region, setRegion] = useState(""); const [district, setDistrict] = useState("");
   const chefChoisi = dispo.data?.find((x) => x.id === chef[0]);
   const prochain = String(Math.max(0, ...(equipes.data ?? []).filter((e) => String(e.phase) === phase).map((e) => Number(e.code.replace(/\D/g, "")) || 0)) + 1).padStart(3, "0");
-  const reinitialiser = () => { setChef([]); setAgents([]); setRegion(""); setDistrict(""); };
+  const reinitialiser = () => { setPhase(null); setChef([]); setAgents([]); setRegion(""); setDistrict(""); };
   const creer = useMutation({
     mutationFn: () => api.creerEquipe({ phase: Number(phase), chefId: chef[0], agentIds: agents, regionCode: region || undefined, districtCode: district || undefined }),
     onSuccess: (r) => {
@@ -159,7 +189,7 @@ function DialogueCreation({ ouvert, onOpenChange, onCree }: { ouvert: boolean; o
     onError: (e) => toast.error(messageErreur(e)),
   });
   return (
-    <Dialog open={ouvert} onOpenChange={onOpenChange}>
+    <Dialog open={ouvert} onOpenChange={(o) => { if (!o) setPhase(null); onOpenChange(o); }}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader><DialogTitle>Créer une équipe</DialogTitle>
           <DialogDescription>Code attribué : <b className="font-mono">{prochain}</b> · nom : <b>{chefChoisi ? nomComplet(chefChoisi) : "celui du chef"}</b> · identifiants {phase}{prochain}00 (chef), {phase}{prochain}01, {phase}{prochain}02… (agents).</DialogDescription></DialogHeader>
