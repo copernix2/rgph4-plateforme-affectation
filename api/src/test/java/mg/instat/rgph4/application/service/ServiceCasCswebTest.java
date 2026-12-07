@@ -155,11 +155,11 @@ class ServiceCasCswebTest {
         verify(csweb).deposerCas(eq(DictionnairesCarto2027.BATI), envoi.capture());
         assertThat(envoi.getValue().get(0).id()).isEqualTo(guidTablette);
         assertThat(base.get(0).getGuid()).isEqualTo(guidTablette);
-        // un envoi suivant ne relit plus CSWeb
+        // synchro BOTH (07/12/2026) : chaque envoi suivant, retrait compris, relit CSWeb pour repartir de l'horloge de la tablette
         clearInvocations(csweb);
         when(generateur.generer(eq(1L), any())).thenReturn(List.of());
         service.publier(1L);
-        verify(csweb, never()).casDistants(any(), any());
+        verify(csweb).casDistants(DictionnairesCarto2027.BATI, "0001");
     }
 
     /** Cahier commune : la plateforme ne rédige que COM1 ; le questionnaire du chef (autres lignes) et l'horloge de la tablette sont repris. */

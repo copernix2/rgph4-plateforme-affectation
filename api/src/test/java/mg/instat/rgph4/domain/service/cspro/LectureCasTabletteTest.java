@@ -55,4 +55,35 @@ class LectureCasTabletteTest {
         String fusion = d.fusionner(distant, notre, plateforme);
         assertThat(fusion).contains("\"RP_CLOTURE\":1", "\"RP_CLOT_MEN\":380", "\"RP_DECOUP\":2", "\"RP_DECOUP_V\":3").doesNotContain("\"002\"");
     }
+
+    @Test
+    void affect_garde_le_controle_saisi_sur_la_tablette() {
+        DispositionCspro d = LecteurDictionnaireCspro.depuisRessource("AFFECT.dcf");
+        DictionnairesCarto2027 dicos = new DictionnairesCarto2027(Map.of(d.nom(), d), Map.of());
+        Set<String> plateforme = dicos.itemsPlateforme(DictionnairesCarto2027.AFFECT).orElseThrow();
+        String rec = d.enregistrements().get(0).nom();
+        assertThat(d.enregistrements().get(0).items().stream().map(DispositionCspro.Item::nom)).contains("AF_AGENT", "AF_CTRL");
+        String distant = "{\"id\":{},\"" + rec + "\":{\"AF_AGENT\":\"100101\",\"AF_SOURCE\":2,\"AF_CTRL\":1,\"AF_CTRL_COM\":\"vu\"}}";
+        String notre = "{\"id\":{},\"" + rec + "\":{\"AF_AGENT\":\"100102\",\"AF_SOURCE\":1}}";
+        String fusion = d.fusionner(distant, notre, plateforme);
+        assertThat(fusion).contains("\"AF_AGENT\":\"100102\"", "\"AF_SOURCE\":1", "\"AF_CTRL\":1", "\"AF_CTRL_COM\":\"vu\"");
+    }
+
+    @Test
+    void com2_pre_rempli_sans_toucher_aux_lignes_du_chef() {
+        DispositionCspro d = LecteurDictionnaireCspro.depuisRessource("CAHIER_COMMUNE.dcf");
+        DictionnairesCarto2027 dicos = new DictionnairesCarto2027(Map.of(d.nom(), d), Map.of());
+        Set<String> plateforme = dicos.itemsPlateforme(DictionnairesCarto2027.COMMUNE).orElseThrow();
+        Map<String, String> cles = dicos.clesOccurrences(DictionnairesCarto2027.COMMUNE);
+        String notre = "{\"id\":{},\"COM1\":{\"LCOM14\":\"Masindray\"},\"COM2\":[{\"COM22A\":1,\"COM22B\":\"Ambohibe\"},{\"COM22A\":2,\"COM22B\":\"Antsahabe\"}]}";
+        // cas encore sans COM2 : les fokontany de la plateforme sont posés
+        assertThat(d.fusionner("{\"id\":{},\"COM1\":{\"COM21\":2}}", notre, plateforme, cles))
+                .contains("\"COM21\":2", "\"Ambohibe\"", "\"Antsahabe\"");
+        // le chef a corrigé le nom du 1, complété COM22C et ajouté un fokontany 7 : tout est gardé, le 2 est ajouté
+        String distant = "{\"id\":{},\"COM1\":{\"COM21\":3},\"COM2\":[{\"COM22A\":1,\"COM22B\":\"Ambohibe Nord\",\"COM22C\":1200},{\"COM22A\":7,\"COM22B\":\"Nouveau\"}]}";
+        String fusion = d.fusionner(distant, notre, plateforme, cles);
+        assertThat(fusion).contains("\"Ambohibe Nord\"", "\"COM22C\":1200", "\"Nouveau\"", "\"Antsahabe\"", "\"LCOM14\":\"Masindray\"")
+                .doesNotContain("\"COM22B\":\"Ambohibe\"");
+        assertThat(fusion.indexOf("Nouveau")).isLessThan(fusion.indexOf("Antsahabe"));
+    }
 }
