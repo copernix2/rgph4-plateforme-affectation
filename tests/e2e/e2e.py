@@ -184,17 +184,18 @@ c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9902","equipeId"
 c,pz2=req("GET","/api/pre-zd?commune=9902",cen); check("toutes les pré-ZD de 9902 affectées à EQ-D02",c==200 and all(p.get("equipeCode")=="EQ-D02" for p in pz2),pz2)
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":codes[2:3]}); check("affecter une partie (1 pré-ZD) 9901→EQ-D02",c in(200,201,204),j)
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":[pz2[0]["code"]]}); check("pré-ZD d'une autre commune refusée",c>=400,(c,j))
-# réaffectation : jamais deux équipes actives sur la même pré-ZD ; l'ancien cas passe au statut 9 puis revient
-c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[1:2],"equipeId":e2}); check("réaffecter une pré-ZD EQ-D01→EQ-D02",c in(200,201,204),j)
-c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen); c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen)
-c,c1=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); c,c2=req("GET",f"/api/equipes/{e2}/cas-csweb",cen); k8=codes[1].replace("_","").zfill(8)
+# réaffectation : jamais deux équipes actives sur la même pré-ZD ; l'ancien cas passe au statut 9 puis revient (pré-ZD de EQ-D02 : celles de EQ-D01 dans 9901 sont découpées et validées)
+c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen)  # cas REF_PREZD de EQ-D02 écrits avant la réaffectation
+c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[2:3],"equipeId":e1}); check("réaffecter une pré-ZD EQ-D02→EQ-D01",c in(200,201,204),j)
+c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen); c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen)
+c,c1=req("GET",f"/api/equipes/{e2}/cas-csweb",cen); c,c2=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); k8=codes[2].replace("_","").zfill(8)
 a1=[x for x in c1 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]; a2=[x for x in c2 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]
 check("réaffectation : cas de l'ancienne équipe retiré (statut 9, version montée), cas de la nouvelle actif", len(a1)==1 and not a1[0]["actif"] and not a1[0]["supprime"] and a1[0]["version"]>=2 and len(a2)==1 and a2[0]["actif"], (a1,a2))
-c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[1:2],"equipeId":e1}); check("retour de la pré-ZD à EQ-D01",c in(200,201,204),j)
-c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen); c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen)
-c,c1=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); c,c2=req("GET",f"/api/equipes/{e2}/cas-csweb",cen)
+c,j=req("POST","/api/affectations/pre-zd",cen,{"preZdCodes":codes[2:3],"equipeId":e2}); check("retour de la pré-ZD à EQ-D02",c in(200,201,204),j)
+c,_=req("POST",f"/api/equipes/{e2}/manifeste/publier",cen); c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen)
+c,c1=req("GET",f"/api/equipes/{e2}/cas-csweb",cen); c,c2=req("GET",f"/api/equipes/{e1}/cas-csweb",cen)
 a1=[x for x in c1 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]; a2=[x for x in c2 if x["dictionnaire"]=="REF_PREZD_DICT" and x["cle"].endswith(k8)]
-check("retour : le cas de EQ-D01 redevient actif avec une version plus haute, celui de EQ-D02 est retiré", a1[0]["actif"] and a1[0]["version"]>=3 and not a2[0]["actif"], (a1,a2))
+check("retour : le cas de EQ-D02 redevient actif avec une version plus haute, celui de EQ-D01 est retiré", a1[0]["actif"] and a1[0]["version"]>=3 and not a2[0]["actif"], (a1,a2))
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); eqc={p["code"]:p.get("equipeCode") for p in pz}; check("répartition 9901 : EQ-D01 et EQ-D02", eqc.get(codes[0])=="EQ-D01" and eqc.get(codes[2])=="EQ-D02", eqc)
 ctl=login("controleur.demo")
 c,j=req("GET","/api/decoupages",ctl); check("contrôleur liste les découpages de son district",c==200,j)
