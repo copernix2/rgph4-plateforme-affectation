@@ -223,7 +223,7 @@ public class ServiceCasCsweb {
     public record Declaration(String dictionnaire, boolean ok, String erreur) {}
 
     /**
-     * Déclare (ou met à jour) dans CSWeb les quatre dictionnaires embarqués, puis renvoie ce qui attendait. À lancer quand la
+     * Déclare (ou met à jour) dans CSWeb les dictionnaires embarqués (ceux que la plateforme écrit et ceux du mobile seul), puis renvoie ce qui attendait. À lancer quand la
      * structure d'un dictionnaire a changé côté CARTO2027 : CSWeb ne met pas à jour tout seul un dictionnaire qu'il connaît déjà.
      */
     public List<Declaration> declarerDictionnaires() {

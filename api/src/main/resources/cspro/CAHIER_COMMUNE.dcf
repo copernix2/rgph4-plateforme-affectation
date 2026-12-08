@@ -1155,23 +1155,11 @@
               "name": "COM22A",
               "labels": [
                 {
-                  "text": "COM22a.Numèro fokontany"
+                  "text": "COM22a. Code fokontany (commune 5 + n° 3, ex. 11105002)"
                 }
               ],
-              "contentType": "numeric",
-              "length": 3,
-              "zeroFill": true
-            },
-            {
-              "name": "IDFKT26",
-              "labels": [
-                {
-                  "text": "IDFKT26.Identification Fokontany 2026"
-                }
-              ],
-              "contentType": "numeric",
-              "length": 8,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 8
             },
             {
               "name": "COM22B",
