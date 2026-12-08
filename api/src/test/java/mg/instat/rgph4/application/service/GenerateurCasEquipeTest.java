@@ -64,6 +64,35 @@ class GenerateurCasEquipeTest {
         assertThat(g.generer(1L, avertissements)).isEmpty();
     }
 
+    /** Règle d'Oumar du 08/12/2026 : code fokontany sur 8 positions = commune (5) + numéro (3) ; COM22A le reçoit dès qu'il fait 8 positions. */
+    @Test
+    void fokontanyDuCahierCommuneCodesSurHuitPositions() {
+        Map<String, DispositionCspro> d = new LinkedHashMap<>();
+        DispositionCspro x = LecteurDictionnaireCspro.depuisRessource("CAHIER_COMMUNE.dcf"); d.put(x.nom(), x);
+        EquipeRepository equipes = mock(EquipeRepository.class); UtilisateurRepository utilisateurs = mock(UtilisateurRepository.class);
+        PreZdRepository preZds = mock(PreZdRepository.class); CommuneRepository communes = mock(CommuneRepository.class);
+        AffectationCommuneRepository affectations = mock(AffectationCommuneRepository.class); JdbcTemplate jdbc = mock(JdbcTemplate.class);
+        when(equipes.findById(1L)).thenReturn(Optional.of(Equipe.builder().id(1L).code("001").phase(0).actif(true).build()));
+        when(utilisateurs.findByEquipeIdOrderByNom(1L)).thenReturn(List.of());
+        when(preZds.findByEquipeIdOrderByCode(1L)).thenReturn(List.of());
+        when(affectations.findByEquipeId(1L)).thenReturn(List.of(AffectationCommune.builder().communeCode("11614").equipeId(1L).build()));
+        when(communes.findById("11614")).thenReturn(Optional.of(Commune.builder().code("11614").nom("Masindray").districtCode("116").build()));
+        when(jdbc.queryForList(org.mockito.ArgumentMatchers.contains("FROM fokontany WHERE commune_code"), org.mockito.ArgumentMatchers.eq("11614")))
+                .thenReturn(List.of(Map.of("numero", "001", "nom", "Ambohibe"), Map.of("numero", "2", "nom", "Antsahabe")));
+        GenerateurCasEquipe g = new GenerateurCasEquipe(new DictionnairesCarto2027(d, Map.of()), equipes, utilisateurs, preZds, communes,
+                mock(DistrictRepository.class), mock(RegionRepository.class), mock(IlotRepository.class), mock(LocaliteRepository.class),
+                mock(PaquetCarteRepository.class), mock(DecoupageRepository.class), affectations, jdbc, "Indian/Antananarivo");
+        List<GenerateurCasEquipe.CasVoulu> voulus = g.generer(1L, new ArrayList<>());
+        com.fasterxml.jackson.databind.JsonNode j; try { j = new com.fasterxml.jackson.databind.ObjectMapper().readTree(voulus.get(0).texte()); } catch (Exception ex) { throw new AssertionError(ex); }
+        com.fasterxml.jackson.databind.JsonNode com2 = j.get("COM2");
+        assertThat(com2.size()).isEqualTo(2);
+        DispositionCspro.Item com22a = x.enregistrement("COM2").items().stream().filter(i -> i.nom().equals("COM22A")).findFirst().orElseThrow();
+        if (com22a.longueur() >= 8) assertThat(com2.get(0).get("COM22A").asText()).isEqualTo("11614001");
+        else assertThat(com2.get(0).get("COM22A").asInt()).isEqualTo(1);
+        if (x.aItem("IDFKT26")) assertThat(com2.get(1).get("IDFKT26").asText()).isEqualTo("11614002");
+        assertThat(com2.get(1).get("COM22B").asText()).isEqualTo("Antsahabe");
+    }
+
     /** Décision d'Oumar du 06/12/2026 : la phase peut disparaître des clés, l'item d'équipe sur 4 positions recevant alors l'univers ZXXX. */
     @Test
     void identifiantsSelonLaDispositionDuDictionnaire() {

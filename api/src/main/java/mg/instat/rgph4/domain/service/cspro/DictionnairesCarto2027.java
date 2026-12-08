@@ -26,7 +26,7 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
      *  07/12/2026 tous les dictionnaires sont synchronisés dans les deux sens : chacun est donc partagé.
      *  COM_DICT : libellés région/district/commune de COM1 et population projetée (liste à confirmer avec le .dcf final de CARTO2027). */
     private static final Map<String, Set<String>> ITEMS_PLATEFORME = Map.of(
-            COMMUNE, Set.of("LCOM11", "IDREG", "LCOM12", "IDDIS", "LCOM13", "IDCOM", "LCOM14", "COM_POP_PROJ", "COM22A", "COM22B"),
+            COMMUNE, Set.of("LCOM11", "IDREG", "LCOM12", "IDDIS", "LCOM13", "IDCOM", "LCOM14", "COM_POP_PROJ", "COM22A", "IDFKT26", "COM22B"),
             // décision d'Oumar du 07/12/2026 : toutes les synchros de CARTO2027 en BOTH ; la plateforme ne réécrit que ses items
             // (contrôle AF_CTRL*, annulation AF_ANNUL* et items de connexion de la tablette conservés)
             AFFECT, Set.of("AF_UUID", "AF_AGENT", "AF_ACTIF", "AF_PAR", "AF_DATE", "AF_SOURCE"),

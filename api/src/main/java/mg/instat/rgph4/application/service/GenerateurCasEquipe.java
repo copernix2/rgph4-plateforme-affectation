@@ -204,14 +204,23 @@ public class GenerateurCasEquipe {
         v.put("COM_POP_PROJ", c.getPopulationProjetee());
         List<DispositionCspro.Ligne> lignes = new ArrayList<>();
         lignes.add(new DispositionCspro.Ligne("COM1", v));
-        // COM2 (07/12/2026) : fokontany de la commune pré-remplis (COM22A numéro, COM22B nom) ; le chef complète sur la tablette et
-        // la fusion par numéro (DictionnairesCarto2027.clesOccurrences) ne retire ni ne réécrit jamais ses lignes
+        // COM2 (07/12/2026) : fokontany de la commune pré-remplis (COM22A code, COM22B nom) ; le chef complète sur la tablette et
+        // la fusion par code (DictionnairesCarto2027.clesOccurrences) ne retire ni ne réécrit jamais ses lignes.
+        // Règle d'Oumar du 08/12/2026 : le code fokontany fait 8 positions = commune (5) + numéro (3, ex. 001) ; il va dans COM22A
+        // dès que l'item fait 8 positions (alpha ou numérique), sinon COM22A reçoit le numéro seul ; IDFKT26, s'il existe, reçoit le code.
         if (d.enregistrements().stream().anyMatch(x -> x.nom().equals("COM2")) && d.aItem("COM22A")) {
-            int max = d.enregistrement("COM2").maximum();
+            DispositionCspro.Enregistrement com2 = d.enregistrement("COM2");
+            Optional<DispositionCspro.Item> com22a = com2.items().stream().filter(i -> i.nom().equals("COM22A")).findFirst();
+            boolean codeDansCom22a = com22a.map(i -> i.longueur() >= 8).orElse(false);
+            boolean idfkt = com2.items().stream().anyMatch(i -> i.nom().equals("IDFKT26"));
             List<Map<String, Object>> fkts = fokontanyDeLaCommune(communeCode);
-            for (Map<String, Object> f : fkts.subList(0, Math.min(fkts.size(), max))) {
+            for (Map<String, Object> f : fkts.subList(0, Math.min(fkts.size(), com2.maximum()))) {
+                String numFkt = String.format("%03d", Integer.parseInt(String.valueOf(f.get("numero"))));
+                String code = communeCode + numFkt;
                 Map<String, Object> l = new LinkedHashMap<>();
-                l.put("COM22A", f.get("numero")); l.put("COM22B", f.get("nom"));
+                l.put("COM22A", codeDansCom22a ? code : numFkt);
+                if (idfkt) l.put("IDFKT26", code);
+                l.put("COM22B", f.get("nom"));
                 lignes.add(new DispositionCspro.Ligne("COM2", l));
             }
         }
