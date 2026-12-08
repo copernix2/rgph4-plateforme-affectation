@@ -1,0 +1,4872 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "COM_DICT",
+  "labels": [
+    {
+      "text": "Commune"
+    }
+  ],
+  "security": {
+    "allowDataManagerModifications": false,
+    "allowExport": true,
+    "cachedPasswordMinutes": 0,
+    "settings": "97a94b0eacb81e12fe2bfd0887ec5ad8e5a48f067df6bba2b5e6d1c7b0e20263"
+  },
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "COM_QUEST",
+      "labels": [
+        {
+          "text": "Questionnaire commune"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "COM_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 4,
+            "start": 2
+          },
+          {
+            "name": "COM_COMMUNE",
+            "labels": [
+              {
+                "text": "Code commune complet (province, région, district, commune)"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 5,
+            "start": 6
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "COM1",
+          "labels": [
+            {
+              "text": "Identification du commune"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "COM11",
+              "labels": [
+                {
+                  "text": "COM11.PROVINCE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM11_VS1",
+                  "labels": [
+                    {
+                      "text": "COM11.PROVINCE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "ANTANANARIVO"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "FIANARANTSOA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "TOAMASINA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "MAHAJANGA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "TOLIARY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANTSIRANANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM12",
+              "labels": [
+                {
+                  "text": "COM12.REGION"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true
+            },
+            {
+              "name": "COM13",
+              "labels": [
+                {
+                  "text": "COM13.DISTRICT"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true
+            },
+            {
+              "name": "COM14",
+              "labels": [
+                {
+                  "text": "COM14.COMMUNE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true
+            },
+            {
+              "name": "LCOM11",
+              "labels": [
+                {
+                  "text": "LCOM11.LIBELLE PROVINCE"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 15
+            },
+            {
+              "name": "IDREG",
+              "labels": [
+                {
+                  "text": "IDREG.IDENTIFICATION REGION"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "IDREG_VS1",
+                  "labels": [
+                    {
+                      "text": "IDREG.IDENTIFICATION REGION"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "ANALAMANGA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "VAKINANKARATRA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ITASY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "13"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "BONGOLAVA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "14"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "HAUTE MATSIATRA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "21"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "AMORON I MANIA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "22"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "FITOVINANY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "23"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "IHOROMBE"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "24"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ATSIMO ATSINANANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "25"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "VATOVAVY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "26"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ATSINANANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "31"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANALANJIROFO"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "32"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ALAOTRA MANGORO"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "33"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "BOENY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "41"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "SOFIA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "42"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "BETSIBOKA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "43"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "MELAKY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "44"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ATSIMO ANDREFANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "51"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANDROY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "52"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANOSY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "53"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "MENABE"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "54"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "DIANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "61"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "SAVA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "62"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "LCOM12",
+              "labels": [
+                {
+                  "text": "LCOM12.LIBELLE REGION"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 20
+            },
+            {
+              "name": "IDDIS",
+              "labels": [
+                {
+                  "text": "IDDIS.IDENTIFICATION DISTRICT"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            },
+            {
+              "name": "LCOM13",
+              "labels": [
+                {
+                  "text": "LCOM13.LIBELLE DISTRICT"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "IDCOM",
+              "labels": [
+                {
+                  "text": "IDCOM.IDENTIFICATION COMMUNE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            },
+            {
+              "name": "LCOM14",
+              "labels": [
+                {
+                  "text": "LCOM14.LIBELLE COMMUNE"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 30
+            },
+            {
+              "name": "COM_POP_PROJ",
+              "labels": [
+                {
+                  "text": "Population projetée de la commune"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 8,
+              "zeroFill": true
+            },
+            {
+              "name": "COM15",
+              "labels": [
+                {
+                  "text": "COM15.CATEGORIE DE LA COMMUNE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM15_VS1",
+                  "labels": [
+                    {
+                      "text": "COM15.CATEGORIE DE LA COMMUNE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Urbaine hors catégorie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Urbaine première catégorie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Urbaine deuxième catégorie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rurale première catégorie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rurale deuxième catégorie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM16",
+              "labels": [
+                {
+                  "text": "COM16.ASPECT DE LA COMMUNE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM16_VS1",
+                  "labels": [
+                    {
+                      "text": "COM16.ASPECT DE LA COMMUNE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Grand Centre Urbain ( GCU)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Centre Urbain Secondaire (CUS)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rural"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM17A",
+              "labels": [
+                {
+                  "text": "COM17a.LONGITUDE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 9,
+              "decimals": 5,
+              "decimalMark": true,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM17A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM17a.LONGITUDE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0,00000",
+                            "999,99999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM17B",
+              "labels": [
+                {
+                  "text": "COM17b.LATITUDE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 9,
+              "decimals": 5,
+              "decimalMark": true,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM17B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM17b.LATITUDE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-99,99999",
+                            "999,99999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM17C",
+              "labels": [
+                {
+                  "text": "COM17c.ALTITUDE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM17C_VS1",
+                  "labels": [
+                    {
+                      "text": "COM17c.ALTITUDE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-999",
+                            "9999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM17D",
+              "labels": [
+                {
+                  "text": "COM17d.PRECISION"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM17D_VS1",
+                  "labels": [
+                    {
+                      "text": "COM17d.PRECISION"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-999",
+                            "9999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM17E",
+              "labels": [
+                {
+                  "text": "COM17e. Code CTRL"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 5
+            },
+            {
+              "name": "COM17F",
+              "labels": [
+                {
+                  "text": "COM17f. Nom CTRL"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "COM18A",
+              "labels": [
+                {
+                  "text": "COM18A.Date de debut de l'interview "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "COM18BH",
+              "labels": [
+                {
+                  "text": "COM18BH.Heure de début"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM18BH_VS1",
+                  "labels": [
+                    {
+                      "text": "COM18BH.Heure de début"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "23"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM18BM",
+              "labels": [
+                {
+                  "text": "COM18B.Minute de debut"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM18BM_VS1",
+                  "labels": [
+                    {
+                      "text": "COM18B.Minute de debut"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "59"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM19A",
+              "labels": [
+                {
+                  "text": "COM19A.Date fin de l'interview"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "COM19BH",
+              "labels": [
+                {
+                  "text": "COM19B.Heure Fin"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM19BH_VS1",
+                  "labels": [
+                    {
+                      "text": "COM19B.Heure Fin"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "23"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM19BM",
+              "labels": [
+                {
+                  "text": "COM19B.Minute fin"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM19BM_VS1",
+                  "labels": [
+                    {
+                      "text": "COM19B.Minute fin"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "59"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM21",
+              "labels": [
+                {
+                  "text": "COM21.Combien de Fokontany y-a-t-il dans cette commune ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            },
+            {
+              "name": "COM21R",
+              "labels": [
+                {
+                  "text": "COM21.Nb ligne rooster"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            }
+          ]
+        },
+        {
+          "name": "COM2",
+          "labels": [
+            {
+              "text": "Caracteristiques administratives"
+            }
+          ],
+          "recordType": "2",
+          "occurrences": {
+            "required": true,
+            "maximum": 99
+          },
+          "items": [
+            {
+              "name": "COM22A",
+              "labels": [
+                {
+                  "text": "COM22a. Code fokontany (commune 5 + n° 3, ex. 11105002)"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 8
+            },
+            {
+              "name": "COM22B",
+              "labels": [
+                {
+                  "text": "COM22b.Nom des Fokontany 2026"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "COM22C",
+              "labels": [
+                {
+                  "text": "COM22c.Effectif de la population du dernier recensement"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            },
+            {
+              "name": "COM22D",
+              "labels": [
+                {
+                  "text": "COM22d.Observations pour les fokontany 2026"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 100
+            }
+          ]
+        },
+        {
+          "name": "COM3",
+          "labels": [
+            {
+              "text": "Caracteristiques demographiques"
+            }
+          ],
+          "recordType": "3",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "COM31",
+              "labels": [
+                {
+                  "text": "COM31.Effectif total de la population selon le dernier recensement administratif"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 6,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM31_VS1",
+                  "labels": [
+                    {
+                      "text": "COM31.Effectif total de la population selon le dernier recensement administratif"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Effectif total population"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "500",
+                            "999999"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM32A",
+              "labels": [
+                {
+                  "text": "COM32a.Mois du dernier recensement "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM32A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM32a.Mois du dernier recensement "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Janvier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Fevrier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mars"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Avril"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mai"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juillet"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Août"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Septembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Octobre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Novembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Décembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Nsp"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "99"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM32B",
+              "labels": [
+                {
+                  "text": "COM32b.Annee du dernier recensement "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM32B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM32b.Annee du dernier recensement "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Annee"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "2017",
+                            "2027"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "COM4",
+          "labels": [
+            {
+              "text": "Service decocentres,financiers et sociaux"
+            }
+          ],
+          "recordType": "4",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "COM41A",
+              "labels": [
+                {
+                  "text": "COM41a.Commissariat de Police"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41a.Commissariat de Police"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41B",
+              "labels": [
+                {
+                  "text": "COM41b.Groupement/Compagnie/Brigade/Poste avancé de la Gendarmerie"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41b.Groupement/Compagnie/Brigade/Poste avancé de la Gendarmerie"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41C",
+              "labels": [
+                {
+                  "text": "COM41c.Détachement autonome de sécurité (DAS)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41C_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41c.Détachement autonome de sécurité (DAS)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41D",
+              "labels": [
+                {
+                  "text": "COM41d.Administration pénitentiaire /Prison/camp pénal"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41D_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41d.Administration pénitentiaire /Prison/camp pénal"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41E",
+              "labels": [
+                {
+                  "text": "COM41e.Tribunal/Cour "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41E_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41e.Tribunal/Cour "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41F",
+              "labels": [
+                {
+                  "text": "COM41f.Centre fiscal/ Perception "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41F_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41f.Centre fiscal/ Perception "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41G",
+              "labels": [
+                {
+                  "text": "COM41g.Birao Ifotony momba ny Fananantany (BIF) ou Centre de Ressource et d’Information Foncière (CRIF)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41G_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41g.Birao Ifotony momba ny Fananantany (BIF) ou Centre de Ressource et d’Information Foncière (CRIF)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41H",
+              "labels": [
+                {
+                  "text": "COM41h.Centre des services Agricoles (CSA)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41H_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41h.Centre des services Agricoles (CSA)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41I",
+              "labels": [
+                {
+                  "text": "COM41i.Centre des services d'Élevage"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41I_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41i.Centre des services d'Élevage"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41J",
+              "labels": [
+                {
+                  "text": "COM41j.Centre des services de Pêche"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41J_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41j.Centre des services de Pêche"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41K",
+              "labels": [
+                {
+                  "text": "COM41k.Centre des services de l’environnement "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41K_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41k.Centre des services de l’environnement "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41L",
+              "labels": [
+                {
+                  "text": "COM41l.Centre de loisirs et de sports"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41L_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41l.Centre de loisirs et de sports"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41M",
+              "labels": [
+                {
+                  "text": "COM41m.Centre de lecture/bibliothèque"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41M_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41m.Centre de lecture/bibliothèque"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41N",
+              "labels": [
+                {
+                  "text": "COM41n.Pompiers"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41N_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41n.Pompiers"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41O",
+              "labels": [
+                {
+                  "text": "COM41o.Autres"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM41O_VS1",
+                  "labels": [
+                    {
+                      "text": "COM41o.Autres"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM41AUT",
+              "labels": [
+                {
+                  "text": "COM41oa. à préciser"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "COM42A",
+              "labels": [
+                {
+                  "text": "COM42a.Banque"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM42A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM42a.Banque"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM42B",
+              "labels": [
+                {
+                  "text": "COM42b.Microfinance"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM42B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM42b.Microfinance"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM42C",
+              "labels": [
+                {
+                  "text": "COM42c.Paositra Malagasy"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM42C_VS1",
+                  "labels": [
+                    {
+                      "text": "COM42c.Paositra Malagasy"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM42D",
+              "labels": [
+                {
+                  "text": "COM42d.Mobile Money"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM42D_VS1",
+                  "labels": [
+                    {
+                      "text": "COM42d.Mobile Money"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM43A",
+              "labels": [
+                {
+                  "text": "COM43a.Réseau de distribution d’Eau"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM43A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM43a.Réseau de distribution d’Eau"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM43B",
+              "labels": [
+                {
+                  "text": "COM43b.Réseau de distribution d’électricité"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM43B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM43b.Réseau de distribution d’électricité"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM43C",
+              "labels": [
+                {
+                  "text": "COM43c.Réseau téléphonique "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM43C_VS1",
+                  "labels": [
+                    {
+                      "text": "COM43c.Réseau téléphonique "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM43D",
+              "labels": [
+                {
+                  "text": "COM43d.Existe-t-il des associations ou des ONG qui interviennent dans cette commune ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM43D_VS1",
+                  "labels": [
+                    {
+                      "text": "COM43d.Existe-t-il des associations ou des ONG qui interviennent dans cette commune ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM43E",
+              "labels": [
+                {
+                  "text": "COM43e.Existe-t-il des Agences / Organismes internationaux qui interviennent dans cette commune ? "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM43E_VS1",
+                  "labels": [
+                    {
+                      "text": "COM43e.Existe-t-il des Agences / Organismes internationaux qui interviennent dans cette commune ? "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM43F",
+              "labels": [
+                {
+                  "text": "COM43f.Existe-t-il des programmes ou structures publics qui interviennent dans cette commune ? "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM43F_VS1",
+                  "labels": [
+                    {
+                      "text": "COM43f.Existe-t-il des programmes ou structures publics qui interviennent dans cette commune ? "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "COM5",
+          "labels": [
+            {
+              "text": "Caracteristiques economiques & sociales"
+            }
+          ],
+          "recordType": "5",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "COM51A",
+              "labels": [
+                {
+                  "text": "COM51a.Agricuture"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51a.Agricuture"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51B",
+              "labels": [
+                {
+                  "text": "COM51b.Elevage"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51b.Elevage"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51C",
+              "labels": [
+                {
+                  "text": "COM51c.Pêche"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51C_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51c.Pêche"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51D",
+              "labels": [
+                {
+                  "text": "COM51d.Commerce"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51D_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51d.Commerce"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51E",
+              "labels": [
+                {
+                  "text": "COM51e.Artisanat"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51E_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51e.Artisanat"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51F",
+              "labels": [
+                {
+                  "text": "COM51f.Industrie"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51F_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51f.Industrie"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51G",
+              "labels": [
+                {
+                  "text": "COM51g.Administration"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51G_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51g.Administration"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51H",
+              "labels": [
+                {
+                  "text": "COM51h.Tourisme"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51H_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51h.Tourisme"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51I",
+              "labels": [
+                {
+                  "text": "COM51i.Mines et carrières"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51I_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51i.Mines et carrières"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51J",
+              "labels": [
+                {
+                  "text": "COM51j.Autres activités"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM51J_VS1",
+                  "labels": [
+                    {
+                      "text": "COM51j.Autres activités"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Important"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moyen"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Inexistant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM51AUT",
+              "labels": [
+                {
+                  "text": "COM51j. à préciser"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            }
+          ]
+        },
+        {
+          "name": "COM6",
+          "labels": [
+            {
+              "text": "Accessiblité et moyens de transport"
+            }
+          ],
+          "recordType": "6",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "COM_60A",
+              "labels": [
+                {
+                  "text": "COM.60a.Entre quels mois de l’année est la saison de pluie dans votre commune?(Début)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM_60A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM.60a.Entre quels mois de l’année est la saison de pluie dans votre commune?(Début)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Janvier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Février"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mars"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Avril"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mai"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juillet"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Août"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Septembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Octobre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Novembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Décembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM_60B",
+              "labels": [
+                {
+                  "text": "COM.60b.Entre quels mois de l’année est la saison de pluie dans votre commune?(Fin)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM_60B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM.60b.Entre quels mois de l’année est la saison de pluie dans votre commune?(Fin)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Janvier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Février"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mars"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Avril"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mai"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juillet"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Août"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Septembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Octobre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Novembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Décembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM61A",
+              "labels": [
+                {
+                  "text": "COM61a.Pendant la saison sèche, quelle est la principale voie d’accès reliant le chef-lieu de commune et le chef-lieu de district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM61A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM61a.Pendant la saison sèche, quelle est la principale voie d’accès reliant le chef-lieu de commune et le chef-lieu de district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Route bitumée/pavée/empierrée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Route latéritique/Piste jeepable"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Piste non jeepable/sentier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Voie fluviale ou maritime"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (Commune – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM61AAUT",
+              "labels": [
+                {
+                  "text": "COM61aa.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "COM61B",
+              "labels": [
+                {
+                  "text": "COM61b.Pendant la saison de pluie, quelle est la principale voie d’accès reliant le chef-lieu de commune et le chef-lieu de district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM61B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM61b.Pendant la saison de pluie, quelle est la principale voie d’accès reliant le chef-lieu de commune et le chef-lieu de district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Route bitumée/pavée/empierrée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Route latéritique/Piste jeepable"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Piste non jeepable/sentier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Voie fluviale ou maritime"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (Commune – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM61BAUT",
+              "labels": [
+                {
+                  "text": "COM61ba.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "COM62A1",
+              "labels": [
+                {
+                  "text": "COM62a1.Pendant la saison sèche, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM62A1_VS1",
+                  "labels": [
+                    {
+                      "text": "COM62a1.Pendant la saison sèche, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "A pied"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (Commune – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM62A1AUT",
+              "labels": [
+                {
+                  "text": "COM62a1a.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "COM62A2U",
+              "labels": [
+                {
+                  "text": "COM62a2u.Combien de temps (unité)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM62A2U_VS1",
+                  "labels": [
+                    {
+                      "text": "COM62a2u.Combien de temps (unité)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Minute"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Jours"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM62A2N",
+              "labels": [
+                {
+                  "text": "COM62a2n.Combien de temps (Nombre)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM62A2N_VS1",
+                  "labels": [
+                    {
+                      "text": "COM62a2n.Combien de temps (Nombre)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nbr"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "999"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM62B1",
+              "labels": [
+                {
+                  "text": "COM62b1.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM62B1_VS1",
+                  "labels": [
+                    {
+                      "text": "COM62b1.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "A pied"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (Commune – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM62B1AUT",
+              "labels": [
+                {
+                  "text": "COM62b1a.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "COM62B2U",
+              "labels": [
+                {
+                  "text": "COM62b2u.Combien de temps (unité)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM62B2U_VS1",
+                  "labels": [
+                    {
+                      "text": "COM62b2u.Combien de temps (unité)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Minute"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Jours"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM62B2N",
+              "labels": [
+                {
+                  "text": "COM62b2n.Combien de temps (Nombre)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM62B2N_VS1",
+                  "labels": [
+                    {
+                      "text": "COM62b2n.Combien de temps (Nombre)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nbr"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "999"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM63A",
+              "labels": [
+                {
+                  "text": "COM63a.Pendant la saison sèche, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits vers le chef-lieu de district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM63A_VS1",
+                  "labels": [
+                    {
+                      "text": "COM63a.Pendant la saison sèche, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits vers le chef-lieu de district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Dos d’homme"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (Commune non producteur)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM63AAUT",
+              "labels": [
+                {
+                  "text": "COM63aa.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "COM63B",
+              "labels": [
+                {
+                  "text": "COM63b.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits vers le chef-lieu de district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM63B_VS1",
+                  "labels": [
+                    {
+                      "text": "COM63b.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits vers le chef-lieu de district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Dos d’homme"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (Commune non producteur)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM63BAUT",
+              "labels": [
+                {
+                  "text": "COM63ba.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            }
+          ]
+        },
+        {
+          "name": "COM7",
+          "labels": [
+            {
+              "text": "Responsable enquête"
+            }
+          ],
+          "recordType": "7",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "COM71",
+              "labels": [
+                {
+                  "text": "COM.71. Nom du répondant"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "COM72",
+              "labels": [
+                {
+                  "text": "COM.72. Fonction du répondant"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "COM72_VS1",
+                  "labels": [
+                    {
+                      "text": "COM.72. Fonction du répondant"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Maire"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Adjoint au Maire"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Déléqué"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Secretaire/STC"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autre à préciser"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "COM72_AUTRE",
+              "labels": [
+                {
+                  "text": "COM.72. Autre répondant"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "COM73",
+              "labels": [
+                {
+                  "text": "COM.73. Contact répondant"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "FIN",
+              "labels": [
+                {
+                  "text": "Fin questionnaire cahier commune"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1,
+              "valueSets": [
+                {
+                  "name": "FIN_VS1",
+                  "labels": [
+                    {
+                      "text": "Fin questionnaire cahier commune"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "O"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "N"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
