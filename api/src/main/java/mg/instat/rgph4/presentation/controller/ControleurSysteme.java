@@ -24,6 +24,7 @@ public class ControleurSysteme {
     private final ServiceDepotCsweb depot;
     private final mg.instat.rgph4.application.service.ServiceCasCsweb serviceCas;
     private final ServiceJournal journal;
+    private final mg.instat.rgph4.domain.repository.EquipeRepository equipes;
     private final mg.instat.rgph4.application.service.ServiceRemonteeTablettes remontee;
     private final mg.instat.rgph4.application.service.ServiceSurveillance surveillance;
 
@@ -38,11 +39,15 @@ public class ControleurSysteme {
     @GetMapping("/etat")
     public ServiceEtatSysteme.Etat etat() { return etat.etat(); }
 
-    /** Déclare ou met à jour dans CSWeb les dictionnaires CARTO2027 que la plateforme alimente (REF_PREZD, BATI, AFFECT, EQUIPE_TERRAIN). */
+    /** Déclare ou met à jour dans CSWeb tous les dictionnaires CARTO2027 embarqués, puis régénère les cas des équipes actives. */
     @PostMapping("/csweb/dictionnaires")
     @PreAuthorize("hasRole('ADMIN')")
     public java.util.List<mg.instat.rgph4.application.service.ServiceCasCsweb.Declaration> declarerDictionnaires() {
         var r = serviceCas.declarerDictionnaires();
+        // Une structure de dictionnaire qui change rend faux les cas déjà écrits : on régénère ceux de toutes les équipes actives
+        // (les cas inchangés ne sont pas renvoyés, seuls ceux dont le texte diffère reçoivent une nouvelle révision).
+        depot.demanderManifestes(equipes.findAllByOrderByCode().stream().filter(mg.instat.rgph4.domain.entity.Equipe::isActif).map(mg.instat.rgph4.domain.entity.Equipe::getId).toList());
+        depot.traiter();
         journal.tracer("DICTIONNAIRES_CSWEB_DECLARES", "SYSTEME", null, Map.of("ok", r.stream().filter(x -> x.ok()).map(x -> x.dictionnaire()).toList(),
                 "echecs", r.stream().filter(x -> !x.ok()).map(x -> x.dictionnaire() + " : " + x.erreur()).toList()));
         return r;
