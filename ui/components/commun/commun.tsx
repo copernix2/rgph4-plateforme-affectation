@@ -16,7 +16,8 @@ export function EnTete({ titre, description, actions }: { titre: string; descrip
     <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div>
         <BoutonRetour />
-        <h1 className="text-xl font-semibold tracking-tight">{titre}</h1>
+        <h1 className="flex items-center gap-2.5 text-xl font-semibold tracking-tight text-[var(--mg-maintso-nuit)]">
+          <span aria-hidden className="h-5 w-1 rounded-full bg-[linear-gradient(180deg,var(--mg-mena)_0_50%,var(--mg-maintso)_50%_100%)]" />{titre}</h1>
         {description && <p className="mt-1 max-w-3xl text-sm text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -61,7 +62,7 @@ export function Erreur({ erreur }: { erreur: unknown }) {
 }
 
 export function Vide({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-md border border-dashed p-8 text-center text-sm text-muted-foreground">{children}</div>;
+  return <div className="rounded-xl border border-dashed bg-card/60 p-8 text-center text-sm text-muted-foreground">{children}</div>;
 }
 
 export const dateHeure = (s?: string) => (s ? new Date(s).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "—");
@@ -123,7 +124,7 @@ export function Tuile({ titre, valeur, detail, ton, onClick, actif }: { titre: s
 
 /** Couleurs des états (reprises sur toutes les pages). */
 /** Tons d'état de toute l'interface. Alerte (ambre) et critique (rouge vif) sont volontairement éloignés (remarque d'Oumar, 05/12/2026). */
-export const TONS = { ok: "#1E5E42", alerte: "#D97706", critique: "#C81E1E", neutre: "#5B6B7D", info: "#1F4E79" };
+export const TONS = { ok: "#2E7D4F", alerte: "#D97706", critique: "#C2412D", neutre: "#6F6A61", info: "#1F4E79" };
 
 /** Pagination côté navigateur d'une liste déjà filtrée : la page revient à 1 quand la liste change de taille ou de clé. */
 export function usePagination<T>(liste: T[], parPage = 25, cle: unknown = undefined) {

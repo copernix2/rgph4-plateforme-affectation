@@ -47,38 +47,48 @@
 }
 
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.41 0.10 252);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.41 0.10 252);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.985 0 0);
-  --sidebar-primary-foreground: oklch(0.41 0.10 252);
+  /* Charte Madagasikara, commune à la plateforme et à l'appli mobile CARTO2027 (rapports/js/carto_style.css) :
+     vert maintso, rouge mena, blanc fotsy, fond sable. Demande d'Oumar du 08/12/2026. */
+  --mg-maintso: #2E7D4F;
+  --mg-maintso-fonce: #22633D;
+  --mg-maintso-nuit: #24402F;
+  --mg-maintso-clair: #E8F2EA;
+  --mg-mena: #E2553F;
+  --mg-mena-fonce: #C2412D;
+  --mg-mena-clair: #FCEDE9;
+  --mg-sable: #FAF6EF;
+  --radius: 0.75rem;
+  --background: var(--mg-sable);
+  --foreground: #2D2B27;
+  --card: #ffffff;
+  --card-foreground: #2D2B27;
+  --popover: #ffffff;
+  --popover-foreground: #2D2B27;
+  --primary: var(--mg-maintso);
+  --primary-foreground: #ffffff;
+  --secondary: #F1EADF;
+  --secondary-foreground: #2D2B27;
+  --muted: #F3EEE5;
+  --muted-foreground: #6F6A61;
+  --accent: var(--mg-maintso-clair);
+  --accent-foreground: var(--mg-maintso-nuit);
+  --destructive: var(--mg-mena-fonce);
+  --border: #E7DFD2;
+  --input: #DDD3C3;
+  --ring: var(--mg-maintso);
+  --chart-1: var(--mg-maintso);
+  --chart-2: var(--mg-mena);
+  --chart-3: #B7791F;
+  --chart-4: var(--mg-maintso-nuit);
+  --chart-5: #6F6A61;
+  --sidebar: var(--mg-maintso-nuit);
+  --sidebar-foreground: #ffffff;
+  --sidebar-primary: #ffffff;
+  --sidebar-primary-foreground: var(--mg-maintso-nuit);
   --sidebar-accent: oklch(1 0 0 / 12%);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 15%);
-  --sidebar-ring: oklch(0.8 0.05 252);
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: oklch(1 0 0 / 14%);
+  --sidebar-ring: var(--mg-maintso-clair);
 }
 
 .dark {
@@ -124,6 +134,17 @@
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   }
 }
+
+/* Bande du drapeau (saina) : blanc à la hampe, rouge au-dessus du vert ; posée en tête des écrans comme dans l'appli mobile */
+.bande-saina {
+  height: 6px;
+  background: linear-gradient(90deg, #ffffff 0 33.34%, transparent 33.34%), linear-gradient(180deg, var(--mg-mena) 0 50%, var(--mg-maintso) 50% 100%);
+}
+/* Barre latérale : dégradé vert nuit → vert foncé du bandeau mobile */
+[data-slot='sidebar-inner'] { background: linear-gradient(170deg, var(--mg-maintso-nuit) 0%, var(--mg-maintso-fonce) 100%); }
+/* En-têtes de tableau : petites capitales espacées, comme les rapports du mobile */
+[data-slot='table-head'] { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); background: #FDFBF7; }
+[data-slot='card'] { box-shadow: 0 1px 4px rgba(70, 52, 28, 0.07); }
 
 @media print {
   [data-slot='sidebar'], [data-slot='sidebar-gap'], [data-slot='sidebar-container'] { display: none !important; }

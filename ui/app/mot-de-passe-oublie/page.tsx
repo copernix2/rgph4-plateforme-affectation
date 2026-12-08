@@ -16,7 +16,7 @@ export default function PageMotDePasseOublie() {
   const [identifiant, setIdentifiant] = useState("");
   const m = useMutation({ mutationFn: () => api.motDePasseOublie(identifiant.trim()) });
   return (
-    <main className="flex min-h-svh items-center justify-center bg-primary/90 p-4">
+    <main className="flex min-h-svh items-center justify-center bg-[linear-gradient(135deg,var(--mg-maintso-nuit)_0%,var(--mg-maintso-fonce)_100%)] p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center"><CardTitle>Mot de passe oublié</CardTitle>
           <CardDescription>Comptes web uniquement. Les codes des tablettes sont remis par le superviseur.</CardDescription></CardHeader>

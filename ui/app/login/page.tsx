@@ -55,8 +55,11 @@ function Formulaire() {
 
 export default function PageConnexion() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-primary/90 p-4">
-      <Card className="w-full max-w-sm">
+    <main className="flex min-h-svh flex-col bg-[linear-gradient(135deg,var(--mg-maintso-nuit)_0%,var(--mg-maintso-fonce)_100%)]">
+      <div className="bande-saina" aria-hidden />
+      <div className="flex flex-1 items-center justify-center p-4">
+      <Card className="w-full max-w-sm overflow-hidden pt-0">
+        <div className="bande-saina" aria-hidden />
         <CardHeader className="text-center">
           {/* eslint-disable-next-line @next/next/no-img-element -- logo statique de public/, pas d'optimiseur d'images en sortie autonome hors ligne */}
           <img src="/logo_instat.png" alt="INSTAT Madagascar" className="mx-auto mb-3 h-16 w-auto" />
@@ -68,6 +71,8 @@ export default function PageConnexion() {
           <p className="mt-6 text-center text-xs text-muted-foreground">Accès réservé aux comptes nominatifs de l&apos;INSTAT. Toutes les actions sont journalisées.</p>
         </CardContent>
       </Card>
+      </div>
+      <p className="pb-4 text-center text-xs tracking-wide text-white/70">INSTAT Madagascar · Système National de Cartographie · RGPH-4</p>
     </main>
   );
 }

@@ -89,7 +89,7 @@ export default function PageCommune({ params }: { params: Promise<{ code: string
       <div className="flex flex-wrap gap-1">
         {c.equipes.map((e) => <Badge key={e.id} variant="secondary"><Link href={`/equipes/${e.id}`}>{e.code}</Link>&nbsp;· {e.chef ?? "sans chef"} · {e.nbAgents} agents · pré-ZD {e.preZd.length ? e.preZd.join(", ") : "—"}</Badge>)}
         {c.nbPreZd - c.preZdAffectees > 0 ? <Badge variant="outline" className="border-orange-300 text-orange-800">{c.preZdAffectees === 0 ? "Commune non affectée" : `Affectation partielle : ${c.nbPreZd - c.preZdAffectees} pré-ZD non affectées`}</Badge>
-          : <Badge className="bg-[#1E5E42]">Commune entièrement affectée</Badge>}
+          : <Badge className="bg-primary">Commune entièrement affectée</Badge>}
       </div>
       <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
         <Tuile titre="Pré-ZD affectées" valeur={`${c.preZdAffectees} / ${c.nbPreZd}`} />

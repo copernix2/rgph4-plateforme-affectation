@@ -82,13 +82,18 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
     <SidebarProvider>
       <AppSidebar />
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background px-4">
-          <SidebarTrigger className="-ms-1" />
-          <Separator orientation="vertical" className="me-2 h-5" />
-          <span className="text-sm text-muted-foreground">RGPH-4 Madagascar · test de cartographie</span>
-          <AvertissementCsweb />
+        <header className="sticky top-0 z-10 shrink-0 border-b bg-card/95 backdrop-blur supports-[backdrop-filter]:bg-card/85">
+          <div className="bande-saina" aria-hidden />
+          <div className="flex h-14 items-center gap-2 px-4">
+            <SidebarTrigger className="-ms-1" />
+            <Separator orientation="vertical" className="me-2 h-5" />
+            <span className="text-sm font-medium text-[var(--mg-maintso-nuit)]">RGPH-4 Madagascar</span>
+            <span className="hidden text-sm text-muted-foreground sm:inline">· cartographie censitaire</span>
+            <AvertissementCsweb />
+          </div>
         </header>
         <main className="flex flex-1 flex-col gap-6 p-4 md:p-6">{children}</main>
+        <footer className="border-t px-4 py-3 text-center text-xs tracking-wide text-muted-foreground">INSTAT Madagascar · Système National de Cartographie · RGPH-4</footer>
       </SidebarInset>
     </SidebarProvider>
   );

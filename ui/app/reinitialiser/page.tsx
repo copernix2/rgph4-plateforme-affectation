@@ -49,7 +49,7 @@ function Formulaire() {
 /** Réinitialisation par lien reçu par courriel (G17). */
 export default function PageReinitialiser() {
   return (
-    <main className="flex min-h-svh items-center justify-center bg-primary/90 p-4">
+    <main className="flex min-h-svh items-center justify-center bg-[linear-gradient(135deg,var(--mg-maintso-nuit)_0%,var(--mg-maintso-fonce)_100%)] p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center"><CardTitle>Nouveau mot de passe</CardTitle><CardDescription>Au moins 8 caractères.</CardDescription></CardHeader>
         <CardContent><Suspense><Formulaire /></Suspense></CardContent>
