@@ -142,6 +142,9 @@
 }
 /* Barre latérale : dégradé vert nuit → vert foncé du bandeau mobile */
 [data-slot='sidebar-inner'] { background: linear-gradient(170deg, var(--mg-maintso-nuit) 0%, var(--mg-maintso-fonce) 100%); }
+/* Phase formation (Z = 0) : menu rouge mena, pour ne jamais confondre formation et terrain */
+html[data-phase='0'] [data-slot='sidebar-inner'] { background: linear-gradient(170deg, #6E2216 0%, var(--mg-mena-fonce) 100%); }
+html[data-phase='0'] .pastille-2027 { background: #ffffff; color: var(--mg-mena-fonce); }
 /* En-têtes de tableau : petites capitales espacées, comme les rapports du mobile */
 [data-slot='table-head'] { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); background: #FDFBF7; }
 [data-slot='card'] { box-shadow: 0 1px 4px rgba(70, 52, 28, 0.07); }

@@ -14,6 +14,7 @@ import { messageErreur } from "@/lib/api/client";
 import { api } from "@/lib/api/endpoints";
 import { accueil, useAuth } from "@/lib/auth";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePhaseParDefaut } from "@/lib/parametres";
 
 /** Avertit quand les fichiers publiés n'ont pas atteint CSWeb : API sans CSWeb, dépôts en attente ou en échec. */
 function AvertissementCsweb() {
@@ -77,6 +78,10 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
     else if (utilisateur?.motDePasseAChanger && chemin !== "/profil") { toast.info("Choisissez d'abord un nouveau mot de passe"); router.replace("/profil?initial=1"); }
     else if (utilisateur && !admis) { toast.warning("Cette page n'est pas ouverte à votre profil"); router.replace(accueil(utilisateur.role)); }
   }, [chargement, utilisateur, admis, router, chemin]);
+  // Couleur du menu selon la phase par défaut (demande d'Oumar, 08/12/2026) : rouge en formation, vert sur le terrain ;
+  // posée sur <html> pour couvrir aussi le menu ouvert en tiroir sur téléphone
+  const phase = usePhaseParDefaut();
+  useEffect(() => { document.documentElement.dataset.phase = phase; }, [phase]);
   if (chargement || !utilisateur || !admis) return <SqueletteApp />;
   return (
     <SidebarProvider>
@@ -89,6 +94,7 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
             <Separator orientation="vertical" className="me-2 h-5" />
             <span className="text-sm font-medium text-[var(--mg-maintso-nuit)]">RGPH-4 Madagascar</span>
             <span className="hidden text-sm text-muted-foreground sm:inline">· cartographie censitaire</span>
+            <span className={`rounded-full px-2 py-0.5 text-xs font-semibold text-white ${phase === "0" ? "bg-[var(--mg-mena-fonce)]" : "bg-primary"}`}>{phase === "0" ? "Formation" : "Terrain"}</span>
             <AvertissementCsweb />
           </div>
         </header>

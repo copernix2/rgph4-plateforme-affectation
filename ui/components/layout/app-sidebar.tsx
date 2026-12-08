@@ -50,7 +50,7 @@ export function AppSidebar() {
           {/* eslint-disable-next-line @next/next/no-img-element -- logo statique de public/, pas d'optimiseur d'images en sortie autonome hors ligne */}
           <div className="flex shrink-0 items-center rounded-md bg-white px-1.5 py-1"><img src="/logo_instat.png" alt="INSTAT Madagascar" className="h-7 w-auto" /></div>
           <div className="leading-tight">
-            <div className="flex items-center gap-1.5 text-sm font-semibold">RGPH-4<span className="rounded-full bg-[var(--mg-mena)] px-1.5 py-px text-[0.6rem] font-extrabold tracking-wide text-white">2027</span></div>
+            <div className="flex items-center gap-1.5 text-sm font-semibold">RGPH-4<span className="pastille-2027 rounded-full bg-[var(--mg-mena)] px-1.5 py-px text-[0.6rem] font-extrabold tracking-wide text-white">2027</span></div>
             <div className="text-xs text-sidebar-foreground/70">Cartographie censitaire</div>
           </div>
         </div>
