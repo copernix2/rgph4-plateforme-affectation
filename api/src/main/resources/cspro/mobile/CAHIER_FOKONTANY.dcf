@@ -968,6 +968,53 @@
               ],
               "contentType": "alpha",
               "length": 6
+            },
+            {
+              "name": "FKT_16G",
+              "labels": [
+                {
+                  "text": "FKT_16. Coordonnées GPS du fokontany"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "FKT_16G_VS1",
+                  "labels": [
+                    {
+                      "text": "FKT_16. Coordonnées GPS du fokontany"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Prendre les coordonnées GPS maintenant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Continuer (coordonnées gardées ou à prendre plus tard)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
