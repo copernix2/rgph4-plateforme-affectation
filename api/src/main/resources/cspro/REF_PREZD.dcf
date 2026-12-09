@@ -89,9 +89,8 @@
                   "language": "FR"
                 }
               ],
-              "contentType": "numeric",
-              "length": 1,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 1
             },
             {
               "name": "RP_REG",

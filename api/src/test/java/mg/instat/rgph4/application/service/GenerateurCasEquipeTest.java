@@ -43,18 +43,18 @@ class GenerateurCasEquipeTest {
         assertThat(c.dictionnaire()).isEqualTo(DictionnairesCarto2027.COMMUNE);
         assertThat(c.cle()).isEqualTo("000111105");
         // CAHIER_COMMUNE.dcf final (06/12, clé sans phase) : COM_EQUIPE a4@2 = ZXXX, COM_COMMUNE a5@6 ; COM11-14 (5) laissés au chef, LCOM11 a15@16 province,
-        // IDREG n2, LCOM12 a20 région, IDDIS n3, LCOM13 a25 district (tronqué à 25), IDCOM n5, LCOM14 a30, COM_POP_PROJ n8 ; cas en JSON CSPro 8
+        // Règle d'Oumar du 09/12 : codes administratifs en alpha. IDREG a2, LCOM12 a20 région, IDDIS a3, LCOM13 a25 district (tronqué à 25), IDCOM a5, LCOM14 a30, COM_POP_PROJ n8 ; cas en JSON CSPro 8
         com.fasterxml.jackson.databind.JsonNode j; try { j = new com.fasterxml.jackson.databind.ObjectMapper().readTree(c.texte()); } catch (Exception ex) { throw new AssertionError(ex); }
         assertThat(j.get("id").get("COM_EQUIPE").asText()).isEqualTo("0001");
         assertThat(j.get("id").get("COM_COMMUNE").asText()).isEqualTo("11105");
         com.fasterxml.jackson.databind.JsonNode c1 = j.get("COM1");
         assertThat(c1.isObject()).isTrue();
         assertThat(c1.get("LCOM11").asText()).isEqualTo("Antananarivo");
-        assertThat(c1.get("IDREG").asInt()).isEqualTo(11);
+        assertThat(c1.get("IDREG").isTextual()).isTrue(); assertThat(c1.get("IDREG").asText()).isEqualTo("11");
         assertThat(c1.get("LCOM12").asText()).isEqualTo("Analamanga");
-        assertThat(c1.get("IDDIS").asInt()).isEqualTo(111);
+        assertThat(c1.get("IDDIS").isTextual()).isTrue(); assertThat(c1.get("IDDIS").asText()).isEqualTo("111");
         assertThat(c1.get("LCOM13").asText()).isEqualTo("Antananarivo Renivohitra");
-        assertThat(c1.get("IDCOM").asInt()).isEqualTo(11105);
+        assertThat(c1.get("IDCOM").isTextual()).isTrue(); assertThat(c1.get("IDCOM").asText()).isEqualTo("11105");
         assertThat(c1.get("LCOM14").asText()).isEqualTo("5e Arrondissement");
         assertThat(c1.get("COM_POP_PROJ").asInt()).isEqualTo(98500);
         assertThat(c1.size()).as("seuls les items de la plateforme, rien du chef").isEqualTo(8);
