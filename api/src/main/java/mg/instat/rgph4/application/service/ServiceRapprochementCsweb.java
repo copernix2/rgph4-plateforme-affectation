@@ -72,7 +72,6 @@ public class ServiceRapprochementCsweb {
         Set<Long> equipes = new HashSet<>();
         Set<String> cartes = lisible ? csweb.fichiersPresents(NommageCsweb.DOSSIER_CARTES) : Set.of();
         Set<String> limites = lisible ? csweb.fichiersPresents(NommageCsweb.DOSSIER_LIMITES) : Set.of();
-        Set<String> communesAFusionner = new LinkedHashSet<>(); // communes dont une carte de pré-ZD a changé : map_ccccc.mbtiles à refaire
         for (String nom : trier(cartes)) {
             Optional<Path> f = csweb.fichierLocal(NommageCsweb.DOSSIER_CARTES + "/" + nom);
             if (f.isEmpty()) continue;
@@ -93,7 +92,7 @@ public class ServiceRapprochementCsweb {
                     PaquetCarte courant = premier(paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(TypePaquet.RASTER_PREZD, p.get().getCommuneCode(), p.get().getCode(), StatutPaquet.PUBLIE));
                     switch (comparer(f.get(), courant)) {
                         case INCHANGE -> inchanges++;
-                        case NOUVEAU -> { fichiersPreZd.enregistrerDepuisCsweb(p.get(), f.get()); nouveaux++; enregistres.add("map/" + nom + " → pré-ZD " + p.get().getCode()); memoriser(f.get()); if (p.get().getEquipeId() != null) equipes.add(p.get().getEquipeId()); communesAFusionner.add(p.get().getCommuneCode()); }
+                        case NOUVEAU -> { fichiersPreZd.enregistrerDepuisCsweb(p.get(), f.get()); nouveaux++; enregistres.add("map/" + nom + " → pré-ZD " + p.get().getCode()); memoriser(f.get()); if (p.get().getEquipeId() != null) equipes.add(p.get().getEquipeId()); }
                     }
                 } else ignores.add(nom + " : nom hors convention (map_ccccc.mbtiles ou map_cccccppp.mbtiles)");
             } catch (IOException | RuntimeException e) {
@@ -129,11 +128,6 @@ public class ServiceRapprochementCsweb {
         }
         for (PreZd p : fichiersPreZd.preZdSansIlotsReunis()) { // pré-ZD importées avant la mise en place du fichier réuni
             if (!ilotsAReunir.containsKey(p.getCode())) { ilotsAReunir.put(p.getCode(), p); if (p.getEquipeId() != null) equipes.add(p.getEquipeId()); }
-        }
-        communesAFusionner.addAll(cartesCommunes.communesSansCarteFusionnee()); // communes dont les cartes de pré-ZD datent d'avant la fusion automatique
-        for (String commune : communesAFusionner) {
-            try { cartesCommunes.fusionnerCartesPreZd(commune).ifPresent(x -> enregistres.add(x.cheminCsweb() + " fusionné")); }
-            catch (IOException | RuntimeException e) { erreurs.add("map/" + NommageCsweb.nomCarteCommune(commune) + " : " + e.getMessage()); }
         }
         for (PreZd p : ilotsAReunir.values()) {
             try { fichiersPreZd.publierIlotsReunis(p).ifPresent(x -> enregistres.add(x.cheminCsweb() + " régénéré")); }

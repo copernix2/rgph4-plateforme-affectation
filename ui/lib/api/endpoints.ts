@@ -100,7 +100,6 @@ export const api = {
   apercuPhaseFormation: () => g<T.ApercuPhaseFormation>("/api/phases/formation"),
   parametres: () => g<T.Parametres>("/api/parametres"),
   changerPhaseParDefaut: (phase: number) => apiClient.put<T.Parametres>("/api/parametres/phase-par-defaut", { phase }).then((r) => r.data),
-  changerCarteCommuneFusion: (mode: "garder" | "remplacer") => apiClient.put<T.Parametres>("/api/parametres/carte-commune-fusion", { mode }).then((r) => r.data),
   clorePhaseFormation: () => apiClient.post<T.BilanPhaseFormation>("/api/phases/formation/clore", {}).then((r) => r.data),
   membres: (id: number) => g<T.Membre[]>(`/api/equipes/${id}/membres`),
   ajouterMembres: (id: number, agentIds: number[]) => p<T.EquipeComposee>(`/api/equipes/${id}/membres`, { agentIds }),

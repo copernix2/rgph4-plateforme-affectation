@@ -41,7 +41,6 @@ class ServicePaquetTest {
     @Mock ServiceJournal journal;
     @Mock ServicePerimetre perimetre;
     @Mock mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
-    @Mock ServiceCarteCommune carteCommune;
     @InjectMocks ServicePaquet service;
 
     @BeforeEach void session() { SessionTest.connecter(Role.SUPERVISEUR_NATIONAL, null, null, null); }

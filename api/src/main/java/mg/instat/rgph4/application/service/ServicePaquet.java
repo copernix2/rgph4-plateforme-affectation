@@ -50,7 +50,6 @@ public class ServicePaquet {
     private final ServiceJournal journal;
     private final ServicePerimetre perimetre;
     private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
-    private final ServiceCarteCommune carteCommune;
 
     public List<Vues.PaquetVue> lister(String commune) {
         return (commune == null ? paquets.findAllByOrderByCreeLeDesc() : paquets.findByCommuneCodeOrderByCreeLeDesc(commune))
@@ -143,10 +142,6 @@ public class ServicePaquet {
         journal.tracer("PAQUET_PUBLIE", "PAQUET", id, Map.of("fichier", p.getNomFichier(),
                 "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
         depot.demanderManifestes(manifeste.equipesDeLaCommune(p.getCommuneCode()));
-        if (p.getType() == TypePaquet.RASTER_PREZD) {
-            try { carteCommune.fusionnerCartesPreZd(p.getCommuneCode()); }
-            catch (IOException e) { throw new java.io.UncheckedIOException(e); }
-        }
         return Vues.PaquetVue.de(p);
     }
 

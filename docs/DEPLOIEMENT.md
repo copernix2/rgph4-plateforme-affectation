@@ -118,8 +118,6 @@ Enfin, menu **Paquets de cartes** : pour chaque pré-ZD, déposer la carte (`.mb
 et les limites d'îlots (`ilot_*_zzzz.geojson`) ; ils sont publiés aussitôt dans CSWeb sous `files/map/map_xxxxxxx.mbtiles`,
 `files/lim/lim_xxxxxxx.geojson` et `files/lim/ilot_xxxxxxx_zzzz.geojson` (`xxxxxxx` = code de la pré-ZD sans tiret bas) ; la plateforme
 génère en plus `files/lim/ilots_xxxxxxx.geojson`, tous les îlots de la pré-ZD en un seul fichier (un téléchargement sur la tablette).
-Elle génère aussi `files/map/map_ccccc.mbtiles`, la carte de la commune fusionnée depuis ses cartes de pré-ZD publiées
-(refaite à chaque nouvelle carte de pré-ZD). Une carte de commune déposée à la main est gardée par défaut ; l'administrateur peut choisir, sur l'écran Paquets (« Carte déposée à la main »), qu'elle soit remplacée par la fusion dès qu'une carte de pré-ZD plus récente arrive.
 
 ### Dossier SIG d'une commune (recommandé)
 

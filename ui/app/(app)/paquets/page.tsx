@@ -61,7 +61,7 @@ export default function PagePaquets() {
         <Tuile titre="Affectées sans carte" valeur={n("critique")} ton={n("critique") ? TONS.critique : undefined} detail="la tablette n'aura pas de fond de carte" onClick={() => bascule("critique")} actif={fEtat === "critique"} />
         <Tuile titre="Sans aucun fichier" valeur={n("vide")} onClick={() => bascule("vide")} actif={fEtat === "vide"} />
       </CardContent></Card>}
-      <CartesCommunes gerer={gerer} admin={a("ADMIN")} region={region} district={district} commune={commune} />
+      <CartesCommunes gerer={gerer} region={region} district={district} commune={commune} />
       <Card><CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); setCommune(""); }} aria-label="Région"><option value="">Toutes les régions</option>{regions.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
@@ -230,7 +230,7 @@ function DialogueHistorique({ p, onClose }: { p: PreZd; onClose: () => void }) {
 }
 
 /** Carte de chaque commune découpée en pré-ZD : files/map/map_ccccc.mbtiles (ccccc = code de la commune). */
-function CartesCommunes({ gerer, admin, region, district, commune }: { gerer: boolean; admin: boolean; region: string; district: string; commune: string }) {
+function CartesCommunes({ gerer, region, district, commune }: { gerer: boolean; region: string; district: string; commune: string }) {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["communes"], queryFn: () => api.communes() });
   const [cible, setCible] = useState<Commune | null>(null);
@@ -244,8 +244,8 @@ function CartesCommunes({ gerer, admin, region, district, commune }: { gerer: bo
     <Card>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-2"><div className="space-y-1.5">
         <CardTitle className="text-base">Cartes des communes <span className="font-normal text-muted-foreground">({decoupees.length - absentes.length} / {decoupees.length} présentes)</span></CardTitle>
-        <CardDescription>Fichier files/map/map_ccccc.mbtiles de chaque commune découpée en pré-ZD, fusionné par la plateforme depuis les cartes de pré-ZD publiées. Une carte absente n&apos;empêche pas l&apos;affectation, mais elle est signalée dans les communes et le tableau de bord. Un fichier copié directement dans le dossier map/ de CSWeb est aussi reconnu.</CardDescription></div>
-        <div className="flex flex-wrap items-center gap-2">{admin && <ReglageFusion />}<Button size="sm" variant="ghost" onClick={() => setVoirTout(!voirTout)}>{voirTout ? "Voir les absentes seulement" : "Voir toutes les communes"}</Button></div></CardHeader>
+        <CardDescription>Fichier files/map/map_ccccc.mbtiles de chaque commune découpée en pré-ZD. Une carte absente n&apos;empêche pas l&apos;affectation, mais elle est signalée dans les communes et le tableau de bord. Un fichier copié directement dans le dossier map/ de CSWeb est aussi reconnu.</CardDescription></div>
+        <Button size="sm" variant="ghost" onClick={() => setVoirTout(!voirTout)}>{voirTout ? "Voir les absentes seulement" : "Voir toutes les communes"}</Button></CardHeader>
       <CardContent>{liste.length === 0 ? <Vide>Toutes les communes découpées ont leur carte.</Vide> : (
         <div className="overflow-x-auto"><Table>
           <TableHeader><TableRow><TableHead>Commune</TableHead><TableHead>Région / district</TableHead><TableHead>Fichier attendu</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
@@ -261,25 +261,6 @@ function CartesCommunes({ gerer, admin, region, district, commune }: { gerer: bo
       </CardContent>
       {cible && <DialogueCarteCommune c={cible} onClose={() => setCible(null)} onDone={() => { setCible(null); ["communes", "anomalies", "territoires"].forEach((k) => qc.invalidateQueries({ queryKey: [k] })); }} />}
     </Card>
-  );
-}
-
-/** Réglage de l'administrateur : une carte de commune déposée à la main est gardée, ou remplacée par la fusion dès qu'une carte de pré-ZD plus récente est publiée. */
-function ReglageFusion() {
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ["parametres"], queryFn: api.parametres, staleTime: 60_000 });
-  const changer = useMutation({
-    mutationFn: (v: string) => api.changerCarteCommuneFusion(v === "remplacer" ? "remplacer" : "garder"),
-    onSuccess: (r) => { qc.setQueryData(["parametres"], r); toast.success(r.carteCommuneFusion === "remplacer" ? "La fusion remplace les cartes déposées à la main devenues plus anciennes" : "Les cartes déposées à la main sont gardées"); },
-    onError: (e) => toast.error(messageErreur(e)),
-  });
-  return (
-    <div className="flex items-center gap-2">
-      <Label htmlFor="fusion-carte" className="whitespace-nowrap text-sm font-normal text-muted-foreground">Carte déposée à la main</Label>
-      <Choix id="fusion-carte" value={q.data?.carteCommuneFusion ?? "garder"} onChange={(v) => changer.mutate(v)} disabled={changer.isPending || !q.data}
-        title="Quand une carte de commune a été déposée à la main : la garder, ou la laisser remplacer par la fusion des cartes de pré-ZD dès qu'une carte de pré-ZD plus récente est publiée">
-        <option value="garder">Gardée (la fusion ne la remplace pas)</option><option value="remplacer">Remplacée par la fusion si plus ancienne</option></Choix>
-    </div>
   );
 }
 

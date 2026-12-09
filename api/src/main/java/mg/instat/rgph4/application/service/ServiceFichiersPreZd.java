@@ -56,7 +56,6 @@ public class ServiceFichiersPreZd {
     private final JdbcTemplate jdbc;
     private final ObjectMapper json;
     private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
-    private final ServiceCarteCommune carteCommune;
 
     /** Historique des fichiers d'une pré-ZD (toutes versions). */
     @Transactional(readOnly = true)
@@ -78,7 +77,6 @@ public class ServiceFichiersPreZd {
             try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM, OrigineFichier.utilisateur(courant.utilisateur().login(), nom))); }
         }
         if (res.stream().anyMatch(f -> f.type() == TypePaquet.LIMITE_ILOT)) publierIlotsReunis(p).ifPresent(res::add);
-        if (res.stream().anyMatch(f -> f.type() == TypePaquet.RASTER_PREZD)) carteCommune.fusionnerCartesPreZd(p.getCommuneCode()).ifPresent(res::add);
         if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
         else depot.traiterApresValidation();
         return res;

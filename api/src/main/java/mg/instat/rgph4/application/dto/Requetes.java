@@ -84,6 +84,4 @@ public final class Requetes {
 
     /** Phase proposée d'office : 0 formation, 1 terrain. */
     public record PhaseParDefaut(@NotNull @Min(0) @Max(1) Integer phase) {}
-    /** Carte de commune déposée à la main face à la fusion : garder ou remplacer. */
-    public record CarteCommuneFusion(@NotNull @jakarta.validation.constraints.Pattern(regexp = "garder|remplacer") String mode) {}
 }

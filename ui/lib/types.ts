@@ -304,7 +304,7 @@ export interface SyntheseZd { zd: number; preZd: number; communes: number; sansG
 export interface Rapport { id: number; type: "HEBDOMADAIRE"; titre: string; regionCode?: string | null; periodeDu: string; periodeAu: string; genereLe: string; generePar?: string; tailleOctets: number }
 
 /** Réglages de la plateforme modifiables sur le web (administrateur). */
-export interface Parametres { phaseParDefaut: number; phaseParDefautLibelle: string; modifieLe: string | null; modifiePar: string | null; carteCommuneFusion: "garder" | "remplacer"; carteCommuneFusionModifieLe: string | null; carteCommuneFusionModifiePar: string | null }
+export interface Parametres { phaseParDefaut: number; phaseParDefautLibelle: string; modifieLe: string | null; modifiePar: string | null }
 
 /** Relecture des tablettes dans CSWeb : ZD soumises (découpages reçus) et clôtures de pré-ZD. */
 export interface Remontee { le: string; cswebActif: boolean; equipes: number; decoupagesRecus: number; clotures: number; erreurs: string[] }

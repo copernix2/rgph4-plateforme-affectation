@@ -24,8 +24,4 @@ public class ControleurParametres {
     @PutMapping("/phase-par-defaut")
     @PreAuthorize("hasRole('ADMIN')")
     public Vues.Parametres changerPhaseParDefaut(@Valid @RequestBody Requetes.PhaseParDefaut r) { return service.changerPhaseParDefaut(r.phase()); }
-
-    @PutMapping("/carte-commune-fusion")
-    @PreAuthorize("hasRole('ADMIN')")
-    public Vues.Parametres changerCarteCommuneFusion(@Valid @RequestBody Requetes.CarteCommuneFusion r) { return service.changerCarteCommuneFusion(r.mode()); }
 }

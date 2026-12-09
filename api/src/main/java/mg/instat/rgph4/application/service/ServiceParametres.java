@@ -30,34 +30,7 @@ public class ServiceParametres {
     public Vues.Parametres lire() {
         Phase p = phaseParDefaut();
         Parametre brut = parametres.findById(Parametre.PHASE_PAR_DEFAUT).orElse(null);
-        Parametre fusion = parametres.findById(Parametre.CARTE_COMMUNE_FUSION).orElse(null);
-        return new Vues.Parametres(p.chiffre, p.libelle, brut == null ? null : brut.getModifieLe(), brut == null ? null : brut.getModifiePar(),
-                carteCommuneFusion(), fusion == null ? null : fusion.getModifieLe(), fusion == null ? null : fusion.getModifiePar());
-    }
-
-    /** Mode de la fusion des cartes de pré-ZD face à une carte de commune déposée à la main ; « garder » si absent ou illisible. */
-    @Transactional(readOnly = true)
-    public String carteCommuneFusion() {
-        return parametres.findById(Parametre.CARTE_COMMUNE_FUSION).map(x -> x.getValeur().trim())
-                .filter(v -> v.equals(Parametre.FUSION_REMPLACER) || v.equals(Parametre.FUSION_GARDER)).orElse(Parametre.FUSION_GARDER);
-    }
-
-    /** Vrai quand la fusion doit remplacer une carte de commune déposée à la main devenue plus ancienne que les cartes de pré-ZD. */
-    @Transactional(readOnly = true)
-    public boolean fusionRemplaceCarteManuelle() { return Parametre.FUSION_REMPLACER.equals(carteCommuneFusion()); }
-
-    @Transactional
-    public Vues.Parametres changerCarteCommuneFusion(String mode) {
-        if (!Parametre.FUSION_GARDER.equals(mode) && !Parametre.FUSION_REMPLACER.equals(mode)) throw ErreurMetier.invalide("Mode attendu : garder ou remplacer");
-        String ancien = carteCommuneFusion();
-        Parametre p = parametres.findById(Parametre.CARTE_COMMUNE_FUSION).orElseGet(() -> Parametre.builder().cle(Parametre.CARTE_COMMUNE_FUSION).build());
-        p.setValeur(mode);
-        p.setModifieLe(Instant.now(horloge));
-        p.setModifiePar(courant.utilisateur().login());
-        parametres.save(p);
-        if (!ancien.equals(mode))
-            journal.tracer("CARTE_COMMUNE_FUSION_MODIFIEE", "PARAMETRE", Parametre.CARTE_COMMUNE_FUSION, Map.of("avant", ancien, "apres", mode));
-        return lire();
+        return new Vues.Parametres(p.chiffre, p.libelle, brut == null ? null : brut.getModifieLe(), brut == null ? null : brut.getModifiePar());
     }
 
     /** Phase par défaut ; terrain si le réglage est absent ou illisible. */
