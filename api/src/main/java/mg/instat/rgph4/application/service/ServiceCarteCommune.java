@@ -49,6 +49,51 @@ public class ServiceCarteCommune {
     private final ServiceDepotCsweb depot;
     private final ServicePerimetre perimetre;
     private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
+    private final mg.instat.rgph4.infrastructure.carte.FusionMbtiles fusionMbtiles;
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ServiceCarteCommune.class);
+
+    /**
+     * Carte de la commune produite par la plateforme (décision d'Oumar du 09/12/2026, mode 1 de la tablette) : fusion des
+     * cartes de pré-ZD publiées de la commune, sous map/map_ccccc.mbtiles. Rien n'est fait si une carte déposée par un
+     * utilisateur (ou trouvée dans CSWeb) est en vigueur : elle prime. Rien non plus si les sources n'ont pas changé depuis
+     * la dernière fusion (le commentaire de la version mémorise les pré-ZD et versions réunies). À appeler après tout
+     * changement de carte de pré-ZD (dépôt, publication, fichier trouvé dans CSWeb).
+     */
+    @Transactional
+    @CacheEvict(cacheNames = "reporting", allEntries = true)
+    public Optional<Vues.FichierDepose> fusionnerCartesPreZd(String codeCommune) throws IOException {
+        List<PaquetCarte> rasters = paquets.findByStatut(StatutPaquet.PUBLIE).stream()
+                .filter(p -> p.getType() == TypePaquet.RASTER_PREZD && codeCommune.equals(p.getCommuneCode()) && p.getCheminStockage() != null)
+                .sorted(Comparator.comparing(PaquetCarte::getPreZdCode)).toList();
+        List<PaquetCarte> lisibles = rasters.stream().filter(p -> Files.isRegularFile(Path.of(p.getCheminStockage()))).toList();
+        if (lisibles.isEmpty()) return Optional.empty();
+        String signature = "Fusion des cartes de pré-ZD : " + lisibles.stream().map(p -> NommageCsweb.codeCsweb(p.getPreZdCode()) + " v" + p.getVersion()).collect(Collectors.joining(", "));
+        Optional<PaquetCarte> courante = paquets.findByTypeAndCommuneCodeAndStatut(TypePaquet.CARTE_COMMUNE, codeCommune, StatutPaquet.PUBLIE).stream().findFirst();
+        if (courante.isPresent()) {
+            if (!OrigineFichier.AUTEUR_PLATEFORME.equals(courante.get().getCreePar())) { log.info("Carte de la commune {} déposée à la main : fusion non faite", codeCommune); return Optional.empty(); }
+            if (signature.equals(courante.get().getCommentaire())) return Optional.empty();
+        }
+        Path dossier = Files.createDirectories(stockage.racine().resolve(codeCommune));
+        Path tmp = Files.createTempFile(dossier, "fusion", ".mbtiles");
+        try {
+            mg.instat.rgph4.infrastructure.carte.FusionMbtiles.Resultat r = fusionMbtiles.fusionner(lisibles.stream().map(p -> Path.of(p.getCheminStockage())).toList(), tmp, NommageCsweb.nomCarteCommune(codeCommune));
+            log.info("Carte de la commune {} fusionnée : {} tuiles, zooms {}-{}, {} pré-ZD", codeCommune, r.tuiles(), r.zoomMin(), r.zoomMax(), lisibles.size());
+            try (InputStream in = Files.newInputStream(tmp)) {
+                return Optional.of(enregistrer(codeCommune, NommageCsweb.nomCarteCommune(codeCommune), in, Files.size(tmp), OrigineFichier.plateforme(signature)));
+            }
+        } finally {
+            Files.deleteIfExists(tmp);
+        }
+    }
+
+    /** Communes qui ont au moins une carte de pré-ZD publiée mais pas encore de carte de commune (importées avant la fusion automatique). */
+    @Transactional(readOnly = true)
+    public List<String> communesSansCarteFusionnee() {
+        List<PaquetCarte> publies = paquets.findByStatut(StatutPaquet.PUBLIE);
+        Set<String> avecCarte = publies.stream().filter(p -> p.getType() == TypePaquet.CARTE_COMMUNE).map(PaquetCarte::getCommuneCode).collect(Collectors.toSet());
+        return publies.stream().filter(p -> p.getType() == TypePaquet.RASTER_PREZD && p.getCommuneCode() != null && !avecCarte.contains(p.getCommuneCode()))
+                .map(PaquetCarte::getCommuneCode).distinct().sorted().toList();
+    }
 
     /** Communes dont la carte est présente : déposée par la plateforme, ou copiée directement dans le dossier map/ de CSWeb. */
     @Transactional(readOnly = true)
@@ -126,7 +171,7 @@ public class ServiceCarteCommune {
                 .statut(StatutPaquet.PUBLIE).depotCsweb(origine.depot()).deposeLe(origine.dejaDansCsweb() ? maintenant : null)
                 .cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire(origine.commentaire())
                 .creePar(origine.auteur()).publiePar(origine.auteur()).publieLe(maintenant).build());
-        journal.tracer(origine.dejaDansCsweb() ? "CARTE_COMMUNE_TROUVEE_CSWEB" : "CARTE_COMMUNE_DEPOSEE", "PAQUET", n.getId(),
+        journal.tracer(origine.dejaDansCsweb() ? "CARTE_COMMUNE_TROUVEE_CSWEB" : OrigineFichier.AUTEUR_PLATEFORME.equals(origine.auteur()) ? "CARTE_COMMUNE_FUSIONNEE" : "CARTE_COMMUNE_DEPOSEE", "PAQUET", n.getId(),
                 Map.of("commune", codeCommune, "csweb", chemin, "origine", nomOrigine, "md5", n.getMd5(), "remplace", anciens.stream().map(PaquetCarte::getNomFichier).toList()));
         if (!origine.dejaDansCsweb()) depot.traiterApresValidation(); // le dépôt dans CSWeb est rejoué par la file après validation
         return new Vues.FichierDepose(n.getId(), nomOrigine, TypePaquet.CARTE_COMMUNE, null, chemin, version, taille, n.getMd5(),

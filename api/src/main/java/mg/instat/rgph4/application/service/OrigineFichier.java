@@ -13,6 +13,13 @@ record OrigineFichier(String auteur, EtatDepot depot, String commentaire) {
         return new OrigineFichier(login, EtatDepot.EN_ATTENTE, "Déposé sous le nom " + nomOrigine);
     }
 
+    static final String AUTEUR_PLATEFORME = "plateforme";
+
+    /** Fichier produit par la plateforme elle-même (ex. carte de commune fusionnée) ; le commentaire décrit les sources. */
+    static OrigineFichier plateforme(String commentaire) {
+        return new OrigineFichier(AUTEUR_PLATEFORME, EtatDepot.EN_ATTENTE, commentaire);
+    }
+
     static OrigineFichier csweb() {
         return new OrigineFichier(AUTEUR_CSWEB, EtatDepot.DEPOSE, "Trouvé dans le dossier de fichiers de CSWeb (dépôt direct)");
     }

@@ -289,11 +289,13 @@ check("pré-ZD : carte publiée visible (carte.version)", pzd[codes[0]].get("car
 poly=lambda d: json.dumps({"type":"FeatureCollection","features":[{"type":"Feature","properties":{},"geometry":{"type":"Polygon","coordinates":[[[47.5,-18.9],[47.5+d,-18.9],[47.5+d,-18.9-d],[47.5,-18.9-d],[47.5,-18.9]]]}}]}).encode()
 cible=codes[1]; c7=cible.replace("_","")
 body,ct=multiparts([("carte_quelconque.mbtiles",mbt(os.path.join(S,"m2.mbtiles"))),("lim_"+c7+".geojson",poly(0.02)),("ilot_"+c7+"_01.geojson",poly(0.01)),("ilot_"+c7+"_2.geojson",poly(0.005))],{"zoneTamponM":"150"})
-c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible+" (+ ilots_ réunis généré)",c==200 and len(depo)==5,depo)
+c,depo=req("POST",f"/api/paquets/pre-zd/{cible}",adm,raw=body,ct=ct); check("dépôt carte + lim + 2 îlots pour "+cible+" (+ ilots_ réunis et carte de commune générés)",c==200 and len(depo)==6,depo)
 if c==200:
     chemins={d["cheminCsweb"] for d in depo}
-    check("les 5 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
-    check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson","lim/ilots_"+c7+".geojson"}, chemins)
+    check("les 6 fichiers déposés sont DEPOSE dans CSWeb", all(d.get("depotCsweb")=="DEPOSE" for d in depo), [(d["cheminCsweb"],d.get("depotCsweb"),d.get("depotErreur")) for d in depo])
+    check("chemins CSWeb map/ et lim/", chemins=={"map/map_"+c7+".mbtiles","lim/lim_"+c7+".geojson","lim/ilot_"+c7+"_01.geojson","lim/ilot_"+c7+"_02.geojson","lim/ilots_"+c7+".geojson","map/map_9901.mbtiles"}, chemins)
+    c,lp=req("GET","/api/paquets?commune=9901",adm); fus=[x for x in lp if x["type"]=="CARTE_COMMUNE" and x["statut"]=="PUBLIE"]
+    check("carte de commune map_9901 fusionnée par la plateforme depuis les cartes de pré-ZD (v2 : "+codes[0]+" puis "+cible+")", len(fus)==1 and fus[0]["creePar"]=="plateforme" and fus[0]["version"]==2 and fus[0]["commentaire"].startswith("Fusion des cartes de pré-ZD : ") and fus[0]["depotCsweb"]=="DEPOSE", fus)
     reunis=[d for d in depo if d["type"]=="LIMITE_ILOTS_PREZD"]
     check("ilots réunis : un seul fichier lim/ilots_<prezd>.geojson, généré par la plateforme", len(reunis)==1 and reunis[0]["version"]>=1 and reunis[0]["cheminCsweb"]=="lim/ilots_"+c7+".geojson", reunis)
 c,pz=req("GET","/api/pre-zd?commune=9901",cen); pzd={p["code"]:p for p in pz}
