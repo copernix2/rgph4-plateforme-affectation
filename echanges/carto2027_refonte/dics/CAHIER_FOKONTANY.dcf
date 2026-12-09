@@ -79,9 +79,8 @@
                   "text": "FKT_11 PROVINCE"
                 }
               ],
-              "contentType": "numeric",
-              "length": 1,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 1
             },
             {
               "name": "FKT_12",
@@ -90,9 +89,8 @@
                   "text": "FKT_12 REGION"
                 }
               ],
-              "contentType": "numeric",
-              "length": 1,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 1
             },
             {
               "name": "FKT_13",
@@ -101,9 +99,8 @@
                   "text": "FKT_13 DISTRICT (1 chiffre, comme les autres cahiers)"
                 }
               ],
-              "contentType": "numeric",
-              "length": 1,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 1
             },
             {
               "name": "FKT_14",
@@ -112,9 +109,8 @@
                   "text": "FKT_14 COMMUNE"
                 }
               ],
-              "contentType": "numeric",
-              "length": 2,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 2
             },
             {
               "name": "FKT_15",
@@ -123,9 +119,8 @@
                   "text": "FKT_15 FOKONTANY"
                 }
               ],
-              "contentType": "numeric",
-              "length": 3,
-              "zeroFill": true
+              "contentType": "alpha",
+              "length": 3
             },
             {
               "name": "FKT_15_L",

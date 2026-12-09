@@ -1,0 +1,621 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "REF_PREZD_DICT",
+  "languages": [
+    {
+      "name": "FR",
+      "label": "Français"
+    },
+    {
+      "name": "MLG",
+      "label": "Malagasy"
+    }
+  ],
+  "labels": [
+    {
+      "text": "CARTO2027 - Référentiel des pré-ZD (central)",
+      "language": "FR"
+    }
+  ],
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "REF_PREZD_LEVEL",
+      "labels": [
+        {
+          "text": "CARTO2027 - Référentiel des pré-ZD (central)",
+          "language": "FR"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "RP_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 4,
+            "start": 2
+          },
+          {
+            "name": "RP_PREZD",
+            "labels": [
+              {
+                "text": "Code pré-ZD (C_ZDR, 8)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 8,
+            "start": 6
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "RP_REC",
+          "labels": [
+            {
+              "text": "Géographie de la pré-ZD",
+              "language": "FR"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "RP_PROV",
+              "labels": [
+                {
+                  "text": "Province",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1
+            },
+            {
+              "name": "RP_REG",
+              "labels": [
+                {
+                  "text": "Code région (2)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 2
+            },
+            {
+              "name": "RP_REG_L",
+              "labels": [
+                {
+                  "text": "Nom de la région",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "RP_DIST",
+              "labels": [
+                {
+                  "text": "Code district (3)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "RP_DIST_L",
+              "labels": [
+                {
+                  "text": "Nom du district",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "RP_COM",
+              "labels": [
+                {
+                  "text": "Code commune (5)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 5
+            },
+            {
+              "name": "RP_COM_L",
+              "labels": [
+                {
+                  "text": "Nom de la commune",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "RP_PREZD_L",
+              "labels": [
+                {
+                  "text": "Nom de la pré-ZD (LIB_ZDR)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "RP_MILIEU",
+              "labels": [
+                {
+                  "text": "Milieu de résidence",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "RP_MILIEU_VS1",
+                  "labels": [
+                    {
+                      "text": "Milieu de résidence"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Grand Centre Urbain (GCU)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Centre Urbain Secondaire (CUS)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rural"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RP_MEN_EST",
+              "labels": [
+                {
+                  "text": "Ménages estimés",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_POP_EST",
+              "labels": [
+                {
+                  "text": "Population estimée",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 6,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_NB_ILOTS",
+              "labels": [
+                {
+                  "text": "Nombre d'îlots du labo",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_VERSION",
+              "labels": [
+                {
+                  "text": "Version du référentiel",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 20
+            },
+            {
+              "name": "RP_STATUT",
+              "labels": [
+                {
+                  "text": "Statut de l'affectation de la pré-ZD à l'équipe",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "RP_STATUT_VS1",
+                  "labels": [
+                    {
+                      "text": "Statut de l'affectation de la pré-ZD à l'équipe"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Affectée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Retirée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RP_DECOUP",
+              "labels": [
+                {
+                  "text": "Statut du découpage en ZD (plateforme)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "RP_DECOUP_VS1",
+                  "labels": [
+                    {
+                      "text": "Statut du découpage en ZD (plateforme)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Aucun"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Soumis"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Validé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rejeté"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RP_DECOUP_V",
+              "labels": [
+                {
+                  "text": "Version du découpage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_DECOUP_COM",
+              "labels": [
+                {
+                  "text": "Commentaire ou motif de rejet du découpage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 120
+            },
+            {
+              "name": "RP_CLOTURE",
+              "labels": [
+                {
+                  "text": "Pré-ZD clôturée par le chef",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "RP_CLOTURE_VS1",
+                  "labels": [
+                    {
+                      "text": "Pré-ZD clôturée par le chef"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Clôturée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "RP_CLOT_DATE",
+              "labels": [
+                {
+                  "text": "Date de clôture (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_CLOT_PAR",
+              "labels": [
+                {
+                  "text": "Clôturée par (login)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 6
+            },
+            {
+              "name": "RP_CLOT_ILOTS",
+              "labels": [
+                {
+                  "text": "Îlots à la clôture",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_CLOT_UD",
+              "labels": [
+                {
+                  "text": "Unités à la clôture",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            },
+            {
+              "name": "RP_CLOT_MEN",
+              "labels": [
+                {
+                  "text": "Ménages à la clôture",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            }
+          ]
+        },
+        {
+          "name": "RP_FKT",
+          "labels": [
+            {
+              "text": "Fokontany de la commune",
+              "language": "FR"
+            }
+          ],
+          "recordType": "2",
+          "occurrences": {
+            "required": false,
+            "maximum": 99
+          },
+          "items": [
+            {
+              "name": "RP_FKT_CODE",
+              "labels": [
+                {
+                  "text": "Code fokontany (3)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "RP_FKT_NOM",
+              "labels": [
+                {
+                  "text": "Nom du fokontany",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            }
+          ]
+        },
+        {
+          "name": "RP_LOC",
+          "labels": [
+            {
+              "text": "Localités",
+              "language": "FR"
+            }
+          ],
+          "recordType": "3",
+          "occurrences": {
+            "required": false,
+            "maximum": 300
+          },
+          "items": [
+            {
+              "name": "RP_LOC_FKT",
+              "labels": [
+                {
+                  "text": "Code fokontany de la localité",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "RP_LOC_CODE",
+              "labels": [
+                {
+                  "text": "Code localité (3)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "RP_LOC_NOM",
+              "labels": [
+                {
+                  "text": "Nom de la localité",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
