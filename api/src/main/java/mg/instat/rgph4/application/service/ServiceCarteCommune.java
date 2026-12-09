@@ -50,6 +50,7 @@ public class ServiceCarteCommune {
     private final ServicePerimetre perimetre;
     private final mg.instat.rgph4.infrastructure.carte.LecteurMbtiles lecteurMbtiles;
     private final mg.instat.rgph4.infrastructure.carte.FusionMbtiles fusionMbtiles;
+    private final ServiceParametres parametres;
     private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(ServiceCarteCommune.class);
 
     /**
@@ -70,8 +71,8 @@ public class ServiceCarteCommune {
         String signature = "Fusion des cartes de pré-ZD : " + lisibles.stream().map(p -> NommageCsweb.codeCsweb(p.getPreZdCode()) + " v" + p.getVersion()).collect(Collectors.joining(", "));
         Optional<PaquetCarte> courante = paquets.findByTypeAndCommuneCodeAndStatut(TypePaquet.CARTE_COMMUNE, codeCommune, StatutPaquet.PUBLIE).stream().findFirst();
         if (courante.isPresent()) {
-            if (!OrigineFichier.AUTEUR_PLATEFORME.equals(courante.get().getCreePar()) && !carteManuellePerimee(courante.get(), lisibles)) {
-                log.info("Carte de la commune {} déposée à la main après les cartes de pré-ZD : fusion non faite", codeCommune); return Optional.empty();
+            if (!OrigineFichier.AUTEUR_PLATEFORME.equals(courante.get().getCreePar()) && !(parametres.fusionRemplaceCarteManuelle() && carteManuellePerimee(courante.get(), lisibles))) {
+                log.info("Carte de la commune {} déposée à la main : fusion non faite (réglage « {} »)", codeCommune, parametres.carteCommuneFusion()); return Optional.empty();
             }
             if (signature.equals(courante.get().getCommentaire())) return Optional.empty();
         }
@@ -88,23 +89,24 @@ public class ServiceCarteCommune {
         }
     }
 
-    /** Une carte déposée à la main est périmée quand une carte de pré-ZD de la commune a été créée après elle : la fusion la remplace alors. */
+    /** Une carte déposée à la main est périmée quand une carte de pré-ZD de la commune a été créée après elle : la fusion la remplace si le réglage le permet. */
     private static boolean carteManuellePerimee(PaquetCarte manuelle, List<PaquetCarte> rasters) {
         return rasters.stream().anyMatch(r -> r.getCreeLe() != null && manuelle.getCreeLe() != null && r.getCreeLe().isAfter(manuelle.getCreeLe()));
     }
 
     /**
      * Communes dont la carte est à (re)fusionner au rapprochement : cartes de pré-ZD publiées sans carte de commune
-     * (importées avant la fusion automatique), ou carte déposée à la main plus ancienne qu'une carte de pré-ZD.
+     * (importées avant la fusion automatique), ou, si le réglage « remplacer » est actif, carte déposée à la main plus ancienne qu'une carte de pré-ZD.
      */
     @Transactional(readOnly = true)
     public List<String> communesSansCarteFusionnee() {
+        boolean remplacer = parametres.fusionRemplaceCarteManuelle();
         List<PaquetCarte> publies = paquets.findByStatut(StatutPaquet.PUBLIE);
         Map<String, PaquetCarte> cartes = publies.stream().filter(p -> p.getType() == TypePaquet.CARTE_COMMUNE).collect(Collectors.toMap(PaquetCarte::getCommuneCode, p -> p, (a, b) -> a));
         Map<String, List<PaquetCarte>> rasters = publies.stream().filter(p -> p.getType() == TypePaquet.RASTER_PREZD && p.getCommuneCode() != null).collect(Collectors.groupingBy(PaquetCarte::getCommuneCode));
         return rasters.entrySet().stream().filter(e -> {
             PaquetCarte carte = cartes.get(e.getKey());
-            return carte == null || (!OrigineFichier.AUTEUR_PLATEFORME.equals(carte.getCreePar()) && carteManuellePerimee(carte, e.getValue()));
+            return carte == null || (remplacer && !OrigineFichier.AUTEUR_PLATEFORME.equals(carte.getCreePar()) && carteManuellePerimee(carte, e.getValue()));
         }).map(Map.Entry::getKey).sorted().toList();
     }
 

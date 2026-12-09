@@ -241,5 +241,6 @@ public final class Vues {
     public record SyntheseZd(int zd, int preZd, int communes, int sansGeometrie, long menages, long population, List<ZdValideeVue> lignes) {}
 
     /** Réglages de la plateforme modifiables sur le web. */
-    public record Parametres(int phaseParDefaut, String phaseParDefautLibelle, Instant modifieLe, String modifiePar) {}
+    public record Parametres(int phaseParDefaut, String phaseParDefautLibelle, Instant modifieLe, String modifiePar,
+                             String carteCommuneFusion, Instant carteCommuneFusionModifieLe, String carteCommuneFusionModifiePar) {}
 }

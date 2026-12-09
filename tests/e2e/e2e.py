@@ -87,6 +87,9 @@ c,j=req("GET","/api/parametres",cen); check("paramètres : phase par défaut lis
 c,j=req("PUT","/api/parametres/phase-par-defaut",cen,{"phase":0}); check("phase par défaut : réservée à l'admin", c==403, c)
 c,j=req("PUT","/api/parametres/phase-par-defaut",adm,{"phase":5}); check("phase par défaut : valeur hors 0/1 refusée", c==400, c)
 c,j=req("PUT","/api/parametres/phase-par-defaut",adm,{"phase":0}); c2,j2=req("PUT","/api/parametres/phase-par-defaut",adm,{"phase":1}); check("phase par défaut : l'admin la change puis la remet", c==200 and j.get("phaseParDefaut")==0 and c2==200 and j2.get("phaseParDefaut")==1, (c,j,c2,j2))
+c,j=req("GET","/api/parametres",cen); check("paramètres : carte de commune déposée à la main gardée par défaut", c==200 and j.get("carteCommuneFusion")=="garder", j)
+c,j=req("PUT","/api/parametres/carte-commune-fusion",cen,{"mode":"remplacer"}); check("carte commune / fusion : réglage réservé à l'admin", c==403, c)
+c,j=req("PUT","/api/parametres/carte-commune-fusion",adm,{"mode":"autre"}); check("carte commune / fusion : mode inconnu refusé", c==400, c)
 # cas CSPro écrits dans CSWeb à l'affectation (REF_PREZD par pré-ZD, EQUIPE_TERRAIN par membre) : la passe de dépôt est synchrone via « publier »
 c,_=req("POST",f"/api/equipes/{e1}/manifeste/publier",cen)
 c,cas=req("GET",f"/api/equipes/{e1}/cas-csweb",cen); univ=man.get("univers")
@@ -311,6 +314,19 @@ check("historique : les publiés sont DEPOSE, le retiré SANS_OBJET", all((x["de
 body,ct=multiparts([("carte_de_la_commune.mbtiles",mbt(os.path.join(S,"m2.mbtiles")))],champ="fichier"); c,cc=req("POST","/api/paquets/commune/9901",adm,raw=body,ct=ct)
 check("carte de commune : nom quelconque accepté et renommé map/map_9901.mbtiles", c==200 and cc.get("cheminCsweb")=="map/map_9901.mbtiles" and cc.get("nomOrigine")=="carte_de_la_commune.mbtiles" and cc.get("depotCsweb")=="DEPOSE", (c,cc))
 body,ct=multiparts([("carte.txt",b"x")],champ="fichier"); c,j=req("POST","/api/paquets/commune/9901",adm,raw=body,ct=ct); check("carte de commune : autre chose qu'un .mbtiles refusé",c>=400,(c,j))
+# réglage « garder » (défaut) : une nouvelle carte de pré-ZD ne remplace pas la carte déposée à la main ; « remplacer » : elle la remplace par la fusion
+def carte_commune_courante():
+    c,lp=req("GET","/api/paquets?commune=9901",adm); return [x for x in lp if x["type"]=="CARTE_COMMUNE" and x["statut"]=="PUBLIE"]
+def redeposer_raster(n):
+    r=f"{codes[0]}_v{n:02d}.mbtiles"; body,ct=multipart(r,mbt(os.path.join(S,r)),{"zoneTamponM":"200"}); c,j=req("POST","/api/paquets",adm,raw=body,ct=ct)
+    if c not in (200,201): return False
+    c,j=req("POST",f"/api/paquets/{j['id']}/publier",adm); return c==200 and j.get("depotCsweb")=="DEPOSE"
+pub=redeposer_raster(3); cur=carte_commune_courante()
+check("carte de commune déposée à la main gardée après une nouvelle carte de pré-ZD (réglage garder)", pub and len(cur)==1 and cur[0]["creePar"]!="plateforme" and cur[0]["version"]==cc.get("version"), (pub,cur))
+c,j=req("PUT","/api/parametres/carte-commune-fusion",adm,{"mode":"remplacer"}); check("carte commune / fusion : l'admin passe à « remplacer »", c==200 and j.get("carteCommuneFusion")=="remplacer", (c,j))
+pub=redeposer_raster(4); cur=carte_commune_courante()
+check("carte de commune déposée à la main remplacée par la fusion (réglage remplacer)", pub and len(cur)==1 and cur[0]["creePar"]=="plateforme" and cur[0]["version"]>cc.get("version",0) and cur[0]["depotCsweb"]=="DEPOSE", (pub,cur))
+c,j=req("PUT","/api/parametres/carte-commune-fusion",adm,{"mode":"garder"}); check("carte commune / fusion : retour à « garder »", c==200 and j.get("carteCommuneFusion")=="garder", (c,j))
 c,rp=req("POST","/api/paquets/rapprochement",adm); # le volume CSWeb de la pile de test peut contenir des fichiers copiés à la main lors d'essais précédents : seuls les fichiers déposés par la plateforme doivent être reconnus inchangés
 check("rapprochement CSWeb (admin) : les fichiers déposés par la plateforme sont inchangés", c==200 and rp.get("cswebLisible") and rp.get("examines")>=5 and rp.get("inchanges")>=5 and not any(e.startswith(("map/map_"+c7+".", "lim/lim_"+c7+".", "lim/ilot_"+c7+"_")) for e in rp.get("enregistres",[])), rp)
 c,j=req("GET","/api/paquets/rapprochement",cen); check("dernier rapprochement lisible (national)", c==200 and j.get("le")==rp.get("le"), (c,j))

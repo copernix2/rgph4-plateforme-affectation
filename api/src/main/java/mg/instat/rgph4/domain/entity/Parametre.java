@@ -10,6 +10,10 @@ import java.time.Instant;
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor @Builder
 public class Parametre {
     public static final String PHASE_PAR_DEFAUT = "phase_par_defaut";
+    /** Carte de commune déposée à la main face à la fusion des cartes de pré-ZD : « garder » (défaut) ou « remplacer ». */
+    public static final String CARTE_COMMUNE_FUSION = "carte_commune_fusion";
+    public static final String FUSION_GARDER = "garder";
+    public static final String FUSION_REMPLACER = "remplacer";
 
     @Id @Column(length = 64) private String cle;
     @Column(nullable = false) private String valeur;
