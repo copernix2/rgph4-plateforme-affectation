@@ -158,7 +158,7 @@ précédente est retirée mais conservée (historique, MD5, SHA-256). `xxxxxxx` 
 | `ilot_*_zzzz.geojson` | limite d'un îlot (créé s'il n'existe pas ; géométrie dans `ilots.geom`) | `lim/ilot_xxxxxxx_zzzz.geojson` |
 | *(généré)* | tous les îlots de la pré-ZD en un seul fichier, une Feature par îlot (`pre_zd`, `code_csweb`, `ilot`) ; régénéré à chaque changement de contour d'îlot (import SIG, dépôt, fichier trouvé dans CSWeb) ; décision du 06/12/2026, un seul téléchargement sur la tablette | `lim/ilots_xxxxxxx.geojson` |
 | n'importe quel `.mbtiles` (écran Paquets, carte « Cartes des communes », `POST /api/paquets/commune/{code}`) | carte de la commune (`ccccc` = code de la commune) | `map/map_ccccc.mbtiles` |
-| *(généré)* | carte de la commune **fusionnée** par la plateforme depuis les cartes de pré-ZD publiées de la commune (`FusionMbtiles` : tuiles réunies par `INSERT OR IGNORE`, emprise = union, zooms min/max ; `creePar = plateforme`, commentaire = liste des pré-ZD et versions fusionnées) ; refaite à chaque publication ou rapprochement d'une carte de pré-ZD ; jamais refaite si une carte de commune a été déposée à la main (elle l'emporte) ; décision du 09/12/2026 (mode 1 de la carte de composition des ZD sur la tablette) | `map/map_ccccc.mbtiles` |
+| *(généré)* | carte de la commune **fusionnée** par la plateforme depuis les cartes de pré-ZD publiées de la commune (`FusionMbtiles` : tuiles réunies par `INSERT OR IGNORE`, emprise = union, zooms min/max ; `creePar = plateforme`, commentaire = liste des pré-ZD et versions fusionnées) ; refaite à chaque publication ou rapprochement d'une carte de pré-ZD ; une carte de commune déposée à la main l'emporte tant qu'aucune carte de pré-ZD plus récente n'est publiée (elle est alors remplacée par la fusion, l'ancienne restant dans l'historique) ; décision du 09/12/2026 (mode 1 de la carte de composition des ZD sur la tablette) | `map/map_ccccc.mbtiles` |
 
 Quand le nom du fichier choisi diffère du nom que CSWeb recevra (carte de pré-ZD, limite, îlot, carte de commune), l'écran
 affiche un **avertissement rouge** avant la publication (« le fichier sera renommé … : vérifiez que c'est bien celui de
@@ -179,7 +179,7 @@ dans le dossier de fichiers de CSWeb »), copié dans le stockage de la platefor
 GeoJSON mise à jour, et le manifeste de l'équipe republié (les MD5 du manifeste suivent). La ligne de la pré-ZD ou de
 la commune se met à jour. Les noms hors convention ou les codes inconnus sont listés comme ignorés, sans erreur.
 Le rapprochement régénère aussi les fichiers générés qui manquent : `ilots_cccccppp.geojson` des pré-ZD qui ont des îlots,
-et `map_ccccc.mbtiles` des communes qui ont des cartes de pré-ZD publiées mais pas encore de carte de commune.
+et `map_ccccc.mbtiles` des communes qui ont des cartes de pré-ZD publiées mais pas de carte de commune, ou une carte déposée à la main plus ancienne qu'une carte de pré-ZD.
 Chaque indicateur du tableau de bord s'ouvre, au clic, sur la liste des problèmes relevés qui le concernent.
 Changer la phase d'une équipe (`PUT /api/equipes/{id}` avec `phase`) renomme les identifiants ZXXXYY de ses membres,
 leur donne un nouveau code et remplace leurs comptes CSWeb ; refusé si un agent a déjà des îlots.

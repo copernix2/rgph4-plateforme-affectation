@@ -70,7 +70,9 @@ public class ServiceCarteCommune {
         String signature = "Fusion des cartes de pré-ZD : " + lisibles.stream().map(p -> NommageCsweb.codeCsweb(p.getPreZdCode()) + " v" + p.getVersion()).collect(Collectors.joining(", "));
         Optional<PaquetCarte> courante = paquets.findByTypeAndCommuneCodeAndStatut(TypePaquet.CARTE_COMMUNE, codeCommune, StatutPaquet.PUBLIE).stream().findFirst();
         if (courante.isPresent()) {
-            if (!OrigineFichier.AUTEUR_PLATEFORME.equals(courante.get().getCreePar())) { log.info("Carte de la commune {} déposée à la main : fusion non faite", codeCommune); return Optional.empty(); }
+            if (!OrigineFichier.AUTEUR_PLATEFORME.equals(courante.get().getCreePar()) && !carteManuellePerimee(courante.get(), lisibles)) {
+                log.info("Carte de la commune {} déposée à la main après les cartes de pré-ZD : fusion non faite", codeCommune); return Optional.empty();
+            }
             if (signature.equals(courante.get().getCommentaire())) return Optional.empty();
         }
         Path dossier = Files.createDirectories(stockage.racine().resolve(codeCommune));
@@ -86,13 +88,24 @@ public class ServiceCarteCommune {
         }
     }
 
-    /** Communes qui ont au moins une carte de pré-ZD publiée mais pas encore de carte de commune (importées avant la fusion automatique). */
+    /** Une carte déposée à la main est périmée quand une carte de pré-ZD de la commune a été créée après elle : la fusion la remplace alors. */
+    private static boolean carteManuellePerimee(PaquetCarte manuelle, List<PaquetCarte> rasters) {
+        return rasters.stream().anyMatch(r -> r.getCreeLe() != null && manuelle.getCreeLe() != null && r.getCreeLe().isAfter(manuelle.getCreeLe()));
+    }
+
+    /**
+     * Communes dont la carte est à (re)fusionner au rapprochement : cartes de pré-ZD publiées sans carte de commune
+     * (importées avant la fusion automatique), ou carte déposée à la main plus ancienne qu'une carte de pré-ZD.
+     */
     @Transactional(readOnly = true)
     public List<String> communesSansCarteFusionnee() {
         List<PaquetCarte> publies = paquets.findByStatut(StatutPaquet.PUBLIE);
-        Set<String> avecCarte = publies.stream().filter(p -> p.getType() == TypePaquet.CARTE_COMMUNE).map(PaquetCarte::getCommuneCode).collect(Collectors.toSet());
-        return publies.stream().filter(p -> p.getType() == TypePaquet.RASTER_PREZD && p.getCommuneCode() != null && !avecCarte.contains(p.getCommuneCode()))
-                .map(PaquetCarte::getCommuneCode).distinct().sorted().toList();
+        Map<String, PaquetCarte> cartes = publies.stream().filter(p -> p.getType() == TypePaquet.CARTE_COMMUNE).collect(Collectors.toMap(PaquetCarte::getCommuneCode, p -> p, (a, b) -> a));
+        Map<String, List<PaquetCarte>> rasters = publies.stream().filter(p -> p.getType() == TypePaquet.RASTER_PREZD && p.getCommuneCode() != null).collect(Collectors.groupingBy(PaquetCarte::getCommuneCode));
+        return rasters.entrySet().stream().filter(e -> {
+            PaquetCarte carte = cartes.get(e.getKey());
+            return carte == null || (!OrigineFichier.AUTEUR_PLATEFORME.equals(carte.getCreePar()) && carteManuellePerimee(carte, e.getValue()));
+        }).map(Map.Entry::getKey).sorted().toList();
     }
 
     /** Communes dont la carte est présente : déposée par la plateforme, ou copiée directement dans le dossier map/ de CSWeb. */
