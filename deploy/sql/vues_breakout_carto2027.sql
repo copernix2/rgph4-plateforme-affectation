@@ -2,7 +2,7 @@
 -- pour le dictionnaire UD de CARTO2027 refondue (04/12/2026). Breakout CSWeb Community : toutes les tables sont dans
 -- le schéma public, préfixées par le nom du dictionnaire en minuscules (ud_level-1, ud_ud_p, …), les colonnes
 -- d'identifiant portent des tirets ("level-1-id", "case-id") et toutes les variables sont du texte.
--- Rejouable : à relancer après chaque régénération du breakout du dictionnaire UD si les vues ont été supprimées.
+-- Rejouable : à relancer après chaque régénération du breakout des dictionnaires UD ou LOC si les vues ont été supprimées.
 --   docker compose exec -T postgres psql -U csweb_analytics -d csweb_analytics -v ON_ERROR_STOP=1 -f - < vues_breakout_carto2027.sql
 -- Clés CSPro : UD_PREZD = commune (5) + pré-ZD (3) → pre_zd_code plateforme « ccccc_ppp » ; UD_ILOT = LILOT (3) + EXT (2)
 -- → numéro d'îlot plateforme « lll » ou « lll-ee » si l'extension n'est pas 00 (CodesSig.numeroIlot).
@@ -46,6 +46,7 @@ SELECT u."level-1-id"                                   AS lid,
        rgph4_num(m.meta_nb_pop)::int                    AS nb_personnes,
        rgph4_num(m.meta_nb_in)::int                     AS nb_infrastructures,
        rgph4_num(m.meta_statut)::int                    AS statut_fiche,
+       rgph4_num(m.meta_nb_loc)::int                    AS nb_locaux,
        COALESCE(rgph4_ts(m.meta_fin), rgph4_ts(m.meta_debut)) AS date_releve,
        LOWER(trim(i.id21))                              AS chef_login,
        NULLIF(trim(i.ud_codebati), '')                  AS code_bati
@@ -87,17 +88,30 @@ FROM public.v_unites_ud v
 WHERE v.date_releve IS NOT NULL
 GROUP BY v.pre_zd_code, v.date_releve::date;
 
--- Concessions d'une pré-ZD (carte de situation, fiche d'une unité).
+-- Locaux d'une unité (collecte en trois fiches depuis le 09/12/2026 : dictionnaire LOC, clé = clé UD + LO_LOCAL ; plus de tableau
+-- UD_LOCAL dans UD). Le breakout de LOC_DICT doit exister (php bin/console csweb:process-cases-by-dict LOC_DICT).
+CREATE OR REPLACE VIEW public.v_locaux_ud AS
+SELECT l.lo_equipe || l.lo_prezd || l.lo_ilot || l.lo_agent || l.lo_num AS cle_ud,
+       rgph4_num(l.lo_local)::int                                        AS numero_local,
+       rgph4_num(r.l_type)::int                                          AS type_local,
+       CASE rgph4_num(r.l_type)::int WHEN 1 THEN 'habitation' WHEN 2 THEN 'infrastructure' WHEN 3 THEN 'non occupé' WHEN 4 THEN 'autre usage' END AS usage_local,
+       rgph4_num(m.l_nb_men)::int                                        AS nb_menages,
+       rgph4_num(m.l_nb_pop)::int                                        AS nb_personnes
+FROM public."loc_level-1" l
+LEFT JOIN public.loc_cases c    ON c.id = l."case-id"
+LEFT JOIN public.loc_loc_rec r  ON r."level-1-id" = l."level-1-id"
+LEFT JOIN public.loc_loc_meta m ON m."level-1-id" = l."level-1-id"
+WHERE COALESCE(c.deleted::text, '0') NOT IN ('1', 'true', 't')
+  AND COALESCE(trim(m.l_suppr), '0') <> '1';
+
+-- Concessions d'une pré-ZD (carte de situation, fiche d'une unité). nb_locaux = META_NB_LOC de la fiche UD, sinon les locaux reçus.
 CREATE OR REPLACE VIEW public.v_concessions AS
 SELECT v.cle, v.pre_zd_code, v.ilot_numero, v.numero, v.type, v.latitude, v.longitude, v.precision_gps,
        v.forme, v.etages, v.occupation,
-       (SELECT string_agg(concat_ws('/', CASE WHEN l.q07a = '1' THEN 'habitation' END, CASE WHEN l.q07b = '1' THEN 'infrastructure' END,
-                                         CASE WHEN l.q07d = '1' THEN 'non occupé' END, CASE WHEN l.q07e = '1' THEN 'autre usage' END), ' ; '
-                          ORDER BY rgph4_num(l.l_num))
-          FROM public.ud_ud_local l WHERE l."level-1-id" = v.lid)                          AS usage_local,
-       (SELECT COUNT(*)::int FROM public.ud_ud_local l WHERE l."level-1-id" = v.lid)        AS nb_locaux,
+       (SELECT string_agg(l.usage_local, ' ; ' ORDER BY l.numero_local) FROM public.v_locaux_ud l WHERE l.cle_ud = v.cle) AS usage_local,
+       COALESCE(v.nb_locaux, (SELECT COUNT(*)::int FROM public.v_locaux_ud l WHERE l.cle_ud = v.cle))                  AS nb_locaux,
        v.nb_menages, v.nb_personnes, v.agent_login, v.chef_login, v.date_releve, v.phase, v.equipe, v.code_bati
 FROM public.v_unites_ud v;
 
 GRANT USAGE ON SCHEMA public TO lecture_rgph4;
-GRANT SELECT ON public.v_unites_ud, public.v_avancement_ilot, public.v_avancement_jour, public.v_concessions TO lecture_rgph4;
+GRANT SELECT ON public.v_unites_ud, public.v_locaux_ud, public.v_avancement_ilot, public.v_avancement_jour, public.v_concessions TO lecture_rgph4;

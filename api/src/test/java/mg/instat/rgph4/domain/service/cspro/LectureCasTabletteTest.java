@@ -57,6 +57,20 @@ class LectureCasTabletteTest {
     }
 
     @Test
+    void bati_deplace_par_la_tablette_garde_sa_position() {
+        DispositionCspro d = LecteurDictionnaireCspro.depuisRessource("BATI.dcf");
+        DictionnairesCarto2027 dicos = new DictionnairesCarto2027(Map.of(d.nom(), d), Map.of());
+        String notre = "{\"id\":{\"BT_EQUIPE\":\"1001\",\"BT_PREZD\":\"11105001\",\"BT_ILOT\":\"00100\",\"BT_NUM\":\"001\"},\"BT_REC\":{\"BT_LAT\":-18.9,\"BT_LON\":47.5,\"BT_SOURCE\":1}}";
+        String intact = "{\"id\":{\"BT_EQUIPE\":\"1001\",\"BT_PREZD\":\"11105001\",\"BT_ILOT\":\"00100\",\"BT_NUM\":\"001\"},\"BT_REC\":{\"BT_LAT\":-18.8,\"BT_LON\":47.4,\"BT_SOURCE\":1}}";
+        String deplace = "{\"id\":{\"BT_EQUIPE\":\"1001\",\"BT_PREZD\":\"11105001\",\"BT_ILOT\":\"00100\",\"BT_NUM\":\"001\"},\"BT_REC\":{\"BT_LAT\":-18.8,\"BT_LON\":47.4,\"BT_SOURCE\":1,\"BT_DEPLACE\":1,\"BT_DEPL_M\":35}}";
+        assertThat(dicos.itemsPlateforme(DictionnairesCarto2027.BATI, intact).orElseThrow()).contains("BT_LAT", "BT_LON", "BT_SOURCE");
+        assertThat(d.fusionner(intact, notre, dicos.itemsPlateforme(DictionnairesCarto2027.BATI, intact).orElseThrow())).contains("\"BT_LAT\":-18.9", "\"BT_LON\":47.5");
+        assertThat(dicos.itemsPlateforme(DictionnairesCarto2027.BATI, deplace).orElseThrow()).containsExactly("BT_SOURCE");
+        String fusion = d.fusionner(deplace, notre, dicos.itemsPlateforme(DictionnairesCarto2027.BATI, deplace).orElseThrow());
+        assertThat(fusion).contains("\"BT_LAT\":-18.8", "\"BT_LON\":47.4", "\"BT_DEPLACE\":1", "\"BT_DEPL_M\":35", "\"BT_SOURCE\":1");
+    }
+
+    @Test
     void affect_garde_le_controle_saisi_sur_la_tablette() {
         DispositionCspro d = LecteurDictionnaireCspro.depuisRessource("AFFECT.dcf");
         DictionnairesCarto2027 dicos = new DictionnairesCarto2027(Map.of(d.nom(), d), Map.of());

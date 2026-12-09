@@ -234,6 +234,66 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "BT_DEPLACE",
+              "labels": [
+                {
+                  "text": "Bâti déplacé sur le terrain",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "BT_DEPLACE_VS1",
+                  "labels": [
+                    {
+                      "text": "Bâti déplacé sur le terrain"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "BT_DEPL_M",
+              "labels": [
+                {
+                  "text": "Distance cumulée des déplacements sur le terrain (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
             }
           ]
         }

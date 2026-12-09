@@ -7,7 +7,8 @@ import java.util.*;
  * tout ce qui va vers la tablette passe par les dictionnaires synchronisés avec l'univers ZXXX) :
  *  - REF_PREZD_DICT : une pré-ZD affectée à une équipe (clé phase + équipe + pré-ZD) ; RP_STATUT 1 affectée, 9 retirée ; synchronisé dans
  *    les deux sens depuis le 07/12 : les items de clôture RP_CLOT* du chef sont conservés quand la plateforme réécrit le cas ;
- *  - BATI_DICT : bâtis du labo d'une pré-ZD affectée (clé … + îlot + numéro) ;
+ *  - BATI_DICT : bâtis du labo d'une pré-ZD affectée (clé … + îlot + numéro) ; depuis le 09/12 la tablette peut déplacer un bâti
+ *    (BT_DEPLACE = 1, BT_DEPL_M cumulé, BT_LAT/BT_LON remplacés) : la plateforme ne réécrit alors plus la position ;
  *  - AFFECT_DICT : lots d'îlots confiés aux agents depuis le bureau (clé … + îlot) ;
  *  - EQUIPE_TERRAIN_DICT : la liste des chefs et agents (clé = login), reçue en entier par toutes les tablettes ;
  *  - COM_DICT (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune (clé phase + équipe + commune) ;
@@ -73,6 +74,24 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
      *  pré-ZD est saisie par le chef dans REF_PREZD, synchronisé dans les deux sens) : la plateforme ne les écrase jamais. */
     public static final Map<String, Set<String>> ITEMS_TABLETTE = Map.of(REF_PREZD,
             Set.of("RP_CLOTURE", "RP_CLOT_DATE", "RP_CLOT_PAR", "RP_CLOT_ILOTS", "RP_CLOT_UD", "RP_CLOT_MEN"));
+
+    /** Items du bâti réécrits par la plateforme quand la tablette l'a déplacé (BT_DEPLACE = 1) : la position déplacée lui reste. */
+    private static final Set<String> BATI_DEPLACE = Set.of("BT_SOURCE");
+
+    /**
+     * Items que la plateforme réécrit dans un cas qui existe déjà dans CSWeb, d'après le texte du cas distant : comme
+     * {@link #itemsPlateforme(String)}, sauf pour un bâti que la tablette a déplacé (BT_REC.BT_DEPLACE = 1), dont BT_LAT et
+     * BT_LON ne sont plus réécrits.
+     */
+    public Optional<Set<String>> itemsPlateforme(String nom, String texteDistant) {
+        if (BATI.equals(nom) && texteDistant != null && DispositionCspro.estJson(texteDistant)) {
+            try {
+                com.fasterxml.jackson.databind.JsonNode n = new com.fasterxml.jackson.databind.ObjectMapper().readTree(texteDistant);
+                if (n.path("BT_REC").path("BT_DEPLACE").asInt(0) == 1) return Optional.of(BATI_DEPLACE);
+            } catch (com.fasterxml.jackson.core.JsonProcessingException e) { /* texte illisible : règle générale */ }
+        }
+        return itemsPlateforme(nom);
+    }
 
     /** Items que la plateforme rédige seule dans ce dictionnaire partagé ; vide si elle rédige le cas entier. */
     public Optional<Set<String>> itemsPlateforme(String nom) {

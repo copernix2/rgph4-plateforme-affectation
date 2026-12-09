@@ -212,10 +212,11 @@ GRANT SELECT ON v_concessions TO lecture_rgph4;
 ```
 
 **Script prêt à l'emploi pour CARTO2027 refondue** : `deploy/sql/vues_breakout_carto2027.sql` crée les trois vues
-(et une vue de détail `v_unites_ud`) à partir des tables du breakout CSWeb Community du dictionnaire UD
-(`ud_level-1`, `ud_ud_p`, `ud_ud_q`, `ud_ud_meta`, `ud_ud_id`, `ud_ud_local`, toutes dans `public`) et donne le droit de
+(et deux vues de détail `v_unites_ud`, `v_locaux_ud`) à partir des tables du breakout CSWeb Community des dictionnaires UD
+(`ud_level-1`, `ud_ud_p`, `ud_ud_q`, `ud_ud_meta`, `ud_ud_id`) et LOC (`loc_level-1`, `loc_loc_rec`, `loc_loc_meta` ; collecte en
+trois fiches UD / LOC / MEN depuis le 09/12/2026, plus de tableau `UD_LOCAL`), toutes dans `public`, et donne le droit de
 lecture à `lecture_rgph4`. Le breakout se déclare dans CSWeb (Data Settings, ou table `cspro_dictionaries_schema`) puis se
-lance avec `php bin/console csweb:process-cases-by-dict UD_DICT` dans le conteneur CSWeb ; le script SQL est rejouable
+lance avec `php bin/console csweb:process-cases-by-dict UD_DICT` (puis `LOC_DICT`, `MEN_DICT`) dans le conteneur CSWeb ; le script SQL est rejouable
 (à relancer si une régénération du breakout a supprimé les tables du dictionnaire).
 
 Les noms de tables dépendent du breakout généré par CSWeb pour le dictionnaire ; seules les colonnes de la vue

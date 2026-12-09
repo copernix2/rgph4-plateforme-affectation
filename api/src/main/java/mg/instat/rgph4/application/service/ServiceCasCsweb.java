@@ -202,7 +202,7 @@ public class ServiceCasCsweb {
     /** Le cas tel qu'il part vers CSWeb : texte entier de la plateforme, ou fusion avec le cas distant pour un dictionnaire partagé. */
     private CasCspro aEnvoyer(String dictionnaire, CasCsweb c, CasCspro.Distant distant) {
         String texte = c.getTexte();
-        Optional<Set<String>> partage = dicos.itemsPlateforme(dictionnaire);
+        Optional<Set<String>> partage = distant == null ? dicos.itemsPlateforme(dictionnaire) : dicos.itemsPlateforme(dictionnaire, distant.texte());
         if (partage.isPresent() && distant != null) texte = dicos.disposition(dictionnaire).fusionner(distant.texte(), texte, partage.get(), dicos.clesOccurrences(dictionnaire));
         return new CasCspro(c.getGuid(), c.getCle(), c.getLibelle(), texte, c.isSupprime(), c.getVersion(), distant == null ? null : distant.horloge());
     }

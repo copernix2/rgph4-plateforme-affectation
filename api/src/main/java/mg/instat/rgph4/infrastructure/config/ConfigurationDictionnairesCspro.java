@@ -20,7 +20,7 @@ public class ConfigurationDictionnairesCspro {
         }
         // Dictionnaires du mobile seul (src/main/resources/cspro/mobile/) : la plateforme n'y écrit rien, mais les déclare dans CSWeb
         // avec les autres (bouton « Dictionnaires CSPro dans CSWeb »), pour que la structure du serveur suive celle des tablettes.
-        for (String f : java.util.List.of("CAHIER_FOKONTANY.dcf", "ILOT.dcf", "UD.dcf", "ZD.dcf", "CAHIER_DISTRICT.dcf")) {
+        for (String f : java.util.List.of("CAHIER_FOKONTANY.dcf", "ILOT.dcf", "UD.dcf", "LOC.dcf", "MEN.dcf", "ZD.dcf", "CAHIER_DISTRICT.dcf")) {
             if (ConfigurationDictionnairesCspro.class.getResource("/cspro/mobile/" + f) == null) continue;
             String nom = new com.fasterxml.jackson.databind.ObjectMapper().readTree(LecteurDictionnaireCspro.sourceRessource("mobile/" + f)).path("name").asText(f);
             sources.put(nom, LecteurDictionnaireCspro.sourceRessource("mobile/" + f));
