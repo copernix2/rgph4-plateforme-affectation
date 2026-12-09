@@ -1,0 +1,744 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "MEN_DICT",
+  "languages": [
+    {
+      "name": "FR",
+      "label": "Français"
+    },
+    {
+      "name": "MLG",
+      "label": "Malagasy"
+    }
+  ],
+  "labels": [
+    {
+      "text": "CARTO2027 - Fiche ménage",
+      "language": "FR"
+    }
+  ],
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "MEN_LEVEL",
+      "labels": [
+        {
+          "text": "CARTO2027 - Fiche ménage",
+          "language": "FR"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "ME_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 4,
+            "start": 2
+          },
+          {
+            "name": "ME_PREZD",
+            "labels": [
+              {
+                "text": "Pré-ZD (C_ZDR : commune 5 + pré-ZD 3)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 8,
+            "start": 6
+          },
+          {
+            "name": "ME_ILOT",
+            "labels": [
+              {
+                "text": "Îlot (LILOT 3 + extension 2)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 5,
+            "start": 14
+          },
+          {
+            "name": "ME_AGENT",
+            "labels": [
+              {
+                "text": "Agent (login ZXXXYY) : rend la clé unique entre tablettes",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 6,
+            "start": 19
+          },
+          {
+            "name": "ME_NUM",
+            "labels": [
+              {
+                "text": "N° d'ordre de l'unité chez l'agent (ID10)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "numeric",
+            "length": 4,
+            "zeroFill": true,
+            "start": 25
+          },
+          {
+            "name": "ME_LOCAL",
+            "labels": [
+              {
+                "text": "ID11. N° du local dans le bâtiment",
+                "language": "FR"
+              }
+            ],
+            "contentType": "numeric",
+            "length": 2,
+            "zeroFill": true,
+            "start": 29
+          },
+          {
+            "name": "ME_MEN",
+            "labels": [
+              {
+                "text": "M01. N° du ménage dans le local",
+                "language": "FR"
+              }
+            ],
+            "contentType": "numeric",
+            "length": 2,
+            "zeroFill": true,
+            "start": 31
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "MEN_REC",
+          "labels": [
+            {
+              "text": "Ménage",
+              "language": "FR"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "M_UUID",
+              "labels": [
+                {
+                  "text": "Identifiant unique du ménage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 36
+            },
+            {
+              "name": "M_LOC_UUID",
+              "labels": [
+                {
+                  "text": "Identifiant unique du local (L_UUID)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 36
+            },
+            {
+              "name": "M_UD_UUID",
+              "labels": [
+                {
+                  "text": "Identifiant unique du bâtiment (UD_UUID)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 36
+            },
+            {
+              "name": "M_TYPE",
+              "labels": [
+                {
+                  "text": "Type de ménage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M_TYPE_VS1",
+                  "labels": [
+                    {
+                      "text": "Type de ménage"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Ordinaire"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Collectif"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M02",
+              "labels": [
+                {
+                  "text": "M02. Consentement",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_02. Afaka mamaly fanontaniana ve ianao/ianareo ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M02_VS1",
+                  "labels": [
+                    {
+                      "text": "M02. Consentement"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Accepté"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Absent"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Refus"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M03",
+              "labels": [
+                {
+                  "text": "M03. Qualité du répondant",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_03. Ny mpamaly ny fanontaniana",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M03_VS1",
+                  "labels": [
+                    {
+                      "text": "M03. Qualité du répondant"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Chef de ménage"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Conjoint(e)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autre membre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Voisin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Guide"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chef Fokontany"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M04",
+              "labels": [
+                {
+                  "text": "M04. Nom du chef de ménage",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_04. Iza no anaran'ny lohatokantrano ato aminareo ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "M05",
+              "labels": [
+                {
+                  "text": "M05. Téléphone (10 chiffres, vide si aucun)",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_05. Firy ny numéro telefaonina ahazahoana ny lohatokantrano na ireo olona ato aminareo ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "M06",
+              "labels": [
+                {
+                  "text": "M06. Sexe du chef de ménage",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_06. Lehilahy sa vehivavy no lohatokantrano ato aminareo ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M06_VS1",
+                  "labels": [
+                    {
+                      "text": "M06. Sexe du chef de ménage"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Masculin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Féminin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M07",
+              "labels": [
+                {
+                  "text": "M07. Effectif total",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_07. Firy ny isan'ny olona mipetraka maharitra ato amin'ny tokantranonareo ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M07_VS1",
+                  "labels": [
+                    {
+                      "text": "M07. Effectif total"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "M07. Effectif total"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "1",
+                            "998"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M08",
+              "labels": [
+                {
+                  "text": "M08. Hommes",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_08. Firy ny lehilahy ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M08_VS1",
+                  "labels": [
+                    {
+                      "text": "M08. Hommes"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "M08. Hommes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "998"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M09",
+              "labels": [
+                {
+                  "text": "M09. Femmes",
+                  "language": "FR"
+                },
+                {
+                  "text": "MO_09. Firy ny vehivavy ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M09_VS1",
+                  "labels": [
+                    {
+                      "text": "M09. Femmes"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "M09. Femmes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "998"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "MEN_META",
+          "labels": [
+            {
+              "text": "Suivi du ménage",
+              "language": "FR"
+            }
+          ],
+          "recordType": "2",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "M_STATUT",
+              "labels": [
+                {
+                  "text": "Statut du ménage",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M_STATUT_VS1",
+                  "labels": [
+                    {
+                      "text": "Statut du ménage"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Partielle"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Terminée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M_SUPPR",
+              "labels": [
+                {
+                  "text": "Suppression logique",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "M_SUPPR_VS1",
+                  "labels": [
+                    {
+                      "text": "Suppression logique"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Active"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Supprimée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "M_DEBUT",
+              "labels": [
+                {
+                  "text": "Début de la saisie (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "M_FIN",
+              "labels": [
+                {
+                  "text": "Fin de la saisie (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
