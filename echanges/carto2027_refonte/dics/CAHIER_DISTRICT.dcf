@@ -999,6 +999,53 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "DIST14G",
+              "labels": [
+                {
+                  "text": "DIST14. Coordonnées GPS du district"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST14G_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST14. Coordonnées GPS du district"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Prendre les coordonnées GPS maintenant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Continuer (coordonnées gardées ou à prendre plus tard)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
