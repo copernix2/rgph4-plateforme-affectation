@@ -546,12 +546,12 @@
               "name": "RP_FKT_CODE",
               "labels": [
                 {
-                  "text": "Code fokontany (3)",
+                  "text": "Code fokontany (8 : commune 5 + n° 3)",
                   "language": "FR"
                 }
               ],
               "contentType": "alpha",
-              "length": 3
+              "length": 8
             },
             {
               "name": "RP_FKT_NOM",
@@ -584,12 +584,12 @@
               "name": "RP_LOC_FKT",
               "labels": [
                 {
-                  "text": "Code fokontany de la localité",
+                  "text": "Code fokontany de la localité (8)",
                   "language": "FR"
                 }
               ],
               "contentType": "alpha",
-              "length": 3
+              "length": 8
             },
             {
               "name": "RP_LOC_CODE",
