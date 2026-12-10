@@ -389,7 +389,7 @@ Régions → districts → communes → pré-ZD → concessions → fiche d'une 
   profil) + contours GeoJSON simplifiés par PostGIS ; tableau de bord d'une pré-ZD (répartitions par type, agent,
   îlot, jour) ; fiche concession ; tuiles du fond raster lues dans le MBTiles publié (`LecteurMbtiles`, SQLite).
 - `application/port/FournisseurConcessions` : port vers les concessions ; `infrastructure/carte/FournisseurConcessionsCsweb`
-  lit `v_concessions` dans le breakout (`SourcesReporting`), sinon `ConcessionsDemo` (points générés dans les
+  lit les tables du breakout UD/LOC (`SourcesReporting`, requêtes `RequetesBreakoutCarto2027`), sinon `ConcessionsDemo` (points générés dans les
   contours, mode démo), sinon rien.
 - `presentation/controller/ControleurCarte` : `GET /api/carte/{regions|districts|communes|pre-zd}`,
   `/api/carte/pre-zd/{code}` (tableau), `/concessions` (GeoJSON), `/concessions/{cle}` (fiche), `/fond` et

@@ -9,6 +9,7 @@ import mg.instat.rgph4.application.dto.LigneConcession;
 import mg.instat.rgph4.application.dto.LigneJour;
 import mg.instat.rgph4.application.dto.SituationSource;
 import mg.instat.rgph4.application.port.SourceAvancement;
+import mg.instat.rgph4.infrastructure.reporting.RequetesBreakoutCarto2027;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Component;
 
@@ -23,8 +24,8 @@ import java.util.Optional;
 
 /**
  * Sources de reporting en lecture seule, toutes deux facultatives (comme la base de reporting de Nujum) :
- *  - base de breakout CSWeb (PostgreSQL) : vue v_avancement_ilot(pre_zd_code, ilot_numero, agent_login, structures, menages, derniere_maj
- *    [, structures_sans_gps, structures_hors_pre_zd, doublons]) et, facultativement, vue v_avancement_jour(pre_zd_code, jour, structures, menages)
+ *  - base de breakout CSWeb (PostgreSQL) : tables du breakout des dictionnaires UD et LOC de CARTO2027, interrogées directement
+ *    par les requêtes de RequetesBreakoutCarto2027 (plus de vues à poser à la main : elles se perdaient à la redéclaration des dictionnaires)
  *  - base de métadonnées CSWeb (MySQL)  : cspro_sync_history, pour la dernière synchronisation de chaque compte.
  * Volontairement hors du contexte des DataSource Spring pour ne pas perturber la base principale.
  */
@@ -60,31 +61,31 @@ public class SourcesReporting implements SourceAvancement {
         return new JdbcTemplate(new HikariDataSource(c));
     }
 
-    /** Lignes de la vue d'avancement, ou vide si la vue n'existe pas encore ou si la base est injoignable. */
+    /** Avancement par îlot, ou vide si le breakout UD n'existe pas encore ou si la base est injoignable. */
     @Override public Optional<List<LigneBreakout>> avancementIlots() {
         if (breakout == null) return Optional.empty();
         try {
             situationBreakout = SituationSource.DISPONIBLE;
-            return Optional.of(breakout.query("SELECT * FROM v_avancement_ilot", (rs, i) -> new LigneBreakout(
+            return Optional.of(breakout.query(RequetesBreakoutCarto2027.AVANCEMENT_ILOT, (rs, i) -> new LigneBreakout(
                     rs.getString("pre_zd_code"), rs.getString("ilot_numero"), rs.getString("agent_login"),
                     rs.getLong("structures"), rs.getLong("menages"),
                     rs.getTimestamp("derniere_maj") == null ? null : rs.getTimestamp("derniere_maj").toInstant(),
                     optionnel(rs, "structures_sans_gps"), optionnel(rs, "structures_hors_pre_zd"), optionnel(rs, "doublons"))));
         } catch (Exception e) {
             situationBreakout = SituationSource.depuis(e);
-            log.warn("Vue v_avancement_ilot indisponible ({}) : {}", situationBreakout.etat(), e.getMessage());
+            log.warn("Avancement par îlot (breakout UD) indisponible ({}) : {}", situationBreakout.etat(), e.getMessage());
             return Optional.empty();
         }
     }
 
-    /** Volumes par jour et par pré-ZD (pour le rythme et la date de fin projetée), ou vide si la vue n'existe pas. */
+    /** Volumes par jour et par pré-ZD (pour le rythme et la date de fin projetée), ou vide si le breakout UD n'existe pas. */
     @Override public Optional<List<LigneJour>> avancementParJour() {
         if (breakout == null) return Optional.empty();
         try {
-            return Optional.of(breakout.query("SELECT pre_zd_code, jour, structures, menages FROM v_avancement_jour",
+            return Optional.of(breakout.query(RequetesBreakoutCarto2027.AVANCEMENT_JOUR,
                     (rs, i) -> new LigneJour(rs.getString(1), rs.getDate(2).toLocalDate(), rs.getLong(3), rs.getLong(4))));
         } catch (Exception e) {
-            log.debug("Vue v_avancement_jour indisponible : {}", e.getMessage());
+            log.debug("Avancement par jour (breakout UD) indisponible : {}", e.getMessage());
             return Optional.empty();
         }
     }
@@ -97,11 +98,11 @@ public class SourcesReporting implements SourceAvancement {
     /** État de l'historique de synchronisation CSWeb (base de métadonnées) tel que constaté à la dernière lecture. */
     @Override public SituationSource situationSynchros() { return metadonnees == null ? SituationSource.NON_CONFIGUREE : situationSynchros; }
 
-    /** Concessions d'une pré-ZD, ou vide si la base de breakout n'est pas branchée ou si la vue v_concessions manque. */
+    /** Concessions d'une pré-ZD, ou vide si la base de breakout n'est pas branchée ou si le breakout UD/LOC manque. */
     public Optional<List<LigneConcession>> concessions(String preZdCode) {
         if (breakout == null) return Optional.empty();
         try {
-            return Optional.of(breakout.query("SELECT * FROM v_concessions WHERE pre_zd_code = ? ORDER BY ilot_numero, numero",
+            return Optional.of(breakout.query(RequetesBreakoutCarto2027.CONCESSIONS,
                     (rs, i) -> new LigneConcession(rs.getString("cle"), rs.getString("pre_zd_code"), rs.getString("ilot_numero"),
                             entier(rs, "numero"), rs.getInt("type"), rs.getDouble("latitude"), rs.getDouble("longitude"),
                             entier(rs, "precision_gps"), entier(rs, "forme"), entier(rs, "etages"), entier(rs, "occupation"),
@@ -110,7 +111,7 @@ public class SourcesReporting implements SourceAvancement {
                             rs.getTimestamp("date_releve") == null ? null : rs.getTimestamp("date_releve").toInstant()), preZdCode));
         } catch (Exception e) {
             situationBreakout = SituationSource.depuis(e);
-            log.warn("Vue v_concessions indisponible ({}) : {}", situationBreakout.etat(), e.getMessage());
+            log.warn("Concessions (breakout UD/LOC) indisponibles ({}) : {}", situationBreakout.etat(), e.getMessage());
             return Optional.empty();
         }
     }

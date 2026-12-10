@@ -211,13 +211,16 @@ FROM rgph4_carto.struct_men s;
 GRANT SELECT ON v_concessions TO lecture_rgph4;
 ```
 
-**Script prêt à l'emploi pour CARTO2027 refondue** : `deploy/sql/vues_breakout_carto2027.sql` crée les trois vues
-(et deux vues de détail `v_unites_ud`, `v_locaux_ud`) à partir des tables du breakout CSWeb Community des dictionnaires UD
-(`ud_level-1`, `ud_ud_p`, `ud_ud_q`, `ud_ud_meta`, `ud_ud_id`) et LOC (`loc_level-1`, `loc_loc_rec`, `loc_loc_meta` ; collecte en
-trois fiches UD / LOC / MEN depuis le 09/12/2026, plus de tableau `UD_LOCAL`), toutes dans `public`, et donne le droit de
-lecture à `lecture_rgph4`. Le breakout se déclare dans CSWeb (Data Settings, ou table `cspro_dictionaries_schema`) puis se
-lance avec `php bin/console csweb:process-cases-by-dict UD_DICT` (puis `LOC_DICT`, `MEN_DICT`) dans le conteneur CSWeb ; le script SQL est rejouable
-(à relancer si une régénération du breakout a supprimé les tables du dictionnaire).
+**CARTO2027 refondue : plus aucune vue à poser.** Depuis le 10/12/2026 la plateforme interroge directement les tables du
+breakout CSWeb Community des dictionnaires UD (`ud_level-1`, `ud_cases`, `ud_ud_p`, `ud_ud_q`, `ud_ud_meta`, `ud_ud_id`) et LOC
+(`loc_level-1`, `loc_cases`, `loc_loc_rec`, `loc_loc_meta`), toutes dans `public` (requêtes dans
+`infrastructure/reporting/RequetesBreakoutCarto2027`). Les vues `v_*` ci-dessus restent le contrat pour un autre dictionnaire ;
+pour CARTO2027 elles sont facultatives (`deploy/sql/vues_breakout_carto2027.sql`, même logique, pratique pour une analyse à la main).
+La redéclaration d'un dictionnaire dans CSWeb régénère ses tables : `lecture_rgph4` doit avoir `ALTER DEFAULT PRIVILEGES IN SCHEMA
+public GRANT SELECT ON TABLES` (posé par `installer-vps.sh`). Le breakout se déclare dans CSWeb (Data Settings, ou table
+`cspro_dictionaries_schema`) puis se lance avec `php bin/console csweb:process-cases-by-dict UD_DICT` (puis `LOC_DICT`, `MEN_DICT`)
+dans le conteneur CSWeb, et à nouveau après chaque redéclaration du dictionnaire (tant qu'il n'a pas tourné, les tables sont
+vides et la plateforme signale « breakout indisponible »).
 
 Les noms de tables dépendent du breakout généré par CSWeb pour le dictionnaire ; seules les colonnes de la vue
 comptent. Avec CARTO2027 refondue (04/12/2026), la clé de chaque cas commence par l'univers de synchronisation

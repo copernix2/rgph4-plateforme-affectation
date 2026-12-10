@@ -2,7 +2,8 @@
 -- pour le dictionnaire UD de CARTO2027 refondue (04/12/2026). Breakout CSWeb Community : toutes les tables sont dans
 -- le schéma public, préfixées par le nom du dictionnaire en minuscules (ud_level-1, ud_ud_p, …), les colonnes
 -- d'identifiant portent des tirets ("level-1-id", "case-id") et toutes les variables sont du texte.
--- Rejouable : à relancer après chaque régénération du breakout des dictionnaires UD ou LOC si les vues ont été supprimées.
+-- FACULTATIF depuis le 10/12/2026 : la plateforme interroge les tables directement (RequetesBreakoutCarto2027, même logique) ;
+-- ce script sert à l'analyse à la main. Rejouable (CREATE OR REPLACE) ; il exige que les tables UD et LOC existent.
 --   docker compose exec -T postgres psql -U csweb_analytics -d csweb_analytics -v ON_ERROR_STOP=1 -f - < vues_breakout_carto2027.sql
 -- Clés CSPro : UD_PREZD = commune (5) + pré-ZD (3) → pre_zd_code plateforme « ccccc_ppp » ; UD_ILOT = LILOT (3) + EXT (2)
 -- → numéro d'îlot plateforme « lll » ou « lll-ee » si l'extension n'est pas 00 (CodesSig.numeroIlot).
