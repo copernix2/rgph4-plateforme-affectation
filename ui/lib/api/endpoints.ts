@@ -184,6 +184,7 @@ export const api = {
   urlPhotoSignalement: (id: number) => `/api/signalements/${id}/photo`,
 
   appareils: () => g<T.TableauAppareils>("/api/appareils"),
+  codeTablette: (code: string) => g<{ code: string; reponse: string }>("/api/outils/code-tablette", { code }),
   zdValidees: (params?: T.FiltreZd) => g<T.SyntheseZd>("/api/zd", params),
   communesValidees: (params?: { district?: string; region?: string }) => g<T.CommuneValidee[]>("/api/zd/communes", params),
   urlDossierCommune: (commune: string) => `/api/zd/communes/${commune}/dossier.zip`,

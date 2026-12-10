@@ -32,6 +32,7 @@ const DROITS_ATTENDUS: Record<string, Role[]> = {
   "/utilisateurs": CEN,
   "/referentiel": ["ADMIN", "GEOMATICIEN"],
   "/journal": CEN,
+  "/code-tablette": ROLES,
 };
 
 /** Pages de premier niveau de app/(app), hors pages ouvertes à tous (profil). */

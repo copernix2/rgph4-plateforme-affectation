@@ -1,8 +1,8 @@
 import {
   BarChart3, BellRing, Boxes, ClipboardCheck, FileDown, FileText, Globe, Layers, ListChecks, Map, MapPinned, MessageSquareWarning,
-  Package, ScrollText, Shapes, ShieldAlert, TabletSmartphone, Upload, UserCog, Users,
+  KeyRound, Package, ScrollText, Shapes, ShieldAlert, TabletSmartphone, Upload, UserCog, Users,
 } from "lucide-react";
-import { ROLES_CARTES, ROLES_NATIONAUX, ROLES_SUPERVISION, type Role } from "@/lib/types";
+import { ROLES_CARTES, ROLES_NATIONAUX, ROLES_SUPERVISION, ROLES_TABLETTE, type Role } from "@/lib/types";
 
 /**
  * Plan du menu de la plateforme : données pures, sans React, partagées par la barre latérale (affichage)
@@ -16,6 +16,7 @@ export type Rubrique = { cle: string; titre: string; liens: Lien[] };
 
 const SUPERVISION: Role[] = ROLES_SUPERVISION;
 const CENTRAL: Role[] = ROLES_NATIONAUX;
+const TOUS: Role[] = [...ROLES_SUPERVISION, "GEOMATICIEN", ...ROLES_TABLETTE];
 
 export const RUBRIQUES: Rubrique[] = [
   { cle: "mon-travail", titre: "Mon travail", liens: [
@@ -45,6 +46,7 @@ export const RUBRIQUES: Rubrique[] = [
     { href: "/signalements", titre: "Signalements", icone: MessageSquareWarning, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN", "CHEF_EQUIPE", "AGENT"] },
     { href: "/appareils", titre: "Appareils", icone: TabletSmartphone, roles: [...SUPERVISION, "CONTROLEUR"] },
     { href: "/materiel", titre: "Matériel", icone: Package, roles: [...SUPERVISION, "CONTROLEUR"] },
+    { href: "/code-tablette", titre: "Code tablette", icone: KeyRound, roles: TOUS, aide: "Réponse au code de réinitialisation de la tablette" },
   ] },
   { cle: "rapports", titre: "Rapports et exports", liens: [
     { href: "/rapports", titre: "Rapports", icone: FileText, roles: ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL"] },

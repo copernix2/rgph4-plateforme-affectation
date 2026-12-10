@@ -165,6 +165,8 @@ except Exception as e: noms=str(e); okd=False
 check("dossier d'une commune validée : GeoJSON + shapefile + correspondance + îlots avec leur ZD + LISEZMOI",c==200 and okd and noms==sorted(["zd_validees_9901.geojson","zd_validees_9901.shp","zd_validees_9901.shx","zd_validees_9901.dbf","zd_validees_9901.prj","zd_validees_9901.cpg","correspondance_zd_9901.csv","ilots_9901.geojson","LISEZMOI.txt"]),noms)
 c,j=req("GET","/api/zd/communes/9902/dossier.zip",cen); check("dossier d'une commune non validée : 404",c==404,c)
 c,j=req("GET","/api/zd",ch); check("chef sans accès aux exports de ZD",c==403,c)
+c,j=req("GET","/api/outils/code-tablette?code=4826",ch); check("code tablette : réponse 5147 pour 4826 (chef)",c==200 and j.get("reponse")=="5147",j)
+c,j=req("GET","/api/outils/code-tablette?code=482",cen); check("code tablette : 3 chiffres refusés",c==400,c)
 c,j=req("GET","/api/reporting/synthese",cen); check("synthèse",c==200,j); print("  ",json.dumps(j,ensure_ascii=False)[:300])
 c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes",c==200 and len(j)>=1,j)
 c,j=req("GET",f"/api/reporting/equipes/{e1}/agents",ch); check("avancement agents (chef)",c==200,j)
