@@ -87,6 +87,40 @@ jusqu'à une nouvelle réinitialisation. « Mot de passe oublié » sur la page 
 `APP_URL` (par défaut `https://$DOMAINE`). Sans SMTP, la page renvoie vers le superviseur. Les comptes de tablette (contrôleur,
 chef, agent) ne sont pas concernés : leur code à 4 chiffres est remis par le superviseur.
 
+### Envoi de courriels avec Brevo (offre gratuite)
+
+Les alertes de surveillance (API, CSWeb, breakout, sauvegarde, réplication), les alertes métier (retards par district, résumé
+quotidien) et les liens « mot de passe oublié » partent par un relais SMTP. Brevo offre environ 300 courriels par jour sans frais,
+ce qui suffit largement (quelques dizaines par jour au plus pendant le test et la cartographie complète).
+
+1. Créer un compte sur brevo.com avec une **adresse dédiée au projet** (pas une adresse personnelle), tant qu'un domaine de
+   l'INSTAT n'est pas disponible.
+2. **Expéditeurs, domaines et IP dédiées → Expéditeurs → Ajouter un expéditeur** : nom « RGPH-4 Plateforme », adresse dédiée ;
+   valider le lien reçu dans cette boîte. Plus tard, avec un domaine INSTAT, l'authentifier (DKIM, DMARC) dans l'onglet Domaines
+   et prendre une adresse de ce domaine.
+3. **Paramètres SMTP et API → onglet SMTP → Générer une nouvelle clé SMTP** (pas une clé API). Noter l'identifiant affiché
+   (de la forme `xxxxxxx@smtp-brevo.com`) et la clé, qui ne s'affiche qu'une fois.
+4. Sur le serveur, dans `deploy/.env` de la plateforme (VPS de test : `/opt/rgph4/plateforme/deploy/.env`, `chmod 600`) :
+
+   ```
+   SMTP_HOTE=smtp-relay.brevo.com
+   SMTP_PORT=587
+   SMTP_UTILISATEUR=xxxxxxx@smtp-brevo.com
+   SMTP_MOT_DE_PASSE=<clé SMTP>
+   APP_ALERTES_EXPEDITEUR=<adresse validée à l'étape 2>
+   APP_ALERTES_EXPEDITEUR_NOM=RGPH-4 Plateforme
+   APP_ALERTES_DESTINATAIRES=<adresses de l'équipe informatique et cartographie, séparées par des virgules>
+   ```
+
+   puis `docker compose -f docker-compose.yml -f docker-compose.csweb.yml up -d api` (l'API relit le fichier au démarrage).
+   `installer-vps.sh` ne touche pas à ces lignes.
+5. Contrôle : menu **Alertes envoyées → Envoyer un test** (ADMIN). Le statut « Envoyée » confirme le branchement ; un « Échec »
+   donne la raison (clé refusée, expéditeur non validé, port bloqué). Si l'hébergeur bloque le port 587, mettre `SMTP_PORT=2525`.
+
+`APP_ALERTES_EXPEDITEUR` est obligatoire avec Brevo : l'identifiant SMTP n'est pas une adresse d'expédition, et un envoi sans
+expéditeur valable est refusé par la plateforme avec cette consigne. Les envois à plusieurs destinataires partent en copie cachée.
+Les comptes web sans courriel (menu Comptes et profils) ne reçoivent ni alerte ni lien.
+
 Vérification : `docker compose ps` (tous `healthy`/`running`), puis `https://DOMAINE` dans un navigateur.
 
 ## 3. Chargement du référentiel
