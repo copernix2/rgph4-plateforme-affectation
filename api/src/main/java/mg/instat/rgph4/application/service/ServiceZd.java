@@ -15,10 +15,13 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 /**
  * ZD validées (sprints G11 et G12). Une ZD est la réunion des îlots qu'un découpage validé lui attribue ; sa géométrie est
@@ -101,13 +104,27 @@ public class ServiceZd {
 
     // ------------------------------------------------------------------ G11 : export
 
+    /** Périmètre d'un export : une commune, un district ou une région (le premier renseigné l'emporte) ; vide = tout le périmètre visible. */
+    public record FiltreZd(String commune, String district, String region) {
+        public static FiltreZd de(String commune, String district, String region) { return new FiltreZd(vide(commune), vide(district), vide(region)); }
+        private static String vide(String s) { return s == null || s.isBlank() ? null : s.trim(); }
+        public boolean accepte(Commune c, District d) {
+            if (commune != null) return commune.equals(c.getCode());
+            if (district != null) return district.equals(c.getDistrictCode());
+            if (region != null) return d != null && region.equals(d.getRegionCode());
+            return true;
+        }
+        /** Suffixe des noms de fichiers : _<commune>, _<district>, _<région> ou rien. */
+        public String suffixe() { return commune != null ? "_" + commune : district != null ? "_" + district : region != null ? "_" + region : ""; }
+    }
+
     public record ZdExport(List<String> preZds, String numero, String codeZd, String communeCode, String communeNom, String districtCode, String districtNom,
                            String regionCode, String regionNom, String equipeCode, List<String> ilots, Integer menages, Integer population, int version,
                            String validePar, java.time.Instant valideLe, String geometrie) {}
 
-    /** ZD des découpages validés du périmètre (dernière version validée par commune et équipe), filtrées par commune ou district. */
+    /** ZD des découpages validés du périmètre (dernière version validée par commune et équipe), filtrées par commune, district ou région. */
     @Transactional(readOnly = true)
-    public List<ZdExport> zdValidees(String commune, String district) {
+    public List<ZdExport> zdValidees(FiltreZd filtre) {
         Optional<Set<String>> visibles = perimetre.communesVisibles();
         Map<String, Commune> cs = communes.findAll().stream().collect(Collectors.toMap(Commune::getCode, c -> c));
         Map<String, District> ds = districts.findAll().stream().collect(Collectors.toMap(District::getCode, x -> x, (a, b) -> a));
@@ -124,10 +141,9 @@ public class ServiceZd {
             Commune c = cs.get(d.getCommuneCode());
             if (c == null) continue;
             if (visibles.isPresent() && !visibles.get().contains(c.getCode())) continue;
-            if (commune != null && !commune.isBlank() && !commune.equals(c.getCode())) continue;
-            if (district != null && !district.isBlank() && !district.equals(c.getDistrictCode())) continue;
-            List<String> pzCommune = preZds.findByCommuneCodeOrderByCode(c.getCode()).stream().map(PreZd::getCode).toList();
             District di = ds.get(c.getDistrictCode());
+            if (!filtre.accepte(c, di)) continue;
+            List<String> pzCommune = preZds.findByCommuneCodeOrderByCode(c.getCode()).stream().map(PreZd::getCode).toList();
             Region r = di == null ? null : rs.get(di.getRegionCode());
             String equipe = d.getEquipeId() == null ? null : codesEquipes.get(d.getEquipeId());
             List<Zd> zds = d.getZds().stream().sorted(Comparator.comparing(Zd::getNumero)).toList();
@@ -143,8 +159,8 @@ public class ServiceZd {
     }
 
     @Transactional(readOnly = true)
-    public Vues.SyntheseZd synthese(String commune, String district) {
-        List<ZdExport> l = zdValidees(commune, district);
+    public Vues.SyntheseZd synthese(FiltreZd filtre) {
+        List<ZdExport> l = zdValidees(filtre);
         return new Vues.SyntheseZd(l.size(), (int) l.stream().flatMap(z -> z.preZds().stream()).distinct().count(), (int) l.stream().map(ZdExport::communeCode).distinct().count(),
                 (int) l.stream().filter(z -> z.geometrie() == null).count(), l.stream().mapToLong(z -> z.menages() == null ? 0 : z.menages()).sum(),
                 l.stream().mapToLong(z -> z.population() == null ? 0 : z.population()).sum(),
@@ -152,11 +168,83 @@ public class ServiceZd {
                         z.ilots(), z.menages(), z.population(), z.version(), z.validePar(), z.valideLe(), z.geometrie() != null)).toList());
     }
 
+    /** Communes au découpage validé du périmètre, une ligne par commune (plusieurs équipes possibles : dernière validation). */
     @Transactional(readOnly = true)
-    public String geojson(String commune, String district) {
+    public List<Vues.CommuneValideeVue> communesValidees(FiltreZd filtre) {
+        Map<String, List<ZdExport>> parCommune = new TreeMap<>();
+        for (ZdExport z : zdValidees(filtre)) parCommune.computeIfAbsent(z.communeCode(), k -> new ArrayList<>()).add(z);
+        List<Vues.CommuneValideeVue> res = new ArrayList<>();
+        for (List<ZdExport> l : parCommune.values()) {
+            ZdExport d = l.stream().max(Comparator.comparing(z -> z.valideLe() == null ? java.time.Instant.EPOCH : z.valideLe())).orElseThrow();
+            res.add(new Vues.CommuneValideeVue(d.communeCode(), d.communeNom(), d.districtCode(), d.districtNom(), d.regionCode(), d.regionNom(),
+                    l.stream().map(ZdExport::equipeCode).filter(Objects::nonNull).distinct().sorted().collect(Collectors.joining(" ")),
+                    l.size(), (int) l.stream().flatMap(z -> z.preZds().stream()).distinct().count(), l.stream().mapToInt(z -> z.ilots().size()).sum(),
+                    (int) l.stream().filter(z -> z.geometrie() == null).count(), l.stream().mapToLong(z -> z.menages() == null ? 0 : z.menages()).sum(),
+                    l.stream().mapToLong(z -> z.population() == null ? 0 : z.population()).sum(), d.version(), d.validePar(), d.valideLe()));
+        }
+        return res;
+    }
+
+    /**
+     * Dossier d'une commune au découpage validé, pour le labo SIG : zd_validees_<commune>.geojson, le shapefile des ZD (5 fichiers),
+     * la table de correspondance et ilots_<commune>.geojson (chaque îlot avec sa ZD). Vide (Optional) si la commune n'a pas de découpage validé.
+     */
+    @Transactional(readOnly = true)
+    public Optional<byte[]> dossierCommune(String commune) throws IOException {
+        FiltreZd f = FiltreZd.de(commune, null, null);
+        List<ZdExport> zds = zdValidees(f);
+        if (zds.isEmpty()) return Optional.empty();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(out)) {
+            z.setComment("Découpage validé de la commune " + commune + " (version " + zds.get(0).version() + ")");
+            ajouter(z, "zd_validees_" + commune + ".geojson", geojson(f).getBytes(StandardCharsets.UTF_8));
+            for (Map.Entry<String, byte[]> e : fichiersShapefile(f, zds).entrySet()) ajouter(z, e.getKey(), e.getValue());
+            ajouter(z, "correspondance_zd_" + commune + ".csv", ("\uFEFF" + correspondanceCsv(f)).getBytes(StandardCharsets.UTF_8));
+            ajouter(z, "ilots_" + commune + ".geojson", ilotsGeojson(commune, zds).getBytes(StandardCharsets.UTF_8));
+            ajouter(z, "LISEZMOI.txt", lisezMoi(commune, zds).getBytes(StandardCharsets.UTF_8));
+        }
+        return Optional.of(out.toByteArray());
+    }
+
+    private static void ajouter(ZipOutputStream z, String nom, byte[] octets) throws IOException {
+        z.putNextEntry(new ZipEntry(nom)); z.write(octets); z.closeEntry();
+    }
+
+    private static String lisezMoi(String commune, List<ZdExport> zds) {
+        ZdExport d = zds.get(0);
+        return "Découpage en zones de dénombrement (ZD) validé de la commune " + commune + " " + (d.communeNom() == null ? "" : d.communeNom()) + "\n"
+                + "District " + n(d.districtCode()) + " " + n(d.districtNom()) + " ; région " + n(d.regionCode()) + " " + n(d.regionNom()) + "\n"
+                + "Version " + d.version() + ", validée par " + n(d.validePar()) + " le " + (d.valideLe() == null ? "" : d.valideLe().toString()) + "\n"
+                + zds.size() + " ZD, " + zds.stream().mapToInt(z -> z.ilots().size()).sum() + " îlots\n\n"
+                + "zd_validees_" + commune + ".geojson / .shp : une entité par ZD (union des limites d'îlots, WGS 84), code_zd = commune_numéro\n"
+                + "ilots_" + commune + ".geojson : une entité par îlot avec sa ZD (code_zd), sa pré-ZD et son numéro\n"
+                + "correspondance_zd_" + commune + ".csv : table pré-ZD -> ZD -> îlot (séparateur ;)\n"
+                + "Une ZD sans géométrie signale des limites d'îlots non importées dans la plateforme.\n";
+    }
+
+    /** Îlots de la commune, chacun avec sa ZD (FeatureCollection ; géométrie nulle si la limite n'est pas importée). */
+    String ilotsGeojson(String commune, List<ZdExport> zds) {
+        List<String> pzCommune = preZds.findByCommuneCodeOrderByCode(commune).stream().map(PreZd::getCode).toList();
         ObjectNode fc = json.createObjectNode().put("type", "FeatureCollection");
         ArrayNode features = fc.putArray("features");
-        for (ZdExport z : zdValidees(commune, district)) {
+        for (ZdExport z : zds) {
+            for (String[] il : ilots(z.ilots().toArray(String[]::new), pzCommune)) {
+                String g = jdbc.query("SELECT ST_AsGeoJSON(geom, 6) FROM ilots WHERE pre_zd_code = ? AND numero = ? AND geom IS NOT NULL",
+                        rs -> rs.next() ? rs.getString(1) : null, il[0], il[1]);
+                ObjectNode f = features.addObject().put("type", "Feature");
+                try { f.set("geometry", g == null ? json.nullNode() : json.readTree(g)); } catch (IOException e) { f.putNull("geometry"); }
+                f.putObject("properties").put("code_zd", z.codeZd()).put("zd", z.numero()).put("pre_zd", il[0]).put("code_csweb", NommageCsweb.codeCsweb(il[0]))
+                        .put("ilot", il[1]).put("commune", commune).put("equipe", z.equipeCode()).put("version", z.version());
+            }
+        }
+        return fc.toString();
+    }
+
+    @Transactional(readOnly = true)
+    public String geojson(FiltreZd filtre) {
+        ObjectNode fc = json.createObjectNode().put("type", "FeatureCollection");
+        ArrayNode features = fc.putArray("features");
+        for (ZdExport z : zdValidees(filtre)) {
             ObjectNode f = features.addObject().put("type", "Feature");
             try { f.set("geometry", z.geometrie() == null ? json.nullNode() : json.readTree(z.geometrie())); } catch (IOException e) { f.putNull("geometry"); }
             ObjectNode pr = f.putObject("properties").put("code_zd", z.codeZd()).put("zd", z.numero()).put("pre_zd", String.join(" ", z.preZds())).put("commune", z.communeCode())
@@ -170,9 +258,9 @@ public class ServiceZd {
     }
 
     @Transactional(readOnly = true)
-    public String correspondanceCsv(String commune, String district) {
+    public String correspondanceCsv(FiltreZd filtre) {
         StringBuilder sb = new StringBuilder("code_zd;pre_zd;zd;ilot;commune;commune_nom;district;district_nom;region;region_nom;equipe;menages_zd;population_zd;nb_ilots_zd;version;valide_par;valide_le\n");
-        for (ZdExport z : zdValidees(commune, district)) {
+        for (ZdExport z : zdValidees(filtre)) {
             for (String i : z.ilots()) {
                 sb.append(String.join(";", z.codeZd(), String.join(" ", z.preZds()), z.numero(), i, z.communeCode(), csv(z.communeNom()), n(z.districtCode()), csv(z.districtNom()), n(z.regionCode()),
                         csv(z.regionNom()), n(z.equipeCode()), n(z.menages()), n(z.population()), String.valueOf(z.ilots().size()), String.valueOf(z.version()), n(z.validePar()),
@@ -183,7 +271,16 @@ public class ServiceZd {
     }
 
     @Transactional(readOnly = true)
-    public byte[] shapefile(String commune, String district) throws IOException {
+    public byte[] shapefile(FiltreZd filtre) throws IOException {
+        ByteArrayOutputStream zip = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(zip)) {
+            for (Map.Entry<String, byte[]> e : fichiersShapefile(filtre, zdValidees(filtre)).entrySet()) ajouter(z, e.getKey(), e.getValue());
+        }
+        return zip.toByteArray();
+    }
+
+    /** Fichiers du shapefile des ZD données (zd_validees<suffixe>.shp/.shx/.dbf/.prj/.cpg). */
+    private Map<String, byte[]> fichiersShapefile(FiltreZd filtre, List<ZdExport> zds) throws IOException {
         List<EcrivainShapefile.Champ> champs = List.of(new EcrivainShapefile.Champ("CODE_ZD", 'C', 12), new EcrivainShapefile.Champ("PRE_ZD", 'C', 120),
                 new EcrivainShapefile.Champ("ZD", 'C', 4), new EcrivainShapefile.Champ("COMMUNE", 'C', 10), new EcrivainShapefile.Champ("COMMUNE_N", 'C', 60),
                 new EcrivainShapefile.Champ("DISTRICT", 'C', 10), new EcrivainShapefile.Champ("DISTRICT_N", 'C', 60), new EcrivainShapefile.Champ("REGION", 'C', 4),
@@ -191,7 +288,7 @@ public class ServiceZd {
                 new EcrivainShapefile.Champ("NB_ILOTS", 'N', 6), new EcrivainShapefile.Champ("MENAGES", 'N', 8), new EcrivainShapefile.Champ("POPULATION", 'N', 10),
                 new EcrivainShapefile.Champ("VERSION", 'N', 4), new EcrivainShapefile.Champ("VALIDE_PAR", 'C', 40), new EcrivainShapefile.Champ("VALIDE_LE", 'C', 10));
         List<EcrivainShapefile.Entite> entites = new ArrayList<>();
-        for (ZdExport z : zdValidees(commune, district)) {
+        for (ZdExport z : zds) {
             List<List<double[]>> anneaux = new ArrayList<>(); List<Boolean> ext = new ArrayList<>();
             if (z.geometrie() != null) anneaux(json.readTree(z.geometrie()), anneaux, ext);
             Map<String, Object> a = new LinkedHashMap<>();
@@ -201,8 +298,7 @@ public class ServiceZd {
             a.put("VERSION", z.version()); a.put("VALIDE_PAR", z.validePar()); a.put("VALIDE_LE", z.valideLe() == null ? null : z.valideLe().toString().substring(0, 10));
             entites.add(new EcrivainShapefile.Entite(anneaux, ext, a));
         }
-        String base = "zd_validees" + (commune != null && !commune.isBlank() ? "_" + commune : district != null && !district.isBlank() ? "_" + district : "");
-        return EcrivainShapefile.zip(base, champs, entites);
+        return EcrivainShapefile.fichiers("zd_validees" + filtre.suffixe(), champs, entites);
     }
 
     // ------------------------------------------------------------------ outils

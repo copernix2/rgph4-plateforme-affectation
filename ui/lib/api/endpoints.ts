@@ -183,8 +183,10 @@ export const api = {
   urlPhotoSignalement: (id: number) => `/api/signalements/${id}/photo`,
 
   appareils: () => g<T.TableauAppareils>("/api/appareils"),
-  zdValidees: (params?: { commune?: string; district?: string }) => g<T.SyntheseZd>("/api/zd", params),
-  urlExportZd: (format: "geojson" | "zip" | "csv", params?: { commune?: string; district?: string }) => {
+  zdValidees: (params?: T.FiltreZd) => g<T.SyntheseZd>("/api/zd", params),
+  communesValidees: (params?: { district?: string; region?: string }) => g<T.CommuneValidee[]>("/api/zd/communes", params),
+  urlDossierCommune: (commune: string) => `/api/zd/communes/${commune}/dossier.zip`,
+  urlExportZd: (format: "geojson" | "zip" | "csv", params?: T.FiltreZd) => {
     const q = new URLSearchParams(Object.entries(params ?? {}).filter(([, v]) => !!v) as [string, string][]).toString();
     return `/api/zd/${format === "csv" ? "correspondance.csv" : `export.${format}`}${q ? `?${q}` : ""}`;
   },

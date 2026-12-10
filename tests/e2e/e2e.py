@@ -153,6 +153,17 @@ try:
     okshp=struct.unpack(">i",shp[:4])[0]==9994 and struct.unpack("<i",shp[32:36])[0]==5 and struct.unpack(">i",shp[24:28])[0]*2==len(shp) and struct.unpack("<i",dbf[4:8])[0]==2
 except Exception as e: noms=str(e); okshp=False
 check("export shapefile : zip avec .shp/.shx/.dbf/.prj/.cpg, en-tête polygone et 2 enregistrements",c==200 and okshp and {n.split(".")[-1] for n in noms}=={"shp","shx","dbf","prj","cpg"},noms)
+c,j=req("GET","/api/zd?region=99",cen); check("synthèse filtrée par région 99 : les 2 ZD",c==200 and j.get("zd")==2,j)
+c,j=req("GET","/api/zd?region=98",cen); check("synthèse filtrée sur une autre région : vide",c==200 and j.get("zd")==0,j)
+c,j=req("GET","/api/zd/communes",cen); check("communes au découpage validé : 9901 avec 2 ZD",c==200 and [x["code"] for x in j]==["9901"] and j[0]["zd"]==2 and j[0]["ilots"]==len(nums)+len(il1),j)
+c,j=req("GET","/api/zd/communes?region=98",cen); check("communes validées d'une autre région : aucune",c==200 and j==[],j)
+c,dz=req("GET","/api/zd/communes/9901/dossier.zip",cen)
+try:
+    zf=zipfile.ZipFile(io.BytesIO(dz)); noms=sorted(zf.namelist()); ilg=json.loads(zf.read("ilots_9901.geojson"))
+    okd=len(ilg["features"])==len(nums)+len(il1) and all(f["properties"]["code_zd"].startswith("9901_") for f in ilg["features"])
+except Exception as e: noms=str(e); okd=False
+check("dossier d'une commune validée : GeoJSON + shapefile + correspondance + îlots avec leur ZD + LISEZMOI",c==200 and okd and noms==sorted(["zd_validees_9901.geojson","zd_validees_9901.shp","zd_validees_9901.shx","zd_validees_9901.dbf","zd_validees_9901.prj","zd_validees_9901.cpg","correspondance_zd_9901.csv","ilots_9901.geojson","LISEZMOI.txt"]),noms)
+c,j=req("GET","/api/zd/communes/9902/dossier.zip",cen); check("dossier d'une commune non validée : 404",c==404,c)
 c,j=req("GET","/api/zd",ch); check("chef sans accès aux exports de ZD",c==403,c)
 c,j=req("GET","/api/reporting/synthese",cen); check("synthèse",c==200,j); print("  ",json.dumps(j,ensure_ascii=False)[:300])
 c,j=req("GET","/api/reporting/equipes",cen); check("avancement équipes",c==200 and len(j)>=1,j)

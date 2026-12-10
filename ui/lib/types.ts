@@ -261,6 +261,13 @@ export interface TableauAppareils {
 }
 
 // ---------------------------------------------------------------- ZD validées (sprint G11)
+/** Périmètre d'un export de ZD : commune, district ou région (le premier renseigné l'emporte). */
+export interface FiltreZd { commune?: string; district?: string; region?: string }
+/** Commune dont le découpage en ZD est validé, téléchargeable en un dossier (GeoJSON, shapefile, correspondance, îlots). */
+export interface CommuneValidee {
+  code: string; nom: string; districtCode?: string; districtNom?: string; regionCode?: string; regionNom?: string; equipeCode?: string;
+  zd: number; preZd: number; ilots: number; sansGeometrie: number; menages: number; population: number; version: number; validePar?: string; valideLe?: string;
+}
 export interface ZdValidee {
   preZds: string[]; numero: string; codeZd: string; communeCode: string; communeNom: string; districtNom?: string; regionNom?: string; equipeCode?: string;
   ilots: string[]; menages?: number; population?: number; version: number; validePar?: string; valideLe?: string; geometrie: boolean;

@@ -240,6 +240,10 @@ public final class Vues {
 
     public record SyntheseZd(int zd, int preZd, int communes, int sansGeometrie, long menages, long population, List<ZdValideeVue> lignes) {}
 
+    /** Commune dont le découpage en ZD est validé : une ligne par commune, téléchargeable en un dossier (GeoJSON, shapefile, correspondance, îlots). */
+    public record CommuneValideeVue(String code, String nom, String districtCode, String districtNom, String regionCode, String regionNom, String equipeCode,
+                                    int zd, int preZd, int ilots, int sansGeometrie, long menages, long population, int version, String validePar, Instant valideLe) {}
+
     /** Réglages de la plateforme modifiables sur le web. */
     public record Parametres(int phaseParDefaut, String phaseParDefautLibelle, Instant modifieLe, String modifiePar) {}
 }

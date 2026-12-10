@@ -8,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
@@ -28,6 +29,15 @@ public final class EcrivainShapefile {
 
     /** Produit le zip (nom_base.shp/.shx/.dbf/.prj/.cpg). */
     public static byte[] zip(String nomBase, List<Champ> champs, List<Entite> entites) throws IOException {
+        ByteArrayOutputStream zip = new ByteArrayOutputStream();
+        try (ZipOutputStream z = new ZipOutputStream(zip)) {
+            for (Map.Entry<String, byte[]> f : fichiers(nomBase, champs, entites).entrySet()) ajouter(z, f.getKey(), f.getValue());
+        }
+        return zip.toByteArray();
+    }
+
+    /** Les cinq fichiers du shapefile (nom_base.shp/.shx/.dbf/.prj/.cpg), dans l'ordre, pour les glisser dans un autre zip. */
+    public static Map<String, byte[]> fichiers(String nomBase, List<Champ> champs, List<Entite> entites) throws IOException {
         ByteArrayOutputStream shp = new ByteArrayOutputStream(), shx = new ByteArrayOutputStream();
         double[] bbox = {Double.MAX_VALUE, Double.MAX_VALUE, -Double.MAX_VALUE, -Double.MAX_VALUE};
         List<byte[]> contenus = new ArrayList<>();
@@ -44,15 +54,13 @@ public final class EcrivainShapefile {
             shx.write(ByteBuffer.allocate(8).order(ByteOrder.BIG_ENDIAN).putInt(offset).putInt(c.length / 2).array());
             offset += 4 + c.length / 2;
         }
-        ByteArrayOutputStream zip = new ByteArrayOutputStream();
-        try (ZipOutputStream z = new ZipOutputStream(zip)) {
-            ajouter(z, nomBase + ".shp", shp.toByteArray());
-            ajouter(z, nomBase + ".shx", shx.toByteArray());
-            ajouter(z, nomBase + ".dbf", dbf(champs, entites));
-            ajouter(z, nomBase + ".prj", PRJ_WGS84.getBytes(StandardCharsets.US_ASCII));
-            ajouter(z, nomBase + ".cpg", "UTF-8".getBytes(StandardCharsets.US_ASCII));
-        }
-        return zip.toByteArray();
+        Map<String, byte[]> f = new LinkedHashMap<>();
+        f.put(nomBase + ".shp", shp.toByteArray());
+        f.put(nomBase + ".shx", shx.toByteArray());
+        f.put(nomBase + ".dbf", dbf(champs, entites));
+        f.put(nomBase + ".prj", PRJ_WGS84.getBytes(StandardCharsets.US_ASCII));
+        f.put(nomBase + ".cpg", "UTF-8".getBytes(StandardCharsets.US_ASCII));
+        return f;
     }
 
     private static void ajouter(ZipOutputStream z, String nom, byte[] octets) throws IOException {
