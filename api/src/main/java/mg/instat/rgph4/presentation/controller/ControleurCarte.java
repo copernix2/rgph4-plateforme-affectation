@@ -41,6 +41,9 @@ public class ControleurCarte {
     @GetMapping(value = "/pre-zd/{code}/concessions", produces = MediaType.APPLICATION_JSON_VALUE)
     public String concessions(@PathVariable String code) { return service.concessionsGeojson(code); }
 
+    @GetMapping(value = "/pre-zd/{code}/batis", produces = MediaType.APPLICATION_JSON_VALUE)
+    public String batisInitiaux(@PathVariable String code) { return service.batisInitiauxGeojson(code); }
+
     @GetMapping("/pre-zd/{code}/concessions/{cle}")
     public VuesCarte.Concession concession(@PathVariable String code, @PathVariable String cle) { return service.concession(code, cle); }
 

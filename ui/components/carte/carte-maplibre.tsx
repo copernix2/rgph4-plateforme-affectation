@@ -5,7 +5,7 @@ import maplibregl, { type ExpressionSpecification, type Map as CarteGl, type Map
 import "maplibre-gl/dist/maplibre-gl.css";
 import { getAccessToken, rafraichirSession } from "@/lib/api/client";
 import { emprise } from "@/components/carte/emprise";
-import { CLASSES_TAUX, COULEURS_ILOT, COULEURS_SITUATION, COULEURS_TYPE, COULEUR_SANS_PRE_ZD, LIBELLES_COLORATION, LIBELLES_SITUATION, expressionColoration, type ColorationCarte } from "./couleurs";
+import { CLASSES_TAUX, COULEURS_CLASSE, COULEURS_ILOT, COULEURS_SITUATION, COULEURS_TYPE, COULEUR_BATI_INITIAL, COULEUR_SANS_PRE_ZD, LIBELLES_COLORATION, LIBELLES_SITUATION, expressionColoration, type ColorationCarte } from "./couleurs";
 
 export type Fond = { tuiles: string; zoomMin: number; zoomMax: number; emprise: number[] };
 
@@ -20,6 +20,8 @@ type Props = {
   fokontany?: GeoJSON.FeatureCollection | null;
   /** Concessions (points ; propriétés : cle, type, nbMenages…). */
   points?: GeoJSON.FeatureCollection | null;
+  /** Bâtiments initiaux détectés au bureau (points ; propriétés : code, ilot, numero), sous les concessions. */
+  batis?: GeoJSON.FeatureCollection | null;
   /** Fond raster de la pré-ZD servi par l'API (MBTiles). */
   fond?: Fond | null;
   /** Code de l'unité mise en évidence. */
@@ -41,14 +43,17 @@ const SITUATION: ExpressionSpecification = ["match", ["get", "situation"],
   "EN_COURS", COULEURS_SITUATION.EN_COURS, "TERMINEE", COULEURS_SITUATION.TERMINEE, COULEURS_SITUATION.NON_AFFECTEE];
 const SURFACES: ExpressionSpecification = ["any", ["==", ["geometry-type"], "Polygon"], ["==", ["geometry-type"], "MultiPolygon"]];
 const POINTS: ExpressionSpecification = ["==", ["geometry-type"], "Point"];
-const TYPE: ExpressionSpecification = ["match", ["get", "type"], 1, COULEURS_TYPE[1], 2, COULEURS_TYPE[2], 3, COULEURS_TYPE[3], 4, COULEURS_TYPE[4], "#374151"];
+/** Couleur d'une concession : classe servie par l'API (forme du bâtiment ou type d'unité), sinon type P00. */
+const TYPE = ["case", ["has", "classe"],
+  ["match", ["get", "classe"], ...Object.entries(COULEURS_CLASSE).flat(), COULEURS_CLASSE.T0],
+  ["match", ["get", "type"], 1, COULEURS_TYPE[1], 2, COULEURS_TYPE[2], 3, COULEURS_TYPE[3], 4, COULEURS_TYPE[4], "#374151"]] as unknown as ExpressionSpecification;
 const ILOT: ExpressionSpecification = ["match", ["get", "statut"], "EN_COURS", COULEURS_ILOT.EN_COURS, "TERMINE", COULEURS_ILOT.TERMINE, COULEURS_ILOT.A_FAIRE];
 const VIDE: GeoJSON.FeatureCollection = { type: "FeatureCollection", features: [] };
 const FOND_EXTERNE = process.env.NEXT_PUBLIC_FOND_CARTE; // URL de tuiles raster {z}/{x}/{y}, facultative (serveur hors ligne sinon)
 
 
 /** Carte MapLibre sans fond externe par défaut : contours colorés par situation, îlots, points des concessions, fond MBTiles. */
-export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, fond, selection, coloration = "situation", onExportPret, onClicUnite, onClicPoint, onSurvolUnite, onErreur, className }: Props) {
+export default function CarteMapLibre({ unites, ilots, limite, fokontany, points, batis, fond, selection, coloration = "situation", onExportPret, onClicUnite, onClicPoint, onSurvolUnite, onErreur, className }: Props) {
   const conteneur = useRef<HTMLDivElement>(null);
   const carte = useRef<CarteGl | null>(null);
   const prete = useRef(false);
@@ -96,6 +101,7 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
       m.addSource("ilots", { type: "geojson", data: VIDE });
       m.addSource("limite", { type: "geojson", data: VIDE });
       m.addSource("points", { type: "geojson", data: VIDE });
+      m.addSource("batis", { type: "geojson", data: VIDE });
       m.addSource("fokontany", { type: "geojson", data: VIDE });
       m.addLayer({ id: "unites-remplissage", type: "fill", source: "unites", filter: SURFACES, paint: { "fill-color": SITUATION, "fill-opacity": ["case", ["boolean", ["feature-state", "survol"], false], 0.75, 0.5] } });
       m.addLayer({ id: "unites-contour", type: "line", source: "unites", filter: SURFACES, paint: { "line-color": "#FFFFFF", "line-width": 1.2 } });
@@ -109,9 +115,12 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
       m.addLayer({ id: "ilots-contour", type: "line", source: "ilots", paint: { "line-color": "#6B7280", "line-width": 1, "line-dasharray": [2, 2] } });
       m.addLayer({ id: "limite", type: "line", source: "limite", paint: { "line-color": "#111827", "line-width": 2.5 } });
       m.addLayer({ id: "fokontany-contour", type: "line", source: "fokontany", paint: { "line-color": "#7C2D12", "line-width": 1.5, "line-dasharray": [4, 3] } });
+      m.addLayer({ id: "batis", type: "circle", source: "batis", paint: {
+        "circle-color": COULEUR_BATI_INITIAL.fond, "circle-opacity": 0.85, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 1.5, 16, 3, 19, 5],
+        "circle-stroke-color": COULEUR_BATI_INITIAL.bord, "circle-stroke-width": 1 } });
       m.addLayer({ id: "points", type: "circle", source: "points", paint: {
-        "circle-color": TYPE, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3, 16, 6, 19, 9],
-        "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1 } });
+        "circle-color": TYPE, "circle-radius": ["interpolate", ["linear"], ["zoom"], 12, 3.5, 16, 6.5, 19, 9.5],
+        "circle-stroke-color": "#FFFFFF", "circle-stroke-width": 1.5 } });
       let survol: string | number | undefined;
       for (const couche of ["unites-remplissage", "unites-points"]) {
         m.on("mousemove", couche, (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
@@ -144,6 +153,20 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
         const f = e.features?.[0];
         if (f) { e.preventDefault(); rappels.current.onClicPoint?.(f.properties as Record<string, unknown>); }
       });
+      // Bâtiment initial : bulle légère (n°, îlot, estimations du labo), sans ouvrir de fiche
+      m.on("mouseenter", "batis", () => { m.getCanvas().style.cursor = "pointer"; });
+      m.on("mouseleave", "batis", () => { m.getCanvas().style.cursor = ""; });
+      m.on("click", "batis", (e: MapMouseEvent & { features?: GeoJSON.Feature[] }) => {
+        const f = e.features?.[0];
+        if (!f || e.defaultPrevented) return;
+        const p = (f.properties ?? {}) as Record<string, unknown>;
+        const div = document.createElement("div");
+        div.className = "text-xs";
+        const lignes = [`Bâtiment initial ${p.numero ?? ""} · îlot ${p.ilot ?? ""}`, "Détecté au bureau (labo SIG)", `Code : ${p.code ?? ""}`];
+        if (p.menagesAv != null) lignes.push(`Ménages estimés : ${p.menagesAv}`);
+        lignes.forEach((t, i) => { const l = document.createElement(i === 0 ? "strong" : "div"); l.textContent = t; div.appendChild(l); });
+        new maplibregl.Popup({ closeButton: true, maxWidth: "240px" }).setLngLat(e.lngLat).setDOMContent(div).addTo(m);
+      });
       prete.current = true;
       m.fire("donnees-pretes");
     });
@@ -165,12 +188,13 @@ export default function CarteMapLibre({ unites, ilots, limite, fokontany, points
       (m.getSource("ilots") as maplibregl.GeoJSONSource).setData(ilots ?? VIDE);
       (m.getSource("limite") as maplibregl.GeoJSONSource).setData(limite ? { type: "FeatureCollection", features: [limite] } : VIDE);
       (m.getSource("points") as maplibregl.GeoJSONSource).setData(points ?? VIDE);
+      (m.getSource("batis") as maplibregl.GeoJSONSource).setData(batis ?? VIDE);
       (m.getSource("fokontany") as maplibregl.GeoJSONSource).setData(fokontany ?? VIDE);
       const e = emprise(unites && unites.features.length ? unites : limite ?? ilots ?? points);
       if (e) m.fitBounds(e, { padding: 32, duration: 400, maxZoom: fond ? 18 : unites?.features.length === 1 && unites.features[0].geometry?.type === "Point" ? 11 : 15 });
     };
     if (prete.current) appliquer(); else m.once("donnees-pretes", appliquer);
-  }, [unites, ilots, limite, fokontany, points, fond]);
+  }, [unites, ilots, limite, fokontany, points, batis, fond]);
 
   // Coloration des unités (situation ou choroplèthe) : sprint G8
   useEffect(() => {

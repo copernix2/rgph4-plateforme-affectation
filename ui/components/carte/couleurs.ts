@@ -14,6 +14,16 @@ export const LIBELLES_SITUATION: Record<SituationCarte, string> = {
 /** Couleurs par type d'unité de dénombrement (P_00 du dictionnaire CARTO2027). */
 export const COULEURS_TYPE: Record<number, string> = { 1: "#1F4E79", 2: "#6D28D9", 3: "#B4541A", 4: "#9B2C2C" };
 export const LIBELLES_TYPE: Record<number, string> = { 1: "Bâtiment", 2: "Infrastructure hors structure", 3: "Site sans-abri", 4: "Point à supprimer" };
+/**
+ * Couleurs des unités relevées par classe (clé servie par l'API, ClasseUnite) : bâtiments suivant leur forme extérieure (Q01A),
+ * autres unités suivant leur type (P00). Teintes franchement distinctes et lisibles sur l'imagerie (demande d'Oumar, 10/12/2026).
+ */
+export const COULEURS_CLASSE: Record<string, string> = {
+  B1: "#E69F00", B2: "#0072B2", B3: "#009E73", B4: "#56B4E9", B5: "#F0E442", B0: "#9CA3AF",
+  T2: "#7C3AED", T3: "#8B4513", T4: "#D7263D", T5: "#4B5563", T0: "#374151",
+};
+/** Bâtiments initiaux (bâtis détectés au bureau) : point blanc cerclé de gris foncé, comme le marqueur « à dénombrer » de la tablette. */
+export const COULEUR_BATI_INITIAL = { fond: "#FFFFFF", bord: "#1F2937" };
 export const COULEURS_ILOT: Record<string, string> = { A_FAIRE: "#E5E7EB", EN_COURS: "#F9C74F", TERMINE: "#57C785" };
 
 /** Coloration des unités : situation (catégories) ou choroplèthe sur un taux (sprint G8). */
