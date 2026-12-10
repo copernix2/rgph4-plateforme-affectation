@@ -39,6 +39,7 @@ export const api = {
   cartePreZd: (commune: string) => g<T.NiveauCarteVue>("/api/carte/pre-zd", { commune }),
   tableauPreZd: (code: string) => g<T.TableauPreZd>(`/api/carte/pre-zd/${code}`),
   concessionsPreZd: (code: string) => g<GeoJSON.FeatureCollection>(`/api/carte/pre-zd/${code}/concessions`),
+  batisPreZd: (code: string) => g<GeoJSON.FeatureCollection>(`/api/carte/pre-zd/${code}/batis`),
   concession: (code: string, cle: string) => g<T.Concession>(`/api/carte/pre-zd/${code}/concessions/${encodeURIComponent(cle)}`),
   fondPreZd: (code: string) => apiClient.get<T.FondRaster>(`/api/carte/pre-zd/${code}/fond`, { validateStatus: (s) => s === 200 || s === 404 }).then((r) => (r.status === 200 ? r.data : null)),
   communes: (params?: { region?: string; district?: string }) => g<T.Commune[]>("/api/referentiel/communes", params),

@@ -10,6 +10,7 @@ import mg.instat.rgph4.application.dto.VuesCarte.Unite;
 import mg.instat.rgph4.application.port.FournisseurConcessions;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
+import mg.instat.rgph4.domain.service.ClasseUnite;
 import mg.instat.rgph4.domain.service.SituationCarte;
 import mg.instat.rgph4.infrastructure.carte.LecteurMbtiles;
 import mg.instat.rgph4.application.dto.LigneConcession;
@@ -35,7 +36,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ServiceCarte {
 
-    private static final Map<Integer, String> TYPES = Map.of(1, "Bâtiment", 2, "Infrastructure hors structure", 3, "Site sans-abri", 4, "Point à supprimer");
+    private static final Map<Integer, String> TYPES = Map.of(1, "Bâtiment", 2, "Infrastructure hors structure", 3, "Site sans-abri", 4, "Point à supprimer", 5, "Point de repère");
     private static final Map<Integer, String> FORMES = Map.of(1, "Isolé en matériaux précaires", 2, "Isolé en dur", 3, "En bande", 4, "Immeuble", 5, "En construction");
     private static final Map<Integer, String> ETAGES = Map.of(1, "Rez-de-chaussée", 2, "R+1", 3, "R+2", 4, "R+3", 5, "R+4 et plus");
     private static final Map<String, String> USAGES = Map.of("A", "Habitation de ménages", "B", "Infrastructure", "C", "Refuge de sans-abris", "D", "Non occupé", "E", "Autre usage du ménage");
@@ -111,8 +112,10 @@ public class ServiceCarte {
         Map<String, String> noms = nomsAgents(cs);
         Unite u = unitePreZd(p, is, volume(cs), derniere(cs), e);
 
-        List<VuesCarte.Repartition> parType = cs.stream().collect(Collectors.groupingBy(LigneConcession::type, TreeMap::new, Collectors.counting()))
-                .entrySet().stream().map(x -> new VuesCarte.Repartition(String.valueOf(x.getKey()), TYPES.getOrDefault(x.getKey(), "Autre"), x.getValue())).toList();
+        // répartition par classe d'affichage (forme du bâtiment ou type d'unité), mêmes clés que les points de la carte
+        List<VuesCarte.Repartition> parType = cs.stream().collect(Collectors.groupingBy(x -> ClasseUnite.de(x.type(), x.forme()),
+                        () -> new TreeMap<>(Comparator.comparingInt(ClasseUnite::rang)), Collectors.counting()))
+                .entrySet().stream().map(x -> new VuesCarte.Repartition(x.getKey(), ClasseUnite.libelle(x.getKey()), x.getValue())).toList();
         List<VuesCarte.Repartition> parAgent = cs.stream().filter(x -> x.agentLogin() != null).collect(Collectors.groupingBy(LigneConcession::agentLogin, TreeMap::new, Collectors.counting()))
                 .entrySet().stream().map(x -> new VuesCarte.Repartition(x.getKey(), noms.getOrDefault(x.getKey(), x.getKey()), x.getValue())).toList();
         List<VuesCarte.Repartition> parIlot = cs.stream().collect(Collectors.groupingBy(x -> x.ilot() == null ? "?" : x.ilot(), TreeMap::new, Collectors.counting()))
@@ -147,13 +150,32 @@ public class ServiceCarte {
             ObjectNode f = features.addObject().put("type", "Feature");
             f.putObject("geometry").put("type", "Point").putArray("coordinates").add(x.longitude()).add(x.latitude());
             ObjectNode pr = f.putObject("properties");
-            pr.put("cle", x.cle()).put("type", x.type()).put("typeLibelle", TYPES.getOrDefault(x.type(), "Autre")).put("ilot", x.ilot());
+            String classe = ClasseUnite.de(x.type(), x.forme());
+            pr.put("cle", x.cle()).put("type", x.type()).put("typeLibelle", TYPES.getOrDefault(x.type(), "Autre")).put("ilot", x.ilot())
+                    .put("classe", classe).put("classeLibelle", ClasseUnite.libelle(classe));
             if (x.numero() != null) pr.put("numero", x.numero());
             if (x.nbMenages() != null) pr.put("nbMenages", x.nbMenages());
             pr.put("agentLogin", x.agentLogin());
             if (x.dateReleve() != null) pr.put("dateReleve", x.dateReleve().toString());
         }
         return fc.toString();
+    }
+
+    /**
+     * Bâtiments initiaux de la pré-ZD (bâtis détectés au bureau par le labo SIG, table batiments) en GeoJSON : un point au
+     * centroïde, propriétés code, ilot, numero, menagesAv, populationAv. Affichés sous les unités relevées (demande d'Oumar, 10/12/2026).
+     */
+    @Transactional(readOnly = true)
+    public String batisInitiauxGeojson(String code) {
+        PreZd p = preZds.findById(code).orElseThrow(() -> ErreurMetier.introuvable("Pré-ZD introuvable : " + code));
+        perimetre.communeVisible(p.getCommuneCode());
+        return jdbc.queryForObject("""
+                SELECT json_build_object('type','FeatureCollection','features', COALESCE(json_agg(json_build_object(
+                  'type','Feature','geometry', ST_AsGeoJSON(point, 7)::json,
+                  'properties', json_build_object('code', code, 'ilot', ilot_numero, 'numero', numero,
+                                                  'menagesAv', menages_av, 'populationAv', population_av))
+                  ORDER BY ilot_numero, numero), '[]'::json))::text
+                FROM batiments WHERE pre_zd_code = ? AND point IS NOT NULL""", String.class, code);
     }
 
     @Transactional(readOnly = true)

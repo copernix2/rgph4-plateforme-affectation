@@ -9,8 +9,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Chargement, EnTete, Erreur, Statut, Tuile, TONS, Vide, dateHeure, nombre } from "@/components/commun/commun";
-import { LegendeTypes } from "@/components/carte/legende";
-import { COULEURS_TYPE } from "@/components/carte/couleurs";
+import { LegendeClasses } from "@/components/carte/legende";
+import { COULEURS_CLASSE, COULEURS_TYPE } from "@/components/carte/couleurs";
 import { api } from "@/lib/api/endpoints";
 import type { Repartition } from "@/lib/types";
 
@@ -34,6 +34,7 @@ export default function PagePreZdCarte({ params }: { params: Promise<{ code: str
   const [erreurCarte, setErreurCarte] = useState<string | null>(null);
   const tb = useQuery({ queryKey: ["carte-prezd", code], queryFn: () => api.tableauPreZd(code) });
   const pts = useQuery({ queryKey: ["carte-prezd-concessions", code], queryFn: () => api.concessionsPreZd(code) });
+  const batis = useQuery({ queryKey: ["carte-prezd-batis", code], queryFn: () => api.batisPreZd(code) });
   const fond = useQuery({ queryKey: ["carte-prezd-fond", code], queryFn: () => api.fondPreZd(code) });
   const fiche = useQuery({ queryKey: ["concession", code, cle], queryFn: () => api.concession(code, cle!), enabled: !!cle });
   const ilots = useMemo(() => (tb.data ? (JSON.parse(tb.data.ilotsGeojson) as GeoJSON.FeatureCollection) : null), [tb.data]);
@@ -44,7 +45,7 @@ export default function PagePreZdCarte({ params }: { params: Promise<{ code: str
 
   return (
     <>
-      <EnTete titre={`${t?.unite.nom ?? "Pré-ZD"} · ${t?.communeNom ?? code}`} description="Tableau de bord de la pré-ZD : répartition spatiale des concessions relevées par les agents. Cliquez sur un point pour ouvrir sa fiche."
+      <EnTete titre={`${t?.unite.nom ?? "Pré-ZD"} · ${t?.communeNom ?? code}`} description="Tableau de bord de la pré-ZD : unités relevées par les agents, en couleur suivant le type de bâtiment, sur les bâtiments initiaux détectés au bureau (points blancs). Cliquez sur un point pour ouvrir sa fiche."
         actions={<>{t?.source === "SIG" && <Badge variant="outline">Bâtis SIG du bureau (données test)</Badge>}{t?.source === "DEMO" && <Badge variant="outline">Données terrain de démonstration</Badge>}{t?.source === "AUCUNE" && <Badge variant="outline">Données terrain non branchées</Badge>}
           <Button asChild variant="outline" size="sm"><Link href={`/pre-zd?commune=${communeCode}`}>Fiche pré-ZD</Link></Button></>} />
       <nav aria-label="Fil d'Ariane" className="flex flex-wrap items-center gap-1 text-sm">
@@ -70,13 +71,14 @@ export default function PagePreZdCarte({ params }: { params: Promise<{ code: str
 
           <div className="grid gap-4 lg:grid-cols-5">
             <Card className="lg:col-span-3"><CardContent className="space-y-2 pt-4">
-              {!limite && !ilots?.features.length && !pts.data?.features.length
+              {!limite && !ilots?.features.length && !pts.data?.features.length && !batis.data?.features.length
                 ? <Vide>Ni limite, ni îlots, ni concessions géolocalisées pour cette pré-ZD : déposez la limite et les îlots dans « Paquets de cartes ».</Vide>
                 : <CarteMapLibre onErreur={setErreurCarte} className="h-[60dvh] min-h-[360px] w-full rounded-md border" ilots={ilots} limite={limite} points={pts.data ?? null}
+                    batis={t.source === "SIG" ? null : batis.data ?? null}
                     fond={fond.data ? { tuiles: fond.data.tuiles, zoomMin: fond.data.zoomMin, zoomMax: fond.data.zoomMax, emprise: fond.data.emprise } : null}
                     onClicPoint={(p) => setCle(String(p.cle))} />}
               {erreurCarte && <p role="alert" className="text-sm text-destructive">{erreurCarte}</p>}
-              <div className="flex flex-wrap items-center justify-between gap-2"><LegendeTypes />
+              <div className="flex flex-wrap items-center justify-between gap-2"><LegendeClasses lignes={t.parType} batisInitiaux={t.source === "SIG" ? 0 : batis.data?.features.length ?? 0} />
                 <span className="text-xs text-muted-foreground">{fond.data ? "Fond : carte MBTiles de la pré-ZD" : t.carteDisponible ? "Fond indisponible" : "Aucune carte raster déposée pour cette pré-ZD"}</span></div>
             </CardContent></Card>
 
@@ -93,7 +95,7 @@ export default function PagePreZdCarte({ params }: { params: Promise<{ code: str
                       {Object.entries(fiche.data.details).map(([k, v]) => <div key={k} className="contents"><dt className="text-muted-foreground">{k}</dt><dd>{String(v)}</dd></div>)}
                     </dl>)}
                 </CardContent></Card>}
-              <Barres titre="Par type d'unité" lignes={t.parType} couleur={(c) => COULEURS_TYPE[Number(c)] ?? TONS.info} />
+              <Barres titre="Par type de bâtiment ou d'unité" lignes={t.parType} couleur={(c) => COULEURS_CLASSE[c] ?? TONS.info} />
               <Barres titre="Par agent" lignes={t.parAgent} />
               <Barres titre="Par îlot" lignes={t.parIlot} />
               <Barres titre="Structures relevées par jour" lignes={parJour} couleur={() => TONS.ok} />
