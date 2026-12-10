@@ -292,7 +292,7 @@
               "name": "ID8",
               "labels": [
                 {
-                  "text": "ID8. Localité (code)",
+                  "text": "Code de la localité (plus utilisé depuis le 10/12/2026)",
                   "language": "FR"
                 }
               ],
@@ -303,7 +303,7 @@
               "name": "ID8_L",
               "labels": [
                 {
-                  "text": "Nom de la localité",
+                  "text": "ID8. Localité (nom, saisi au premier bâtiment de l'îlot)",
                   "language": "FR"
                 }
               ],
@@ -1364,6 +1364,54 @@
               ],
               "contentType": "alpha",
               "length": 80
+            },
+            {
+              "name": "P17",
+              "labels": [
+                {
+                  "text": "P.17. Ce bâtiment est-il rattaché à un autre bâtiment ?",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P17_VS1",
+                  "labels": [
+                    {
+                      "text": "P.17. Ce bâtiment est-il rattaché à un autre bâtiment ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
