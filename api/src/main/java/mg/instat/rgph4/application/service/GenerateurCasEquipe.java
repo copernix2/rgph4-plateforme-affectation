@@ -125,9 +125,13 @@ public class GenerateurCasEquipe {
         });
         List<DispositionCspro.Ligne> lignes = new ArrayList<>();
         lignes.add(new DispositionCspro.Ligne("RP_REC", v));
+        // Décision d'Oumar du 10/12/2026 (« à 8 ») : RP_FKT_CODE et RP_LOC_FKT = code fokontany sur 8 positions (commune 5 + numéro 3)
+        // dès que l'item fait 8 positions ; numéro seul sur 3 avec un .dcf antérieur.
+        boolean fktSur8 = longueurItem(d.enregistrement("RP_FKT"), "RP_FKT_CODE") >= 8;
+        boolean locFktSur8 = longueurItem(d.enregistrement("RP_LOC"), "RP_LOC_FKT") >= 8;
         List<Map<String, Object>> fkts = fokontany(p.getCode());
         for (Map<String, Object> f : fkts.subList(0, Math.min(fkts.size(), d.enregistrement("RP_FKT").maximum()))) {
-            lignes.add(new DispositionCspro.Ligne("RP_FKT", Map.of("RP_FKT_CODE", f.get("numero"), "RP_FKT_NOM", f.get("nom"))));
+            lignes.add(new DispositionCspro.Ligne("RP_FKT", Map.of("RP_FKT_CODE", codeFokontany(p.getCommuneCode(), f.get("numero"), fktSur8), "RP_FKT_NOM", f.get("nom"))));
         }
         Map<Long, String> fktDesLocalites = fokontanyDesLocalites(p.getCode());
         List<Localite> locs = localites.findByPreZdCodeOrderByOrdreAscNomAsc(p.getCode());
@@ -135,7 +139,7 @@ public class GenerateurCasEquipe {
         for (int n = 0; n < Math.min(locs.size(), max); n++) {
             Localite l = locs.get(n);
             Map<String, Object> ml = new LinkedHashMap<>();
-            ml.put("RP_LOC_FKT", fktDesLocalites.get(l.getId())); ml.put("RP_LOC_CODE", String.format("%03d", n + 1)); ml.put("RP_LOC_NOM", l.getNom());
+            ml.put("RP_LOC_FKT", codeFokontany(p.getCommuneCode(), fktDesLocalites.get(l.getId()), locFktSur8)); ml.put("RP_LOC_CODE", String.format("%03d", n + 1)); ml.put("RP_LOC_NOM", l.getNom());
             lignes.add(new DispositionCspro.Ligne("RP_LOC", ml));
         }
         return new CasVoulu(DictionnairesCarto2027.REF_PREZD, d.cle(ids), p.getCode() + (c == null ? "" : " " + c.getNom()), d.cas(ids, lignes), p.getCode());
@@ -176,6 +180,17 @@ public class GenerateurCasEquipe {
      * enregistrements sont au chef et sont préservés à l'envoi (voir ServiceCasCsweb).
      */
     /** Un code numérique n'est repris que s'il tient dans l'item (les codes de démonstration sortent du découpage réel) : le mobile redéduit ces codes de la clé. */
+    private static int longueurItem(DispositionCspro.Enregistrement e, String item) {
+        return e.items().stream().filter(i -> i.nom().equals(item)).findFirst().map(DispositionCspro.Item::longueur).orElse(0);
+    }
+
+    /** Code fokontany écrit dans un item : commune (5) + numéro (3) quand l'item fait 8 positions, sinon le numéro seul. */
+    private static String codeFokontany(String communeCode, Object numero, boolean sur8) {
+        if (numero == null) return null;
+        String n = String.format("%03d", Integer.parseInt(String.valueOf(numero).trim()));
+        return sur8 ? communeCode + n : n;
+    }
+
     private static Object siTient(DispositionCspro.Enregistrement e, String item, String valeur) {
         if (valeur == null) return null;
         return e.items().stream().filter(i -> i.nom().equals(item)).findFirst().map(i -> valeur.strip().length() <= i.longueur() ? valeur : null).orElse(null);
