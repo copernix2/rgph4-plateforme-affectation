@@ -75,6 +75,9 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_UTILISATEUR: ${SMTP_UTILISATEUR:-}
       SMTP_MOT_DE_PASSE: ${SMTP_MOT_DE_PASSE:-}
+      SMTP_STARTTLS: ${SMTP_STARTTLS:-true}
+      APP_ALERTES_EXPEDITEUR: ${APP_ALERTES_EXPEDITEUR:-}
+      APP_ALERTES_EXPEDITEUR_NOM: ${APP_ALERTES_EXPEDITEUR_NOM:-RGPH-4 Plateforme}
       APP_VERSION_APPLI: ${APP_VERSION_APPLI:-}
       # Comptes web (sprint G17) : liens de réinitialisation, validité, expiration des mots de passe initiaux
       APP_URL: ${APP_URL:-https://${DOMAINE:-localhost}}
