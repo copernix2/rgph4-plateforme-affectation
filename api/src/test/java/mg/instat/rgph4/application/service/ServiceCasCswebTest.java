@@ -46,7 +46,7 @@ class ServiceCasCswebTest {
         when(repo.aEnvoyer()).thenAnswer(i -> base.stream().filter(CasCsweb::aEnvoyer).toList());
         when(repo.findById(any())).thenAnswer(i -> base.stream().filter(c -> Objects.equals(c.getId(), i.getArgument(0))).findFirst());
         when(repo.findAllById(any())).thenAnswer(i -> { Collection<Long> ids = new ArrayList<>(); i.<Iterable<Long>>getArgument(0).forEach(ids::add); return base.stream().filter(c -> ids.contains(c.getId())).toList(); });
-        service = new ServiceCasCsweb(repo, generateur, dicos, csweb, tx, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC));
+        service = new ServiceCasCsweb(repo, generateur, dicos, csweb, tx, Clock.fixed(Instant.parse("2026-12-05T12:00:00Z"), ZoneOffset.UTC), e -> {});
     }
 
     private GenerateurCasEquipe.CasVoulu refPrezd(String equipe, String prezd, String version) {
@@ -117,7 +117,7 @@ class ServiceCasCswebTest {
     @Test
     void dictionnaireInconnuDeclareDepuisLaCopieEmbarqueePuisRenvoye() {
         dicos = new DictionnairesCarto2027(dicos.refPrezd(), dicos.bati(), dicos.affect(), dicos.equipeTerrain(), Map.of(DictionnairesCarto2027.REF_PREZD, "{dcf}"));
-        service = new ServiceCasCsweb(repo, generateur, dicos, csweb, tx, Clock.systemUTC());
+        service = new ServiceCasCsweb(repo, generateur, dicos, csweb, tx, Clock.systemUTC(), e -> {});
         when(generateur.generer(eq(1L), any())).thenReturn(List.of(refPrezd("001", "11105001", "1")));
         doThrow(new mg.instat.rgph4.domain.service.cspro.DictionnaireInconnuException(DictionnairesCarto2027.REF_PREZD)).doNothing().when(csweb).deposerCas(any(), any());
         ServiceCasCsweb.Bilan b = service.publier(1L);
@@ -170,7 +170,7 @@ class ServiceCasCswebTest {
                 new DispositionCspro.Enregistrement("COM1", "1", 1, List.of(new DispositionCspro.Item("COM_POP_PROJ", 8, false, 0, true), new DispositionCspro.Item("COM15", 1, false, 0, false))),
                 new DispositionCspro.Enregistrement("COM2", "2", 99, List.of(new DispositionCspro.Item("COM_FKT", 3, true, 0, false)))));
         Map<String, DispositionCspro> d = new LinkedHashMap<>(dicos.dispositions()); d.put(DictionnairesCarto2027.COMMUNE, com);
-        service = new ServiceCasCsweb(repo, generateur, new DictionnairesCarto2027(d, Map.of()), csweb, tx, Clock.fixed(Instant.parse("2026-12-06T06:00:00Z"), ZoneOffset.UTC));
+        service = new ServiceCasCsweb(repo, generateur, new DictionnairesCarto2027(d, Map.of()), csweb, tx, Clock.fixed(Instant.parse("2026-12-06T06:00:00Z"), ZoneOffset.UTC), e -> {});
         String cle = "000111105"; UUID guidTablette = UUID.randomUUID();
         String texteChef = "{\"id\":{\"COM_ID\":\"" + cle + "\"},\"COM1\":{\"COM_POP_PROJ\":0,\"COM15\":3},\"COM2\":[{\"COM_FKT\":\"001\"},{\"COM_FKT\":\"002\"}]}"; // COM15 = 3 : réponse du chef dans COM1
         when(generateur.generer(eq(1L), any())).thenReturn(List.of(new GenerateurCasEquipe.CasVoulu(DictionnairesCarto2027.COMMUNE, cle, "11105",

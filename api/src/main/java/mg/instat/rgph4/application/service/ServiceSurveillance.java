@@ -53,6 +53,7 @@ public class ServiceSurveillance {
     private final boolean replicationAttendue;
     private final long replicationRetardMaxOctets;
     private final List<String> destinataires;
+    private final List<ContributeurSurveillance> contributeurs;
     private volatile Map<String, Probleme> courants = new LinkedHashMap<>();
     private volatile Instant derniereVerification;
 
@@ -66,7 +67,9 @@ public class ServiceSurveillance {
                                @Value("${app.alertes.destinataires:}") String destinataires,
                                mg.instat.rgph4.application.port.SourceReplication replication,
                                @Value("${app.surveillance.replication-attendue:false}") boolean replicationAttendue,
-                               @Value("${app.surveillance.replication-retard-max-mo:64}") long replicationRetardMaxMo) {
+                               @Value("${app.surveillance.replication-retard-max-mo:64}") long replicationRetardMaxMo,
+                               List<ContributeurSurveillance> contributeurs) {
+        this.contributeurs = contributeurs == null ? List.of() : contributeurs;
         this.sources = sources; this.csweb = csweb; this.depot = depot; this.stockage = stockage; this.journal = journal;
         this.emetteurs = emetteurs; this.json = json; this.horloge = horloge;
         this.disqueMinOctets = disqueMinMo * 1024 * 1024;
@@ -162,6 +165,10 @@ public class ServiceSurveillance {
                         .ifPresent(x -> l.add(new Probleme("REPLICATION_EN_RETARD", Gravite.AVERTISSEMENT, "Secondaire " + x.adresse() + " en retard de " + (x.retardOctets() / 1024 / 1024) + " Mo", maintenant)));
             }
         } catch (Exception e) { log.warn("Surveillance de la réplication : {}", e.getMessage()); }
+        for (ContributeurSurveillance c : contributeurs) {
+            try { l.addAll(c.problemes(maintenant)); }
+            catch (Exception e) { log.warn("Surveillance ({}) : {}", c.getClass().getSimpleName(), e.getMessage()); }
+        }
         return l;
     }
 

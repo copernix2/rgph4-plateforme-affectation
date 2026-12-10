@@ -26,6 +26,12 @@ Terminer l'assistant d'installation de CSWeb, puis, dans CSWeb :
    le compte avec un nouveau code à 4 chiffres.
 2. Déposer le dictionnaire de l'application RGPH-4 et configurer le breakout vers PostgreSQL
    (https://bounadrame.github.io/csweb-community/getting-started/first-breakout/).
+3. Renseigner `CSWEB_WEBHOOK_JETON` dans `deploy/.env` (valeur de `BREAKOUT_WEBHOOK_TOKEN` du `.env` de CSWeb ;
+   `installer-vps.sh` le fait). La plateforme relance alors elle-même le breakout de chaque dictionnaire qu'elle déclare
+   (bouton « Dictionnaires CSPro dans CSWeb » ou déclaration automatique), relit toutes les cinq minutes son état par
+   `breakout-status-webhook.php`, le relance quand des cas attendent, et alerte (bandeau, alertes sortantes) si les webhooks
+   ne répondent pas, si UD_DICT ou LOC_DICT n'ont pas de base cible (Data Settings), si un passage échoue ou si des cas
+   attendent plus de 30 minutes (`APP_BREAKOUT_RETARD_MAX_MIN`). Tableau par dictionnaire sur la page Paquets de cartes.
 
 Vérifier les noms Docker du réseau et du volume de fichiers :
 

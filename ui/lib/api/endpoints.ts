@@ -150,6 +150,7 @@ export const api = {
     }).then((r) => r.data);
   },
   rapprocherCsweb: () => p<T.Rapprochement>("/api/paquets/rapprochement"),
+  relancerBreakout: (dictionnaire?: string) => (dictionnaire ? p<T.VueBreakout>(`/api/systeme/csweb/breakout/relancer?dictionnaire=${encodeURIComponent(dictionnaire)}`) : p<T.VueBreakout>("/api/systeme/csweb/breakout/relancer")),
   declarerDictionnairesCsweb: () => p<T.DeclarationDictionnaire[]>("/api/systeme/csweb/dictionnaires"),
   dernierRapprochementCsweb: () => apiClient.get<T.Rapprochement>("/api/paquets/rapprochement").then((r) => r.data).catch(() => null),
   publierPaquet: (id: number) => p<T.Paquet>(`/api/paquets/${id}/publier`),

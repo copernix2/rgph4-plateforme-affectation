@@ -219,6 +219,7 @@ fixer .env CSWEB_COMPTE_SERVICE plateforme
 fixer .env CSWEB_MOT_DE_PASSE_SERVICE "$CSWEB_SERVICE_PASSWORD"
 fixer .env CSWEB_RESEAU csweb-community_csweb-network
 fixer .env CSWEB_VOLUME_FICHIERS csweb-community_csweb_files
+fixer .env CSWEB_WEBHOOK_JETON "$CSWEB_WEBHOOK_TOKEN"
 fixer .env REPORTING_BREAKOUT_URL "jdbc:postgresql://postgres:5432/csweb_analytics"
 fixer .env REPORTING_BREAKOUT_USER lecture_rgph4
 fixer .env REPORTING_BREAKOUT_PASSWORD "$LECTURE_PASSWORD"
