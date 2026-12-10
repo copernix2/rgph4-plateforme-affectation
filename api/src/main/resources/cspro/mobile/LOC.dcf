@@ -4454,6 +4454,401 @@
                   ]
                 }
               ]
+            },
+            {
+              "name": "L_ADRESSE",
+              "labels": [
+                {
+                  "text": "Adresse du local / point de repère",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "IN02G",
+              "labels": [
+                {
+                  "text": "IN_00.02 A. Grand groupe de l'infrastructure",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "IN02G_VS1",
+                  "labels": [
+                    {
+                      "text": "IN_00.02 A. Grand groupe de l'infrastructure"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "01 Administration publique"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "01"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "02 Défense, ordre public et secours"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "02"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "03 Enseignement et formation"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "03"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "04 Santé humaine"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "04"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "05 Action sociale"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "05"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "06 Culte et organisations religieuses"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "06"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "07 Arts, culture, sports et loisirs"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "07"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "08 Hébergement et restauration"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "08"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "09 Commerce"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "09"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "10 Réparation et services aux personnes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "11 Agriculture, élevage, pêche et services vétérinaires"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "12 Industrie, mines, construction et base de vie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "13 Électricité et énergie"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "13"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "14 Eau, assainissement et hygiène"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "14"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "15 Transport, entreposage et courrier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "15"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "16 Édition, médias et audiovisuel"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "16"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "17 Télécommunications et informatique"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "17"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "18 Finance et assurance"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "18"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "19 Immobilier, services professionnels et de soutien"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "19"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "20 Organisations associatives"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "20"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "21 Représentations diplomatiques et organisations internationales"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "21"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "31 Points d'eau et ouvrages hydrauliques"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "31"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "32 Sites et dépôts de déchets"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "32"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "33 Ouvrages de transport et arrêts"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "33"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "34 Ouvrages d'énergie et de télécommunication"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "34"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "35 Marchés, sites agricoles, d'élevage et de pêche"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "35"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "36 Sites d'artisanat et d'extraction"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "36"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "37 Sport, loisirs et espaces publics"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "37"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "38 Culte, patrimoine et sépulture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "38"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "39 Autres infrastructures"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "39"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
