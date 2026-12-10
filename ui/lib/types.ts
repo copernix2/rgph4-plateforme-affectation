@@ -17,7 +17,15 @@ export type StatutDecoupage = "SOUMIS" | "VALIDE" | "REJETE";
 export type EtatDepot = "SANS_OBJET" | "EN_ATTENTE" | "DEPOSE" | "ECHEC";
 export interface SituationSource { etat: "NON_CONFIGUREE" | "DISPONIBLE" | "VUE_ABSENTE" | "PANNE"; message?: string | null }
 export interface EtatSysteme { cswebActif: boolean; sourceBreakout: boolean; demo: boolean; depotsEnAttente: number; depotsEnEchec: number; derniereErreurDepot?: string;
-  breakout?: SituationSource; synchroCsweb?: SituationSource; sauvegarde?: EtatSauvegarde; problemes: Probleme[]; replication?: EtatReplication | null }
+  breakout?: SituationSource; synchroCsweb?: SituationSource; sauvegarde?: EtatSauvegarde; problemes: Probleme[]; replication?: EtatReplication | null;
+  breakoutCsweb?: VueBreakout | null }
+/** Breakout CSWeb suivi par la plateforme (webhooks de CSWeb Community). */
+export interface EtatBreakout { dictionnaire: string; configure: boolean; baseCible?: string | null; planifie: boolean; planning?: string | null;
+  dernierPassage?: string | null; prochainPassage?: string | null; dernierCode?: number | null; casTotal: number; casTraites?: number | null;
+  casEnAttente?: number | null; dernierTraitement?: string | null }
+export interface RelanceBreakout { dictionnaire: string; le: string; motif: string; ok: boolean; codeSortie?: number | null; dureeMs?: number | null; journal?: string | null; message?: string | null }
+export interface LigneBreakout { dictionnaire: string; requis: boolean; etat?: EtatBreakout | null; derniereRelance?: RelanceBreakout | null; enCours: boolean; enFile: boolean; attenteDepuis?: string | null }
+export interface VueBreakout { pilote: boolean; derniereLecture?: string | null; erreurLecture?: string | null; dictionnaires: LigneBreakout[] }
 /** Réplication PostgreSQL vers le second site (sprint G15). */
 export interface EtatReplication { primaire: boolean; secondaires: { adresse: string; etat: string; retardOctets?: number | null; retardSecondes?: number | null }[] }
 /** Dernière sauvegarde (script deploy/scripts/sauvegarder.sh). */

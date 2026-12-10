@@ -38,10 +38,11 @@ public class ServiceCasCsweb {
     private final PasserelleCsweb csweb;
     private final TransactionTemplate tx;
     private final Clock horloge;
+    private final org.springframework.context.ApplicationEventPublisher evenements;
 
     public ServiceCasCsweb(CasCswebRepository cas, GenerateurCasEquipe generateur, DictionnairesCarto2027 dicos, PasserelleCsweb csweb,
-                           PlatformTransactionManager gestionnaire, Clock horloge) {
-        this.cas = cas; this.generateur = generateur; this.dicos = dicos; this.csweb = csweb; this.horloge = horloge;
+                           PlatformTransactionManager gestionnaire, Clock horloge, org.springframework.context.ApplicationEventPublisher evenements) {
+        this.cas = cas; this.generateur = generateur; this.dicos = dicos; this.csweb = csweb; this.horloge = horloge; this.evenements = evenements;
         this.tx = new TransactionTemplate(gestionnaire);
         this.tx.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
     }
@@ -149,6 +150,7 @@ public class ServiceCasCsweb {
                         String source = dicos.source(inconnu.dictionnaire()).orElseThrow(() -> new IllegalStateException(inconnu.getMessage() + " (à déclarer dans CSWeb)"));
                         log.info("Déclaration du dictionnaire {} dans CSWeb", inconnu.dictionnaire());
                         csweb.declarerDictionnaire(source);
+                        evenements.publishEvent(new mg.instat.rgph4.application.dto.DictionnairesDeclares(List.of(inconnu.dictionnaire()), "dictionnaire déclaré automatiquement dans CSWeb"));
                         try {
                             csweb.deposerCas(e.getKey(), envoi);
                         } catch (mg.instat.rgph4.domain.service.cspro.DictionnaireInconnuException encore) {
@@ -233,6 +235,9 @@ public class ServiceCasCsweb {
             try { csweb.declarerDictionnaire(e.getValue()); r.add(new Declaration(e.getKey(), true, null)); }
             catch (RuntimeException ex) { r.add(new Declaration(e.getKey(), false, ex.getMessage())); }
         }
+        // CSWeb refait les tables du breakout d'un dictionnaire modifié à son prochain passage : on le lance tout de suite
+        List<String> declares = r.stream().filter(Declaration::ok).map(Declaration::dictionnaire).toList();
+        if (!declares.isEmpty()) evenements.publishEvent(new mg.instat.rgph4.application.dto.DictionnairesDeclares(declares, "dictionnaires redéclarés dans CSWeb"));
         envoyer();
         return r;
     }

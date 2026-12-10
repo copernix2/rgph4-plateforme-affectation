@@ -16,6 +16,7 @@ import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, 
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
+import { BreakoutCsweb } from "@/components/commun/breakout-csweb";
 import type { Commune, EtatDepot, PreZd, TypePaquet } from "@/lib/types";
 
 const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", VECTEUR_COMMUNE: "Mosaïque de commune", LIMITE_PREZD: "Limite (lim)", LIMITE_ILOT: "Îlot (ilot)", LIMITE_ILOTS_PREZD: "Îlots réunis (ilots)", CARTE_COMMUNE: "Carte de commune (map)", LIMITE_ZD: "ZD validée (zd)" };
@@ -54,6 +55,7 @@ export default function PagePaquets() {
         actions={<>{a("ADMIN") && <BoutonDictionnaires />}{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
           <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Îlots avec GeoJSON", "Îlots", "État"]}
             lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.limite ? `lim_${p.codeCsweb}.geojson v${p.limite.version}` : "", p.nbIlotsAvecGeojson, p.nbIlots, etat(p).texte])} /></>} />
+      {a("ADMIN", "SUPERVISEUR_NATIONAL") && <BreakoutCsweb />}
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
         <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => setFEtat("")} actif={!fEtat} />
         <Tuile titre="Fichiers complets" valeur={n("complet")} ton={TONS.ok} detail="carte, limite et tous les îlots" onClick={() => bascule("complet")} actif={fEtat === "complet"} />

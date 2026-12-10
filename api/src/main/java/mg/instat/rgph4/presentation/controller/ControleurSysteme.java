@@ -27,6 +27,23 @@ public class ControleurSysteme {
     private final mg.instat.rgph4.domain.repository.EquipeRepository equipes;
     private final mg.instat.rgph4.application.service.ServiceRemonteeTablettes remontee;
     private final mg.instat.rgph4.application.service.ServiceSurveillance surveillance;
+    private final mg.instat.rgph4.application.service.ServiceBreakout breakout;
+
+    /** Breakout CSWeb par dictionnaire : dernier passage, cas traités et en attente, dernière relance de la plateforme. */
+    @GetMapping("/csweb/breakout")
+    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    public mg.instat.rgph4.application.service.ServiceBreakout.Vue breakout() { return breakout.vue(); }
+
+    /** Relance le breakout d'un dictionnaire, ou de tous les dictionnaires suivis ; les passages se font un par un en arrière-plan. */
+    @PostMapping("/csweb/breakout/relancer")
+    @PreAuthorize("hasRole('ADMIN')")
+    public mg.instat.rgph4.application.service.ServiceBreakout.Vue relancerBreakout(@org.springframework.web.bind.annotation.RequestParam(required = false) String dictionnaire) {
+        if (!breakout.vue().pilote()) throw mg.instat.rgph4.application.service.ErreurMetier.invalide("Webhooks CSWeb non branchés : renseigner CSWEB_WEBHOOK_JETON (jeton BREAKOUT_WEBHOOK_TOKEN de CSWeb)");
+        var liste = dictionnaire == null || dictionnaire.isBlank() ? breakout.suivis() : java.util.List.of(dictionnaire.trim().toUpperCase());
+        var ajoutes = breakout.demander(liste, "relance demandée depuis la plateforme");
+        journal.tracer("BREAKOUT_RELANCE_DEMANDEE", "SYSTEME", null, Map.of("dictionnaires", ajoutes));
+        return breakout.vue();
+    }
 
     /** Sonde publique pour une supervision externe (uptime) : 200 si tout va bien, 503 avec les codes des problèmes critiques sinon. */
     @GetMapping("/sonde")

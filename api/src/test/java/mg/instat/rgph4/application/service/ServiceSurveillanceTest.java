@@ -41,10 +41,11 @@ class ServiceSurveillanceTest {
 
     java.util.Optional<mg.instat.rgph4.application.dto.EtatReplication> replication = java.util.Optional.empty();
     boolean replicationAttendue = false;
+    List<ContributeurSurveillance> contributeurs = new ArrayList<>();
 
     private ServiceSurveillance service(Instant maintenant, boolean sauvegardeAttendue) {
         return new ServiceSurveillance(sources, csweb, depot, (StockageFichiers) () -> dossier, journal, List.of(emetteur), new ObjectMapper().findAndRegisterModules(),
-                Clock.fixed(maintenant, ZoneOffset.UTC), 1, "", 14, sauvegardeAttendue, 26, "it@instat.mg", () -> replication, replicationAttendue, 64);
+                Clock.fixed(maintenant, ZoneOffset.UTC), 1, "", 14, sauvegardeAttendue, 26, "it@instat.mg", () -> replication, replicationAttendue, 64, contributeurs);
     }
 
     @Test
