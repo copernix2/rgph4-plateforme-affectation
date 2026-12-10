@@ -63,6 +63,7 @@ public class ServiceBreakout implements ContributeurSurveillance {
     private volatile Instant derniereLecture;
     private volatile String erreurLecture;
 
+    @org.springframework.beans.factory.annotation.Autowired
     public ServiceBreakout(PasserelleBreakout passerelle, PasserelleCsweb csweb, DictionnairesCarto2027 dicos, ServiceJournal journal, Clock horloge,
                            @Value("${app.breakout.dictionnaires-requis:UD_DICT,LOC_DICT}") String requis,
                            @Value("${app.breakout.retard-max-min:30}") long retardMaxMin,
