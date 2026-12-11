@@ -11,7 +11,8 @@ param(
 )
 $ErrorActionPreference = "Stop"
 $cible = "root@$Hote"
-$compose = "docker compose -f docker-compose.yml -f docker-compose.csweb.yml"
+# Le 3e fichier (sous-domaine moto-taxis sur le même Nginx) n'est ajouté que s'il existe sur le VPS (évalué côté serveur)
+$compose = "docker compose -f docker-compose.yml -f docker-compose.csweb.yml `$([ -f docker-compose.nginx-rgph.yml ] && echo -f docker-compose.nginx-rgph.yml)"
 
 Write-Host "1/4 fetch + push de origin/$Branche vers $cible (branche deploiement)"
 git fetch origin
