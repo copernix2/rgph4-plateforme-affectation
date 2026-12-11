@@ -69,16 +69,16 @@ if [ -d "$CSWEB_DIR" ]; then
   mysql_csweb <<< "SELECT table_name FROM information_schema.tables WHERE table_schema='csweb_metadata'" 2>/dev/null | sort > /tmp/vider_tables_existantes.txt
   LISTE_LOGINS=$(for l in $LOGINS_TABLETTE; do printf "'%s'," "$l"; done)
   SQL=$({ echo "SET FOREIGN_KEY_CHECKS=0;"
-          [ -n "$LISTE_LOGINS" ] && echo "DELETE FROM cspro_users WHERE username IN (${LISTE_LOGINS%,}) AND username <> 'plateforme' AND role <> 1;"
+          [ -n "$LISTE_LOGINS" ] && echo "DELETE FROM cspro_users WHERE username IN (${LISTE_LOGINS%,}) AND username <> 'plateforme' AND role <> 2;"  # CSWeb : rôle 1 = utilisateur, 2 = administrateur
           for d in $DICTS; do for t in "$d" "${d}_notes" "${d}_case_binary_data"; do grep -qx "$t" /tmp/vider_tables_existantes.txt && echo "TRUNCATE TABLE \`$t\`;"; done; done
           echo "TRUNCATE TABLE cspro_sync_history; SET FOREIGN_KEY_CHECKS=1;"; })
   printf '%s\n' "$SQL" | mysql_csweb || echo "  ÉCHEC : cas CSWeb non vidés"
   (cd "$CSWEB_DIR" && docker compose exec -T csweb sh -c 'rm -rf files/lim/* files/ilots 2>/dev/null; find files -type f ! -path "files/map/*" -delete 2>/dev/null; true')
+  # un seul TRUNCATE de toutes les tables (les tables du breakout se référencent par clés étrangères, ex. affect_af_rec)
   psql_breakout <<'SQL' || echo "  ÉCHEC : breakout non vidé"
-DO $$ DECLARE t text; BEGIN
-  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE '%cspro_meta' LOOP
-    EXECUTE format('TRUNCATE TABLE public.%I', t);
-  END LOOP;
+DO $$ DECLARE l text; BEGIN
+  SELECT string_agg(format('public.%I', tablename), ', ') INTO l FROM pg_tables WHERE schemaname = 'public' AND tablename NOT LIKE '%cspro_meta';
+  IF l IS NOT NULL THEN EXECUTE 'TRUNCATE TABLE ' || l || ' CASCADE'; END IF;
 END $$;
 SQL
 fi
