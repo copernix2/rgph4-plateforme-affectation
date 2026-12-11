@@ -1,0 +1,2613 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "UD_DICT",
+  "languages": [
+    {
+      "name": "FR",
+      "label": "Français"
+    },
+    {
+      "name": "MLG",
+      "label": "Malagasy"
+    }
+  ],
+  "labels": [
+    {
+      "text": "CARTO2027 - Fiche bâtiment / structure (locaux et ménages dans LOC et MEN)",
+      "language": "FR"
+    }
+  ],
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "UD_LEVEL",
+      "labels": [
+        {
+          "text": "CARTO2027 - Fiche bâtiment / structure (locaux et ménages dans LOC et MEN)",
+          "language": "FR"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "UD_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 4,
+            "start": 2
+          },
+          {
+            "name": "UD_PREZD",
+            "labels": [
+              {
+                "text": "Pré-ZD (C_ZDR : commune 5 + pré-ZD 3)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 8,
+            "start": 6
+          },
+          {
+            "name": "UD_ILOT",
+            "labels": [
+              {
+                "text": "Îlot (LILOT 3 + extension 2)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 5,
+            "start": 14
+          },
+          {
+            "name": "UD_AGENT",
+            "labels": [
+              {
+                "text": "Agent (login ZXXXYY) : rend la clé unique entre tablettes",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 6,
+            "start": 19
+          },
+          {
+            "name": "UD_NUM",
+            "labels": [
+              {
+                "text": "N° d'ordre de l'unité chez l'agent (ID10)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "numeric",
+            "length": 4,
+            "zeroFill": true,
+            "start": 25
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "UD_ID",
+          "labels": [
+            {
+              "text": "Panneau d'identification",
+              "language": "FR"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "UD_UUID",
+              "labels": [
+                {
+                  "text": "Identifiant unique de l'unité",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 36
+            },
+            {
+              "name": "ID1",
+              "labels": [
+                {
+                  "text": "ID1. Province",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1
+            },
+            {
+              "name": "ID2",
+              "labels": [
+                {
+                  "text": "ID2. Région (code)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 2
+            },
+            {
+              "name": "ID2_L",
+              "labels": [
+                {
+                  "text": "Nom de la région",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "ID3",
+              "labels": [
+                {
+                  "text": "ID3. District (code)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "ID3_L",
+              "labels": [
+                {
+                  "text": "Nom du district",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "ID4",
+              "labels": [
+                {
+                  "text": "ID4. Commune / Arrondissement (code)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 5
+            },
+            {
+              "name": "ID4_L",
+              "labels": [
+                {
+                  "text": "Nom de la commune",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "ID5",
+              "labels": [
+                {
+                  "text": "ID5. Milieu de résidence",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "ID5_VS1",
+                  "labels": [
+                    {
+                      "text": "ID5. Milieu de résidence"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "GCU"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "CUS"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Rural"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "ID7",
+              "labels": [
+                {
+                  "text": "ID7. Fokontany (code a8 : commune 5 + n° 3)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 8
+            },
+            {
+              "name": "ID7_L",
+              "labels": [
+                {
+                  "text": "Nom du fokontany",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "ID8",
+              "labels": [
+                {
+                  "text": "Code de la localité (plus utilisé depuis le 10/12/2026)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "ID8_L",
+              "labels": [
+                {
+                  "text": "ID8. Localité (nom, saisi au premier bâtiment de l'îlot)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "ID21",
+              "labels": [
+                {
+                  "text": "ID21. Chef d'équipe (login)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 6
+            },
+            {
+              "name": "UD_CODEBATI",
+              "labels": [
+                {
+                  "text": "Bâti de référence (CODEBATI, 16)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 16
+            }
+          ]
+        },
+        {
+          "name": "UD_P",
+          "labels": [
+            {
+              "text": "P. Unité de dénombrement et coordonnées",
+              "language": "FR"
+            }
+          ],
+          "recordType": "2",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "P00",
+              "labels": [
+                {
+                  "text": "P.00. Type d'unité de dénombrement",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P00_VS1",
+                  "labels": [
+                    {
+                      "text": "P.00. Type d'unité de dénombrement"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Bâtiment"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Infrastructure hors structure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Site de sans-abri"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Point à supprimer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Point de repère"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P02",
+              "labels": [
+                {
+                  "text": "P.02. Latitude de l'unité",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "P02_VS1",
+                  "labels": [
+                    {
+                      "text": "P.02. Latitude de l'unité"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.02. Latitude de l'unité"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-26,0000000",
+                            "-11,0000000"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P03",
+              "labels": [
+                {
+                  "text": "P.03. Longitude de l'unité",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "P03_VS1",
+                  "labels": [
+                    {
+                      "text": "P.03. Longitude de l'unité"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.03. Longitude de l'unité"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "43,0000000",
+                            "51,0000000"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P04",
+              "labels": [
+                {
+                  "text": "P.04. Altitude (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P04_VS1",
+                  "labels": [
+                    {
+                      "text": "P.04. Altitude (m)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.04. Altitude (m)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "2900"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P05",
+              "labels": [
+                {
+                  "text": "P.05. Précision GPS (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P05_VS1",
+                  "labels": [
+                    {
+                      "text": "P.05. Précision GPS (m)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.05. Précision GPS (m)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P06",
+              "labels": [
+                {
+                  "text": "P.06. Latitude de l'agent",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "P06_VS1",
+                  "labels": [
+                    {
+                      "text": "P.06. Latitude de l'agent"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.06. Latitude de l'agent"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-26,0000000",
+                            "-11,0000000"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P07",
+              "labels": [
+                {
+                  "text": "P.07. Longitude de l'agent",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "P07_VS1",
+                  "labels": [
+                    {
+                      "text": "P.07. Longitude de l'agent"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.07. Longitude de l'agent"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "43,0000000",
+                            "51,0000000"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P08",
+              "labels": [
+                {
+                  "text": "P.08. Altitude de l'agent (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P08_VS1",
+                  "labels": [
+                    {
+                      "text": "P.08. Altitude de l'agent (m)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.08. Altitude de l'agent (m)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "2900"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P09",
+              "labels": [
+                {
+                  "text": "P.09. Précision GPS de l'agent (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P09_VS1",
+                  "labels": [
+                    {
+                      "text": "P.09. Précision GPS de l'agent (m)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.09. Précision GPS de l'agent (m)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P10",
+              "labels": [
+                {
+                  "text": "P.10. Distance agent - unité (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P10_VS1",
+                  "labels": [
+                    {
+                      "text": "P.10. Distance agent - unité (m)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.10. Distance agent - unité (m)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "9999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P10_DEROG",
+              "labels": [
+                {
+                  "text": "Dérogation à la distance maximale",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P10_DEROG_VS1",
+                  "labels": [
+                    {
+                      "text": "Dérogation à la distance maximale"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Accès impossible, relevé à distance"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Signal GPS faible"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Sans objet (distance acceptable)"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P11",
+              "labels": [
+                {
+                  "text": "P.11. Type de coordonnées",
+                  "language": "FR"
+                },
+                {
+                  "text": "P_11. Inona no karazan'ilay coordonnées GPS ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P11_VS1",
+                  "labels": [
+                    {
+                      "text": "P.11. Type de coordonnées"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Coordonnées à conserver"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Coordonnées de rattachement"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Coordonnées à supprimer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Coordonnées à ajouter"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Coordonnées ajoutées à rattacher"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Coordonnées de rattachement d'une infrastructure ordinaire"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P12",
+              "labels": [
+                {
+                  "text": "P.12. ID du bâti de rattachement (CODEBATI)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 16
+            },
+            {
+              "name": "P13",
+              "labels": [
+                {
+                  "text": "P.13. Latitude du bâti de rattachement",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "P13_VS1",
+                  "labels": [
+                    {
+                      "text": "P.13. Latitude du bâti de rattachement"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.13. Latitude du bâti de rattachement"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-26,0000000",
+                            "-11,0000000"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P14",
+              "labels": [
+                {
+                  "text": "P.14. Longitude du bâti de rattachement",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "P14_VS1",
+                  "labels": [
+                    {
+                      "text": "P.14. Longitude du bâti de rattachement"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "P.14. Longitude du bâti de rattachement"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "43,0000000",
+                            "51,0000000"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non disponible"
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P15",
+              "labels": [
+                {
+                  "text": "P.15. Motif de suppression du point",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P15_VS1",
+                  "labels": [
+                    {
+                      "text": "P.15. Motif de suppression du point"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Toilette privée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Garage privé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Abri pour les animaux"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Grenier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Enclos"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Cuisine"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "En ruine, non fonctionnel"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Tombeau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Espace vide"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Piscine privée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Doublon de point GPS"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Résidence de diplomate"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "P16",
+              "labels": [
+                {
+                  "text": "P.16. N° du bâtiment de rattachement",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
+            },
+            {
+              "name": "P_REP_NOM",
+              "labels": [
+                {
+                  "text": "Nom du point de repère",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "P17",
+              "labels": [
+                {
+                  "text": "P.17. Ce bâtiment est-il rattaché à un autre bâtiment ?",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "P17_VS1",
+                  "labels": [
+                    {
+                      "text": "P.17. Ce bâtiment est-il rattaché à un autre bâtiment ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "UD_Q",
+          "labels": [
+            {
+              "text": "B. Caractéristiques du bâtiment",
+              "language": "FR"
+            }
+          ],
+          "recordType": "3",
+          "occurrences": {
+            "required": false,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "Q01A",
+              "labels": [
+                {
+                  "text": "Q.01_A. Forme extérieure du bâtiment",
+                  "language": "FR"
+                },
+                {
+                  "text": "Q_01_A. Endrika ivelan'ilay trano",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "Q01A_VS1",
+                  "labels": [
+                    {
+                      "text": "Q.01_A. Forme extérieure du bâtiment"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Bâtiment isolé en matériaux précaires"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Bâtiment isolé en dur"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Bâtiments en bande"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Immeuble (plusieurs logements)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Bâtiment en construction"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Q01B",
+              "labels": [
+                {
+                  "text": "Q.01_B. Nombre d'étages",
+                  "language": "FR"
+                },
+                {
+                  "text": "Q_01_B. Isan'ny rihana",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "Q01B_VS1",
+                  "labels": [
+                    {
+                      "text": "Q.01_B. Nombre d'étages"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Aucun (rez-de-chaussée)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "R+1"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "R+2"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "R+3"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "R+4 et plus"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Q02",
+              "labels": [
+                {
+                  "text": "Q.02. Statut d'occupation du bâtiment",
+                  "language": "FR"
+                },
+                {
+                  "text": "Q_02. Ampiasaina ve io trano io ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "Q02_VS1",
+                  "labels": [
+                    {
+                      "text": "Q.02. Statut d'occupation du bâtiment"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Occupé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non occupé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Q03",
+              "labels": [
+                {
+                  "text": "Q.03. Réseau de distribution d'eau",
+                  "language": "FR"
+                },
+                {
+                  "text": "Q_03. Misy tambajotran-drano toy ny JIRAMA ve ato amin'ity trano ity ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "Q03_VS1",
+                  "labels": [
+                    {
+                      "text": "Q.03. Réseau de distribution d'eau"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Q04",
+              "labels": [
+                {
+                  "text": "Q.04. Réseau électrique",
+                  "language": "FR"
+                },
+                {
+                  "text": "Q_04. Misy tambajotran-jiro toy ny JIRAMA ve ato amin'ity trano ity ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "Q04_VS1",
+                  "labels": [
+                    {
+                      "text": "Q.04. Réseau électrique"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Q05",
+              "labels": [
+                {
+                  "text": "Q.05. Réseau téléphonique",
+                  "language": "FR"
+                },
+                {
+                  "text": "Q_05. Mahazo réseau ana-telefaonina ve ato amin'ity trano ity ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "Q05_VS1",
+                  "labels": [
+                    {
+                      "text": "Q.05. Réseau téléphonique"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "UD_SA",
+          "labels": [
+            {
+              "text": "SA. Site de sans-abri",
+              "language": "FR"
+            }
+          ],
+          "recordType": "7",
+          "occurrences": {
+            "required": false,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "SA11",
+              "labels": [
+                {
+                  "text": "SA.11. Caractéristiques du site",
+                  "language": "FR"
+                },
+                {
+                  "text": "SA_11. Mombamomban'ilay site",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "SA11_VS1",
+                  "labels": [
+                    {
+                      "text": "SA.11. Caractéristiques du site"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Pas de mur"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Sac, sachet plastique, carton, papier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Tissu, bâche, toile"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Feuilles, végétaux naturels"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Matériaux récupérés"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "SA11A",
+              "labels": [
+                {
+                  "text": "SA.11. Autre (préciser)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "SA12",
+              "labels": [
+                {
+                  "text": "SA.12. Type de site",
+                  "language": "FR"
+                },
+                {
+                  "text": "SA_12. Karazana toerana",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "SA12_VS1",
+                  "labels": [
+                    {
+                      "text": "SA.12. Type de site"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Refuge individuel"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Refuge en famille"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Campement collectif"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "SA12A",
+              "labels": [
+                {
+                  "text": "SA.12. Autre (préciser)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "SA13",
+              "labels": [
+                {
+                  "text": "SA.13. Lieu d'installation",
+                  "language": "FR"
+                },
+                {
+                  "text": "SA_13. Toerana misy an'ilay site",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "SA13_VS1",
+                  "labels": [
+                    {
+                      "text": "SA.13. Lieu d'installation"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "En plein air sans abri"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Sous un pont, un tunnel, une voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Sous un auvent, débord de toit"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Bâtiment abandonné, en ruine"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Marché"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Trottoir, rue"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Cimetière"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Espace vert, parc public"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Gare, terminal de bus"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Entrée d'un commerce, portail"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "99"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "SA13A",
+              "labels": [
+                {
+                  "text": "SA.13. Autre (préciser)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "SA14",
+              "labels": [
+                {
+                  "text": "SA.14. Personnes résidant ici (total)",
+                  "language": "FR"
+                },
+                {
+                  "text": "SA_14. Firy no isan'ny olona mipetraka eto amin'izao fotoana izao ? (Fitambarany)",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "SA14_VS1",
+                  "labels": [
+                    {
+                      "text": "SA.14. Personnes résidant ici (total)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "SA.14. Personnes résidant ici (total)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "1",
+                            "9998"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "SA15",
+              "labels": [
+                {
+                  "text": "SA.15. Dont hommes",
+                  "language": "FR"
+                },
+                {
+                  "text": "SA_15. Firy ny lehilahy ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "SA15_VS1",
+                  "labels": [
+                    {
+                      "text": "SA.15. Dont hommes"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "SA.15. Dont hommes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "9998"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "SA16",
+              "labels": [
+                {
+                  "text": "SA.16. Dont femmes",
+                  "language": "FR"
+                },
+                {
+                  "text": "SA_16. Firy ny vehivavy ?",
+                  "language": "MLG"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "SA16_VS1",
+                  "labels": [
+                    {
+                      "text": "SA.16. Dont femmes"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "SA.16. Dont femmes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "9998"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "UD_META",
+          "labels": [
+            {
+              "text": "Métadonnées et suivi",
+              "language": "FR"
+            }
+          ],
+          "recordType": "8",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "META_DEBUT",
+              "labels": [
+                {
+                  "text": "Début de la saisie (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "META_FIN",
+              "labels": [
+                {
+                  "text": "Fin de la saisie (horodatage)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 10,
+              "zeroFill": true
+            },
+            {
+              "name": "META_DUREE",
+              "labels": [
+                {
+                  "text": "Durée cumulée (secondes)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 6,
+              "zeroFill": true
+            },
+            {
+              "name": "META_STATUT",
+              "labels": [
+                {
+                  "text": "Statut de la fiche",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "META_STATUT_VS1",
+                  "labels": [
+                    {
+                      "text": "Statut de la fiche"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Partielle"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Terminée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "META_SUPPR",
+              "labels": [
+                {
+                  "text": "Suppression logique",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "META_SUPPR_VS1",
+                  "labels": [
+                    {
+                      "text": "Suppression logique"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Active"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Supprimée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "META_SUPPR_MOTIF",
+              "labels": [
+                {
+                  "text": "Motif de la suppression",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 80
+            },
+            {
+              "name": "META_NB_MEN",
+              "labels": [
+                {
+                  "text": "Nombre de ménages (calculé)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            },
+            {
+              "name": "META_NB_POP",
+              "labels": [
+                {
+                  "text": "Population des ménages (calculée)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 5,
+              "zeroFill": true
+            },
+            {
+              "name": "META_NB_IN",
+              "labels": [
+                {
+                  "text": "Nombre d'infrastructures (calculé)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            },
+            {
+              "name": "META_VERSION",
+              "labels": [
+                {
+                  "text": "Version de l'application",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 12
+            },
+            {
+              "name": "META_NB_LOC",
+              "labels": [
+                {
+                  "text": "Nombre de locaux (calculé)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true
+            },
+            {
+              "name": "META_DEPLACE",
+              "labels": [
+                {
+                  "text": "Unité déplacée sur la carte",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "META_DEPLACE_VS1",
+                  "labels": [
+                    {
+                      "text": "Unité déplacée sur la carte"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "META_DEPL_M",
+              "labels": [
+                {
+                  "text": "Distance cumulée des déplacements sur la carte (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

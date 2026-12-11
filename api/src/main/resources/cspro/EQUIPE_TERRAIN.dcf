@@ -1,0 +1,516 @@
+{
+  "software": "CSPro",
+  "version": 8.0,
+  "fileType": "dictionary",
+  "name": "EQUIPE_TERRAIN_DICT",
+  "labels": [
+    {
+      "text": "Equipe de terrain RGPH-4"
+    }
+  ],
+  "security": {
+    "allowDataViewerModifications": true,
+    "allowExport": true,
+    "cachedPasswordMinutes": 0,
+    "settings": "83f47950c969fe392d733b84dd48e07d7dfaa6906432a8cf704a452289280254"
+  },
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": false,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "EQUIPE_TERRAIN_LEVEL",
+      "labels": [
+        {
+          "text": "Equipe de terrain Level"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "CXID",
+            "labels": [
+              {
+                "text": "IDENTIFIANT SYSTEME"
+              }
+            ],
+            "contentType": "alpha",
+            "start": 2,
+            "length": 6
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "OPERATEUR",
+          "labels": [
+            {
+              "text": "Operateur"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "CX101",
+              "labels": [
+                {
+                  "text": "CODE SYSTEME DE L'OPERATEUR"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 6
+            },
+            {
+              "name": "CX102",
+              "labels": [
+                {
+                  "text": "NOMS & PRENOMS"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 60
+            },
+            {
+              "name": "CX103",
+              "labels": [
+                {
+                  "text": "SEXE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": false,
+              "valueSets": [
+                {
+                  "name": "CX103_VS1",
+                  "labels": [
+                    {
+                      "text": "SEXE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Masculin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Féminin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "CX104",
+              "labels": [
+                {
+                  "text": "AGE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": false,
+              "valueSets": [
+                {
+                  "name": "CX104_VS1",
+                  "labels": [
+                    {
+                      "text": "AGE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "15 à 80 ans"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "15",
+                            "80"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "CX105",
+              "labels": [
+                {
+                  "text": "NUMERO DE TELEPHONE"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "CX106",
+              "labels": [
+                {
+                  "text": "STATUT DANS LE SYSTEME"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": false,
+              "valueSets": [
+                {
+                  "name": "CX106_VS1",
+                  "labels": [
+                    {
+                      "text": "STATUT DANS LE SYSTEME"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Actif"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Suspendu"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Remplacé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "CX107",
+              "labels": [
+                {
+                  "text": "PARAMETRES D'AUTHENTIFICATION"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 49
+            },
+            {
+              "name": "CX107A",
+              "labels": [
+                {
+                  "text": "MOT DE PASSE"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 0,
+              "length": 20
+            },
+            {
+              "name": "CX107B",
+              "labels": [
+                {
+                  "text": "MOT DE PASSE: DATE DERNIERE MISE A JOUR"
+                }
+              ],
+              "contentType": "numeric",
+              "subitem": true,
+              "subitemOffset": 20,
+              "length": 8,
+              "zeroFill": false
+            },
+            {
+              "name": "CX107C",
+              "labels": [
+                {
+                  "text": "MOT DE PASSE: TYPE"
+                }
+              ],
+              "contentType": "numeric",
+              "subitem": true,
+              "subitemOffset": 28,
+              "length": 1,
+              "zeroFill": false,
+              "valueSets": [
+                {
+                  "name": "CX107C_VS1",
+                  "labels": [
+                    {
+                      "text": "MOT DE PASSE: TYPE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Initial"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Personnalisé"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "CX107D",
+              "labels": [
+                {
+                  "text": "MOT DE PASSE: CODE DE REINITIALISATION"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 29,
+              "length": 10
+            },
+            {
+              "name": "CX107E",
+              "labels": [
+                {
+                  "text": "TIRAGE DE L'ECHANTILLON: CODE DE REINITIALISATION DU TIRAGE"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 39,
+              "length": 10
+            },
+            {
+              "name": "CX108",
+              "labels": [
+                {
+                  "text": "NIVEAU DE RESPONSABILITE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": false,
+              "valueSets": [
+                {
+                  "name": "CX108_VS1",
+                  "labels": [
+                    {
+                      "text": "NIVEAU DE RESPONSABILITE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Administrateur"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Superviseur"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Contrôleur"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chef d'équipe"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Agent cartographe"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "CX109",
+              "labels": [
+                {
+                  "text": "DATE DE CONNEXION AU SYSTEME"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 8,
+              "zeroFill": false
+            },
+            {
+              "name": "CX110",
+              "labels": [
+                {
+                  "text": "APPAREIL UTILISE"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 192
+            },
+            {
+              "name": "CX110A",
+              "labels": [
+                {
+                  "text": "ID SYSTEME DE L'APPAREIL UTILISE"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 0,
+              "length": 50
+            },
+            {
+              "name": "CX110B",
+              "labels": [
+                {
+                  "text": "NOM BLUETOOTH DE L'APPAREIL"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 50,
+              "length": 50
+            },
+            {
+              "name": "CX110C",
+              "labels": [
+                {
+                  "text": "NOM DE CONNEXION A L'APPAREIL"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 100,
+              "length": 50
+            },
+            {
+              "name": "CX110D",
+              "labels": [
+                {
+                  "text": "OPERATION DE COLLECTE"
+                }
+              ],
+              "contentType": "alpha",
+              "subitem": true,
+              "subitemOffset": 150,
+              "length": 30
+            },
+            {
+              "name": "CX110E",
+              "labels": [
+                {
+                  "text": "DATE DE CONNEXION SUR LE POSTE DE TRAVAIL"
+                }
+              ],
+              "contentType": "numeric",
+              "subitem": true,
+              "subitemOffset": 180,
+              "length": 12,
+              "zeroFill": false
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

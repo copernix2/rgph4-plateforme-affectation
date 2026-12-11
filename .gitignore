@@ -13,3 +13,7 @@ deploy/donnees/
 *.mbtiles
 .idea/
 .vscode/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+deploy/nginx/acme/

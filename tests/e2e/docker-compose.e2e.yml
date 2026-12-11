@@ -1,0 +1,14 @@
+# Surcouche pour le scénario de bout en bout (CI) : CSWeb Community est remplacé par un simulateur (jeton, comptes),
+# les fichiers étant écrits directement dans le volume partagé. À lancer depuis la racine du dépôt :
+#   docker network create csweb-community_csweb-network ; docker volume create csweb-community_csweb_files
+#   cp tests/e2e/env.e2e deploy/.env
+#   docker compose --project-directory deploy -f deploy/docker-compose.yml -f deploy/docker-compose.csweb.yml -f tests/e2e/docker-compose.e2e.yml up -d --build
+#   python3 tests/e2e/e2e.py
+services:
+  csweb-app:
+    image: python:3.12-alpine
+    command: ["python", "-u", "/mock/mock_csweb.py"]
+    volumes:
+      - ../tests/e2e/mock_csweb.py:/mock/mock_csweb.py:ro
+      - csweb_files:/var/www/html/files
+    networks: [csweb]

@@ -1,0 +1,1728 @@
+commune_code;commune_nom;district_nom;region_nom;adm3_pcode;adm3_name;mode
+11101;1er Arrondissement;Antananarivo Renivohitra;Analamanga;MG11118001;1er Arrondissement;exact
+11102;2e Arrondissement;Antananarivo Renivohitra;Analamanga;MG11119001;2e Arrondissement;exact
+11103;3e Arrondissement;Antananarivo Renivohitra;Analamanga;MG11120001;3e Arrondissement;exact
+11104;4e Arrondissement;Antananarivo Renivohitra;Analamanga;MG11121001;4e Arrondissement;exact
+11105;5e Arrondissement;Antananarivo Renivohitra;Analamanga;MG11122001;5e Arrondissement;exact
+11106;6e Arrondissement;Antananarivo Renivohitra;Analamanga;MG11123001;6e Arrondissement;exact
+11201;Ankazobe;Ankazobe;Analamanga;MG11104010;Ankazobe;exact
+11202;Talata Angavo;Ankazobe;Analamanga;MG11104030;Talata Angavo;exact
+11203;Ambohitromby;Ankazobe;Analamanga;MG11104050;Ambohitromby;exact
+11204;Antotohazo;Ankazobe;Analamanga;MG11104071;Antotohazo;exact
+11205;Marondry;Ankazobe;Analamanga;MG11104072;Marondry;exact
+11206;Fihaonana;Ankazobe;Analamanga;MG11104090;Fihaonana;exact
+11207;Mahavelona;Ankazobe;Analamanga;MG11104110;Mahavelona;exact
+11208;Fiadanana;Ankazobe;Analamanga;MG11104130;Fiadanana;exact
+11209;Tsaramasoandro;Ankazobe;Analamanga;MG11104150;Tsaramasoandro;exact
+11210;Ambolotarakely;Ankazobe;Analamanga;MG11104170;Ambolotarakely;exact
+11211;Antakavana;Ankazobe;Analamanga;MG11104190;Antakavana;exact
+11212;Kiangara;Ankazobe;Analamanga;MG11104210;Kiangara;exact
+11213;Miantso;Ankazobe;Analamanga;MG11104230;Miantso;exact
+11214;Andranomiely Sud;Ankazobe;Analamanga;;;NON APPARIEE
+11215;Mangasoavina;Ankazobe;Analamanga;;;NON APPARIEE
+11301;Anjozorobe;Anjozorobe;Analamanga;MG11107019;Anjozorobe;exact
+11302;Marotsipoy;Anjozorobe;Analamanga;MG11107350;Marotsipoy;exact
+11303;Andranomisa;Anjozorobe;Analamanga;;;NON APPARIEE
+11304;Amparatanjona;Anjozorobe;Analamanga;MG11107250;Amparatanjona;exact
+11305;Amboasary Nord;Anjozorobe;Analamanga;MG11107270;Amboasary Nord;exact
+11306;Ambohibary Vohilena;Anjozorobe;Analamanga;MG11107310;Ambohibary Vohilena;exact
+11307;Ambohimanarina Marovazaha;Anjozorobe;Analamanga;MG11107130;Ambohimanarina Marovazaha;exact
+11308;Betatao;Anjozorobe;Analamanga;MG11107150;Betatao;exact
+11309;Ambongamarina;Anjozorobe;Analamanga;MG11107099;Ambongamarina;exact
+11310;Ambohimirary;Anjozorobe;Analamanga;MG11107330;Ambohimirary;exact
+11311;Ambatomanoina;Anjozorobe;Analamanga;MG11107230;Ambatomanoina;exact
+11312;Beronono;Anjozorobe;Analamanga;MG11107370;Beronono;exact
+11313;Androvakely;Anjozorobe;Analamanga;MG11107290;Androvakely;exact
+11314;Antanetibe;Anjozorobe;Analamanga;MG11107211;Antanetibe;exact
+11315;Belanitra;Anjozorobe;Analamanga;MG11107212;Belanitra;exact
+11316;Analaroa;Anjozorobe;Analamanga;MG11107190;Analaroa;exact
+11317;Mangamila;Anjozorobe;Analamanga;MG11107070;Mangamila;exact
+11318;Alakamisy;Anjozorobe;Analamanga;MG11107170;Alakamisy;exact
+11319;Tsarasaotra;Anjozorobe;Analamanga;MG11107110;Tsarasaotra;exact
+11401;Ambohidratrimo;Ambohidratrimo;Analamanga;MG11103010;Ambohidratrimo;exact
+11402;Ambato;Ambohidratrimo;Analamanga;MG11103390;Ambato;exact
+11403;Manjakavaradrano;Ambohidratrimo;Analamanga;MG11103251;Manjakavaradrano;exact
+11404;Merimandroso;Ambohidratrimo;Analamanga;MG11103171;Merimandroso;exact
+11405;Ambatolampy;Ambohidratrimo;Analamanga;MG11103172;Ambatolampy;exact
+11406;Talatamaty;Ambohidratrimo;Analamanga;MG11103050;Talatamaty;exact
+11407;Iarinarivo;Ambohidratrimo;Analamanga;MG11103090;Iarinarivo;exact
+11408;Ambohitrimanjaka;Ambohidratrimo;Analamanga;MG11103130;Ambohitrimanjaka;exact
+11409;Ampangabe;Ambohidratrimo;Analamanga;MG11103190;Ampangabe;exact
+11410;Fiadanana;Ambohidratrimo;Analamanga;MG11103290;Fiadanana;exact
+11411;Mahereza;Ambohidratrimo;Analamanga;MG11103330;Mahereza;exact
+11412;Anosiala;Ambohidratrimo;Analamanga;MG11103030;Anosiala;exact
+11413;Mahitsy;Ambohidratrimo;Analamanga;MG11103150;Mahitsy;exact
+11414;Ampanotokana;Ambohidratrimo;Analamanga;MG11103210;Ampanotokana;exact
+11415;Mananjara;Ambohidratrimo;Analamanga;MG11103230;Mananjara;exact
+11416;Ambohimanjaka;Ambohidratrimo;Analamanga;MG11103270;Ambohimanjaka;exact
+11417;Antanetibe;Ambohidratrimo;Analamanga;MG11103350;Antanetibe;exact
+11418;Mahabo;Ambohidratrimo;Analamanga;MG11103310;Mahabo;exact
+11419;Anjanadoria;Ambohidratrimo;Analamanga;MG11103410;Anjanadoria;exact
+11420;Avaratsena;Ambohidratrimo;Analamanga;MG11103430;Avaratsena;exact
+11421;Ambohipihaonana;Ambohidratrimo;Analamanga;MG11103370;Ambohipihaonana;exact
+11422;Antsahafilo;Ambohidratrimo;Analamanga;MG11103252;Antsahafilo;exact
+11423;Antehiroka;Ambohidratrimo;Analamanga;MG11103070;Antehiroka;exact
+11424;Ivato;Ambohidratrimo;Analamanga;;;NON APPARIEE
+11501;Manjakandriana;Manjakandriana;Analamanga;MG11106011;Manjakandriana;exact
+11502;Sadabe;Manjakandriana;Analamanga;MG11106390;Sadabe;exact
+11503;Ambohitrolomahitsy;Manjakandriana;Analamanga;MG11106371;Ambohitrolomahitsy;exact
+11504;Ankazondandy;Manjakandriana;Analamanga;MG11106351;Ankazondandy;exact
+11505;Soavinandriana;Manjakandriana;Analamanga;MG11106352;Soavinandriana;exact
+11506;Antsahalalina;Manjakandriana;Analamanga;MG11106272;Antsahalalina;exact
+11507;Ambohitrony;Manjakandriana;Analamanga;MG11106290;Ambohitrony;exact
+11508;Ambohibao Sud;Manjakandriana;Analamanga;MG11106252;Ambohibao Sud;exact
+11509;Ampaneva;Manjakandriana;Analamanga;MG11106372;Ampaneva;exact
+11510;Anjoma Betoho;Manjakandriana;Analamanga;MG11106330;Anjoma Betoho;exact
+11511;Ambatomena;Manjakandriana;Analamanga;MG11106251;Ambatomena;exact
+11512;Ambohitseheno;Manjakandriana;Analamanga;MG11106271;Ambohitseheno;exact
+11513;Ranovao;Manjakandriana;Analamanga;MG11106130;Ranovao;exact
+11514;Ambohibary;Manjakandriana;Analamanga;MG11106050;Ambohibary;exact
+11515;Sambaina;Manjakandriana;Analamanga;MG11106030;Sambaina;exact
+11516;Anjepy;Manjakandriana;Analamanga;MG11106190;Anjepy;exact
+11517;Ambanitsena;Manjakandriana;Analamanga;MG11106210;Ambanitsena;exact
+11518;Nandihizana;Manjakandriana;Analamanga;MG11106170;Nandihizana;exact
+11519;Alarobia;Manjakandriana;Analamanga;MG11106090;Alarobia;exact
+11520;Ambatomanga;Manjakandriana;Analamanga;MG11106070;Ambatomanga;exact
+11521;Ambatolaona;Manjakandriana;Analamanga;MG11106012;Ambatolaona;exact
+11522;Mantasoa;Manjakandriana;Analamanga;MG11106110;Mantasoa;exact
+11523;Miadanandriana;Manjakandriana;Analamanga;MG11106150;Miadanandriana;exact
+11524;Ambohitrandriamanitra;Manjakandriana;Analamanga;MG11106230;Ambohitrandriamanitra;exact
+11525;Merikanjaka;Manjakandriana;Analamanga;MG11106310;Merikanjaka;exact
+11601;Sabotsy Namehana;Antananarivo Avaradrano;Analamanga;MG11102079;Sabotsy Namehana;exact
+11602;Talata Volonondry;Antananarivo Avaradrano;Analamanga;MG11102379;Talata Volonondry;exact
+11603;Ambohitrabiby;Antananarivo Avaradrano;Analamanga;;;NON APPARIEE
+11604;Ambohimanga Rova;Antananarivo Avaradrano;Analamanga;MG11102319;Ambohimanga Rova;exact
+11605;Manandriana;Antananarivo Avaradrano;Analamanga;MG11102210;Manandriana;exact
+11606;Viliahazo;Antananarivo Avaradrano;Analamanga;MG11102350;Viliahazo;exact
+11607;Fiaferana;Antananarivo Avaradrano;Analamanga;MG11102279;Fiaferana;exact
+11608;Anosy Avaratra;Antananarivo Avaradrano;Analamanga;;;NON APPARIEE
+11609;Ankadikely Ilafy;Antananarivo Avaradrano;Analamanga;MG11102039;Ankadikely Ilafy;exact
+11610;Ambohimangakely;Antananarivo Avaradrano;Analamanga;MG11102099;Ambohimangakely;exact
+11611;Ambohimanambola;Antananarivo Avaradrano;Analamanga;MG11102050;Ambohimanambola;exact
+11612;Ambohimalaza Miray;Antananarivo Avaradrano;Analamanga;MG11102230;Ambohimalaza Miray;exact
+11613;Alasora;Antananarivo Avaradrano;Analamanga;MG11102010;Alasora;exact
+11614;Masindray;Antananarivo Avaradrano;Analamanga;MG11102410;Masindray;exact
+11615;Anjeva Gara;Antananarivo Avaradrano;Analamanga;MG11102390;Anjeva Gara;exact
+11616;Ankadinandriana;Antananarivo Avaradrano;Analamanga;MG11102430;Ankadinandriana;exact
+11701;Bemasoandro;Antananarivo Atsimondrano;Analamanga;MG11117070;Bemasoandro;exact
+11702;Fiombonana;Antananarivo Atsimondrano;Analamanga;MG11117090;Fiombonana;exact
+11703;Ankadimanga;Antananarivo Atsimondrano;Analamanga;MG11117290;Ankadimanga;exact
+11704;Ambohidrapeto;Antananarivo Atsimondrano;Analamanga;MG11117050;Ambohidrapeto;exact
+11705;Andranonahoatra;Antananarivo Atsimondrano;Analamanga;MG11117030;Andranonahoatra;exact
+11706;Itaosy;Antananarivo Atsimondrano;Analamanga;MG11117110;Itaosy;exact
+11707;Ambavahaditokana;Antananarivo Atsimondrano;Analamanga;MG11117130;Ambavahaditokana;exact
+11708;Fenoarivo;Antananarivo Atsimondrano;Analamanga;MG11117311;Fenoarivo;exact
+11709;Alakamisy Fenoarivo;Antananarivo Atsimondrano;Analamanga;MG11117312;Alakamisy Fenoarivo;exact
+11710;Ampitatafika;Antananarivo Atsimondrano;Analamanga;MG11117011;Ampitatafika;exact
+11711;Anosizato Andrefana;Antananarivo Atsimondrano;Analamanga;MG11117012;Anosizato Andrefana;exact
+11712;Soavina;Antananarivo Atsimondrano;Analamanga;MG11117330;Soavina;exact
+11713;Tanjombato;Antananarivo Atsimondrano;Analamanga;MG11117150;Tanjombato;exact
+11714;Ankaraobato;Antananarivo Atsimondrano;Analamanga;MG11117190;Ankaraobato;exact
+11715;Andoharanofotsy;Antananarivo Atsimondrano;Analamanga;MG11117170;Andoharanofotsy;exact
+11716;Ampanefy;Antananarivo Atsimondrano;Analamanga;MG11117270;Ampanefy;exact
+11717;Alatsinainy Ambazaha;Antananarivo Atsimondrano;Analamanga;MG11117250;Alatsinainy Ambazaha;exact
+11718;Androhibe Antsahadinta;Antananarivo Atsimondrano;Analamanga;;;NON APPARIEE
+11719;Soalandy;Antananarivo Atsimondrano;Analamanga;MG11117210;Soalandy;exact
+11720;Ampahitrosy;Antananarivo Atsimondrano;Analamanga;MG11117370;Ampahitrosy;exact
+11721;Bongatsara;Antananarivo Atsimondrano;Analamanga;MG11117390;Bongatsara;exact
+11722;Ambohijanaka;Antananarivo Atsimondrano;Analamanga;MG11117350;Ambohijanaka;exact
+11723;Tsiafahy;Antananarivo Atsimondrano;Analamanga;MG11117430;Tsiafahy;exact
+11724;Antanetikely;Antananarivo Atsimondrano;Analamanga;MG11117230;Antanetikely;exact
+11725;Ambalavao;Antananarivo Atsimondrano;Analamanga;MG11117450;Ambalavao;exact
+11726;Ambatofahavalo;Antananarivo Atsimondrano;Analamanga;MG11117470;Ambatofahavalo;exact
+11801;Andramasina;Andramasina;Analamanga;MG11115010;Andramasina;exact
+11802;Ambohimiadana;Andramasina;Analamanga;MG11115091;Ambohimiadana;exact
+11803;Andohariana;Andramasina;Analamanga;MG11115032;Andohariana;exact
+11804;Antotohazo;Andramasina;Analamanga;MG11115072;Antotohazo;exact
+11805;Alatsinainy Bakaro;Andramasina;Analamanga;MG11115071;Alatsinainy Bakaro;exact
+11806;Anosibe Trimoloharano;Andramasina;Analamanga;MG11115170;Anosibe Trimoloharano;exact
+11807;Fitsinjovana Bakaro;Andramasina;Analamanga;MG11115130;Fitsinjovana Bakaro;exact
+11808;Mandrosoa;Andramasina;Analamanga;MG11115050;Mandrosoa;exact
+11809;Sabotsy Ambohitromby;Andramasina;Analamanga;MG11115031;Sabotsy Ambohitromby;exact
+11810;Sabotsy Manjakavahoaka;Andramasina;Analamanga;MG11115150;Sabotsy Manjakavahoaka;exact
+11811;Tankafatra;Andramasina;Analamanga;MG11115092;Tankafatra;exact
+11812;Anjoma Faliarivo;Andramasina;Analamanga;;;NON APPARIEE
+11813;Morarano Soafiraisana;Andramasina;Analamanga;;;NON APPARIEE
+11814;Alarobia Vatosola;Andramasina;Analamanga;MG11115110;Alarobia Vatosola;exact
+12101;Manodidina Ny Gara Ambilombe;Antsirabe I;Vakinankaratra;MG12108005;Manodidina Ny Gara Ambilombe;exact
+12102;Mahazoarivo Avarabohitra;Antsirabe I;Vakinankaratra;MG12108006;Mahazoarivo Avarabohitra;exact
+12103;Soamalaza Mahatsinjo;Antsirabe I;Vakinankaratra;MG12108003;Soamalaza Mahatsinjo;exact
+12104;Antsenakely Andraikiba;Antsirabe I;Vakinankaratra;MG12108001;Antsenakely Andraikiba;exact
+12105;Ampatana_mandriankeniheny;Antsirabe I;Vakinankaratra;MG12108002;Ampatana Mandriankeniheny;exact
+12106;Antsirabe Afovoany Atsinanana;Antsirabe I;Vakinankaratra;MG12108004;Antsirabe Afovoany Atsinanana;exact
+12201;Ambatolampy;Ambatolampy;Vakinankaratra;MG12110010;Ambatolampy;exact
+12202;Behenjy;Ambatolampy;Vakinankaratra;MG12110250;Behenjy;exact
+12203;Sabotsy Namatoana;Ambatolampy;Vakinankaratra;MG12110210;Sabotsy Namatoana;exact
+12204;Manjakatompo;Ambatolampy;Vakinankaratra;MG12110070;Manjakatompo;exact
+12205;Andriambilany;Ambatolampy;Vakinankaratra;MG12110110;Andriambilany;exact
+12206;Belambo Firaisana;Ambatolampy;Vakinankaratra;MG12110130;Belambo Firaisana;exact
+12207;Andriatsivalana;Ambatolampy;Vakinankaratra;;;NON APPARIEE
+12208;Tsiafajavona Ankaratra;Ambatolampy;Vakinankaratra;MG12110170;Tsiafajavona Ankaratra;exact
+12209;Andravola Vohipeno;Ambatolampy;Vakinankaratra;MG12110150;Andravola Vohipeno;exact
+12210;Ambohipihaonana;Ambatolampy;Vakinankaratra;MG12110050;Ambohipihaonana;exact
+12211;Morarano;Ambatolampy;Vakinankaratra;MG12110030;Morarano;exact
+12212;Antanimasaka;Ambatolampy;Vakinankaratra;MG12110230;Antanimasaka;exact
+12213;Antanamalaza;Ambatolampy;Vakinankaratra;MG12110291;Antanamalaza;exact
+12214;Ambodifarihy Fenomanana;Ambatolampy;Vakinankaratra;MG12110190;Ambodifarihy Fenomanana;exact
+12215;Ambatondrakalavao;Ambatolampy;Vakinankaratra;MG12110090;Ambatondrakalavao;exact
+12216;Antsampandrano;Ambatolampy;Vakinankaratra;MG12110270;Antsampandrano;exact
+12217;Antakasina;Ambatolampy;Vakinankaratra;MG12110292;Antakasina;exact
+12218;Andranovelona;Ambatolampy;Vakinankaratra;MG12110330;Andranovelona;exact
+12219;Tsinjoarivo;Ambatolampy;Vakinankaratra;MG12110310;Tsinjoarivo;exact
+12301;Faratsiho;Faratsiho;Vakinankaratra;MG12116010;Faratsiho;exact
+12302;Andranomiady;Faratsiho;Vakinankaratra;MG12116090;Andranomiady;exact
+12303;Ramainandro;Faratsiho;Vakinankaratra;MG12116070;Ramainandro;exact
+12304;Ambohiborona;Faratsiho;Vakinankaratra;MG12116130;Ambohiborona;exact
+12305;Antsampanimahazo;Faratsiho;Vakinankaratra;MG12116030;Antsampanimahazo;exact
+12306;Faravohitra;Faratsiho;Vakinankaratra;MG12116050;Faravohitra;exact
+12307;Valabetokana;Faratsiho;Vakinankaratra;MG12116170;Valabetokana;exact
+12308;Miandrarivo;Faratsiho;Vakinankaratra;MG12116150;Miandrarivo;exact
+12309;Vinaninony Atsimo;Faratsiho;Vakinankaratra;MG12116110;Vinaninony Atsimo;exact
+12401;Mandoto;Mandoto;Vakinankaratra;MG12120010;Mandoto;exact
+12402;Anjoma Ramartina;Mandoto;Vakinankaratra;MG12120070;Anjoma Ramartina;exact
+12403;Antanambao Ambary;Mandoto;Vakinankaratra;MG12120050;Antanambao Ambary;exact
+12404;Betsohana;Mandoto;Vakinankaratra;MG12120030;Betsohana;exact
+12405;Vinany;Mandoto;Vakinankaratra;MG12120150;Vinany;exact
+12406;Fidirana;Mandoto;Vakinankaratra;MG12120110;Fidirana;exact
+12407;Ankazomiriotra;Mandoto;Vakinankaratra;MG12120090;Ankazomiriotra;exact
+12408;Maromandray;Mandoto;Vakinankaratra;;;NON APPARIEE
+12409;Vasiana;Mandoto;Vakinankaratra;MG12120130;Vasiana;exact
+12501;Antanifotsy;Antanifotsy;Vakinankaratra;MG12114010;Antanifotsy;exact
+12502;Ambatotsipihina;Antanifotsy;Vakinankaratra;MG12114150;Ambatotsipihina;exact
+12503;Ampitatafika;Antanifotsy;Vakinankaratra;MG12114050;Ampitatafika;exact
+12504;Ambohimandroso;Antanifotsy;Vakinankaratra;MG12114110;Ambohimandroso;exact
+12505;Antsahalava;Antanifotsy;Vakinankaratra;MG12114199;Antsahalava;exact
+12506;Ambodiriana;Antanifotsy;Vakinankaratra;MG12114230;Ambodiriana;exact
+12507;Ambatomiady;Antanifotsy;Vakinankaratra;MG12114079;Ambatomiady;exact
+12508;Soamanandrariny;Antanifotsy;Vakinankaratra;;;NON APPARIEE
+12509;Ambatolahy;Antanifotsy;Vakinankaratra;MG12114030;Ambatolahy;exact
+12510;Andranofito;Antanifotsy;Vakinankaratra;MG12114090;Andranofito;exact
+12511;Ambohitompoina;Antanifotsy;Vakinankaratra;MG12114171;Ambohitompoina;exact
+12512;Belanitra;Antanifotsy;Vakinankaratra;MG12114172;Belanitra;exact
+12513;Anjamanga;Antanifotsy;Vakinankaratra;;;NON APPARIEE
+12514;Antsampandrano;Antanifotsy;Vakinankaratra;MG12114290;Antsampandrano;exact
+12601;Betafo;Betafo;Vakinankaratra;MG12109010;Betafo;exact
+12602;Ambatonikolahy;Betafo;Vakinankaratra;MG12109170;Ambatonikolahy;exact
+12603;Ambohimasina;Betafo;Vakinankaratra;MG12109270;Ambohimasina;exact
+12604;Manohisoa;Betafo;Vakinankaratra;MG12109150;Manohisoa;exact
+12605;Antsoso;Betafo;Vakinankaratra;MG12109090;Antsoso;exact
+12606;Mandritsara;Betafo;Vakinankaratra;MG12109050;Mandritsara;exact
+12607;Soavina;Betafo;Vakinankaratra;MG12109130;Soavina;exact
+12608;Antohobe;Betafo;Vakinankaratra;MG12109190;Antohobe;exact
+12609;Inanantonana;Betafo;Vakinankaratra;MG12109290;Inanantonana;exact
+12610;Ambohimanambola;Betafo;Vakinankaratra;MG12109250;Ambohimanambola;exact
+12611;Andranomafana;Betafo;Vakinankaratra;MG12109030;Andranomafana;exact
+12612;Alakamisy Anativato;Betafo;Vakinankaratra;MG12109070;Alakamisy Anativato;exact
+12613;Mahaiza;Betafo;Vakinankaratra;MG12109211;Mahaiza;exact
+12614;Tritriva;Betafo;Vakinankaratra;MG12109110;Tritriva;exact
+12615;Alakamisy Marososona;Betafo;Vakinankaratra;MG12109230;Alakamisy Marososona;exact
+12616;Alarobia Bemaha;Betafo;Vakinankaratra;MG12109390;Alarobia Bemaha;exact
+12617;Anosiarivo Manapa;Betafo;Vakinankaratra;MG12109212;Anosiarivo Manapa;exact
+12618;Andrembesoa;Betafo;Vakinankaratra;MG12109490;Andrembesoa;exact
+12701;Andranomanelatra;Antsirabe Ii;Vakinankaratra;MG12118110;Andranomanelatra;exact
+12702;Mandrosohasina;Antsirabe Ii;Vakinankaratra;MG12118332;Mandrosohasina;exact
+12703;Ambohibary;Antsirabe Ii;Vakinankaratra;MG12118331;Ambohibary;exact
+12704;Antsoatany;Antsirabe Ii;Vakinankaratra;MG12118230;Antsoatany;exact
+12705;Ambano;Antsirabe Ii;Vakinankaratra;MG12118010;Ambano;exact
+12706;Alakamisy;Antsirabe Ii;Vakinankaratra;MG12118050;Alakamisy;exact
+12707;Antanimandry;Antsirabe Ii;Vakinankaratra;MG12118070;Antanimandry;exact
+12708;Belazao;Antsirabe Ii;Vakinankaratra;MG12118030;Belazao;exact
+12709;Mangarano;Antsirabe Ii;Vakinankaratra;MG12118190;Mangarano;exact
+12710;Vinaninkarena;Antsirabe Ii;Vakinankaratra;MG12118090;Vinaninkarena;exact
+12711;Ambohitsimanova;Antsirabe Ii;Vakinankaratra;MG12118170;Ambohitsimanova;exact
+12712;Ambohidranandriana;Antsirabe Ii;Vakinankaratra;MG12118130;Ambohidranandriana;exact
+12713;Ambohimiarivo;Antsirabe Ii;Vakinankaratra;MG12118150;Ambohimiarivo;exact
+12714;Ambatomena;Antsirabe Ii;Vakinankaratra;MG12118310;Ambatomena;exact
+12715;Soanindrariny;Antsirabe Ii;Vakinankaratra;MG12118290;Soanindrariny;exact
+12716;Antanambao;Antsirabe Ii;Vakinankaratra;MG12118370;Antanambao;exact
+12717;Tsarahonenana Sahanivotry;Antsirabe Ii;Vakinankaratra;MG12118350;Tsarahonenana Sahanivotry;exact
+12718;Manandona;Antsirabe Ii;Vakinankaratra;MG12118210;Manandona;exact
+12719;Sahanivotry Manandona;Antsirabe Ii;Vakinankaratra;MG12118270;Sahanivotry Manandona;exact
+12720;Alatsinainy Ibity;Antsirabe Ii;Vakinankaratra;MG12118250;Alatsinainy Ibity;exact
+13101;Miarinarivo I;Miarinarivo;Itasy;MG13112010;Miarinarivo I;exact
+13102;Miarinarivo Ii;Miarinarivo;Itasy;MG13112030;Miarinarivo II;exact
+13103;Ambatomanjaka;Miarinarivo;Itasy;MG13112050;Ambatomanjaka;exact
+13104;Manazary;Miarinarivo;Itasy;MG13112071;Manazary;exact
+13105;Antoby Est;Miarinarivo;Itasy;MG13112072;Antoby Est;exact
+13106;Soamahamanina;Miarinarivo;Itasy;MG13112090;Soamahamanina;exact
+13107;Analavory;Miarinarivo;Itasy;MG13112111;Analavory;exact
+13108;Alatsinainikely;Miarinarivo;Itasy;MG13112112;Alatsinainikely;exact
+13109;Mandiavato;Miarinarivo;Itasy;MG13112130;Mandiavato;exact
+13110;Anosibe Ifanja;Miarinarivo;Itasy;MG13112151;Anosibe Ifanja;exact
+13111;Sarobaratra Ifanja;Miarinarivo;Itasy;MG13112152;Sarobaratra Ifanja;exact
+13112;Zoma Bealoka;Miarinarivo;Itasy;MG13112170;Zoma Bealoka;exact
+13113;Soavimbazaha;Miarinarivo;Itasy;MG13112190;Soavimbazaha;exact
+13114;Andolofotsy;Miarinarivo;Itasy;MG13112210;Andolofotsy;exact
+13201;Arivonimamo I;Arivonimamo;Itasy;MG13105010;Arivonimamo I;exact
+13202;Talata Tsimadilo;Arivonimamo;Itasy;;;NON APPARIEE
+13203;Ambatomanga;Arivonimamo;Itasy;MG13105190;Ambatomanga;exact
+13204;Ambohimasina;Arivonimamo;Itasy;MG13105270;Ambohimasina;exact
+13205;Antambolo;Arivonimamo;Itasy;MG13105250;Antambolo;exact
+13206;Morarano;Arivonimamo;Itasy;MG13105150;Morarano;exact
+13207;Ambohitrambo;Arivonimamo;Itasy;MG13105050;Ambohitrambo;exact
+13208;Ambatomirahavavy;Arivonimamo;Itasy;MG13105170;Ambatomirahavavy;exact
+13209;Imerintsiatosika;Arivonimamo;Itasy;MG13105130;Imerintsiatosika;exact
+13210;Arivonimamo Ii;Arivonimamo;Itasy;MG13105030;Arivonimamo II;exact
+13211;Morafeno;Arivonimamo;Itasy;MG13105110;Morafeno;exact
+13212;Ampahimanga;Arivonimamo;Itasy;MG13105070;Ampahimanga;exact
+13213;Ambohimandry;Arivonimamo;Itasy;MG13105230;Ambohimandry;exact
+13214;Ambohipandrano;Arivonimamo;Itasy;MG13105291;Ambohipandrano;exact
+13215;Amboanana;Arivonimamo;Itasy;MG13105090;Amboanana;exact
+13216;Antenimbe;Arivonimamo;Itasy;MG13105212;Antenimbe;exact
+13217;Alakamisikely;Arivonimamo;Itasy;MG13105213;Alakamisikely;exact
+13218;Miandrandra;Arivonimamo;Itasy;MG13105292;Miandrandra;exact
+13219;Miantsoarivo;Arivonimamo;Itasy;MG13105310;Miantsoarivo;exact
+13220;Mahatsinjo Est;Arivonimamo;Itasy;MG13105214;Mahatsinjo Est;exact
+13221;Manalalondo;Arivonimamo;Itasy;MG13105211;Manalalondo;exact
+13222;Marofangady;Arivonimamo;Itasy;MG13105215;Marofangady;exact
+13223;Rambolamasoandro Andranomiely;Arivonimamo;Itasy;MG13105216;Rambolamasoandro Andranomiely;exact
+13301;Soavinandriana;Soavinandriana;Itasy;MG13113011;Soavinandriana;exact
+13302;Ankaranana;Soavinandriana;Itasy;MG13113150;Ankaranana;exact
+13303;Ampefy;Soavinandriana;Itasy;MG13113090;Ampefy;exact
+13304;Ampary;Soavinandriana;Itasy;MG13113030;Ampary;exact
+13305;Mananasy;Soavinandriana;Itasy;MG13113050;Mananasy;exact
+13306;Antanetibe;Soavinandriana;Itasy;MG13113110;Antanetibe;exact
+13307;Dondona;Soavinandriana;Itasy;MG13113012;Dondona;exact
+13308;Ambohidanerana;Soavinandriana;Itasy;;;NON APPARIEE
+13309;Amparibohitra;Soavinandriana;Itasy;MG13113072;Amparibohitra;exact
+13310;Amberomanga;Soavinandriana;Itasy;MG13113132;Amberomanga;exact
+13311;Mahavelona;Soavinandriana;Itasy;MG13113170;Mahavelona;exact
+13312;Ambatoasana Centre;Soavinandriana;Itasy;MG13113210;Ambatoasana Centre;exact
+13313;Tamponala;Soavinandriana;Itasy;MG13113230;Tamponala;exact
+13314;Ankisabe;Soavinandriana;Itasy;MG13113190;Ankisabe;exact
+13315;Amparaky;Soavinandriana;Itasy;MG13113131;Amparaky;exact
+13316;Masindray;Soavinandriana;Itasy;MG13113071;Masindray;exact
+14101;Tsiroanomandidy Ville;Tsiroanomandidy;Bongolava;MG14111010;Tsiroanomandidy Ville;exact
+14102;Fierenana;Tsiroanomandidy;Bongolava;MG14111310;Fierenana;exact
+14103;Ankerana Avaratra;Tsiroanomandidy;Bongolava;MG14111110;Ankerana Avaratra;exact
+14104;Soanierana;Tsiroanomandidy;Bongolava;MG14111170;Soanierana;exact
+14105;Bevato;Tsiroanomandidy;Bongolava;MG14111070;Bevato;exact
+14106;Anosy;Tsiroanomandidy;Bongolava;MG14111190;Anosy;exact
+14107;Ambalanirana;Tsiroanomandidy;Bongolava;MG14111250;Ambalanirana;exact
+14108;Tsiroanomandidy Fihaonana;Tsiroanomandidy;Bongolava;MG14111030;Tsiroanomandidy Fihaonana;exact
+14109;Ambatolampy;Tsiroanomandidy;Bongolava;MG14111051;Ambatolampy;exact
+14110;Tsinjoarivo Imanga;Tsiroanomandidy;Bongolava;MG14111150;Tsinjoarivo Imanga;exact
+14111;Ankadinondry Sakay;Tsiroanomandidy;Bongolava;MG14111090;Ankadinondry Sakay;exact
+14112;Mahasolo;Tsiroanomandidy;Bongolava;MG14111270;Mahasolo;exact
+14113;Fiadanantsoa;Tsiroanomandidy;Bongolava;;;NON APPARIEE
+14114;Maroharona;Tsiroanomandidy;Bongolava;MG14111330;Maroharona;exact
+14115;Ambararatabe;Tsiroanomandidy;Bongolava;MG14111210;Ambararatabe;exact
+14116;Maritampona;Tsiroanomandidy;Bongolava;MG14111052;Maritampona;exact
+14117;Bemahatazana;Tsiroanomandidy;Bongolava;MG14111290;Bemahatazana;exact
+14118;Miandrarivo;Tsiroanomandidy;Bongolava;MG14111130;Miandrarivo;exact
+14119;Belobaka;Tsiroanomandidy;Bongolava;MG14111230;Belobaka;exact
+14120;Antsahalava;Tsiroanomandidy;Bongolava;;;NON APPARIEE
+14201;Fenoarivo Centre;Fenoarivobe;Bongolava;MG14119010;Fenoarivo Centre;exact
+14202;Firavahana;Fenoarivobe;Bongolava;MG14119031;Firavahana;exact
+14203;Kiranomena;Fenoarivobe;Bongolava;MG14119051;Kiranomena;exact
+14204;Ambohitromby;Fenoarivobe;Bongolava;MG14119071;Ambohitromby;exact
+14205;Morarano Maritampona;Fenoarivobe;Bongolava;MG14119032;Morarano Maritampona;exact
+14206;Tsinjoarivo 22;Fenoarivobe;Bongolava;MG14119052;Tsinjoarivo 22;exact
+14207;Ambatomainty Atsimo;Fenoarivobe;Bongolava;MG14119072;Ambatomainty Atsimo;exact
+14208;Mahajeby;Fenoarivobe;Bongolava;MG14119053;Mahajeby;exact
+14209;Andriampotsy;Fenoarivobe;Bongolava;;;NON APPARIEE
+14210;Mangatany;Fenoarivobe;Bongolava;;;NON APPARIEE
+21101;Tanana Ambony;Fianarantsoa I;Haute Matsiatra;MG21201001;Tanana Ambony;exact
+21102;Tanana Ambany;Fianarantsoa I;Haute Matsiatra;MG21201002;Tanana Ambany;exact
+21103;Andrainjato Avaratra;Fianarantsoa I;Haute Matsiatra;MG21201003;Andrainjato Avaratra;exact
+21104;Andrainjato Sud;Fianarantsoa I;Haute Matsiatra;MG21201004;Andrainjato Sud;exact
+21105;Manolafaka;Fianarantsoa I;Haute Matsiatra;MG21201005;Manolafaka;exact
+21106;Vatosola;Fianarantsoa I;Haute Matsiatra;MG21201007;Vatosola;exact
+21107;Lalazana;Fianarantsoa I;Haute Matsiatra;MG21201006;Lalazana;exact
+21201;Ambohimahasoa;Ambohimahasoa;Haute Matsiatra;MG21208010;Ambohimahasoa;exact
+21202;Ampitana;Ambohimahasoa;Haute Matsiatra;MG21208030;Ampitana;exact
+21203;Ankerana;Ambohimahasoa;Haute Matsiatra;MG21208050;Ankerana;exact
+21204;Manandroy;Ambohimahasoa;Haute Matsiatra;MG21208071;Manandroy;exact
+21205;Ambalakindresy;Ambohimahasoa;Haute Matsiatra;MG21208072;Ambalakindresy;exact
+21206;Ankafina Tsarafidy;Ambohimahasoa;Haute Matsiatra;MG21208090;Ankafina Tsarafidy;exact
+21207;Sahave;Ambohimahasoa;Haute Matsiatra;MG21208110;Sahave;exact
+21208;Morafeno;Ambohimahasoa;Haute Matsiatra;MG21208130;Morafeno;exact
+21209;Ikalalao;Ambohimahasoa;Haute Matsiatra;MG21208150;Ikalalao;exact
+21210;Vohiposa;Ambohimahasoa;Haute Matsiatra;MG21208170;Vohiposa;exact
+21211;Ambatosoa;Ambohimahasoa;Haute Matsiatra;MG21208190;Ambatosoa;exact
+21212;Isaka;Ambohimahasoa;Haute Matsiatra;MG21208211;Isaka;exact
+21213;Vohitrarivo;Ambohimahasoa;Haute Matsiatra;MG21208212;Vohitrarivo;exact
+21214;Ambohinamboarina;Ambohimahasoa;Haute Matsiatra;MG21208230;Ambohinamboarina;exact
+21215;Sahatona;Ambohimahasoa;Haute Matsiatra;MG21208251;Sahatona;exact
+21216;Camp Robin;Ambohimahasoa;Haute Matsiatra;MG21208252;Camp Robin;exact
+21217;Befeta;Ambohimahasoa;Haute Matsiatra;MG21208270;Befeta;exact
+21218;Fiadanana;Ambohimahasoa;Haute Matsiatra;MG21208290;Fiadanana;exact
+21301;Ikalamavony;Ikalamavony;Haute Matsiatra;MG21219010;Ikalamavony;exact
+21302;Ambatomainty;Ikalamavony;Haute Matsiatra;MG21219070;Ambatomainty;exact
+21303;Fitampito;Ikalamavony;Haute Matsiatra;MG21219090;Fitampito;exact
+21304;Tsitondroina;Ikalamavony;Haute Matsiatra;MG21219130;Tsitondroina;exact
+21305;Tanamarina Bekisopa;Ikalamavony;Haute Matsiatra;MG21219150;Tanamarina Bekisopa;exact
+21306;Tanamarina Sakay;Ikalamavony;Haute Matsiatra;MG21219110;Tanamarina Sakay;exact
+21307;Solila;Ikalamavony;Haute Matsiatra;MG21219050;Solila;exact
+21308;Mangidy;Ikalamavony;Haute Matsiatra;MG21219030;Mangidy;exact
+21401;Isorana;Isandra;Haute Matsiatra;MG21225010;Isorana;exact
+21402;Fanjakana;Isandra;Haute Matsiatra;MG21225190;Fanjakana;exact
+21403;Anjoma Itsara;Isandra;Haute Matsiatra;MG21225030;Anjoma Itsara;exact
+21404;Ambondrona;Isandra;Haute Matsiatra;MG21225070;Ambondrona;exact
+21405;Ambalamidera Ii;Isandra;Haute Matsiatra;MG21225090;Ambalamidera II;exact
+21406;Soatanana;Isandra;Haute Matsiatra;MG21225130;Soatanana;exact
+21407;Mahazoarivo;Isandra;Haute Matsiatra;MG21225170;Mahazoarivo;exact
+21408;Andoharanomaitso;Isandra;Haute Matsiatra;MG21225050;Andoharanomaitso;exact
+21409;Ankarinarivo Manirisoa;Isandra;Haute Matsiatra;MG21225110;Ankarinarivo Manirisoa;exact
+21410;Iavonomby Vohibola;Isandra;Haute Matsiatra;MG21225210;Iavonomby Vohibola;exact
+21411;Nasandratrony;Isandra;Haute Matsiatra;MG21225150;Nasandratrony;exact
+21412;Andreamalama;Isandra;Haute Matsiatra;;;NON APPARIEE
+21413;Ambalamidera Ambohimanana;Isandra;Haute Matsiatra;;;NON APPARIEE
+21501;Ambalakely;Lalangina;Haute Matsiatra;MG21220030;Ambalakely;exact
+21502;Andrainjato Centre;Lalangina;Haute Matsiatra;MG21220011;Andrainjato Centre;exact
+21503;Andrainjato Est;Lalangina;Haute Matsiatra;MG21220012;Andrainjato Est;exact
+21504;Alakamisy Ambohimaha;Lalangina;Haute Matsiatra;MG21220250;Alakamisy Ambohimaha;exact
+21505;Ivoamba;Lalangina;Haute Matsiatra;MG21220070;Ivoamba;exact
+21506;Taindambo;Lalangina;Haute Matsiatra;MG21220090;Taindambo;exact
+21507;Mahatsinjony;Lalangina;Haute Matsiatra;MG21220111;Mahatsinjony;exact
+21508;Sahambavy;Lalangina;Haute Matsiatra;MG21220112;Sahambavy;exact
+21509;Ambalamahasoa;Lalangina;Haute Matsiatra;MG21220210;Ambalamahasoa;exact
+21510;Androy;Lalangina;Haute Matsiatra;MG21220330;Androy;exact
+21511;Alatsinainy Ialamarina;Lalangina;Haute Matsiatra;MG21220350;Alatsinainy Ialamarina;exact
+21512;Fandrandava;Lalangina;Haute Matsiatra;MG21220430;Fandrandava;exact
+21513;Ialananindro;Lalangina;Haute Matsiatra;MG21220630;Ialananindro;exact
+21514;Safata;Lalangina;Haute Matsiatra;;;NON APPARIEE
+21515;Vinaninoro Andrefana;Lalangina;Haute Matsiatra;;;NON APPARIEE
+21516;Ampatsy Ampangabe;Lalangina;Haute Matsiatra;;;NON APPARIEE
+21601;Alakamisy Itenina;Vohibato;Haute Matsiatra;MG21224050;Alakamisy Itenina;exact
+21602;Mahasoabe;Vohibato;Haute Matsiatra;MG21224010;Mahasoabe;exact
+21603;Vinanitelo;Vohibato;Haute Matsiatra;MG21224030;Vinanitelo;exact
+21604;Talata Ampano;Vohibato;Haute Matsiatra;MG21224070;Talata Ampano;exact
+21605;Ihazoara;Vohibato;Haute Matsiatra;MG21224090;Ihazoara;exact
+21606;Ankaromalaza Mifanasoa;Vohibato;Haute Matsiatra;MG21224110;Ankaromalaza Mifanasoa;exact
+21607;Vohimarina;Vohibato;Haute Matsiatra;MG21224130;Vohimarina;exact
+21608;Maneva;Vohibato;Haute Matsiatra;MG21224150;Maneva;exact
+21609;Vohitrafeno;Vohibato;Haute Matsiatra;MG21224170;Vohitrafeno;exact
+21610;Andranovorivato;Vohibato;Haute Matsiatra;MG21224190;Andranovorivato;exact
+21611;Vohibato Ouest;Vohibato;Haute Matsiatra;MG21224210;Vohibato Ouest;exact
+21612;Andranomiditra;Vohibato;Haute Matsiatra;MG21224230;Andranomiditra;exact
+21613;Soaindrana;Vohibato;Haute Matsiatra;MG21224250;Soaindrana;exact
+21614;Mahaditra;Vohibato;Haute Matsiatra;MG21224270;Mahaditra;exact
+21615;Anjanomanana;Vohibato;Haute Matsiatra;;;NON APPARIEE
+21616;Lamosina;Vohibato;Haute Matsiatra;;;NON APPARIEE
+21701;Ambalavao;Ambalavao;Haute Matsiatra;MG21205010;Ambalavao;exact
+21702;Ambohimahamasina;Ambalavao;Haute Matsiatra;MG21205230;Ambohimahamasina;exact
+21703;Ambinanindovoka;Ambalavao;Haute Matsiatra;MG21205190;Ambinanindovoka;exact
+21704;Anjoma;Ambalavao;Haute Matsiatra;MG21205090;Anjoma;exact
+21705;Miarinarivo;Ambalavao;Haute Matsiatra;MG21205250;Miarinarivo;exact
+21706;Mahazony;Ambalavao;Haute Matsiatra;MG21205170;Mahazony;exact
+21707;Andrainjato;Ambalavao;Haute Matsiatra;MG21205072;Andrainjato;exact
+21708;Ambohimandroso;Ambalavao;Haute Matsiatra;MG21205071;Ambohimandroso;exact
+21709;Sendrisoa;Ambalavao;Haute Matsiatra;MG21205130;Sendrisoa;exact
+21710;Namoly;Ambalavao;Haute Matsiatra;;;NON APPARIEE
+21711;Iarintsena;Ambalavao;Haute Matsiatra;MG21205050;Iarintsena;exact
+21712;Besoa;Ambalavao;Haute Matsiatra;MG21205150;Besoa;exact
+21713;Volamena;Ambalavao;Haute Matsiatra;;;NON APPARIEE
+21714;Ankaramena;Ambalavao;Haute Matsiatra;MG21205211;Ankaramena;exact
+21715;Vohitsaoka;Ambalavao;Haute Matsiatra;MG21205270;Vohitsaoka;exact
+21716;Ambinaniroa;Ambalavao;Haute Matsiatra;MG21205212;Ambinaniroa;exact
+21717;Manamisoa;Ambalavao;Haute Matsiatra;MG21205030;Manamisoa;exact
+21718;Fenoarivo;Ambalavao;Haute Matsiatra;MG21205290;Fenoarivo;exact
+21719;Kirano;Ambalavao;Haute Matsiatra;MG21205110;Kirano;exact
+22101;Ambositra I;Ambositra;Amoron I Mania;MG22203010;Ambositra I;exact
+22102;Sahatsiho Ambohimanjaka;Ambositra;Amoron I Mania;MG22203450;Sahatsiho Ambohimanjaka;exact
+22103;Ilaka Centre;Ambositra;Amoron I Mania;MG22203290;Ilaka Centre;exact
+22104;Ambohiperivoana;Ambositra;Amoron I Mania;;;NON APPARIEE
+22105;Mahazina Ambohimpierenana;Ambositra;Amoron I Mania;MG22203430;Mahazina Ambohipierenana;proche
+22106;Tsarasaotra;Ambositra;Amoron I Mania;MG22203150;Tsarasaotra;exact
+22107;Ihadilanana;Ambositra;Amoron I Mania;MG22203310;Ihadilanana;exact
+22108;Andina;Ambositra;Amoron I Mania;MG22203090;Andina;exact
+22109;Ambositra Ii;Ambositra;Amoron I Mania;MG22203030;Ambositra II;exact
+22110;Ivony Miaramiasa;Ambositra;Amoron I Mania;MG22203070;Ivony Miaramiasa;exact
+22111;Marosoa;Ambositra;Amoron I Mania;MG22203170;Marosoa;exact
+22112;Fahizay;Ambositra;Amoron I Mania;MG22203190;Fahizay;exact
+22113;Imerina Imady;Ambositra;Amoron I Mania;MG22203110;Imerina Imady;exact
+22114;Ankazoambo;Ambositra;Amoron I Mania;MG22203050;Ankazoambo;exact
+22115;Alakamisy Ambohijato;Ambositra;Amoron I Mania;MG22203210;Alakamisy Ambohijato;exact
+22116;Kianjandrakefina;Ambositra;Amoron I Mania;MG22203230;Kianjandrakefina;exact
+22117;Ambohimitombo Ii;Ambositra;Amoron I Mania;MG22203492;Ambohimitombo II;exact
+22118;Ankazotsararavina;Ambositra;Amoron I Mania;;;NON APPARIEE
+22119;Ambinanindrano;Ambositra;Amoron I Mania;MG22203551;Ambinanindrano;exact
+22120;Ambohimitombo I;Ambositra;Amoron I Mania;MG22203491;Ambohimitombo I;exact
+22121;Ivato Centre;Ambositra;Amoron I Mania;;;NON APPARIEE
+22122;Vohidahy;Ambositra;Amoron I Mania;MG22203552;Vohidahy;exact
+22123;Ambalamanakana;Ambositra;Amoron I Mania;MG22203250;Ambalamanakana;exact
+22124;Ambatofitorahana;Ambositra;Amoron I Mania;MG22203390;Ambatofitorahana;exact
+22125;Antoetra;Ambositra;Amoron I Mania;MG22203410;Antoetra;exact
+22201;Fandriana;Fandriana;Amoron I Mania;MG22204010;Fandriana;exact
+22202;Tsarazaza;Fandriana;Amoron I Mania;MG22204090;Tsarazaza;exact
+22203;Tatamalaza;Fandriana;Amoron I Mania;MG22204110;Tatamalaza;exact
+22204;Soanakambana;Fandriana;Amoron I Mania;;;NON APPARIEE
+22205;Miarinavaratra;Fandriana;Amoron I Mania;MG22204191;Miarinavaratra;exact
+22206;Betsimisotra;Fandriana;Amoron I Mania;MG22204192;Betsimisotra;exact
+22207;Milamaina;Fandriana;Amoron I Mania;MG22204030;Milamaina;exact
+22208;Sandrandahy;Fandriana;Amoron I Mania;MG22204150;Sandrandahy;exact
+22209;Sahamadio Fisakana;Fandriana;Amoron I Mania;MG22204050;Sahamadio Fisakana;exact
+22210;Ankarinoro;Fandriana;Amoron I Mania;MG22204130;Ankarinoro;exact
+22211;Fiadanana;Fandriana;Amoron I Mania;MG22204070;Fiadanana;exact
+22212;Mahazoarivo;Fandriana;Amoron I Mania;MG22204170;Mahazoarivo;exact
+22213;Isandrandahy Ambony;Fandriana;Amoron I Mania;;;NON APPARIEE
+22214;Imito;Fandriana;Amoron I Mania;MG22204230;Imito;exact
+22215;Alakamisy Ambohimahazo;Fandriana;Amoron I Mania;MG22204210;Alakamisy Ambohimahazo;exact
+22301;Ambatofinandrahana;Ambatofinandrahana;Amoron I Mania;MG22202010;Ambatofinandrahana;exact
+22302;Mangataboahangy;Ambatofinandrahana;Amoron I Mania;MG22202170;Mangataboahangy;exact
+22303;Mandrosonoro;Ambatofinandrahana;Amoron I Mania;MG22202150;Mandrosonoro;exact
+22304;Amborompotsy;Ambatofinandrahana;Amoron I Mania;MG22202130;Amborompotsy;exact
+22305;Itremo;Ambatofinandrahana;Amoron I Mania;MG22202030;Itremo;exact
+22306;Ambatomifanongoa;Ambatofinandrahana;Amoron I Mania;MG22202110;Ambatomifanongoa;exact
+22307;Ambondromisotra;Ambatofinandrahana;Amoron I Mania;MG22202090;Ambondromisotra;exact
+22308;Soavina;Ambatofinandrahana;Amoron I Mania;MG22202070;Soavina;exact
+22309;Fenoarivo;Ambatofinandrahana;Amoron I Mania;MG22202050;Fenoarivo;exact
+22401;Ambovombe Centre;Manandriana;Amoron I Mania;MG22223010;Ambovombe Centre;exact
+22402;Andakatany;Manandriana;Amoron I Mania;MG22223172;Andakatany;exact
+22403;Ambatomarina;Manandriana;Amoron I Mania;MG22223171;Ambatomarina;exact
+22404;Ilanjana;Manandriana;Amoron I Mania;;;NON APPARIEE
+22405;Vinany Andakatanikely;Manandriana;Amoron I Mania;MG22223130;Vinany Andakatanikely;exact
+22406;Anjoman'Ankona;Manandriana;Amoron I Mania;MG22223110;Anjoman'ankona;exact
+22407;Ambohimahazo;Manandriana;Amoron I Mania;MG22223030;Ambohimahazo;exact
+22408;Soatanana;Manandriana;Amoron I Mania;;;NON APPARIEE
+22409;Ambohimilanja;Manandriana;Amoron I Mania;MG22223070;Ambohimilanja;exact
+22410;Anjoma Nandihizana;Manandriana;Amoron I Mania;MG22223050;Anjoma Nandihizana;exact
+22411;Ambohipo;Manandriana;Amoron I Mania;MG22223090;Ambohipo;exact
+22412;Talata Vohimena;Manandriana;Amoron I Mania;MG22223150;Talata Vohimena;exact
+23101;Manakara;Manakara Atsimo;Fitovinany;MG27210010;Manakara;exact
+23102;Tataho;Manakara Atsimo;Fitovinany;MG27210031;Tataho;exact
+23103;Mangatsiotra;Manakara Atsimo;Fitovinany;MG27210032;Mangatsiotra;exact
+23104;Marofarihy;Manakara Atsimo;Fitovinany;MG27210051;Marofarihy;exact
+23105;Anosiala;Manakara Atsimo;Fitovinany;MG27210052;Anosiala;exact
+23106;Ambila;Manakara Atsimo;Fitovinany;MG27210070;Ambila;exact
+23107;Sorombo;Manakara Atsimo;Fitovinany;MG27210090;Sorombo;exact
+23108;Mizilo Gara;Manakara Atsimo;Fitovinany;MG27210110;Mizilo Gara;exact
+23109;Ambohitsara M;Manakara Atsimo;Fitovinany;MG27210130;Ambohitsara M;exact
+23110;Sahasinaka;Manakara Atsimo;Fitovinany;MG27210151;Sahasinaka;exact
+23111;Sahanambohitra;Manakara Atsimo;Fitovinany;MG27210152;Sahanambohitra;exact
+23112;Ambahatrazo;Manakara Atsimo;Fitovinany;MG27210153;Ambahatrazo;exact
+23113;Amboanjo;Manakara Atsimo;Fitovinany;MG27210171;Amboanjo;exact
+23114;Anorombato;Manakara Atsimo;Fitovinany;MG27210172;Anorombato;exact
+23115;Vohimasy;Manakara Atsimo;Fitovinany;MG27210190;Vohimasy;exact
+23116;Lokomby;Manakara Atsimo;Fitovinany;MG27210211;Lokomby;exact
+23117;Vatana;Manakara Atsimo;Fitovinany;MG27210212;Vatana;exact
+23118;Sakoana;Manakara Atsimo;Fitovinany;MG27210213;Sakoana;exact
+23119;Ambahive;Manakara Atsimo;Fitovinany;MG27210231;Ambahive;exact
+23120;Ambandrika;Manakara Atsimo;Fitovinany;MG27210232;Ambandrika;exact
+23121;Ambalaroka;Manakara Atsimo;Fitovinany;MG27210233;Ambalaroka;exact
+23122;Vohimanitra;Manakara Atsimo;Fitovinany;MG27210250;Vohimanitra;exact
+23123;Mitanty;Manakara Atsimo;Fitovinany;MG27210271;Mitanty;exact
+23124;Analavory;Manakara Atsimo;Fitovinany;MG27210272;Analavory;exact
+23125;Bekatra;Manakara Atsimo;Fitovinany;MG27210291;Bekatra;exact
+23126;Vinanitelo;Manakara Atsimo;Fitovinany;MG27210292;Vinanitelo;exact
+23127;Ampasimanjeva;Manakara Atsimo;Fitovinany;MG27210311;Ampasimanjeva;exact
+23128;Ambotaka;Manakara Atsimo;Fitovinany;MG27210312;Ambotaka;exact
+23129;Nihaonana;Manakara Atsimo;Fitovinany;MG27210313;Nihaonana;exact
+23130;Mavorano;Manakara Atsimo;Fitovinany;MG27210330;Mavorano;exact
+23131;Vohimasina Nord;Manakara Atsimo;Fitovinany;MG27210351;Vohimasina Nord;exact
+23132;Vohimasina Sud;Manakara Atsimo;Fitovinany;MG27210352;Vohimasina Sud;exact
+23133;Betampona;Manakara Atsimo;Fitovinany;MG27210353;Betampona;exact
+23134;Vohilava;Manakara Atsimo;Fitovinany;MG27210370;Vohilava;exact
+23135;Fenomby;Manakara Atsimo;Fitovinany;MG27210390;Fenomby;exact
+23136;Ambalavero;Manakara Atsimo;Fitovinany;MG27210410;Ambalavero;exact
+23137;Amborondra;Manakara Atsimo;Fitovinany;MG27210430;Amborondra;exact
+23138;Mahabako;Manakara Atsimo;Fitovinany;MG27210451;Mahabako;exact
+23139;Onilahy;Manakara Atsimo;Fitovinany;MG27210452;Onilahy;exact
+23140;Mahamaibe;Manakara Atsimo;Fitovinany;MG27210471;Mahamaibe;exact
+23141;Kianjanomby;Manakara Atsimo;Fitovinany;MG27210472;Kianjanomby;exact
+23142;Ampasimpotsy Sud;Manakara Atsimo;Fitovinany;MG27210490;Ampasimpotsy Sud;exact
+23143;Anteza;Manakara Atsimo;Fitovinany;MG27210510;Anteza;exact
+23144;Saharefo;Manakara Atsimo;Fitovinany;MG27210531;Saharefo;exact
+23145;Ampasimboraka;Manakara Atsimo;Fitovinany;MG27210532;Ampasimboraka;exact
+23146;Ambohitrova;Manakara Atsimo;Fitovinany;MG27210234;Ambohitrova;exact
+23147;Manjarivo;Manakara Atsimo;Fitovinany;MG27210091;Manjarivo;exact
+23148;Namorona;Manakara Atsimo;Fitovinany;;;NON APPARIEE
+23201;Ikongo;Ikongo;Fitovinany;MG27211011;Ikongo;exact
+23202;Andefapony;Ikongo;Fitovinany;MG27211093;Andefapony;exact
+23203;Ambohimisafy;Ikongo;Fitovinany;MG27211092;Ambohimisafy;exact
+23204;Tolongoina;Ikongo;Fitovinany;MG27211091;Tolongoina;exact
+23205;Manampatrana;Ikongo;Fitovinany;MG27211051;Manampatrana;exact
+23206;Ambinanitromby;Ikongo;Fitovinany;MG27211052;Ambinanitromby;exact
+23207;Maromiandra;Ikongo;Fitovinany;MG27211033;Maromiandra;exact
+23208;Ambatofotsy;Ikongo;Fitovinany;MG27211031;Ambatofotsy;exact
+23209;Belemoka;Ikongo;Fitovinany;MG27211032;Belemoka;exact
+23210;Tsifenokataka;Ikongo;Fitovinany;MG27211034;Tsifenokataka;exact
+23211;Ambolomadinika;Ikongo;Fitovinany;MG27211012;Ambolomadinika;exact
+23212;Tanakambana;Ikongo;Fitovinany;MG27211072;Tanakambana;exact
+23213;Sahalanona;Ikongo;Fitovinany;MG27211073;Sahalanona;exact
+23214;Ifanirea;Ikongo;Fitovinany;MG27211071;Ifanirea;exact
+23215;Antodinga;Ikongo;Fitovinany;MG27211112;Antodinga;exact
+23216;Ankarimbelo;Ikongo;Fitovinany;MG27211111;Ankarimbelo;exact
+23217;Kalafotsy;Ikongo;Fitovinany;MG27211113;Kalafotsy;exact
+23301;Vohipeno;Vohipeno;Fitovinany;MG27212010;Vohipeno;exact
+23302;Amborobe;Vohipeno;Fitovinany;MG27212140;Amborobe;exact
+23303;Nato;Vohipeno;Fitovinany;MG27212130;Nato;exact
+23304;Lanivo;Vohipeno;Fitovinany;MG27212110;Lanivo;exact
+23305;Mahasoabe;Vohipeno;Fitovinany;MG27212150;Mahasoabe;exact
+23306;Andemaka;Vohipeno;Fitovinany;MG27212190;Andemaka;exact
+23307;Sahalava;Vohipeno;Fitovinany;MG27212250;Sahalava;exact
+23308;Mahazoarivo;Vohipeno;Fitovinany;MG27212270;Mahazoarivo;exact
+23309;Zafindrafady;Vohipeno;Fitovinany;MG27212240;Zafindrafady;exact
+23310;Ilakatra;Vohipeno;Fitovinany;MG27212230;Ilakatra;exact
+23311;Ankarimbary;Vohipeno;Fitovinany;MG27212090;Ankarimbary;exact
+23312;Mahabo;Vohipeno;Fitovinany;MG27212070;Mahabo;exact
+23313;Anoloka;Vohipeno;Fitovinany;MG27212053;Anoloka;exact
+23314;Savana;Vohipeno;Fitovinany;MG27212052;Savana;exact
+23315;Ivato;Vohipeno;Fitovinany;MG27212051;Ivato;exact
+23316;Vohitrindry;Vohipeno;Fitovinany;MG27212031;Vohitrindry;exact
+23317;Ifatsy;Vohipeno;Fitovinany;MG27212211;Ifatsy;exact
+23318;Antananabo;Vohipeno;Fitovinany;MG27212212;Antananabo;exact
+23319;Vohindava;Vohipeno;Fitovinany;MG27212032;Vohindava;exact
+23320;Vohilany;Vohipeno;Fitovinany;MG27212172;Vohilany;exact
+23321;Onjatsy;Vohipeno;Fitovinany;MG27212171;Onjatsy;exact
+24101;Ihosy;Ihosy;Ihorombe;MG24216010;Ihosy;exact
+24102;Zazafotsy;Ihosy;Ihorombe;MG24216151;Zazafotsy;exact
+24103;Ambia;Ihosy;Ihorombe;MG24216032;Ambia;exact
+24104;Sakalalina;Ihosy;Ihorombe;MG24216170;Sakalalina;exact
+24105;Sahambano;Ihosy;Ihorombe;MG24216070;Sahambano;exact
+24106;Analavoka;Ihosy;Ihorombe;MG24216210;Analavoka;exact
+24107;Tolohomiady;Ihosy;Ihorombe;MG24216033;Tolohomiady;exact
+24108;Analaliry;Ihosy;Ihorombe;MG24216090;Analaliry;exact
+24109;Ankily;Ihosy;Ihorombe;MG24216031;Ankily;exact
+24110;Irina;Ihosy;Ihorombe;MG24216050;Irina;exact
+24111;Mahasoa;Ihosy;Ihorombe;MG24216110;Mahasoa;exact
+24112;Ambatolahy;Ihosy;Ihorombe;MG24216131;Ambatolahy;exact
+24113;Satrokala;Ihosy;Ihorombe;MG24216191;Satrokala;exact
+24114;Andiolava;Ihosy;Ihorombe;MG24216192;Andiolava;exact
+24115;Ranohira;Ihosy;Ihorombe;MG24216231;Ranohira;exact
+24116;Menamaty Iloto;Ihosy;Ihorombe;MG24216250;Menamaty Iloto;exact
+24117;Ilakaka;Ihosy;Ihorombe;MG24216232;Ilakaka;exact
+24118;Andohan'Ilakaka;Ihosy;Ihorombe;;;NON APPARIEE
+24119;Antsoha;Ihosy;Ihorombe;MG24216152;Antsoha;exact
+24120;Soamatasy;Ihosy;Ihorombe;MG24216132;Soamatasy;exact
+24201;Ivohibe;Ivohibe;Ihorombe;MG24218010;Ivohibe;exact
+24202;Antambohobe;Ivohibe;Ihorombe;MG24218030;Antambohobe;exact
+24203;Maropaika;Ivohibe;Ihorombe;MG24218050;Maropaika;exact
+24204;Ivongo;Ivohibe;Ihorombe;MG24218070;Ivongo;exact
+24205;Antaramena;Ivohibe;Ihorombe;;;NON APPARIEE
+24206;Kotipa;Ivohibe;Ihorombe;;;NON APPARIEE
+24301;Iakora;Iakora;Ihorombe;MG24221010;Iakora;exact
+24302;Ranotsara Nord;Iakora;Ihorombe;MG24221030;Ranotsara Nord;exact
+24303;Volambita;Iakora;Ihorombe;;;NON APPARIEE
+24304;Andranombao;Iakora;Ihorombe;;;NON APPARIEE
+24305;Begogo;Iakora;Ihorombe;MG24221050;Begogo;exact
+25101;Farafangana;Farafangana;Atsimo Atsinanana;MG25213010;Farafangana;exact
+25102;Amporoforo;Farafangana;Atsimo Atsinanana;MG25213190;Amporoforo;exact
+25103;Vohilengo;Farafangana;Atsimo Atsinanana;MG25213570;Vohilengo;exact
+25104;Marovandrika;Farafangana;Atsimo Atsinanana;MG25213590;Marovandrika;exact
+25105;Sahamadio;Farafangana;Atsimo Atsinanana;MG25213490;Sahamadio;exact
+25106;Ambalatany;Farafangana;Atsimo Atsinanana;MG25213471;Ambalatany;exact
+25107;Namohora Iaborano;Farafangana;Atsimo Atsinanana;MG25213472;Namohora Iaborano;exact
+25108;Evato;Farafangana;Atsimo Atsinanana;MG25213370;Evato;exact
+25109;Tangainony;Farafangana;Atsimo Atsinanana;MG25213230;Tangainony;exact
+25110;Anosy Tsararafa;Farafangana;Atsimo Atsinanana;MG25213070;Anosy Tsararafa;exact
+25111;Mahavelo;Farafangana;Atsimo Atsinanana;MG25213150;Mahavelo;exact
+25112;Mahafasa Centre;Farafangana;Atsimo Atsinanana;MG25213170;Mahafasa Centre;exact
+25113;Ambalavato Nord;Farafangana;Atsimo Atsinanana;MG25213410;Ambalavato Nord;exact
+25114;Beretra Bevoay;Farafangana;Atsimo Atsinanana;MG25213250;Beretra Bevoay;exact
+25115;Ambohimandroso;Farafangana;Atsimo Atsinanana;MG25213330;Ambohimandroso;exact
+25116;Ambohigogo;Farafangana;Atsimo Atsinanana;MG25213270;Ambohigogo;exact
+25117;Maheriraty;Farafangana;Atsimo Atsinanana;MG25213290;Maheriraty;exact
+25118;Vohimasy;Farafangana;Atsimo Atsinanana;MG25213030;Vohimasy;exact
+25119;Anosivelo;Farafangana;Atsimo Atsinanana;MG25213050;Anosivelo;exact
+25120;Vohilava Manapatrana;Farafangana;Atsimo Atsinanana;MG25213051;Vohilava Manapatrana;exact
+25121;Vohitromby;Farafangana;Atsimo Atsinanana;MG25213090;Vohitromby;exact
+25122;Manambotra Atsimo;Farafangana;Atsimo Atsinanana;MG25213130;Manambotra Atsimo;exact
+25123;Iabohazo;Farafangana;Atsimo Atsinanana;MG25213210;Iabohazo;exact
+25124;Ivandrika;Farafangana;Atsimo Atsinanana;MG25213110;Ivandrika;exact
+25125;Tovona;Farafangana;Atsimo Atsinanana;MG25213450;Tovona;exact
+25126;Etrotroka Atsimo;Farafangana;Atsimo Atsinanana;MG25213390;Etrotroka Atsimo;exact
+25127;Ambalavato Antevato;Farafangana;Atsimo Atsinanana;MG25213552;Ambalavato Antevato;exact
+25128;Ihorombe;Farafangana;Atsimo Atsinanana;MG25213551;Ihorombe;exact
+25129;Ankarana Miraihina;Farafangana;Atsimo Atsinanana;MG25213350;Ankarana Miraihina;exact
+25130;Mahabo Mananivo;Farafangana;Atsimo Atsinanana;MG25213310;Mahabo Mananivo;exact
+25131;Antseranambe;Farafangana;Atsimo Atsinanana;MG25213530;Antseranambe;exact
+25132;Efatsy;Farafangana;Atsimo Atsinanana;MG25213430;Efatsy;exact
+25133;Fenoarivo;Farafangana;Atsimo Atsinanana;MG25213510;Fenoarivo;exact
+25201;Vondrozo;Vondrozo;Atsimo Atsinanana;MG25217011;Vondrozo;exact
+25203;Vohiboreka;Vondrozo;Atsimo Atsinanana;MG25217192;Vohiboreka;exact
+25204;Mahavelo;Vondrozo;Atsimo Atsinanana;MG25217150;Mahavelo;exact
+25205;Ivato;Vondrozo;Atsimo Atsinanana;MG25217130;Ivato;exact
+25206;Karianga;Vondrozo;Atsimo Atsinanana;MG25217111;Karianga;exact
+25207;Ambohimana;Vondrozo;Atsimo Atsinanana;MG25217090;Ambohimana;exact
+25208;Andakana;Vondrozo;Atsimo Atsinanana;MG25217170;Andakana;exact
+25209;Manato;Vondrozo;Atsimo Atsinanana;MG25217112;Manato;exact
+25210;Mahazoarivo;Vondrozo;Atsimo Atsinanana;MG25217051;Mahazoarivo;exact
+25211;Andoharano;Vondrozo;Atsimo Atsinanana;MG25217032;Andoharano;exact
+25212;Manambidala;Vondrozo;Atsimo Atsinanana;MG25217012;Manambidala;exact
+25213;Iamonta;Vondrozo;Atsimo Atsinanana;MG25217052;Iamonta;exact
+25214;Ambodirano;Vondrozo;Atsimo Atsinanana;MG25217031;Ambodirano;exact
+25215;Mahatsinjo;Vondrozo;Atsimo Atsinanana;MG25217030;Mahatsinjo;exact
+25216;Vohimary;Vondrozo;Atsimo Atsinanana;MG25217071;Vohimary;exact
+25217;Anandravy;Vondrozo;Atsimo Atsinanana;MG25217013;Anandravy;exact
+25218;Antokonala;Vondrozo;Atsimo Atsinanana;MG25217072;Antokonala;exact
+25219;Moroteza;Vondrozo;Atsimo Atsinanana;MG25217191;Moroteza;exact
+25301;Vangaindrano;Vangaindrano;Atsimo Atsinanana;MG25214010;Vangaindrano;exact
+25302;Iara;Vangaindrano;Atsimo Atsinanana;MG25214230;Iara;exact
+25303;Bema;Vangaindrano;Atsimo Atsinanana;MG25214092;Bema;exact
+25304;Karimbary;Vangaindrano;Atsimo Atsinanana;MG25214252;Karimbary;exact
+25305;Lohafary;Vangaindrano;Atsimo Atsinanana;MG25214131;Lohafary;exact
+25306;Anilobe;Vangaindrano;Atsimo Atsinanana;MG25214112;Anilobe;exact
+25307;Vohitrambo;Vangaindrano;Atsimo Atsinanana;MG25214111;Vohitrambo;exact
+25308;Fonilaza;Vangaindrano;Atsimo Atsinanana;MG25214113;Fonilaza;exact
+25309;Soamanova;Vangaindrano;Atsimo Atsinanana;MG25214070;Soamanova;exact
+25310;Lopary;Vangaindrano;Atsimo Atsinanana;MG25214091;Lopary;exact
+25311;Tsiately;Vangaindrano;Atsimo Atsinanana;MG25214050;Tsiately;exact
+25312;Ampasimalemy;Vangaindrano;Atsimo Atsinanana;MG25214031;Ampasimalemy;exact
+25313;Ampataka;Vangaindrano;Atsimo Atsinanana;MG25214132;Ampataka;exact
+25314;Bevata;Vangaindrano;Atsimo Atsinanana;MG25214251;Bevata;exact
+25315;Ranomena;Vangaindrano;Atsimo Atsinanana;MG25214190;Ranomena;exact
+25316;Ambongo;Vangaindrano;Atsimo Atsinanana;MG25214211;Ambongo;exact
+25317;Tsianofana;Vangaindrano;Atsimo Atsinanana;MG25214032;Tsianofana;exact
+25318;Bekaraoky;Vangaindrano;Atsimo Atsinanana;MG25214033;Bekaraoky;exact
+25319;Matanga;Vangaindrano;Atsimo Atsinanana;MG25214151;Matanga;exact
+25320;Masianaka;Vangaindrano;Atsimo Atsinanana;MG25214152;Masianaka;exact
+25321;Vohipaho;Vangaindrano;Atsimo Atsinanana;MG25214171;Vohipaho;exact
+25322;Ambatolava;Vangaindrano;Atsimo Atsinanana;MG25214212;Ambatolava;exact
+25323;Vatanato;Vangaindrano;Atsimo Atsinanana;MG25214313;Vatanato;exact
+25324;Isahara;Vangaindrano;Atsimo Atsinanana;MG25214311;Isahara;exact
+25325;Vohimalaza;Vangaindrano;Atsimo Atsinanana;MG25214312;Vohimalaza;exact
+25326;Marokibo;Vangaindrano;Atsimo Atsinanana;MG25214172;Marokibo;exact
+25327;Manambondro;Vangaindrano;Atsimo Atsinanana;MG25214270;Manambondro;exact
+25328;Mahabe;Vangaindrano;Atsimo Atsinanana;MG25214271;Mahabe;exact
+25329;Fenoambany;Vangaindrano;Atsimo Atsinanana;MG25214290;Fenoambany;exact
+25330;Sandravinany;Vangaindrano;Atsimo Atsinanana;MG25214332;Sandravinany;exact
+25331;Amparihy Est;Vangaindrano;Atsimo Atsinanana;MG25214331;Amparihy Est;exact
+25401;Nosifeno;Midongy-Atsimo;Atsimo Atsinanana;MG25215011;Nosifeno;exact
+25402;Soakibany;Midongy-Atsimo;Atsimo Atsinanana;MG25215052;Soakibany;exact
+25403;Ivondro;Midongy-Atsimo;Atsimo Atsinanana;MG25215051;Ivondro;exact
+25404;Maliorano;Midongy-Atsimo;Atsimo Atsinanana;MG25215032;Maliorano;exact
+25405;Bevaho;Midongy-Atsimo;Atsimo Atsinanana;MG25215033;Bevaho;exact
+25406;Andranolalina;Midongy-Atsimo;Atsimo Atsinanana;MG25215031;Andranolalina;exact
+25407;Ankazovelo;Midongy-Atsimo;Atsimo Atsinanana;MG25215012;Ankazovelo;exact
+25501;Befotaka Sud;Befotaka;Atsimo Atsinanana;MG25222011;Befotaka Sud;exact
+25502;Nosy;Befotaka;Atsimo Atsinanana;MG25222054;Inosy;proche
+25503;Ranotsara Sud;Befotaka;Atsimo Atsinanana;MG25222051;Ranotsara Sud;exact
+25504;Bekofafa Sud;Befotaka;Atsimo Atsinanana;MG25222053;Bekofafa Sud;exact
+25505;Beharena;Befotaka;Atsimo Atsinanana;MG25222052;Beharena;exact
+25506;Antondabe;Befotaka;Atsimo Atsinanana;MG25222012;Antondabe;exact
+25507;Antaninarenina;Befotaka;Atsimo Atsinanana;MG25222032;Antaninarenina;exact
+25508;Marovitsika Sud;Befotaka;Atsimo Atsinanana;MG25222031;Marovitsika Sud;exact
+25509;Antokoboritelo;Befotaka;Atsimo Atsinanana;MG25222033;Antokoboritelo;exact
+26101;Mananjary;Mananjary;Vatovavy;MG26209010;Mananjary;exact
+26102;Marofototra;Mananjary;Vatovavy;MG26209331;Marofototra;exact
+26103;Mahavoky Nord;Mananjary;Vatovavy;MG26209270;Mahavoky Nord;exact
+26104;Ambohitsara Est;Mananjary;Vatovavy;MG26209252;Ambohitsara Est;exact
+26105;Mahela;Mananjary;Vatovavy;MG26209251;Mahela;exact
+26106;Andranambolava;Mananjary;Vatovavy;MG26209210;Andranambolava;exact
+26107;Andranomavo;Mananjary;Vatovavy;MG26209332;Andranomavo;exact
+26108;Vohilava;Mananjary;Vatovavy;MG26209230;Vohilava;exact
+26109;Ambodinonoka;Mananjary;Vatovavy;MG26209391;Ambodinonoka;exact
+26110;Antaretra;Mananjary;Vatovavy;MG26209392;Antaretra;exact
+26111;Morafeno;Mananjary;Vatovavy;MG26209130;Morafeno;exact
+26112;Marosangy;Mananjary;Vatovavy;MG26209170;Marosangy;exact
+26113;Mahatsara Iefaka;Mananjary;Vatovavy;MG26209090;Mahatsara Iefaka;exact
+26114;Mahatsara Sud;Mananjary;Vatovavy;MG26209050;Mahatsara Sud;exact
+26115;Tsiatosika;Mananjary;Vatovavy;MG26209070;Tsiatosika;exact
+26116;Marokarima;Mananjary;Vatovavy;MG26209110;Marokarima;exact
+26117;Ambohinihaonana;Mananjary;Vatovavy;MG26209310;Ambohinihaonana;exact
+26118;Ambalahosy Nord;Mananjary;Vatovavy;MG26209370;Ambalahosy Nord;exact
+26119;Manakana Nord;Mananjary;Vatovavy;MG26209470;Manakana Nord;exact
+26120;Kianjavato;Mananjary;Vatovavy;MG26209410;Kianjavato;exact
+26121;Ambohimiarina Ii;Mananjary;Vatovavy;MG26209190;Ambohimiarina II;exact
+26122;Antsenavolo;Mananjary;Vatovavy;MG26209150;Antsenavolo;exact
+26123;Ankatafana;Mananjary;Vatovavy;MG26209032;Ankatafana;exact
+26124;Anosimparihy;Mananjary;Vatovavy;MG26209450;Anosimparihy;exact
+26125;Andonabe;Mananjary;Vatovavy;MG26209290;Andonabe;exact
+26126;Vatohandrina;Mananjary;Vatovavy;MG26209350;Vatohandrina;exact
+26127;Sandrohy;Mananjary;Vatovavy;MG26209430;Sandrohy;exact
+26128;Tsaravary;Mananjary;Vatovavy;MG26209031;Tsaravary;exact
+26129;Tsarahafatra;Mananjary;Vatovavy;MG26209080;Tsarahafatra;exact
+26130;Marofody;Mananjary;Vatovavy;MG26209033;Marofody;exact
+26201;Nosy Varika;Nosy-Varika;Vatovavy;MG26207010;Nosy Varika;exact
+26202;Soavina;Nosy-Varika;Vatovavy;MG26207130;Soavina;exact
+26203;Fiadanana;Nosy-Varika;Vatovavy;MG26207051;Fiadanana;exact
+26204;Ambodirian I Sahafary;Nosy-Varika;Vatovavy;MG26207052;Ambodirian'i Sahafary;exact
+26205;Androrangavola;Nosy-Varika;Vatovavy;MG26207152;Androrangavola;exact
+26206;Ambodilafa;Nosy-Varika;Vatovavy;MG26207151;Ambodilafa;exact
+26207;Ampasinambo;Nosy-Varika;Vatovavy;MG26207171;Ampasinambo;exact
+26208;Antanambao;Nosy-Varika;Vatovavy;MG26207172;Antanambao;exact
+26209;Angodogodona;Nosy-Varika;Vatovavy;MG26207173;Angodongodona;proche
+26210;Ambodiara;Nosy-Varika;Vatovavy;MG26207192;Ambodiara;exact
+26211;Ambakobe;Nosy-Varika;Vatovavy;MG26207113;Ambakobe;exact
+26212;Vohidroa;Nosy-Varika;Vatovavy;MG26207112;Vohidroa;exact
+26213;Sahavato;Nosy-Varika;Vatovavy;MG26207070;Sahavato;exact
+26214;Vohilava;Nosy-Varika;Vatovavy;MG26207090;Vohilava;exact
+26215;Ambahy;Nosy-Varika;Vatovavy;MG26207031;Ambahy;exact
+26216;Andara;Nosy-Varika;Vatovavy;MG26207032;Andara;exact
+26217;Vohitrandriana;Nosy-Varika;Vatovavy;MG26207111;Vohitrandriana;exact
+26218;Befody;Nosy-Varika;Vatovavy;MG26207191;Befody;exact
+26219;Fanivelona;Nosy-Varika;Vatovavy;MG26207011;Fanivelona;exact
+26301;Ifanadiana;Ifanadiana;Vatovavy;MG26206011;Ifanadiana;exact
+26302;Ampasinambo;Ifanadiana;Vatovavy;MG26206171;Ampasinambo;exact
+26303;Fasintsara;Ifanadiana;Vatovavy;MG26206170;Fasintsara;exact
+26304;Maroharatra;Ifanadiana;Vatovavy;MG26206190;Maroharatra;exact
+26305;Analampasina;Ifanadiana;Vatovavy;MG26206150;Analampasina;exact
+26306;Ambohimanga Sud;Ifanadiana;Vatovavy;MG26206130;Ambohimanga Du Sud;proche
+26307;Antsindra;Ifanadiana;Vatovavy;MG26206110;Antsindra;exact
+26308;Ambohimiera;Ifanadiana;Vatovavy;MG26206090;Ambohimiera;exact
+26309;Tsaratanana;Ifanadiana;Vatovavy;MG26206030;Tsaratanana;exact
+26310;Ranomafana;Ifanadiana;Vatovavy;MG26206051;Ranomafana;exact
+26311;Kelilalina;Ifanadiana;Vatovavy;MG26206052;Kelilalina;exact
+26312;Androrangavola;Ifanadiana;Vatovavy;MG26206071;Androrangavola;exact
+26313;Marotoko;Ifanadiana;Vatovavy;MG26206072;Marotoko;exact
+26314;Antaretra;Ifanadiana;Vatovavy;MG26206012;Antaretra;exact
+26315;Ambiabe;Ifanadiana;Vatovavy;MG26206013;Ambiabe;exact
+31101;Ankirihiry;Toamasina I;Atsinanana;MG31301005;Ankirihiry;exact
+31102;Tanambao V;Toamasina I;Atsinanana;MG31301004;Tanambao V;exact
+31103;Morarano;Toamasina I;Atsinanana;MG31301003;Morarano;exact
+31104;Ambodimanga;Toamasina I;Atsinanana;MG31301001;Ambodimanga;exact
+31105;Anjoma;Toamasina I;Atsinanana;MG31301002;Anjoma;exact
+31201;Toamasina Suburbaine;Toamasina Ii;Atsinanana;MG31310010;Toamasina Suburbaine;exact
+31202;Ampasimbe Onibe;Toamasina Ii;Atsinanana;MG31310170;Ampasimbe Onibe;exact
+31203;Mahavelona Foulpointe;Toamasina Ii;Atsinanana;MG31310110;Mahavelona (Foulpointe);exact
+31204;Andondabe;Toamasina Ii;Atsinanana;MG31310211;Andondabe;exact
+31205;Ampisokina;Toamasina Ii;Atsinanana;MG31310212;Ampisokina;exact
+31206;Mangabe;Toamasina Ii;Atsinanana;MG31310191;Mangabe;exact
+31207;Amporoforo;Toamasina Ii;Atsinanana;MG31310192;Amporoforo;exact
+31208;Antenina;Toamasina Ii;Atsinanana;MG31310193;Antenina;exact
+31209;Fito;Toamasina Ii;Atsinanana;MG31310250;Fito;exact
+31210;Sahambala;Toamasina Ii;Atsinanana;MG31310130;Sahambala;exact
+31211;Ambodiriana;Toamasina Ii;Atsinanana;MG31310070;Ambodiriana;exact
+31212;Antetezambaro;Toamasina Ii;Atsinanana;MG31310030;Antetezambaro;exact
+31213;Ambodilazana;Toamasina Ii;Atsinanana;MG31310150;Ambodilazana;exact
+31214;Andranobolaha;Toamasina Ii;Atsinanana;MG31310230;Andranobolaha;exact
+31215;Fanandrana;Toamasina Ii;Atsinanana;MG31310050;Fanandrana;exact
+31216;Amboditandroroho;Toamasina Ii;Atsinanana;MG31310092;Amboditandroroho;exact
+31217;Ampasimadinika Manambolo;Toamasina Ii;Atsinanana;MG31310091;Ampasimadinika Manambolo;exact
+31218;Satrandroy;Toamasina Ii;Atsinanana;MG31310251;Satrandroy;exact
+31301;Brickaville;Brickaville;Atsinanana;MG31306010;Brickaville;exact
+31302;Anjahamana;Brickaville;Atsinanana;MG31306290;Anjahamana;exact
+31303;Ambalarondra;Brickaville;Atsinanana;MG31306210;Ambalarondra;exact
+31304;Maroseranana;Brickaville;Atsinanana;MG31306230;Maroseranana;exact
+31305;Ambohimanana;Brickaville;Atsinanana;MG31306270;Ambohimanana;exact
+31306;Ambinaninony;Brickaville;Atsinanana;MG31306110;Ambinaninony;exact
+31307;Fetraomby;Brickaville;Atsinanana;MG31306130;Fetraomby;exact
+31308;Anivorano Est;Brickaville;Atsinanana;MG31306050;Anivorano Est;exact
+31309;Vohitranivona;Brickaville;Atsinanana;MG31306030;Vohitranivona;exact
+31310;Vohipeno Razanaka;Brickaville;Atsinanana;MG31306150;Vohipeno Razanaka;exact
+31311;Fanasana;Brickaville;Atsinanana;MG31306190;Fanasana;exact
+31312;Lohariandava;Brickaville;Atsinanana;MG31306251;Lohariandava;exact
+31313;Andekaleka;Brickaville;Atsinanana;MG31306252;Andekaleka;exact
+31314;Ampasimbe;Brickaville;Atsinanana;MG31306172;Ampasimbe;exact
+31315;Ranomafana Est;Brickaville;Atsinanana;MG31306171;Ranomafana Est;exact
+31316;Mahatsara;Brickaville;Atsinanana;MG31306070;Mahatsara;exact
+31317;Andovoranto;Brickaville;Atsinanana;MG31306090;Andovoranto;exact
+31318;Antsapanana;Brickaville;Atsinanana;MG31306071;Antsampanana;proche
+31401;Vatomandry;Vatomandry;Atsinanana;MG31307010;Vatomandry;exact
+31402;Niherenana;Vatomandry;Atsinanana;MG31307132;Niherenana;exact
+31403;Amboditavolo;Vatomandry;Atsinanana;MG31307131;Amboditavolo;exact
+31404;Ambalabe;Vatomandry;Atsinanana;MG31307230;Ambalabe;exact
+31405;Ambalavolo;Vatomandry;Atsinanana;MG31307110;Ambalavolo;exact
+31406;Sahamatevina;Vatomandry;Atsinanana;MG31307070;Sahamatevina;exact
+31407;Ambodivoananto;Vatomandry;Atsinanana;MG31307030;Ambodivoananto;exact
+31408;Antanambao Mahatsara;Vatomandry;Atsinanana;MG31307091;Antanambao Mahatsara;exact
+31409;Ifasina Ii;Vatomandry;Atsinanana;MG31307250;Ifasina II;exact
+31410;Ifasina Iii;Vatomandry;Atsinanana;MG31307251;Ifasina III;exact
+31411;Ifasina I;Vatomandry;Atsinanana;MG31307210;Ifasina I;exact
+31412;Iamborano;Vatomandry;Atsinanana;MG31307092;Iamborano;exact
+31413;Tanambao Vahatrakaka;Vatomandry;Atsinanana;MG31307052;Tanambao Vahatrakaka;exact
+31414;Tsarasambo;Vatomandry;Atsinanana;MG31307053;Tsarasambo;exact
+31415;Maintinandry;Vatomandry;Atsinanana;MG31307051;Maintinandry;exact
+31416;Ilaka Est;Vatomandry;Atsinanana;MG31307151;Ilaka Est;exact
+31417;Ambodinonoka Rangalana;Vatomandry;Atsinanana;MG31307191;Ambodinonoka Rangalana;exact
+31418;Niarovana Caroline;Vatomandry;Atsinanana;MG31307152;Niarovana Caroline;exact
+31419;Ampasimadinika;Vatomandry;Atsinanana;MG31307190;Ampasimadinika;exact
+31420;Ampasimazava;Vatomandry;Atsinanana;MG31307172;Ampasimazava;exact
+31421;Tsivangiana;Vatomandry;Atsinanana;MG31307171;Tsivangiana;exact
+31501;Antanambao Manampontsy;Antanambao Manampontsy;Atsinanana;MG31311010;Antanambao Manampontsy;exact
+31502;Manaratsandry;Antanambao Manampontsy;Atsinanana;MG31311031;Manaratsandry;exact
+31503;Mahela;Antanambao Manampontsy;Atsinanana;MG31311030;Mahela;exact
+31504;Antanandehibe;Antanambao Manampontsy;Atsinanana;MG31311070;Antanandehibe;exact
+31505;Saivaza;Antanambao Manampontsy;Atsinanana;MG31311050;Saivaza;exact
+31506;Manakana;Antanambao Manampontsy;Atsinanana;MG31311090;Manakana;exact
+31601;Mahanoro;Mahanoro;Atsinanana;MG31308011;Mahanoro;exact
+31602;Tsaravinany;Mahanoro;Atsinanana;MG31308030;Tsaravinany;exact
+31603;Manjakandriana;Mahanoro;Atsinanana;MG31308070;Manjakandriana;exact
+31604;Ambinanidilana;Mahanoro;Atsinanana;MG31308110;Ambinanidilana;exact
+31605;Ankazotsifantatra;Mahanoro;Atsinanana;MG31308150;Ankazotsifantatra;exact
+31606;Betsizaraina;Mahanoro;Atsinanana;MG31308012;Betsizaraina;exact
+31607;Ambodiharina;Mahanoro;Atsinanana;MG31308050;Ambodiharina;exact
+31608;Andranambomaro;Mahanoro;Atsinanana;MG31308051;Andranambomaro;exact
+31609;Ambinanindrano;Mahanoro;Atsinanana;MG31308170;Ambinanindrano;exact
+31610;Masomeloka;Mahanoro;Atsinanana;MG31308090;Masomeloka;exact
+31611;Befotaka;Mahanoro;Atsinanana;MG31308190;Befotaka;exact
+31612;Ambodibonara;Mahanoro;Atsinanana;MG31308130;Ambodibonara;exact
+31701;Marolambo;Marolambo;Atsinanana;MG31309010;Marolambo;exact
+31702;Betampona;Marolambo;Atsinanana;MG31309031;Betampona;exact
+31703;Tanambao Rabemanana;Marolambo;Atsinanana;MG31309032;Tanambao Rabemanana;exact
+31704;Andonabe Sud;Marolambo;Atsinanana;MG31309050;Andonabe Sud;exact
+31705;Ambalapaiso Ii;Marolambo;Atsinanana;MG31309071;Ambalapaiso II;exact
+31706;Ambodivoangy;Marolambo;Atsinanana;MG31309072;Ambodivoangy;exact
+31707;Ambohimilanja;Marolambo;Atsinanana;MG31309090;Ambohimilanja;exact
+31708;Ambatofisaka Ii;Marolambo;Atsinanana;MG31309110;Ambatofisaka II;exact
+31709;Androrangavola;Marolambo;Atsinanana;MG31309131;Androrangavola;exact
+31710;Anosiarivo I;Marolambo;Atsinanana;MG31309132;Anosiarivo I;exact
+31711;Amboasary;Marolambo;Atsinanana;MG31309150;Amboasary;exact
+31712;Lohavanana;Marolambo;Atsinanana;MG31309170;Lohavanana;exact
+31713;Ambodinonoka;Marolambo;Atsinanana;MG31309191;Ambodinonoka;exact
+31714;Sahakevo;Marolambo;Atsinanana;MG31309192;Sahakevo;exact
+31715;Maromitety I;Marolambo;Atsinanana;MG31309051;Maromitety I;exact
+32101;Fenerive Est;Fenerive Est;Analanjirofo;MG32305010;Fenerive Est;exact
+32102;Antsiatsiaka;Fenerive Est;Analanjirofo;MG32305210;Antsiatsiaka;exact
+32103;Ampasimbe Manantsatrana;Fenerive Est;Analanjirofo;MG32305150;Ampasimbe Manantsatrana;exact
+32104;Ambanjan'I Sahalava;Fenerive Est;Analanjirofo;;;NON APPARIEE
+32105;Vohipeno;Fenerive Est;Analanjirofo;MG32305190;Vohipeno;exact
+32106;Ampasina Maningory;Fenerive Est;Analanjirofo;MG32305070;Ampasina Maningory;exact
+32107;Miorimivalana;Fenerive Est;Analanjirofo;MG32305170;Miorimivalana;exact
+32108;Saranambana;Fenerive Est;Analanjirofo;MG32305130;Saranambana;exact
+32109;Vohilengo;Fenerive Est;Analanjirofo;MG32305110;Vohilengo;exact
+32110;Ambatoharanana;Fenerive Est;Analanjirofo;MG32305090;Ambatoharanana;exact
+32111;Mahanoro;Fenerive Est;Analanjirofo;MG32305238;Mahanoro;exact
+32112;Ambodimanga Ii;Fenerive Est;Analanjirofo;MG32305030;Ambodimanga II;exact
+32113;Betampona;Fenerive Est;Analanjirofo;;;NON APPARIEE
+32114;Mahambo;Fenerive Est;Analanjirofo;MG32305050;Mahambo;exact
+32201;Maroantsetra;Maroantsetra;Analanjirofo;MG34303010;Maroantsetra;exact
+32202;Anjanazana;Maroantsetra;Analanjirofo;MG34303031;Anjanazana;exact
+32203;Sahasindro;Maroantsetra;Analanjirofo;;;NON APPARIEE
+32204;Manambolo;Maroantsetra;Analanjirofo;MG34303032;Manambolo;exact
+32205;Antakotako;Maroantsetra;Analanjirofo;MG34303052;Antakotako;exact
+32206;Ankofa;Maroantsetra;Analanjirofo;MG34303070;Ankofa;exact
+32207;Ambinanitelo;Maroantsetra;Analanjirofo;MG34303090;Ambinanitelo;exact
+32208;Mariarano;Maroantsetra;Analanjirofo;;;NON APPARIEE
+32209;Anjahana;Maroantsetra;Analanjirofo;MG34303111;Anjahana;exact
+32210;Ambanizana;Maroantsetra;Analanjirofo;MG34303112;Ambanizana;exact
+32211;Andranofotsy;Maroantsetra;Analanjirofo;MG34303051;Andranofotsy;exact
+32212;Mahalevona;Maroantsetra;Analanjirofo;MG34303113;Mahalevona;exact
+32213;Voloina;Maroantsetra;Analanjirofo;MG34303131;Voloina;exact
+32214;Ankofabe;Maroantsetra;Analanjirofo;MG34303132;Ankofabe;exact
+32215;Antsirabe Sahatany;Maroantsetra;Analanjirofo;MG34303133;Antsirabe Sahatany;exact
+32216;Rantabe;Maroantsetra;Analanjirofo;MG34303151;Rantabe;exact
+32217;Morafeno;Maroantsetra;Analanjirofo;MG34303152;Morafeno;exact
+32218;Androndrono;Maroantsetra;Analanjirofo;MG34303153;Androndrono;exact
+32219;Ambodimanga Rantabe;Maroantsetra;Analanjirofo;MG34303154;Ambodimanga Rantabe;exact
+32220;Anandrivola;Maroantsetra;Analanjirofo;MG34303155;Anandrivola;exact
+32301;Mananara Avaratra;Mananara-Avaratra;Analanjirofo;MG34304011;Mananara Avaratra;exact
+32302;Vanono;Mananara-Avaratra;Analanjirofo;MG34304151;Vanono;exact
+32303;Mahanoro;Mananara-Avaratra;Analanjirofo;;;NON APPARIEE
+32304;Manambolosy;Mananara-Avaratra;Analanjirofo;MG34304050;Manambolosy;exact
+32305;Andasibe I;Mananara-Avaratra;Analanjirofo;MG34304152;Andasibe I;exact
+32306;Ambodiampana;Mananara-Avaratra;Analanjirofo;MG34304070;Ambodiampana;exact
+32307;Saromaona;Mananara-Avaratra;Analanjirofo;MG34304130;Saromaona;exact
+32308;Ambodivoanio;Mananara-Avaratra;Analanjirofo;MG34304012;Ambodivoanio;exact
+32309;Analanampotsy;Mananara-Avaratra;Analanjirofo;;;NON APPARIEE
+32310;Imorona;Mananara-Avaratra;Analanjirofo;MG34304013;Imorona;exact
+32311;Antanambaobe;Mananara-Avaratra;Analanjirofo;MG34304031;Antanambaobe;exact
+32312;Antanananivo;Mananara-Avaratra;Analanjirofo;MG34304032;Antanananivo;exact
+32313;Sandrakatsy;Mananara-Avaratra;Analanjirofo;MG34304091;Sandrakatsy;exact
+32314;Tanibe;Mananara-Avaratra;Analanjirofo;MG34304092;Tanibe;exact
+32315;Ambatoharanana;Mananara-Avaratra;Analanjirofo;MG34304093;Ambatoharanana;exact
+32316;Antanambe;Mananara-Avaratra;Analanjirofo;MG34304110;Antanambe;exact
+32401;Soanierana Ivongo;Soanierana Ivongo;Analanjirofo;MG32318011;Soanierana Ivongo;exact
+32402;Ambinanisakana;Soanierana Ivongo;Analanjirofo;;;NON APPARIEE
+32403;Antanifotsy;Soanierana Ivongo;Analanjirofo;MG32318030;Antanifotsy;exact
+32404;Fotsialanana;Soanierana Ivongo;Analanjirofo;MG32318012;Fotsialanana;exact
+32405;Manompana;Soanierana Ivongo;Analanjirofo;MG32318110;Manompana;exact
+32406;Ambodiampana;Soanierana Ivongo;Analanjirofo;MG32318050;Ambodiampana;exact
+32407;Andapafito;Soanierana Ivongo;Analanjirofo;MG32318070;Andapafito;exact
+32408;Ambahoabe;Soanierana Ivongo;Analanjirofo;MG32318090;Ambahoabe;exact
+32409;Antenina;Soanierana Ivongo;Analanjirofo;MG32318130;Antenina;exact
+32501;Sainte Marie;Sainte Marie;Analanjirofo;MG32302019;Sainte Marie;exact
+32601;Vavatenina;Vavatenina;Analanjirofo;MG32315010;Vavatenina;exact
+32602;Tanamarina;Vavatenina;Analanjirofo;;;NON APPARIEE
+32603;Andasibe;Vavatenina;Analanjirofo;MG32315110;Andasibe;exact
+32604;Ambatoharanana;Vavatenina;Analanjirofo;MG32315092;Ambatoharanana;exact
+32605;Ampasimazava;Vavatenina;Analanjirofo;MG32315070;Ampasimazava;exact
+32606;Maromitety;Vavatenina;Analanjirofo;MG32315030;Maromitety;exact
+32607;Sahatavy;Vavatenina;Analanjirofo;MG32315150;Sahatavy;exact
+32608;Anjahambe;Vavatenina;Analanjirofo;MG32315091;Anjahambe;exact
+32609;Ambohibe;Vavatenina;Analanjirofo;MG32315050;Ambohibe;exact
+32610;Miarinarivo;Vavatenina;Analanjirofo;MG32315130;Miarinarivo;exact
+32611;Ambodimangavalo;Vavatenina;Analanjirofo;MG32315170;Ambodimangavalo;exact
+33101;Ambatondrazaka;Ambatondrazaka;Alaotra Mangoro;MG33313010;Ambatondrazaka;exact
+33102;Feramanga Nord;Ambatondrazaka;Alaotra Mangoro;MG33313031;Feramanga Nord;exact
+33103;Ambatondrazaka Suburbaine;Ambatondrazaka;Alaotra Mangoro;MG33313032;Ambatondrazaka Suburbaine;exact
+33104;Ambandrika;Ambatondrazaka;Alaotra Mangoro;MG33313033;Ambandrika;exact
+33105;Ampitatsimo;Ambatondrazaka;Alaotra Mangoro;MG33313050;Ampitatsimo;exact
+33106;Ambohitsilaozana;Ambatondrazaka;Alaotra Mangoro;MG33313070;Ambohitsilaozana;exact
+33107;Ilafy;Ambatondrazaka;Alaotra Mangoro;MG33313090;Ilafy;exact
+33108;Manakambahiny Andrefana;Ambatondrazaka;Alaotra Mangoro;MG33313111;Manakambahiny Andrefana;exact
+33109;Antsangasanga;Ambatondrazaka;Alaotra Mangoro;MG33313112;Antsangasanga;exact
+33110;Ambatosoratra;Ambatondrazaka;Alaotra Mangoro;MG33313130;Ambatosoratra;exact
+33111;Andilanatoby;Ambatondrazaka;Alaotra Mangoro;MG33313151;Andilanatoby;exact
+33112;Bejofo;Ambatondrazaka;Alaotra Mangoro;MG33313152;Bejofo;exact
+33113;Didy;Ambatondrazaka;Alaotra Mangoro;MG33313170;Didy;exact
+33114;Imerimandroso;Ambatondrazaka;Alaotra Mangoro;MG33313191;Imerimandroso;exact
+33115;Amparihintsokatra;Ambatondrazaka;Alaotra Mangoro;MG33313192;Amparihintsokatra;exact
+33116;Antanandava;Ambatondrazaka;Alaotra Mangoro;MG33313193;Antanandava;exact
+33117;Andromba;Ambatondrazaka;Alaotra Mangoro;MG33313194;Andromba;exact
+33118;Manakambahiny Antsinanana;Ambatondrazaka;Alaotra Mangoro;MG33313210;Manakambahiny Antsinanana;exact
+33119;Soalazaina;Ambatondrazaka;Alaotra Mangoro;MG33313231;Soalazaina;exact
+33120;Tanambao Besakay;Ambatondrazaka;Alaotra Mangoro;MG33313232;Tanambao Besakay;exact
+33121;Ambohidava;Ambatondrazaka;Alaotra Mangoro;;;NON APPARIEE
+33122;Ambohiboromanga;Ambatondrazaka;Alaotra Mangoro;;;NON APPARIEE
+33201;Andilamena;Andilamena;Alaotra Mangoro;MG33316011;Andilamena;exact
+33202;Maitsokely;Andilamena;Alaotra Mangoro;MG33316072;Maitsokely;exact
+33203;Ampondrabe;Andilamena;Alaotra Mangoro;;;NON APPARIEE
+33204;Miarinarivo;Andilamena;Alaotra Mangoro;MG33316071;Miarinarivo;exact
+33205;Marovato;Andilamena;Alaotra Mangoro;MG33316052;Marovato;exact
+33206;Maroadabo;Andilamena;Alaotra Mangoro;MG33316051;Maroadabo;exact
+33207;Tanananifololahy;Andilamena;Alaotra Mangoro;MG33316032;Tanananifololahy;exact
+33208;Antanimenabaka;Andilamena;Alaotra Mangoro;MG33316031;Antanimenabaka;exact
+33209;Bemaitso;Andilamena;Alaotra Mangoro;MG33316012;Bemaitso;exact
+33301;Amparafaravola;Amparafaravola;Alaotra Mangoro;MG33312011;Amparafaravola;exact
+33302;Andrebakely Nord;Amparafaravola;Alaotra Mangoro;MG33312152;Andrebakely Nord;exact
+33303;Vohimena;Amparafaravola;Alaotra Mangoro;MG33312151;Vohimena;exact
+33304;Andilana Nord;Amparafaravola;Alaotra Mangoro;MG33312132;Andilana Nord;exact
+33305;Amboavory;Amparafaravola;Alaotra Mangoro;MG33312131;Amboavory;exact
+33306;Ambodimanga;Amparafaravola;Alaotra Mangoro;MG33312133;Ambodimanga;exact
+33307;Tanambe;Amparafaravola;Alaotra Mangoro;MG33312111;Tanambe;exact
+33308;Vohitsara;Amparafaravola;Alaotra Mangoro;MG33312113;Vohitsara;exact
+33309;Beanana;Amparafaravola;Alaotra Mangoro;MG33312112;Beanana;exact
+33310;Ambohijanahary;Amparafaravola;Alaotra Mangoro;MG33312090;Ambohijanahary;exact
+33311;Ambohitrarivo;Amparafaravola;Alaotra Mangoro;MG33312051;Ambohitrarivo;exact
+33312;Anororo;Amparafaravola;Alaotra Mangoro;MG33312052;Anororo;exact
+33313;Sahamamy;Amparafaravola;Alaotra Mangoro;MG33312014;Sahamamy;exact
+33314;Ambohimandroso;Amparafaravola;Alaotra Mangoro;MG33312013;Ambohimandroso;exact
+33315;Bedidy;Amparafaravola;Alaotra Mangoro;MG33312012;Bedidy;exact
+33316;Ambatomainty;Amparafaravola;Alaotra Mangoro;MG33312031;Ambatomainty;exact
+33317;Ampasikely;Amparafaravola;Alaotra Mangoro;MG33312032;Ampasikely;exact
+33318;Andrebakely Sud;Amparafaravola;Alaotra Mangoro;MG33312033;Andrebakely Sud;exact
+33319;Morarano Chrome;Amparafaravola;Alaotra Mangoro;MG33312071;Morarano Chrome;exact
+33320;Ranomainty;Amparafaravola;Alaotra Mangoro;MG33312072;Ranomainty;exact
+33321;Andranobe;Amparafaravola;Alaotra Mangoro;;;NON APPARIEE
+33322;Ambodirano;Amparafaravola;Alaotra Mangoro;;;NON APPARIEE
+33401;Moramanga;Moramanga;Alaotra Mangoro;MG33314010;Moramanga;exact
+33402;Andaingo;Moramanga;Alaotra Mangoro;MG33314350;Andaingo;exact
+33403;Bembary;Moramanga;Alaotra Mangoro;;;NON APPARIEE
+33404;Amboasary;Moramanga;Alaotra Mangoro;MG33314250;Amboasary;exact
+33405;Analasoa;Moramanga;Alaotra Mangoro;;;NON APPARIEE
+33406;Fierenana;Moramanga;Alaotra Mangoro;MG33314270;Fierenana;exact
+33407;Antaniditra;Moramanga;Alaotra Mangoro;MG33314292;Antaniditra;exact
+33408;Mandialaza;Moramanga;Alaotra Mangoro;MG33314291;Mandialaza;exact
+33409;Morarano Gara;Moramanga;Alaotra Mangoro;MG33314110;Morarano Gara;exact
+33410;Ampasipotsy Mandialaza;Moramanga;Alaotra Mangoro;MG33314293;Ampasipotsy Mandialaza;exact
+33411;Ambohidronono;Moramanga;Alaotra Mangoro;MG33314170;Ambohidronono;exact
+33412;Ambohibary;Moramanga;Alaotra Mangoro;MG33314030;Ambohibary;exact
+33413;Belavabary;Moramanga;Alaotra Mangoro;MG33314130;Belavabary;exact
+33414;Anosibe Ifody;Moramanga;Alaotra Mangoro;MG33314091;Anosibe Ifody;exact
+33415;Sabotsy Anjiro;Moramanga;Alaotra Mangoro;MG33314150;Sabotsy Anjiro;exact
+33416;Vodiriana;Moramanga;Alaotra Mangoro;MG33314092;Vodiriana;exact
+33417;Antanandava;Moramanga;Alaotra Mangoro;MG33314310;Antanandava;exact
+33418;Mangarivotra;Moramanga;Alaotra Mangoro;MG33314330;Mangarivotra;exact
+33419;Ambatovola;Moramanga;Alaotra Mangoro;MG33314210;Ambatovola;exact
+33420;Andasibe;Moramanga;Alaotra Mangoro;MG33314070;Andasibe;exact
+33421;Ampasipotsy Gara;Moramanga;Alaotra Mangoro;MG33314050;Ampasimpotsy Gara;proche
+33422;Beforona;Moramanga;Alaotra Mangoro;MG33314190;Beforona;exact
+33423;Lakato;Moramanga;Alaotra Mangoro;MG33314230;Lakato;exact
+33501;Anosibe An'Ala;Anosibe-An'Ala;Alaotra Mangoro;MG33317011;Anosibe An'ala;exact
+33502;Ampandroantraka;Anosibe-An'Ala;Alaotra Mangoro;MG33317031;Ampandroantraka;exact
+33503;Tratramarina;Anosibe-An'Ala;Alaotra Mangoro;MG33317032;Tratramarina;exact
+33504;Ambodimerana;Anosibe-An'Ala;Alaotra Mangoro;;;NON APPARIEE
+33505;Ambatoharanana;Anosibe-An'Ala;Alaotra Mangoro;MG33317072;Ambatoharanana;exact
+33506;Niarovana Marosampanana;Anosibe-An'Ala;Alaotra Mangoro;MG33317053;Niarovana Marosampanana;exact
+33507;Ampasimaneva;Anosibe-An'Ala;Alaotra Mangoro;MG33317012;Ampasimaneva;exact
+33508;Tsaravinany;Anosibe-An'Ala;Alaotra Mangoro;MG33317054;Tsaravinany;exact
+33509;Antandrokomby;Anosibe-An'Ala;Alaotra Mangoro;MG33317051;Antandrokomby;exact
+33510;Ambalaomby;Anosibe-An'Ala;Alaotra Mangoro;MG33317052;Ambalaomby;exact
+33511;Longozabe;Anosibe-An'Ala;Alaotra Mangoro;MG33317071;Longozabe;exact
+41101;Mahajanga Ville;Mahajanga I;Boeny;MG41401001;Mahajanga;proche
+41102;Mahabibo;Mahajanga I;Boeny;MG41401002;Mahabibo;exact
+41201;Belobaka;Mahajanga Ii;Boeny;MG41415011;Belobaka;exact
+41202;Mariarano;Mahajanga Ii;Boeny;MG41415050;Mariarano;exact
+41203;Betsako;Mahajanga Ii;Boeny;MG41415032;Betsako;exact
+41204;Andranoboka;Mahajanga Ii;Boeny;MG41415072;Andranoboka;exact
+41205;Mahajamba Usine;Mahajanga Ii;Boeny;MG41415091;Mahajamba Usine;exact
+41206;Ambalakida;Mahajanga Ii;Boeny;MG41415031;Ambalakida;exact
+41207;Bekobay;Mahajanga Ii;Boeny;MG41415071;Bekobay;exact
+41208;Ambalabe Befanjava;Mahajanga Ii;Boeny;MG41415092;Ambalabe Befanjava;exact
+41209;Boanamary;Mahajanga Ii;Boeny;MG41415012;Boanamary;exact
+41301;Mitsinjo;Mitsinjo;Boeny;MG41407011;Mitsinjo;exact
+41302;Antseza;Mitsinjo;Boeny;MG41407012;Antseza;exact
+41303;Antongomena Bevary;Mitsinjo;Boeny;MG41407030;Antongomena Bevary;exact
+41304;Matsakabanja;Mitsinjo;Boeny;MG41407050;Matsakabanja;exact
+41305;Katsepy;Mitsinjo;Boeny;MG41407070;Katsepy;exact
+41306;Bekipay;Mitsinjo;Boeny;MG41407091;Bekipay;exact
+41307;Ambarimaninga;Mitsinjo;Boeny;MG41407092;Ambarimaninga;exact
+41401;Marovoay Ville;Marovoay;Boeny;MG41406010;Marovoay Ville;exact
+41402;Antanambao Andranolava;Marovoay;Boeny;MG41406032;Antanambao Andranolava;exact
+41403;Marovoay Banlieue;Marovoay;Boeny;MG41406031;Marovoay Banlieue;exact
+41404;Ankazomborona;Marovoay;Boeny;MG41406090;Ankazomborona;exact
+41405;Marosakoa;Marovoay;Boeny;MG41406052;Marosakoa;exact
+41406;Ambolomoty;Marovoay;Boeny;MG41406051;Ambolomoty;exact
+41407;Manaratsandry;Marovoay;Boeny;MG41406111;Manaratsandry;exact
+41408;Tsararano;Marovoay;Boeny;MG41406070;Tsararano;exact
+41409;Anosinalainolona;Marovoay;Boeny;MG41406033;Anosinalainolona;exact
+41410;Antanimasaka;Marovoay;Boeny;MG41406112;Antanimasaka;exact
+41411;Ankaboka;Marovoay;Boeny;MG41406159;Ankaboka;exact
+41412;Bemaharivo;Marovoay;Boeny;MG41406130;Bemaharivo;exact
+41413;Ankaraobato;Marovoay;Boeny;MG41406158;Ankaraobato;exact
+41501;Soalala;Soalala;Boeny;MG41403010;Soalala;exact
+41502;Antsakoamileka;Soalala;Boeny;MG41403051;Antsakoamileka;exact
+41503;Ambohipaky;Soalala;Boeny;MG41403030;Ambohipaky;exact
+41504;Andranomavo;Soalala;Boeny;MG41403050;Andranomavo;exact
+41601;Ambatoboeny;Ambato Boeni;Boeny;MG41405191;Ambatoboeny;exact
+41602;Manerinerina;Ambato Boeni;Boeny;MG41405170;Manerinerina;exact
+41603;Ambondromamy;Ambato Boeni;Boeny;MG41405112;Ambondromamy;exact
+41604;Andranomamy;Ambato Boeni;Boeny;MG41405150;Andranomamy;exact
+41605;Tsaramandroso;Ambato Boeni;Boeny;MG41405111;Tsaramandroso;exact
+41606;Anjiajia;Ambato Boeni;Boeny;MG41405090;Anjiajia;exact
+41607;Andranofasika;Ambato Boeni;Boeny;MG41405052;Andranofasika;exact
+41608;Ankijabe;Ambato Boeni;Boeny;MG41405051;Ankijabe;exact
+41609;Ambesisika;Ambato Boeni;Boeny;;;NON APPARIEE
+41610;Ankirihitra;Ambato Boeni;Boeny;MG41405130;Ankirihitra;exact
+41611;Madirovalo;Ambato Boeni;Boeny;MG41405070;Madirovalo;exact
+41612;Sitampiky;Ambato Boeni;Boeny;MG41405190;Sitampiky;exact
+42101;Antsohihy;Antsohihy;Sofia;MG42413010;Antsohihy;exact
+42102;Ambodimadiro;Antsohihy;Sofia;MG42413171;Ambodimadiro;exact
+42103;Andreba;Antsohihy;Sofia;MG42413172;Andreba;exact
+42104;Antsahabe;Antsohihy;Sofia;MG42413150;Antsahabe;exact
+42105;Ambodimandresy;Antsohihy;Sofia;MG42413090;Ambodimandresy;exact
+42106;Ankerika;Antsohihy;Sofia;MG42413030;Ankerika;exact
+42107;Ampandriankilandy;Antsohihy;Sofia;MG42413051;Ampandriankilandy;exact
+42108;Anjalazala;Antsohihy;Sofia;MG42413052;Anjalazala;exact
+42109;Ambodimanary;Antsohihy;Sofia;MG42413130;Ambodimanary;exact
+42110;Anahidrano;Antsohihy;Sofia;MG42413070;Anahidrano;exact
+42111;Anjiamangirana;Antsohihy;Sofia;MG42413110;Anjiamangirana;exact
+42112;Maroala;Antsohihy;Sofia;MG42413190;Maroala;exact
+42113;Ambalafaminty;Antsohihy;Sofia;;;NON APPARIEE
+42201;Analalava;Analalava;Sofia;MG42411011;Analalava;exact
+42202;Ambolobozo;Analalava;Sofia;MG42411030;Ambolobozo;exact
+42203;Ambarijeby Sud;Analalava;Sofia;MG42411012;Ambarijeby Sud;exact
+42204;Befotaka Nord;Analalava;Sofia;MG42411050;Befotaka Nord;exact
+42205;Maromandia;Analalava;Sofia;MG42411090;Maromandia;exact
+42206;Ankaramibe;Analalava;Sofia;MG42411170;Ankaramy;proche
+42207;Ambaliha;Analalava;Sofia;MG42411070;Ambaliha;exact
+42208;Marovantaza;Analalava;Sofia;MG42411150;Marovantaza;exact
+42209;Andrevorevo;Analalava;Sofia;;;NON APPARIEE
+42210;Marovatolena;Analalava;Sofia;MG42411110;Marovatolena;exact
+42211;Mahadrodroka;Analalava;Sofia;MG42411210;Mahadrodroka;exact
+42212;Angoaka Sud;Analalava;Sofia;MG42411132;Angoaka Sud;exact
+42213;Bejofo;Analalava;Sofia;;;NON APPARIEE
+42214;Antonibe;Analalava;Sofia;MG42411190;Antonibe;exact
+42215;Andribavontsona;Analalava;Sofia;MG42411131;Andribavontsona;exact
+42301;Bealanana;Bealanana;Sofia;MG42414010;Bealanana;exact
+42302;Beandrarezona;Bealanana;Sofia;MG42414031;Beandrarezona;exact
+42303;Antananivo Haut;Bealanana;Sofia;MG42414032;Antananivo Haut;exact
+42304;Antsamaka;Bealanana;Sofia;MG42414050;Antsamaka;exact
+42305;Ambatosia;Bealanana;Sofia;MG42414071;Ambatosia;exact
+42306;Ambodiampana;Bealanana;Sofia;MG42414072;Ambodiampana;exact
+42307;Ambatoriha Est;Bealanana;Sofia;MG42414090;Ambatoriha Est;exact
+42308;Ambovonomby;Bealanana;Sofia;MG42414110;Ambovonomby;exact
+42309;Analila;Bealanana;Sofia;MG42414131;Analila;exact
+42310;Anjozoromadosy;Bealanana;Sofia;MG42414132;Anjozoromadosy;exact
+42311;Mangindrano;Bealanana;Sofia;MG42414151;Mangindrano;exact
+42312;Ambararatabe Nord;Bealanana;Sofia;MG42414152;Ambararatabe Nord;exact
+42313;Ambodisikidy;Bealanana;Sofia;MG42414171;Ambodisikidy;exact
+42314;Ambararata Sofia;Bealanana;Sofia;MG42414172;Ambararata Sofia;exact
+42315;Marotolana;Bealanana;Sofia;MG42414190;Marotolana;exact
+42316;Ambodiadabo M;Bealanana;Sofia;MG42414211;Ambodiadabo M;exact
+42317;Ankazotokana;Bealanana;Sofia;MG42414212;Ankazotokana;exact
+42318;Ambalaromba;Bealanana;Sofia;MG42414213;Ambalaromba;exact
+42319;Ambohimisondrotra;Bealanana;Sofia;;;NON APPARIEE
+42320;Antsiradava;Bealanana;Sofia;;;NON APPARIEE
+42401;Befandriana Nord;Befandriana Nord;Sofia;MG42412010;Befandriana Nord;exact
+42402;Morafeno;Befandriana Nord;Sofia;MG42412030;Morafeno;exact
+42403;Ambodimotso Sud;Befandriana Nord;Sofia;MG42412050;Ambodimotso Sud;exact
+42404;Tsiamalao;Befandriana Nord;Sofia;MG42412070;Tsiamalao;exact
+42405;Maroamalona;Befandriana Nord;Sofia;MG42412090;Maroamalona;exact
+42406;Tsarahonenana;Befandriana Nord;Sofia;MG42412110;Tsarahonenana;exact
+42407;Antsakanalabe;Befandriana Nord;Sofia;MG42412130;Antsakanalabe;exact
+42408;Ambararata;Befandriana Nord;Sofia;MG42412150;Ambararata;exact
+42409;Ambolidibe Est;Befandriana Nord;Sofia;MG42412170;Ambolidibe Est;exact
+42410;Ankarongana;Befandriana Nord;Sofia;MG42412190;Ankarongana;exact
+42411;Antsakabary;Befandriana Nord;Sofia;MG42412210;Antsakabary;exact
+42412;Matsondakana;Befandriana Nord;Sofia;MG42412230;Matsondakana;exact
+42413;Belalona;Befandriana Nord;Sofia;;;NON APPARIEE
+42414;Ambodimotso Nord;Befandriana Nord;Sofia;;;NON APPARIEE
+42501;Port Berge;Port-Berge;Sofia;MG42409010;Port Berge;exact
+42502;Tsarahasina;Port-Berge;Sofia;MG42409050;Tsarahasina;exact
+42503;Port Berge Ii;Port-Berge;Sofia;MG42409190;Port Berge II;exact
+42504;Ambodivongo;Port-Berge;Sofia;MG42409172;Ambodivongo;exact
+42505;Ihobaka;Port-Berge;Sofia;;;NON APPARIEE
+42506;Ambodimahabibo;Port-Berge;Sofia;MG42409171;Ambodimahabibo;exact
+42507;Marovato;Port-Berge;Sofia;MG42409150;Marovato;exact
+42508;Tsaratanana I;Port-Berge;Sofia;MG42409032;Tsaratanana I;exact
+42509;Andranomeva;Port-Berge;Sofia;MG42409091;Andranomeva;exact
+42510;Ambatomilahatrano;Port-Berge;Sofia;;;NON APPARIEE
+42511;Amparihy;Port-Berge;Sofia;MG42409092;Amparihy;exact
+42512;Ambanjabe;Port-Berge;Sofia;MG42409031;Ambanjabe;exact
+42513;Leanja;Port-Berge;Sofia;MG42409111;Leanja;exact
+42514;Ambodisakoana;Port-Berge;Sofia;MG42409112;Ambodisakoana;exact
+42515;Tsinjomitondraka;Port-Berge;Sofia;MG42409131;Tsinjomitondraka;exact
+42516;Maevaranohely;Port-Berge;Sofia;MG42409132;Maevaranohely;exact
+42517;Andranomena I;Port-Berge;Sofia;;;NON APPARIEE
+42518;Tsiningia;Port-Berge;Sofia;MG42409070;Tsiningia;exact
+42601;Mandritsara;Mandritsara;Sofia;MG42410010;Mandritsara;exact
+42602;Pont Sofia;Mandritsara;Sofia;MG42410372;Pont Sofia;exact
+42603;Ankiabe Salohy;Mandritsara;Sofia;MG42410371;Ankiabe-Salohy;exact
+42604;Antsatramidola;Mandritsara;Sofia;MG42410231;Antsatramidola;exact
+42605;Ambilombe;Mandritsara;Sofia;MG42410270;Ambilombe;exact
+42606;Kalandy;Mandritsara;Sofia;MG42410090;Kalandy;exact
+42607;Ambinanifango;Mandritsara;Sofia;;;NON APPARIEE
+42608;Antsoha;Mandritsara;Sofia;MG42410050;Antsoha;exact
+42609;Ambodiamontana Kianga;Mandritsara;Sofia;MG42410192;Ambodiamontana Kianga;exact
+42610;Ankiakabe Fonoko;Mandritsara;Sofia;MG42410232;Ankiakabe-Fonoko;exact
+42611;Ambaripaika;Mandritsara;Sofia;MG42410191;Ambaripaika;exact
+42612;Anjiabe;Mandritsara;Sofia;MG42410310;Anjiabe;exact
+42613;Ambalakirajy;Mandritsara;Sofia;MG42410211;Ambalakirajy;exact
+42614;Tsarajomoka;Mandritsara;Sofia;MG42410212;Tsarajomoka;exact
+42615;Amboaboa;Mandritsara;Sofia;MG42410130;Amboaboa;exact
+42616;Antanandava;Mandritsara;Sofia;MG42410030;Antanandava;exact
+42617;Ambarikorano;Mandritsara;Sofia;MG42410171;Ambarikorano;exact
+42618;Andratamarina;Mandritsara;Sofia;MG42410172;Andratamarina;exact
+42619;Manampaneva;Mandritsara;Sofia;MG42410150;Manampaneva;exact
+42620;Tsaratanana;Mandritsara;Sofia;MG42410070;Tsaratanana;exact
+42621;Antsirabe Centre;Mandritsara;Sofia;MG42410111;Antsirabe Centre;exact
+42622;Antsiatsiaka;Mandritsara;Sofia;MG42410112;Antsiatsiaka;exact
+42623;Antanambaon'Amberina;Mandritsara;Sofia;MG42410410;Antanambaon'amberina;exact
+42624;Marotandrano;Mandritsara;Sofia;MG42410250;Marotandrano;exact
+42625;Ambodiadabo;Mandritsara;Sofia;MG42410391;Ambodiadabo;exact
+42626;Amborondolo;Mandritsara;Sofia;MG42410392;Amborondolo;exact
+42627;Ampatakamaroreny;Mandritsara;Sofia;MG42410350;Ampatakamaroreny;exact
+42628;Ambohisoa;Mandritsara;Sofia;MG42410330;Ambohisoa;exact
+42629;Andohajango;Mandritsara;Sofia;MG42410290;Andohajango;exact
+42701;Mampikony I;Mampikony;Sofia;MG42423010;Mampikony I;exact
+42702;Ankiririky;Mampikony;Sofia;MG42423052;Ankiririky;exact
+42703;Ambohitoaka;Mampikony;Sofia;MG42423051;Ambohitoaka;exact
+42704;Ampasimatera;Mampikony;Sofia;MG42423111;Ampasimatera;exact
+42705;Ambodihazoambo;Mampikony;Sofia;MG42423112;Ambodihazoambo;exact
+42706;Anovilava Nord;Mampikony;Sofia;;;NON APPARIEE
+42707;Komajia;Mampikony;Sofia;MG42423090;Komajia;exact
+42708;Mampikony Ii;Mampikony;Sofia;MG42423030;Mampikony II;exact
+42709;Betaramahamay;Mampikony;Sofia;MG42423073;Betaramahamay;exact
+42710;Bekoratsaka;Mampikony;Sofia;MG42423071;Bekoratsaka;exact
+42711;Malakialina;Mampikony;Sofia;MG42423072;Malakialina;exact
+43101;Maevatanana I;Maevatanana;Betsiboka;MG43404010;Maevatanana I;exact
+43102;Mangabe;Maevatanana;Betsiboka;MG43404191;Mangabe;exact
+43103;Ambalanjanakomby;Maevatanana;Betsiboka;MG43404131;Ambalanjanakomby;exact
+43104;Berivotra;Maevatanana;Betsiboka;MG43404194;Berivotra;exact
+43105;Ambalajia;Maevatanana;Betsiboka;MG43404112;Ambalajia;exact
+43106;Tsararano;Maevatanana;Betsiboka;MG43404111;Tsararano;exact
+43107;Madiromirafy;Maevatanana;Betsiboka;MG43404192;Madiromirafy;exact
+43108;Beratsimanina;Maevatanana;Betsiboka;MG43404032;Beratsimanina;exact
+43109;Marokoro;Maevatanana;Betsiboka;MG43404132;Marokoro;exact
+43110;Maevatanana Ii;Maevatanana;Betsiboka;MG43404031;Maevatanana II;exact
+43111;Beanana;Maevatanana;Betsiboka;MG43404193;Beanana;exact
+43112;Bemokotra;Maevatanana;Betsiboka;MG43404050;Bemokotra;exact
+43113;Mahazoma;Maevatanana;Betsiboka;MG43404070;Mahazoma;exact
+43114;Maria;Maevatanana;Betsiboka;MG43404150;Maria;exact
+43115;Antanimbary;Maevatanana;Betsiboka;MG43404092;Antanimbary;exact
+43116;Antsiafabositra;Maevatanana;Betsiboka;MG43404091;Antsiafabositra;exact
+43117;Andriba;Maevatanana;Betsiboka;MG43404171;Andriba;exact
+43118;Mahatsinjo;Maevatanana;Betsiboka;MG43404172;Mahatsinjo;exact
+43119;Morafeno;Maevatanana;Betsiboka;MG43404173;Morafeno;exact
+43201;Tsaratanana;Tsaratanana;Betsiboka;MG43408010;Tsaratanana;exact
+43202;Sarobaratra;Tsaratanana;Betsiboka;MG43408110;Sarobaratra;exact
+43203;Tsararova;Tsaratanana;Betsiboka;MG43408050;Tsararova;exact
+43204;Bekapaika;Tsaratanana;Betsiboka;MG43408030;Bekapaika;exact
+43205;Betrandraka;Tsaratanana;Betsiboka;MG43408070;Betrandraka;exact
+43206;Sakoamadinika;Tsaratanana;Betsiboka;MG43408210;Sakoamadinika;exact
+43207;Keliloha;Tsaratanana;Betsiboka;MG43408090;Keliloha;exact
+43208;Andriamena;Tsaratanana;Betsiboka;MG43408150;Andriamena;exact
+43209;Ampandrana;Tsaratanana;Betsiboka;MG43408130;Ampandrana;exact
+43210;Ambakireny;Tsaratanana;Betsiboka;MG43408170;Ambakireny;exact
+43211;Brieville;Tsaratanana;Betsiboka;MG43408190;Brieville;exact
+43212;Isinko;Tsaratanana;Betsiboka;;;NON APPARIEE
+43213;Manakana;Tsaratanana;Betsiboka;MG43408230;Manakana;exact
+43301;Kandreho;Kandreho;Betsiboka;MG43416011;Kandreho;exact
+43302;Antanimbaribe;Kandreho;Betsiboka;MG43416030;Antanimbaribe;exact
+43303;Ambaliha;Kandreho;Betsiboka;MG43416012;Ambaliha;exact
+43304;Behazomaty;Kandreho;Betsiboka;MG43416013;Behazomaty;exact
+43305;Andasibe;Kandreho;Betsiboka;MG43416052;Andasibe;exact
+43306;Mahatsinjo Sud;Kandreho;Betsiboka;MG43416053;Mahatsinjo Sud;exact
+43307;Betaimboay;Kandreho;Betsiboka;MG43416051;Betaimboay;exact
+44101;Maintirano;Maintirano;Melaky;MG44421010;Maintirano;exact
+44102;Bebaboky Sud;Maintirano;Melaky;MG44421232;Bebaboky Sud;exact
+44103;Bemokotra Sud;Maintirano;Melaky;MG44421233;Bemokotra Sud;exact
+44104;Berevo/ranobe;Maintirano;Melaky;MG44421231;Berevo/ranobe;exact
+44105;Antsaidoha Bebao;Maintirano;Melaky;MG44421210;Antsaidoha Bebao;exact
+44106;Veromanga;Maintirano;Melaky;MG44421192;Veromanga;exact
+44107;Tambohorano;Maintirano;Melaky;MG44421191;Tambohorano;exact
+44108;Andranovao;Maintirano;Melaky;MG44421194;Andranovao;exact
+44109;Maromavo;Maintirano;Melaky;MG44421193;Maromavo;exact
+44110;Marohazo;Maintirano;Melaky;MG44421130;Marohazo;exact
+44111;Andrea;Maintirano;Melaky;MG44421090;Andrea;exact
+44112;Belitsaky;Maintirano;Melaky;MG44421170;Belitsaky;exact
+44113;Mafaijijo;Maintirano;Melaky;MG44421030;Mafaijijo;exact
+44114;Andabotoka;Maintirano;Melaky;MG44421050;Andabotoka;exact
+44115;Betanatanana;Maintirano;Melaky;MG44421070;Betanatanana;exact
+44116;Ankisatra;Maintirano;Melaky;MG44421110;Ankisatra;exact
+44117;Antsondrodava;Maintirano;Melaky;MG44421150;Antsondrodava;exact
+44201;Besalampy;Besalampy;Melaky;MG44402011;Besalampy;exact
+44202;Ampako;Besalampy;Melaky;MG44402012;Ampako;exact
+44203;Marovoay Sud;Besalampy;Melaky;MG44402030;Marovoay Sud;exact
+44204;Soanenga;Besalampy;Melaky;MG44402050;Soanenga;exact
+44205;Bekodoka;Besalampy;Melaky;MG44402071;Bekodoka;exact
+44206;Ambolodia Sud;Besalampy;Melaky;MG44402072;Ambolodia Sud;exact
+44207;Ankasakasa Tsibiray;Besalampy;Melaky;MG44402090;Ankasakasa Tsibiray;exact
+44208;Mahabe;Besalampy;Melaky;MG44402110;Mahabe;exact
+44209;Antsirasira;Besalampy;Melaky;MG44402111;Antsirasira;exact
+44301;Ambatomainty;Ambatomainty;Melaky;MG44417011;Ambatomainty;exact
+44302;Bemarivo;Ambatomainty;Melaky;MG44417012;Bemarivo;exact
+44303;Marotsialeha;Ambatomainty;Melaky;MG44417032;Marotsialeha;exact
+44304;Sarodrano;Ambatomainty;Melaky;MG44417031;Sarodrano;exact
+44305;Makaraingo;Ambatomainty;Melaky;;;NON APPARIEE
+44401;Morafenobe;Morafenobe;Melaky;MG44422010;Morafenobe;exact
+44402;Antranokoaky;Morafenobe;Melaky;;;NON APPARIEE
+44403;Andramy;Morafenobe;Melaky;MG44422030;Andramy;exact
+44404;Beravina;Morafenobe;Melaky;MG44422050;Beravina;exact
+44501;Antsalova;Antsalova;Melaky;MG44420010;Antsalova;exact
+44502;Soahany;Antsalova;Melaky;MG44420030;Soahany;exact
+44503;Bemaraha Atsinanana;Antsalova;Melaky;;;NON APPARIEE
+44504;Masoarivo;Antsalova;Melaky;MG44420050;Masoarivo;exact
+44505;Trangahy;Antsalova;Melaky;MG44420070;Trangahy;exact
+44506;Bekopaka;Antsalova;Melaky;MG44420090;Bekopaka;exact
+51101;Tanambao I;Toliary I;Atsimo Andrefana;MG51501001;Tanambao I;exact
+51102;Tanambao Ii Tsf Nord;Toliary I;Atsimo Andrefana;MG51501002;Tanambao II Tsf Nord;exact
+51103;Mahavatse I;Toliary I;Atsimo Andrefana;MG51501003;Mahavatse I;exact
+51104;Mahavatse Ii;Toliary I;Atsimo Andrefana;MG51501004;Mahavatse II;exact
+51105;Betania;Toliary I;Atsimo Andrefana;MG51501005;Betania;exact
+51106;Besakoa;Toliary I;Atsimo Andrefana;MG51501006;Besakoa;exact
+51107;Ankenta;Toliary I;Atsimo Andrefana;MG51501007;Anketa;proche
+51201;Beroroha;Beroroha;Atsimo Andrefana;MG51503011;Beroroha;exact
+51202;Bemavo;Beroroha;Atsimo Andrefana;MG51503012;Bemavo;exact
+51203;Fanjakana;Beroroha;Atsimo Andrefana;MG51503030;Fanjakana;exact
+51204;Behisatsy;Beroroha;Atsimo Andrefana;MG51503050;Behisatsy;exact
+51205;Marerano;Beroroha;Atsimo Andrefana;MG51503070;Marerano;exact
+51206;Mandronarivo;Beroroha;Atsimo Andrefana;MG51503091;Mandronarivo;exact
+51207;Tanamary;Beroroha;Atsimo Andrefana;MG51503092;Tanamary;exact
+51208;Sakena;Beroroha;Atsimo Andrefana;MG51503093;Sakena;exact
+51209;Tanandava;Beroroha;Atsimo Andrefana;;;NON APPARIEE
+51301;Cu Morombe;Morombe;Atsimo Andrefana;MG51504010;Cu Morombe;exact
+51302;Befandefa;Morombe;Atsimo Andrefana;MG51504030;Befandefa;exact
+51303;Basibasy;Morombe;Atsimo Andrefana;MG51504150;Basibasy;exact
+51304;Antongo Vaovao;Morombe;Atsimo Andrefana;MG51504070;Antongo Vaovao;exact
+51305;Ambahikily;Morombe;Atsimo Andrefana;MG51504050;Ambahikily;exact
+51306;Tanandava Station;Morombe;Atsimo Andrefana;MG51504051;Tanandava Station;exact
+51307;Ankatsakatsa Sud;Morombe;Atsimo Andrefana;;;NON APPARIEE
+51308;Befandriana Sud;Morombe;Atsimo Andrefana;MG51504110;Befandriana Sud;exact
+51309;Antanimieva;Morombe;Atsimo Andrefana;MG51504130;Antanimieva;exact
+51401;Ankazoabo Sud;Ankazoabo;Atsimo Andrefana;MG51505011;Ankazoabo Sud;exact
+51402;Ankeriky;Ankazoabo;Atsimo Andrefana;MG51505031;Ankeriky;exact
+51403;Tandrano;Ankazoabo;Atsimo Andrefana;MG51505030;Tandrano;exact
+51404;Berenty;Ankazoabo;Atsimo Andrefana;MG51505071;Berenty;exact
+51405;Ankilivalokely;Ankazoabo;Atsimo Andrefana;MG51505073;Ankilivalokely;exact
+51406;Ilemby;Ankazoabo;Atsimo Andrefana;MG51505072;Ilemby;exact
+51407;Fotivolo;Ankazoabo;Atsimo Andrefana;MG51505012;Fotivolo;exact
+51408;Andranomafana;Ankazoabo;Atsimo Andrefana;MG51505050;Andranomafana;exact
+51409;Ambatolahy;Ankazoabo;Atsimo Andrefana;MG51505051;Ambatolahy;exact
+51501;Sakaraha;Sakaraha;Atsimo Andrefana;MG51512011;Sakaraha;exact
+51502;Miary Taheza;Sakaraha;Atsimo Andrefana;MG51512012;Miary Taheza;exact
+51503;Miary Lamatihy;Sakaraha;Atsimo Andrefana;MG51512030;Miary Lamatihy;exact
+51504;Mahaboboka;Sakaraha;Atsimo Andrefana;MG51512050;Mahaboboka;exact
+51505;Amboronabo;Sakaraha;Atsimo Andrefana;MG51512070;Amboronabo;exact
+51506;Bereketa;Sakaraha;Atsimo Andrefana;MG51512090;Bereketa;exact
+51507;Andamasiny Vineta;Sakaraha;Atsimo Andrefana;MG51512111;Andamasiny Vineta;exact
+51508;Mihavatsy;Sakaraha;Atsimo Andrefana;MG51512112;Mihavatsy;exact
+51509;Andranolava;Sakaraha;Atsimo Andrefana;MG51512130;Andranolava;exact
+51510;Ambinany;Sakaraha;Atsimo Andrefana;MG51512150;Ambinany;exact
+51511;Mikoboka;Sakaraha;Atsimo Andrefana;MG51512171;Mikoboka;exact
+51512;Mitsinjo;Sakaraha;Atsimo Andrefana;MG51512172;Mitsinjo;exact
+51601;Miary Ambohibola;Toliary Ii;Atsimo Andrefana;MG51520071;Miary Ambohibola;exact
+51602;Soahazo;Toliary Ii;Atsimo Andrefana;MG51520331;Soahazo;exact
+51603;Analamisampy;Toliary Ii;Atsimo Andrefana;MG51520330;Analamisampy;exact
+51604;Ankililoaka;Toliary Ii;Atsimo Andrefana;MG51520310;Ankililoaka;exact
+51605;Milenaka;Toliary Ii;Atsimo Andrefana;MG51520290;Milenaka;exact
+51606;Tsifota;Toliary Ii;Atsimo Andrefana;MG51520251;Tsifota;exact
+51607;Manombo Sud;Toliary Ii;Atsimo Andrefana;MG51520250;Manombo Sud;exact
+51608;Marofoty;Toliary Ii;Atsimo Andrefana;MG51520210;Marofoty;exact
+51609;Tsianisiha;Toliary Ii;Atsimo Andrefana;MG51520230;Tsianisiha;exact
+51610;Ankilimalinike;Toliary Ii;Atsimo Andrefana;MG51520170;Ankilimalinike;exact
+51611;Belalanda;Toliary Ii;Atsimo Andrefana;MG51520030;Belalanda;exact
+51612;Maromiandra;Toliary Ii;Atsimo Andrefana;MG51520090;Maromiandra;exact
+51613;Behompy;Toliary Ii;Atsimo Andrefana;MG51520072;Behompy;exact
+51614;Andranovory;Toliary Ii;Atsimo Andrefana;MG51520270;Andranovory;exact
+51615;Andranohinaly;Toliary Ii;Atsimo Andrefana;MG51520112;Andranohinaly;exact
+51616;Mitsinjo Betanimena;Toliary Ii;Atsimo Andrefana;MG51520010;Mitsinjo Betanimena;exact
+51617;Betsinjaka;Toliary Ii;Atsimo Andrefana;MG51520050;Betsinjaka;exact
+51618;Ambohimahavelona;Toliary Ii;Atsimo Andrefana;MG51520111;Ambohimahavelona;exact
+51619;Ambolofoty;Toliary Ii;Atsimo Andrefana;MG51520150;Ambolofoty;exact
+51620;Saint Augustin;Toliary Ii;Atsimo Andrefana;MG51520131;Saint Augustin;exact
+51621;Antanimena Onilahy;Toliary Ii;Atsimo Andrefana;MG51520191;Antanimena Onilahy;exact
+51622;Manorofify;Toliary Ii;Atsimo Andrefana;MG51520192;Manorofify;exact
+51623;Soalara Sud;Toliary Ii;Atsimo Andrefana;MG51520133;Soalara Sud;exact
+51624;Anakao;Toliary Ii;Atsimo Andrefana;MG51520132;Anakao;exact
+51625;Beheloka;Toliary Ii;Atsimo Andrefana;MG51520358;Beheloka;exact
+51626;Efoetse;Toliary Ii;Atsimo Andrefana;MG51520359;Efoetse;exact
+51701;Benenitra;Benenitra;Atsimo Andrefana;MG51521010;Benenitra;exact
+51702;Ehara;Benenitra;Atsimo Andrefana;MG51521050;Ehara;exact
+51703;Ankilimary;Benenitra;Atsimo Andrefana;MG51521051;Ankilimary;exact
+51704;Ianapera;Benenitra;Atsimo Andrefana;MG51521031;Ianapera;exact
+51705;Benonoky;Benenitra;Atsimo Andrefana;MG51521033;Benonoky;exact
+51706;Ambalavato;Benenitra;Atsimo Andrefana;MG51521032;Ambalavato;exact
+51801;Betioky Atsimo;Betioky Atsimo;Atsimo Andrefana;MG51506011;Betioky Atsimo;exact
+51802;Ankilivalo;Betioky Atsimo;Atsimo Andrefana;MG51506192;Ankilivalo;exact
+51803;Andranomangatsiaka;Betioky Atsimo;Atsimo Andrefana;MG51506191;Andranomangatsiaka;exact
+51804;Vatolatsaka;Betioky Atsimo;Atsimo Andrefana;MG51506113;Vatolatsaka;exact
+51805;Besely;Betioky Atsimo;Atsimo Andrefana;MG51506112;Besely;exact
+51806;Bezaha;Betioky Atsimo;Atsimo Andrefana;MG51506150;Bezaha;exact
+51807;Tongobory;Betioky Atsimo;Atsimo Andrefana;MG51506111;Tongobory;exact
+51808;Manalobe;Betioky Atsimo;Atsimo Andrefana;MG51506170;Manalobe;exact
+51809;Fenoandala;Betioky Atsimo;Atsimo Andrefana;MG51506230;Fenoandala;exact
+51810;Salobe;Betioky Atsimo;Atsimo Andrefana;MG51506270;Salobe;exact
+51811;Montifeno;Betioky Atsimo;Atsimo Andrefana;MG51506313;Montifeno;exact
+51812;Tanambao Haut;Betioky Atsimo;Atsimo Andrefana;MG51506290;Tanambao Haut;exact
+51813;Antsavoa;Betioky Atsimo;Atsimo Andrefana;MG51506312;Antsavoa;exact
+51814;Belamoty;Betioky Atsimo;Atsimo Andrefana;MG51506311;Belamoty;exact
+51815;Savazy Ii;Betioky Atsimo;Atsimo Andrefana;MG51506314;Savazy II;exact
+51816;Tameantsoa;Betioky Atsimo;Atsimo Andrefana;MG51506090;Tameantsoa;exact
+51817;Antohabato;Betioky Atsimo;Atsimo Andrefana;MG51506070;Antohabato;exact
+51818;Ankazombalala;Betioky Atsimo;Atsimo Andrefana;MG51506130;Ankazombalala;exact
+51819;Ankazomanga Ouest;Betioky Atsimo;Atsimo Andrefana;MG51506014;Ankazomanga Ouest;exact
+51820;Maroarivo Ankazomanga;Betioky Atsimo;Atsimo Andrefana;MG51506015;Maroarivo Ankazomanga;exact
+51821;Beantake;Betioky Atsimo;Atsimo Andrefana;MG51506030;Beantake;exact
+51822;Ambatry Mitsinjo;Betioky Atsimo;Atsimo Andrefana;MG51506013;Ambatry Mitsinjo;exact
+51823;Masiaboay;Betioky Atsimo;Atsimo Andrefana;MG51506050;Masiaboay;exact
+51824;Sakamasay;Betioky Atsimo;Atsimo Andrefana;MG51506012;Sakamasay;exact
+51825;Beora;Betioky Atsimo;Atsimo Andrefana;MG51506016;Beora;exact
+51826;Soamanonga;Betioky Atsimo;Atsimo Andrefana;MG51506210;Soamanonga;exact
+51827;Marosavoa;Betioky Atsimo;Atsimo Andrefana;MG51506252;Marosavoa;exact
+51828;Soaserana;Betioky Atsimo;Atsimo Andrefana;MG51506251;Soaserana;exact
+51829;Lazarivo;Betioky Atsimo;Atsimo Andrefana;MG51506330;Lazarivo;exact
+51830;Vohimary;Betioky Atsimo;Atsimo Andrefana;MG51506331;Vohimary;exact
+51901;Ampanihy Centre;Ampanihy Ouest;Atsimo Andrefana;MG51507010;Ampanihy Ouest;proche
+51902;Beroy Atsimo;Ampanihy Ouest;Atsimo Andrefana;MG51507270;Beroy Atsimo;exact
+51903;Agnavoha;Ampanihy Ouest;Atsimo Andrefana;MG51507291;Agnavoha;exact
+51904;Fotadrevo;Ampanihy Ouest;Atsimo Andrefana;MG51507290;Fotadrevo;exact
+51905;Vohitany;Ampanihy Ouest;Atsimo Andrefana;MG51507250;Vohitany;exact
+51906;Beahitse;Ampanihy Ouest;Atsimo Andrefana;MG51507190;Beahitse;exact
+51907;Gogogogo;Ampanihy Ouest;Atsimo Andrefana;MG51507210;Gogogogo;exact
+51908;Belafike Haut;Ampanihy Ouest;Atsimo Andrefana;MG51507170;Belafike Haut;exact
+51909;Ejeda;Ampanihy Ouest;Atsimo Andrefana;MG51507150;Ejeda;exact
+51910;Beara;Ampanihy Ouest;Atsimo Andrefana;MG51507111;Beara;exact
+51911;Antaly;Ampanihy Ouest;Atsimo Andrefana;MG51507110;Antaly;exact
+51912;Ankilimivory;Ampanihy Ouest;Atsimo Andrefana;MG51507130;Ankilimivory;exact
+51913;Maniry;Ampanihy Ouest;Atsimo Andrefana;MG51507090;Maniry;exact
+51914;Ankilizato;Ampanihy Ouest;Atsimo Andrefana;MG51507070;Ankilizato;exact
+51915;Itampolo;Ampanihy Ouest;Atsimo Andrefana;MG51507310;Itampolo;exact
+51916;Androimpano;Ampanihy Ouest;Atsimo Andrefana;MG51507311;Androipano;proche
+51917;Ankiliabo;Ampanihy Ouest;Atsimo Andrefana;MG51507030;Ankiliabo;exact
+51918;Amborompotsy;Ampanihy Ouest;Atsimo Andrefana;MG51507050;Amborompotsy;exact
+51919;Androka;Ampanihy Ouest;Atsimo Andrefana;MG51507230;Androka;exact
+52101;Ambovombe;Ambovombe Androy;Androy;MG52516011;Ambovombe;exact
+52102;Anjeky Ankilikira;Ambovombe Androy;Androy;MG52516014;Anjeky Ankilikira;exact
+52103;Maroalopoty;Ambovombe Androy;Androy;MG52516072;Maroalopoty;exact
+52104;Maroalomainty;Ambovombe Androy;Androy;MG52516071;Maroalomainty;exact
+52105;Ambohimalaza;Ambovombe Androy;Androy;MG52516033;Ambohimalaza;exact
+52106;Ambonaivo;Ambovombe Androy;Androy;MG52516050;Ambonaivo;exact
+52107;Analamary;Ambovombe Androy;Androy;MG52516032;Analamary;exact
+52108;Ambondro;Ambovombe Androy;Androy;MG52516091;Ambondro;exact
+52109;Ambazoa;Ambovombe Androy;Androy;MG52516092;Ambazoa;exact
+52110;Erada;Ambovombe Androy;Androy;MG52516013;Erada;exact
+52111;Sihanamaro;Ambovombe Androy;Androy;MG52516111;Sihanamaro;exact
+52112;Ambanisarika;Ambovombe Androy;Androy;MG52516031;Ambanisarika;exact
+52113;Tsimananada;Ambovombe Androy;Androy;MG52516012;Tsimananada;exact
+52201;Bekily Centre;Bekily;Androy;;;NON APPARIEE
+52202;Maroviro;Bekily;Androy;MG52518152;Maroviro;exact
+52203;Ambahita;Bekily;Androy;MG52518151;Ambahita;exact
+52204;Ambatosola;Bekily;Androy;MG52518091;Ambatosola;exact
+52205;Vohimanga;Bekily;Androy;MG52518252;Vohimanga;exact
+52206;Beraketa;Bekily;Androy;MG52518251;Beraketa;exact
+52207;Tanandava;Bekily;Androy;MG52518210;Tanandava;exact
+52208;Tsirandrany;Bekily;Androy;MG52518092;Tsirandrany;exact
+52209;Besakoa;Bekily;Androy;MG52518032;Besakoa;exact
+52210;Ankaranabo Nord;Bekily;Androy;MG52518031;Ankaranabo Nord;exact
+52211;Mikaikarivo;Bekily;Androy;;;NON APPARIEE
+52212;Anja Nord;Bekily;Androy;MG52518050;Anja Nord;exact
+52213;Antsakoamaro;Bekily;Androy;MG52518070;Antsakoamaro;exact
+52214;Tsikolaky;Bekily;Androy;MG52518110;Tsikolaky;exact
+52215;Manakompy;Bekily;Androy;MG52518130;Manakompy;exact
+52216;Anivorano Mitsinjo;Bekily;Androy;MG52518290;Anivorano Mitsinjo;exact
+52217;Beteza;Bekily;Androy;MG52518190;Beteza;exact
+52218;Bekitro;Bekily;Androy;MG52518230;Bekitro;exact
+52219;Belindo Mahasoa;Bekily;Androy;MG52518170;Belindo Mahasoa;exact
+52220;Bevitiky;Bekily;Androy;MG52518270;Bevitiky;exact
+52301;Beloha;Beloha;Androy;MG52513010;Beloha;exact
+52302;Tranoroa;Beloha;Androy;MG52513091;Tranoroa;exact
+52303;Ambatotsivala;Beloha;Androy;MG52513093;Ambatotsivala;exact
+52304;Behabobo;Beloha;Androy;MG52513092;Behabobo;exact
+52305;Maheny;Beloha;Androy;;;NON APPARIEE
+52306;Kopoky;Beloha;Androy;MG52513050;Kopoky;exact
+52307;Marolinta;Beloha;Androy;MG52513070;Marolinta;exact
+52308;Tranovaho;Beloha;Androy;MG52513030;Tranovaho;exact
+52401;Tsihombe;Tsihombe;Androy;MG52514011;Tsihombe;exact
+52402;Ankilivalo;Tsihombe;Androy;MG52514013;Ankilivalo;exact
+52403;Imongy;Tsihombe;Androy;MG52514072;Imongy;exact
+52404;Antaritarika;Tsihombe;Androy;MG52514071;Antaritarika;exact
+52405;Nikoly;Tsihombe;Androy;MG52514012;Nikoly;exact
+52406;Behazomanga;Tsihombe;Androy;MG52514014;Behazomanga;exact
+52407;Anjampaly;Tsihombe;Androy;MG52514032;Anjampaly;exact
+52408;Betanty (faux Cap);Tsihombe;Androy;MG52514031;Betanty (Faux Cap);exact
+52409;Marovato;Tsihombe;Androy;MG52514050;Marovato;exact
+52501;Antanimora Atsimo;Antanimora Atsimo;Androy;MG52519130;Antanimora Atsimo;exact
+52502;Ampamata;Antanimora Atsimo;Androy;MG52519152;Ampamata;exact
+52503;Imanombo;Antanimora Atsimo;Androy;MG52519190;Imanombo;exact
+52504;Andalatanosy;Antanimora Atsimo;Androy;MG52519151;Andalatanosy;exact
+52505;Jafaro;Antanimora Atsimo;Androy;MG52519170;Jafaro;exact
+52506;Andragnanivo;Antanimora Atsimo;Androy;MG52519180;Andragnanivo;exact
+52507;Ambignany Andoharano;Antanimora Atsimo;Androy;;;NON APPARIEE
+52508;Marovato Befeno;Antanimora Atsimo;Androy;MG52519112;Marovato Befeno;exact
+53101;Fort Dauphin;Taolagnaro;Anosy;MG53515010;Fort-Dauphin;exact
+53102;Soavary;Taolagnaro;Anosy;MG53515253;Soavary;exact
+53103;Analamary;Taolagnaro;Anosy;MG53515252;Analamary;exact
+53104;Manantenina;Taolagnaro;Anosy;MG53515251;Manantenina;exact
+53105;Ampasimena;Taolagnaro;Anosy;MG53515230;Ampasimena;exact
+53106;Tanandava Mandrere;Taolagnaro;Anosy;MG53515240;Tanandava Mandrare;proche
+53107;Bevoay;Taolagnaro;Anosy;MG53515210;Bevoay;exact
+53108;Ranomafana;Taolagnaro;Anosy;MG53515191;Ranomafana;exact
+53109;Enakara Haut;Taolagnaro;Anosy;MG53515170;Enakara-Haut;exact
+53110;Emagnobo;Taolagnaro;Anosy;MG53515192;Emagnobo;exact
+53111;Iaboakoho;Taolagnaro;Anosy;MG53515132;Iaboakoho;exact
+53112;Mahatalaky;Taolagnaro;Anosy;MG53515131;Mahatalaky;exact
+53113;Fenoevo Efita;Taolagnaro;Anosy;MG53515152;Fenoevo-Efita;exact
+53114;Enaniliha;Taolagnaro;Anosy;MG53515151;Enaniliha;exact
+53115;Ambatoabo;Taolagnaro;Anosy;MG53515112;Ambatoabo;exact
+53116;Isaka Ivondro;Taolagnaro;Anosy;MG53515052;Isaka-Ivondro;exact
+53117;Mandiso;Taolagnaro;Anosy;MG53515053;Mandiso;exact
+53118;Ifarantsa;Taolagnaro;Anosy;MG53515051;Ifarantsa;exact
+53119;Mandromondromotra;Taolagnaro;Anosy;MG53515032;Mandromondromotra;exact
+53120;Ampasy Nahampoana;Taolagnaro;Anosy;MG53515031;Ampasy Nahampoana;exact
+53121;Soanierana;Taolagnaro;Anosy;MG53515033;Soanierana;exact
+53122;Ankaramena;Taolagnaro;Anosy;MG53515090;Ankaramena;exact
+53123;Ankariera;Taolagnaro;Anosy;MG53515113;Ankariera;exact
+53124;Ankilivalo;Taolagnaro;Anosy;MG53515116;Ankilivalo;exact
+53125;Ranopiso;Taolagnaro;Anosy;MG53515111;Ranopiso;exact
+53126;Sarisambo;Taolagnaro;Anosy;MG53515072;Sarisambo;exact
+53127;Manambaro;Taolagnaro;Anosy;MG53515071;Manambaro;exact
+53128;Analapatsy;Taolagnaro;Anosy;MG53515114;Analapatsy;exact
+53129;Andranobory;Taolagnaro;Anosy;MG53515115;Andranobory;exact
+53201;Betroka;Betroka;Anosy;MG53517010;Betroka;exact
+53202;Andriandampy;Betroka;Anosy;MG53517331;Andriandampy;exact
+53203;Jangany;Betroka;Anosy;MG53517210;Jangany;exact
+53204;Ambalasoa;Betroka;Anosy;MG53517070;Ambalasoa;exact
+53205;Kelivao;Betroka;Anosy;MG53517220;Kelivaho;proche
+53206;Benato Toby;Betroka;Anosy;MG53517150;Benato Toby;exact
+53207;Beampombo I;Betroka;Anosy;MG53517190;Beampombo I;exact
+53208;Sakamahily;Betroka;Anosy;MG53517332;Sakamahily;exact
+53209;Ianakafy;Betroka;Anosy;MG53517310;Ianakafy;exact
+53210;Iaborotra;Betroka;Anosy;MG53517270;Iaborotra;exact
+53211;Analamary;Betroka;Anosy;MG53517110;Analamary;exact
+53212;Naninora;Betroka;Anosy;MG53517050;Naninora;exact
+53213;Tsaraitso;Betroka;Anosy;MG53517030;Tsaraitso;exact
+53214;Ivahona;Betroka;Anosy;MG53517090;Ivahona;exact
+53215;Ianabinda;Betroka;Anosy;MG53517130;Ianabinda;exact
+53216;Mahasoa Est;Betroka;Anosy;MG53517230;Mahasoa Est;exact
+53217;Beampombo Ii;Betroka;Anosy;MG53517292;Beampombo II;exact
+53218;Nanarena Besakoa;Betroka;Anosy;MG53517293;Nanarena Besakoa;exact
+53219;Mahabo;Betroka;Anosy;MG53517170;Mahabo;exact
+53220;Bekorobo;Betroka;Anosy;MG53517250;Bekorobo;exact
+53221;Ambatomivary;Betroka;Anosy;MG53517350;Ambatomivary;exact
+53222;Isoanala;Betroka;Anosy;MG53517291;Isoanala;exact
+53301;Amboasary Atsimo;Amboasary-Atsimo;Anosy;MG53519010;Amboasary Atsimo;exact
+53302;Tomboarivo;Amboasary-Atsimo;Anosy;MG53519270;Tomboarivo;exact
+53303;Tsivory;Amboasary-Atsimo;Anosy;MG53519230;Tsivory;exact
+53304;Elonty;Amboasary-Atsimo;Anosy;MG53519150;Elonty;exact
+53305;Mahaly;Amboasary-Atsimo;Anosy;MG53519190;Mahaly;exact
+53306;Esira;Amboasary-Atsimo;Anosy;MG53519170;Esira;exact
+53307;Magnevy;Amboasary-Atsimo;Anosy;MG53519210;Manevy;proche
+53308;Maromby;Amboasary-Atsimo;Anosy;MG53519130;Maromby;exact
+53309;Marotsiraka;Amboasary-Atsimo;Anosy;MG53519250;Marotsiraka;exact
+53310;Ranobe;Amboasary-Atsimo;Anosy;MG53519292;Ranobe;exact
+53311;Ebelo;Amboasary-Atsimo;Anosy;MG53519291;Ebelo;exact
+53312;Tranomaro;Amboasary-Atsimo;Anosy;MG53519110;Tranomaro;exact
+53313;Ifotaka;Amboasary-Atsimo;Anosy;MG53519090;Ifotaka;exact
+53314;Mahabo;Amboasary-Atsimo;Anosy;MG53519080;Mahabo;exact
+53315;Behara;Amboasary-Atsimo;Anosy;MG53519030;Behara;exact
+53316;Tanandava Sud;Amboasary-Atsimo;Anosy;MG53519050;Tanandava Sud;exact
+53317;Berano;Amboasary-Atsimo;Anosy;MG53519060;Berano;exact
+53318;Sampona;Amboasary-Atsimo;Anosy;MG53519070;Sampona;exact
+54101;Morondava;Morondava;Menabe;MG54508010;Morondava;exact
+54102;Marofandilia;Morondava;Menabe;MG54508069;Marofandilia;exact
+54103;Bemanonga;Morondava;Menabe;MG54508059;Bemanonga;exact
+54104;Analaiva;Morondava;Menabe;MG54508079;Analaiva;exact
+54105;Befasy;Morondava;Menabe;MG54508159;Befasy;exact
+54106;Belo Sur Mer;Morondava;Menabe;MG54508179;Belo Sur Mer;exact
+54201;Miandrivazo;Miandrivazo;Menabe;MG54511011;Miandrivazo;exact
+54202;Ankondromena;Miandrivazo;Menabe;MG54511210;Ankondromena;exact
+54203;Soaloka;Miandrivazo;Menabe;MG54511150;Soaloka;exact
+54204;Betsipolitra;Miandrivazo;Menabe;MG54511170;Betsipolitra;exact
+54205;Ankavandra;Miandrivazo;Menabe;MG54511130;Ankavandra;exact
+54206;Itondy;Miandrivazo;Menabe;MG54511110;Itondy;exact
+54207;Manandaza;Miandrivazo;Menabe;MG54511050;Manandaza;exact
+54208;Ampanihy;Miandrivazo;Menabe;MG54511032;Ampanihy;exact
+54209;Bemahatazana;Miandrivazo;Menabe;MG54511031;Bemahatazana;exact
+54210;Anosimena;Miandrivazo;Menabe;MG54511033;Anosimena;exact
+54211;Andranomainty;Miandrivazo;Menabe;MG54511013;Andranomainty;exact
+54212;Dabolava;Miandrivazo;Menabe;MG54511012;Dabolava;exact
+54213;Isalo;Miandrivazo;Menabe;MG54511072;Isalo;exact
+54214;Ankotrofotsy;Miandrivazo;Menabe;MG54511071;Ankotrofotsy;exact
+54215;Ambatolahy;Miandrivazo;Menabe;MG54511091;Ambatolahy;exact
+54216;Manambina;Miandrivazo;Menabe;MG54511092;Manambina;exact
+54301;Belo Sur Tsiribihina;Belo Sur Tsiribihina;Menabe;MG54510011;Belo Sur Tsiribihina;exact
+54302;Aboalimena;Belo Sur Tsiribihina;Menabe;MG54510090;Aboalimena;exact
+54303;Andimaky Manambolo;Belo Sur Tsiribihina;Menabe;MG54510012;Andimaky Manambolo;exact
+54304;Ambiky;Belo Sur Tsiribihina;Menabe;MG54510112;Ambiky;exact
+54305;Ankalalobe;Belo Sur Tsiribihina;Menabe;MG54510111;Ankalalobe;exact
+54306;Masoarivo;Belo Sur Tsiribihina;Menabe;MG54510070;Masoarivo;exact
+54307;Bemarivo Ankirondro;Belo Sur Tsiribihina;Menabe;MG54510013;Bemarivo Ankirondro;exact
+54308;Antsakoamalinika;Belo Sur Tsiribihina;Menabe;MG54510014;Antsakoamalinika;exact
+54309;Tsimafana;Belo Sur Tsiribihina;Menabe;MG54510031;Tsimafana;exact
+54310;Tsaraotana;Belo Sur Tsiribihina;Menabe;MG54510050;Tsaraotana;exact
+54311;Berevo;Belo Sur Tsiribihina;Menabe;MG54510131;Berevo;exact
+54312;Ankiroroky;Belo Sur Tsiribihina;Menabe;MG54510152;Ankiroroky;exact
+54313;Belinta;Belo Sur Tsiribihina;Menabe;MG54510151;Belinta;exact
+54314;Antsoha;Belo Sur Tsiribihina;Menabe;MG54510132;Antsoha;exact
+54315;Beroboka Nord;Belo Sur Tsiribihina;Menabe;MG54510032;Beroboka Nord;exact
+54401;Mahabo;Mahabo;Menabe;MG54509010;Mahabo;exact
+54402;Befotaka;Mahabo;Menabe;MG54509052;Befotaka;exact
+54403;Analamitsivalana;Mahabo;Menabe;MG54509051;Analamitsivalana;exact
+54404;Ankilivalo;Mahabo;Menabe;MG54509030;Ankilivalo;exact
+54405;Bezezika;Mahabo;Menabe;MG54509031;Bezezika;exact
+54406;Ampanihy;Mahabo;Menabe;MG54509070;Ampanihy;exact
+54407;Ankilizato;Mahabo;Menabe;MG54509091;Ankilizato;exact
+54408;Ambia;Mahabo;Menabe;MG54509092;Ambia;exact
+54409;Malaimbandy;Mahabo;Menabe;MG54509130;Malaimbandy;exact
+54410;Tsimazava;Mahabo;Menabe;;;NON APPARIEE
+54411;Mandabe;Mahabo;Menabe;MG54509110;Mandabe;exact
+54412;Beronono;Mahabo;Menabe;MG54509150;Beronono;exact
+54501;Manja;Manja;Menabe;MG54502010;Manja;exact
+54502;Beharona;Manja;Menabe;MG54502030;Beharona;exact
+54503;Anontsibe Est;Manja;Menabe;MG54502050;Anontsibe Centre;proche
+54504;Soaserana;Manja;Menabe;MG54502070;Soaserana;exact
+54505;Ankiliabo;Manja;Menabe;MG54502090;Ankiliabo;exact
+54506;Andranopasy;Manja;Menabe;MG54502110;Andranopasy;exact
+54507;Betsioky;Manja;Menabe;MG54502031;Betsioky;exact
+61101;Diego Suarez;Antsiranana I;Diana;MG71715009;Diego Suarez;exact
+61201;Andranovondronina;Antsiranana Ii;Diana;MG71713170;Andranovondronina;exact
+61202;Ramena;Antsiranana Ii;Diana;MG71713010;Ramena;exact
+61203;Antanamitarana;Antsiranana Ii;Diana;MG71713032;Antanamitarana;exact
+61204;Antsahampano;Antsiranana Ii;Diana;MG71713050;Antsahampano;exact
+61205;Mangaoka;Antsiranana Ii;Diana;MG71713090;Mangaoka;exact
+61206;Andranofanjava;Antsiranana Ii;Diana;MG71713191;Andranofanjava;exact
+61207;Joffre Ville;Antsiranana Ii;Diana;MG71713033;Joffre Ville;exact
+61208;Sakaramy;Antsiranana Ii;Diana;MG71713031;Sakaramy;exact
+61209;Mahavanona;Antsiranana Ii;Diana;MG71713070;Mahavanona;exact
+61210;Andrafiabe;Antsiranana Ii;Diana;MG71713110;Andrafiabe;exact
+61211;Anketrakabe;Antsiranana Ii;Diana;MG71713130;Anketrakabe;exact
+61212;Mahalina;Antsiranana Ii;Diana;MG71713192;Mahalina;exact
+61213;Bobakilandy;Antsiranana Ii;Diana;MG71713253;Bobakilandy;exact
+61214;Antsalaka;Antsiranana Ii;Diana;MG71713152;Antsalaka;exact
+61215;Sadjaovato;Antsiranana Ii;Diana;MG71713151;Sadjoavato;proche
+61216;Ankarongana;Antsiranana Ii;Diana;MG71713210;Ankarongana;exact
+61217;Ambolobozobe;Antsiranana Ii;Diana;;;NON APPARIEE
+61218;Antsakoabe;Antsiranana Ii;Diana;;;NON APPARIEE
+61219;Antsoha;Antsiranana Ii;Diana;MG71713232;Antsoha;exact
+61220;Anivorano Nord;Antsiranana Ii;Diana;MG71713231;Anivorano Nord;exact
+61221;Ambondrona;Antsiranana Ii;Diana;MG71713252;Ambondrona;exact
+61222;Mosorolava;Antsiranana Ii;Diana;MG71713254;Mosorolava;exact
+61223;Bobasakoa;Antsiranana Ii;Diana;MG71713251;Bobasakoa;exact
+61301;Ambilobe;Ambilobe;Diana;MG71717010;Ambilobe;exact
+61302;Antsaravibe;Ambilobe;Diana;MG71717130;Antsaravibe;exact
+61303;Tanambao Marivorahona;Ambilobe;Diana;MG71717070;Tanambao Marivorahona;exact
+61304;Betsiaka;Ambilobe;Diana;MG71717210;Betsiaka;exact
+61305;Ambakirano;Ambilobe;Diana;MG71717090;Ambakirano;exact
+61306;Antsohimbondrona;Ambilobe;Diana;MG71717150;Antsohimbondrona;exact
+61307;Ambodibonara;Ambilobe;Diana;MG71717172;Ambodibonara;exact
+61308;Ampondralava;Ambilobe;Diana;MG71717050;Ampondralava;exact
+61309;Mantaly;Ambilobe;Diana;MG71717030;Mantaly;exact
+61310;Ambatoben'Anjavy;Ambilobe;Diana;MG71717110;Ambatoben'anjavy;exact
+61311;Anjiabe Ambony;Ambilobe;Diana;MG71717171;Anjiabe Ambony;exact
+61312;Beramanja;Ambilobe;Diana;MG71717190;Beramanja;exact
+61313;Ambarakaraka;Ambilobe;Diana;MG71717231;Ambarakaraka;exact
+61314;Anaborano Ifasy;Ambilobe;Diana;MG71717232;Anaborano Ifasy;exact
+61315;Manambato;Ambilobe;Diana;MG71717233;Manambato;exact
+61316;Sirama;Ambilobe;Diana;;;NON APPARIEE
+61317;Antanabe;Ambilobe;Diana;;;NON APPARIEE
+61401;Hell Ville;Nosy Be;Diana;MG71718001;Hell-Ville;exact
+61402;Bemanondrobe;Nosy Be;Diana;MG71718004;Bemanondrobe;exact
+61403;Dzamandzar;Nosy Be;Diana;MG71718005;Dzamandzar;exact
+61404;Ambatozavavy;Nosy Be;Diana;MG71718003;Ambatozavavy;exact
+61405;Ampangorina;Nosy Be;Diana;MG71718002;Ampangorina;exact
+61406;Befotaka;Nosy Be;Diana;;;NON APPARIEE
+61501;Ambanja;Ambanja;Diana;MG71719010;Ambanja;exact
+61502;Ambalahonko;Ambanja;Diana;MG71719130;Ambalahonko;exact
+61503;Ambaliha;Ambanja;Diana;MG71719250;Ambaliha;exact
+61504;Ambohimarina;Ambanja;Diana;MG71719233;Ambohimarina;exact
+61505;Ambodimanga Ramena;Ambanja;Diana;MG71719172;Ambodimanga Ramena;exact
+61506;Antsahabe Centre;Ambanja;Diana;;;NON APPARIEE
+61507;Ambohimena;Ambanja;Diana;MG71719050;Ambohimena;exact
+61508;Ambohitrandriana;Ambanja;Diana;MG71719232;Ambohitrandriana;exact
+61509;Ankatafa;Ambanja;Diana;MG71719350;Ankatafa;exact
+61510;Ankingameloka;Ambanja;Diana;MG71719150;Ankingameloka;exact
+61511;Anorontsangana;Ambanja;Diana;MG71719310;Anorontsangana;exact
+61512;Antafiambotry;Ambanja;Diana;MG71719190;Antafiambotry;exact
+61513;Antranokarany;Ambanja;Diana;MG71719091;Antranokarany;exact
+61514;Antsatsaka;Ambanja;Diana;MG71719070;Antsatsaka;exact
+61515;Antsirabe;Ambanja;Diana;MG71719330;Antsirabe;exact
+61516;Bemaneviky Haut Sambirano;Ambanja;Diana;MG71719171;Bemaneviky Haut Sambirano;exact
+61517;Bemaneviky Ouest;Ambanja;Diana;MG71719290;Bemaneviky Ouest;exact
+61518;Benavony;Ambanja;Diana;MG71719030;Benavony;exact
+61519;Djangoa;Ambanja;Diana;MG71719092;Djangoa;exact
+61520;Maevatanana;Ambanja;Diana;MG71719173;Maevatanana;exact
+61521;Maherivaratra;Ambanja;Diana;MG71719210;Maherivaratra;exact
+61522;Marotolana;Ambanja;Diana;MG71719270;Marotolana;exact
+61523;Marovato;Ambanja;Diana;MG71719231;Marovato;exact
+61524;Antsakoamanondro;Ambanja;Diana;MG71719110;Antsakoamanondro;exact
+62101;Sambava Cu;Sambava;Sava;MG72711010;Sambava Cu;exact
+62102;Tanambao Daoud;Sambava;Sava;MG72711490;Tanambao Daoud;exact
+62103;Bemanevika;Sambava;Sava;MG72711350;Bemanevika;exact
+62104;Anjangoveratra;Sambava;Sava;MG72711230;Anjangoveratra;exact
+62105;Marogaona;Sambava;Sava;MG72711270;Marogaona;exact
+62106;Antindra;Sambava;Sava;MG72711390;Antindra;exact
+62107;Mahasoa;Sambava;Sava;;;NON APPARIEE
+62108;Antsahavaribe;Sambava;Sava;MG72711510;Antsahavaribe;exact
+62109;Bevonotra;Sambava;Sava;MG72711530;Bevonotra;exact
+62110;Anjialava;Sambava;Sava;MG72711470;Anjialava;exact
+62111;Ambatoafo;Sambava;Sava;MG72711450;Ambatoafo;exact
+62112;Amboangibe;Sambava;Sava;MG72711371;Amboangibe;exact
+62113;Andapabe;Sambava;Sava;;;NON APPARIEE
+62114;Andrembona;Sambava;Sava;MG72711372;Andrembona;exact
+62115;Andrahanjo;Sambava;Sava;MG72711330;Andrahanjo;exact
+62116;Ambohimitsinjo;Sambava;Sava;MG72711210;Ambohimitsinjo;exact
+62117;Analamaho;Sambava;Sava;MG72711190;Analamaho;exact
+62118;Nosiarina;Sambava;Sava;MG72711090;Nosiarina;exact
+62119;Anjinjaomby;Sambava;Sava;MG72711150;Anjinjaomby;exact
+62120;Ambohimalaza;Sambava;Sava;MG72711059;Ambohimalaza;exact
+62121;Morafeno;Sambava;Sava;MG72711170;Morafeno;exact
+62122;Ambodivoara;Sambava;Sava;MG72711130;Ambodivoara;exact
+62123;Andratamarina;Sambava;Sava;MG72711250;Andratamarina;exact
+62124;Maroambihy;Sambava;Sava;MG72711430;Maroambihy;exact
+62125;Ambodiampana Lokoho;Sambava;Sava;MG72711410;Ambodiampana;proche
+62126;Antsambaharo;Sambava;Sava;MG72711310;Antsambaharo;exact
+62127;Marojala;Sambava;Sava;MG72711290;Marojala;exact
+62128;Farahalana;Sambava;Sava;MG72711079;Farahalana;exact
+62201;Vohemar;Vohemar;Sava;MG72716010;Vohemar;exact
+62202;Ampisikina;Vohemar;Sava;MG72716330;Ampisikinana;proche
+62203;Maromokotra Loky;Vohemar;Sava;MG72716290;Maromokotra Loky;exact
+62204;Daraina;Vohemar;Sava;MG72716110;Daraina;exact
+62205;Nosibe;Vohemar;Sava;MG72716170;Nosibe;exact
+62206;Ampondra;Vohemar;Sava;MG72716030;Ampondra;exact
+62207;Bobakindro;Vohemar;Sava;MG72716090;Bobakindro;exact
+62208;Milanoa;Vohemar;Sava;MG72716070;Milanoa;exact
+62209;Fanambana;Vohemar;Sava;MG72716050;Fanambana;exact
+62210;Tsarabaria;Vohemar;Sava;MG72716150;Tsarabaria;exact
+62211;Ambalasatrana;Vohemar;Sava;MG72716130;Ambalasatrana;exact
+62212;Andrafainkona;Vohemar;Sava;MG72716210;Andrafainkona;exact
+62213;Amboriala;Vohemar;Sava;MG72716270;Amboriala;exact
+62214;Andravory;Vohemar;Sava;MG72716190;Andravory;exact
+62215;Ambinanin'Andravory;Vohemar;Sava;MG72716250;Ambinanin'andravory;exact
+62216;Ambodisambalahy;Vohemar;Sava;MG72716232;Ambodisambalahy;exact
+62217;Ampanefena;Vohemar;Sava;MG72716231;Ampanefena;exact
+62218;Belambo;Vohemar;Sava;MG72716350;Belambo;exact
+62219;Antsirabe Nord;Vohemar;Sava;MG72716310;Antsirabe Nord;exact
+62301;Andapa;Andapa;Sava;MG72712010;Andapa;exact
+62302;Anjialavabe;Andapa;Sava;MG72712330;Anjialavabe;exact
+62303;Doany;Andapa;Sava;MG72712310;Doany;exact
+62304;Ambalamanasy Ii;Andapa;Sava;MG72712210;Ambalamanasy II;exact
+62305;Andasibe Kobahina;Andapa;Sava;;;NON APPARIEE
+62306;Marovato;Andapa;Sava;MG72712110;Marovato;exact
+62307;Belaoka Lokoho;Andapa;Sava;MG72712270;Belaoka Lokoho;exact
+62308;Belaoka Marovato;Andapa;Sava;MG72712070;Belaoka Marovato;exact
+62309;Matsohely;Andapa;Sava;MG72712170;Matsohely;exact
+62310;Andranomena;Andapa;Sava;MG72712190;Andranomena;exact
+62311;Betsakotsako Andranotsara;Andapa;Sava;MG72712250;Betsakotsako Andranotsara;exact
+62312;Ambodiangezoka;Andapa;Sava;MG72712230;Ambodiangezoka;exact
+62313;Ambodidivaina;Andapa;Sava;;;NON APPARIEE
+62314;Bealampona;Andapa;Sava;MG72712150;Bealampona;exact
+62315;Ankiakabe Nord;Andapa;Sava;MG72712050;Ankiakabe Nord;exact
+62316;Andrakata;Andapa;Sava;MG72712130;Andrakata;exact
+62317;Ambalavelona;Andapa;Sava;;;NON APPARIEE
+62318;Anoviara;Andapa;Sava;MG72712290;Anoviara;exact
+62319;Tanandava;Andapa;Sava;MG72712030;Tanandava;exact
+62320;Ambodimanga I;Andapa;Sava;MG72712090;Ambodimanga I;exact
+62321;Antsahamena;Andapa;Sava;MG72712350;Antsahamena;exact
+62401;Antalaha Ambonivohitra;Antalaha;Sava;MG72710010;Antalaha Ambonivohitra;exact
+62402;Lanjarivo;Antalaha;Sava;MG72710230;Lanjarivo;exact
+62403;Ambinanifaho;Antalaha;Sava;MG72710190;Ambinanifaho;exact
+62404;Ampahana;Antalaha;Sava;MG72710030;Ampahana;exact
+62405;Antsahanoro;Antalaha;Sava;MG72710090;Antsahanoro;exact
+62406;Sarahandrano;Antalaha;Sava;MG72710151;Sarahandrano;exact
+62407;Antsambalahy;Antalaha;Sava;MG72710250;Antsambalahy;exact
+62408;Andampy;Antalaha;Sava;MG72710152;Andampy;exact
+62409;Antananambo;Antalaha;Sava;MG72710110;Antananambo;exact
+62410;Antombana;Antalaha;Sava;MG72710070;Antombana;exact
+62411;Ampohibe;Antalaha;Sava;MG72710050;Ampohibe;exact
+62412;Sahantaha;Antalaha;Sava;;;NON APPARIEE
+62413;Marofinaritra;Antalaha;Sava;MG72710130;Marofinaritra;exact
+62414;Manakambahiny Ankavia;Antalaha;Sava;;;NON APPARIEE
+62415;Ambalabe;Antalaha;Sava;MG72710170;Ambalabe;exact
+62416;Ambohitralanana;Antalaha;Sava;MG72710210;Ambohitralanana;exact
+62417;Ampanavoana;Antalaha;Sava;MG72710272;Ampanavoana;exact
+62418;Vinanivao;Antalaha;Sava;MG72710271;Vinanivao;exact

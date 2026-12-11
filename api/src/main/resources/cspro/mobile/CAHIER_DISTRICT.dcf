@@ -1,0 +1,2700 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "DIST_DICT",
+  "labels": [
+    {
+      "text": "District"
+    }
+  ],
+  "security": {
+    "allowDataManagerModifications": false,
+    "allowExport": true,
+    "cachedPasswordMinutes": 0,
+    "settings": "5b20617b52699ece140562ae3cad7a06e30c30dea943016d3d6cad8d4651f00d"
+  },
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "DIST_QUEST",
+      "labels": [
+        {
+          "text": "district questionnaire"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "DIST_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 4,
+            "start": 2
+          },
+          {
+            "name": "DIST_DISTRICT",
+            "labels": [
+              {
+                "text": "Code district complet (province, région, district)"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 3,
+            "start": 6
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "DIST1",
+          "labels": [
+            {
+              "text": "Identification du district"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "DIST11",
+              "labels": [
+                {
+                  "text": "DIST11.PROVINCE"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1,
+              "valueSets": [
+                {
+                  "name": "DIST11_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST11.PROVINCE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "ANTANANARIVO"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "FIANARANTSOA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "TOAMASINA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "MAHAJANGA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "TOLIARY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANTSIRANANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST12",
+              "labels": [
+                {
+                  "text": "DIST12.REGION"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1
+            },
+            {
+              "name": "DIST13",
+              "labels": [
+                {
+                  "text": "DIST13.DISTRICT"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1
+            },
+            {
+              "name": "LDIST11",
+              "labels": [
+                {
+                  "text": "LDIST11.LIBELLE PROVINCE"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 15
+            },
+            {
+              "name": "IDREG",
+              "labels": [
+                {
+                  "text": "IDREG.IDENTIFICATION REGION"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 2,
+              "valueSets": [
+                {
+                  "name": "IDREG_VS1",
+                  "labels": [
+                    {
+                      "text": "IDREG.IDENTIFICATION REGION"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "ANALAMANGA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "VAKINANKARATRA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ITASY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "13"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "BONGOLAVA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "14"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "HAUTE MATSIATRA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "21"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "AMORON I MANIA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "22"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "FITOVINANY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "23"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "IHOROMBE"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "24"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ATSIMO ATSINANANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "25"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "VATOVAVY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "26"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ATSINANANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "31"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANALANJIROFO"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "32"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ALAOTRA MANGORO"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "33"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "BOENY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "41"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "SOFIA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "42"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "BETSIBOKA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "43"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "MELAKY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "44"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ATSIMO ANDREFANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "51"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANDROY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "52"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "ANOSY"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "53"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "MENABE"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "54"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "DIANA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "61"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "SAVA"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "62"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "LDIST12",
+              "labels": [
+                {
+                  "text": "LDIST12.LIBELLE REGION"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 20
+            },
+            {
+              "name": "IDDIS",
+              "labels": [
+                {
+                  "text": "IDDIS.IDENTIFICATION DISTRICT"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 3
+            },
+            {
+              "name": "LDIST13",
+              "labels": [
+                {
+                  "text": "LDIST13.LIBELLE DISTRICT"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 25
+            },
+            {
+              "name": "DIST14A",
+              "labels": [
+                {
+                  "text": "DIST14a.LONGITUDE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 9,
+              "decimals": 5,
+              "decimalMark": true,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST14A_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST14a.LONGITUDE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0,00000",
+                            "999,99999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST14B",
+              "labels": [
+                {
+                  "text": "DIST14b.LATITUDE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 9,
+              "decimals": 5,
+              "decimalMark": true,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST14B_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST14b.LATITUDE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-99,99999",
+                            "999,99999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST14C",
+              "labels": [
+                {
+                  "text": "DIST14c.ALTITUDE"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST14C_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST14c.ALTITUDE"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-999",
+                            "9999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST14D",
+              "labels": [
+                {
+                  "text": "DIST14d PRECISION"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST14D_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST14d PRECISION"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": ""
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-99",
+                            "999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": " "
+                        }
+                      ],
+                      "special": "NOTAPPL",
+                      "pairs": [
+                        {
+                          "value": ""
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST14E",
+              "labels": [
+                {
+                  "text": "DIST14e. Code CTRL"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 5
+            },
+            {
+              "name": "DIST14F",
+              "labels": [
+                {
+                  "text": "DIST14f. Nom CTRL"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST15A",
+              "labels": [
+                {
+                  "text": "DIST15A.Date de debut de l'interview "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "DIST15BH",
+              "labels": [
+                {
+                  "text": "DIST15B.Heure de début"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST15BH_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST15B.Heure de début"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "23"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST15BM",
+              "labels": [
+                {
+                  "text": "DIST15B.Minute de debut"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST15BM_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST15B.Minute de debut"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Minute"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "59"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST16A",
+              "labels": [
+                {
+                  "text": "DIST16A.Date fin de l'interview"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "DIST16BH",
+              "labels": [
+                {
+                  "text": "DIST16B.Heure Fin"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST16BH_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST16B.Heure Fin"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "23"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST16BM",
+              "labels": [
+                {
+                  "text": "DIST16B.Minute fin"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST16BM_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST16B.Minute fin"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Minute"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "59"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST21",
+              "labels": [
+                {
+                  "text": "DIST21.Combien y-a-t-il de communes dans ce district ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST21_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST21.Combien y-a-t-il de communes dans ce district ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nombre commune"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "1",
+                            "50"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST21R",
+              "labels": [
+                {
+                  "text": "DIST21.Nb ligne rooster"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST21R_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST21.Nb ligne rooster"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nombre commune"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "1",
+                            "50"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST14G",
+              "labels": [
+                {
+                  "text": "DIST14. Coordonnées GPS du district"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST14G_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST14. Coordonnées GPS du district"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Prendre les coordonnées GPS maintenant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Continuer (coordonnées gardées ou à prendre plus tard)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "DIST2",
+          "labels": [
+            {
+              "text": "Caracteristiques administratives"
+            }
+          ],
+          "recordType": "2",
+          "occurrences": {
+            "required": true,
+            "maximum": 50
+          },
+          "items": [
+            {
+              "name": "DIST22A",
+              "labels": [
+                {
+                  "text": "DIST22A. Ancien code"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 5
+            },
+            {
+              "name": "DIST22B",
+              "labels": [
+                {
+                  "text": "DIST22B. Ancien nom"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 30
+            },
+            {
+              "name": "DIST22C",
+              "labels": [
+                {
+                  "text": "DIST22C.Situation de la commune"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST22C_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST22C.Situation de la commune"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Pas de changement de nom ni erreur d’écriture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Erreur d’écriture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Changement de nom de cette commune"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Nouvelle commune"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Fusion de deux ou plusieurs communes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Commune fusionnée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Changement de district de rattachement"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Commune fictive"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Abandonnée pour diverses raisons"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autre (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "99"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST22C_AUT",
+              "labels": [
+                {
+                  "text": "DIST22C_AUT.Autre situation"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST22D",
+              "labels": [
+                {
+                  "text": "DIST22D.Code commune 2026"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 2
+            },
+            {
+              "name": "IDCOM26",
+              "labels": [
+                {
+                  "text": "IDCOM26.Id commune 2026"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 5
+            },
+            {
+              "name": "DIST22E",
+              "labels": [
+                {
+                  "text": "DIST22E.Nom des communes 2026"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST22F",
+              "labels": [
+                {
+                  "text": "DIST22F.Effectif de la population du dernier recensement dans la commune "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 6,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST22F_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST22F.Effectif de la population du dernier recensement dans la commune "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nombre population"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "100",
+                            "999999"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Données manquantes"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST22G",
+              "labels": [
+                {
+                  "text": "DIST22G.Observations pour les communes 2026"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 100
+            }
+          ]
+        },
+        {
+          "name": "DIST3",
+          "labels": [
+            {
+              "text": "Caracteristiques demographiques"
+            }
+          ],
+          "recordType": "4",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "DIST31",
+              "labels": [
+                {
+                  "text": "DIST31.Effectif total de la population selon le dernier recensement administratif"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 7,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST31_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST31.Effectif total de la population selon le dernier recensement administratif"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Effectif total population"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "1000",
+                            "9999999"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST32A",
+              "labels": [
+                {
+                  "text": "DIST32a.Mois du dernier recensement "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST32A_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST32a.Mois du dernier recensement "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Janvier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Fevrier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mars"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Avril"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Mai"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juin"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Juillet"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Août"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "8"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Septembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Octobre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "10"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Novembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "11"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Décembre"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "12"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Nsp"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "99"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST32B",
+              "labels": [
+                {
+                  "text": "DIST32b.Annee du dernier recensement "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST32B_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST32b.Annee du dernier recensement "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Annee"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "2017",
+                            "2027"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "DIST4",
+          "labels": [
+            {
+              "text": "Accessibilité et moyens de transport"
+            }
+          ],
+          "recordType": "5",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "DIST41A",
+              "labels": [
+                {
+                  "text": "DIST41a.Pendant la saison sèche, quelle est la principale voie d’accès reliant le chef-lieu du district et le chef-lieu de la région ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST41A_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST41a.Pendant la saison sèche, quelle est la principale voie d’accès reliant le chef-lieu du district et le chef-lieu de la région ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Route bitumée/pavée/empierrée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Route latéritique/Piste jeepable"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Piste non jeepable/sentier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Voie fluviale ou maritime"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (District – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST41AAUT",
+              "labels": [
+                {
+                  "text": "DIST41a.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST41B",
+              "labels": [
+                {
+                  "text": "DIST41b.Pendant la saison de pluie, quelle est la principale voie d’accès reliant le chef-lieu du district et le chef-lieu de la région ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST41B_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST41b.Pendant la saison de pluie, quelle est la principale voie d’accès reliant le chef-lieu du district et le chef-lieu de la région ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Route bitumée/pavée/empierrée"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Route latéritique/Piste jeepable"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Piste non jeepable/sentier"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Voie fluviale ou maritime"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (District – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST41BAUT",
+              "labels": [
+                {
+                  "text": "DIST41b.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST42A1",
+              "labels": [
+                {
+                  "text": "DIST42a1.Pendant la saison sèche, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de région ? "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST42A1_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST42a1.Pendant la saison sèche, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de région ? "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "A pied"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (District – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST42A1AUT",
+              "labels": [
+                {
+                  "text": "DIST42a1.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST42A2U",
+              "labels": [
+                {
+                  "text": "DIST42a2.Combien de temps (unité)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST42A2U_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST42a2.Combien de temps (unité)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Minute"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Jours"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST42A2N",
+              "labels": [
+                {
+                  "text": "DIST42a2.Combien de temps (Nombre)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST42A2N_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST42a2.Combien de temps (Nombre)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nbr"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "999"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST42B1",
+              "labels": [
+                {
+                  "text": "DIST42b1.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de région ? "
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST42B1_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST42b1.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par la population pour se déplacer vers le chef-lieu de région ? "
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "A pied"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "NC (District – Chef-lieu)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "7"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST42B1AUT",
+              "labels": [
+                {
+                  "text": "DIST42b1.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST42B2U",
+              "labels": [
+                {
+                  "text": "DIST42b2.Combien de temps (unité)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST42B2U_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST42b2.Combien de temps (unité)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Minute"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Heure"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Jours"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST42B2N",
+              "labels": [
+                {
+                  "text": "DIST42b2.Combien de temps (Nombre)"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST42B2N_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST42b2.Combien de temps (Nombre)"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Nbr"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "0",
+                            "999"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST43A",
+              "labels": [
+                {
+                  "text": "DIST43a.Pendant la saison sèche, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST43A_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST43a.Pendant la saison sèche, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Dos d’homme"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST43AAUT",
+              "labels": [
+                {
+                  "text": "DIST43a.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST43B",
+              "labels": [
+                {
+                  "text": "DIST43b.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits ?"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST43B_VS1",
+                  "labels": [
+                    {
+                      "text": "DIST43b.Pendant la saison de pluie, quel est le principal moyen de transport utilisé par les producteurs pour évacuer leurs produits ?"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Voiture"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Moto/Bajaj/Bicyclette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Charrette"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Pirogue/Bateau"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "4"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Chemin de fer"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "5"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Dos d’homme"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "6"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autres (à préciser)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST43BAUT",
+              "labels": [
+                {
+                  "text": "DIST43b.A preciser "
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            }
+          ]
+        },
+        {
+          "name": "DIST5",
+          "labels": [
+            {
+              "text": "Responsable enquete"
+            }
+          ],
+          "recordType": "6",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "DIST51",
+              "labels": [
+                {
+                  "text": "Nom et prénom du répondant"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST52",
+              "labels": [
+                {
+                  "text": "Fonction du repondant"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "DIST52_VS1",
+                  "labels": [
+                    {
+                      "text": "Fonction du repondant"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Chef District / Prefet"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Adjoint / AGT"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Secretaire"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "3"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Autre repondant"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "9"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "DIST52_AUTRE",
+              "labels": [
+                {
+                  "text": "Autres fonction"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 50
+            },
+            {
+              "name": "DIST53",
+              "labels": [
+                {
+                  "text": "Contact repondant"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 10
+            },
+            {
+              "name": "FIN",
+              "labels": [
+                {
+                  "text": "Fin questionnaire cahier district"
+                }
+              ],
+              "contentType": "alpha",
+              "length": 1,
+              "valueSets": [
+                {
+                  "name": "FIN_VS1",
+                  "labels": [
+                    {
+                      "text": "Fin questionnaire cahier district"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "O"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "N"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

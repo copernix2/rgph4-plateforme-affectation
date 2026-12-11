@@ -1,0 +1,45 @@
+# Branchement sur CSWeb Community (https://github.com/BOUNADRAME/csweb-community), lancé sur le même serveur.
+# Prérequis : la pile CSWeb tourne déjà (docker compose --profile local-postgres up -d dans son dossier).
+#  - réseau CSWeb partagé : l'API appelle http://csweb-app/api ; Nginx publie CSWeb en HTTPS sur CSWEB_DOMAINE
+#  - volume des fichiers CSWeb partagé : cartes et manifestes y sont écrits directement (mode « volume »)
+#  - sources de reporting : base de breakout PostgreSQL et métadonnées MySQL de CSWeb, en lecture seule
+services:
+  api:
+    environment:
+      CSWEB_ACTIF: "true"
+      CSWEB_URL_API: http://csweb-app/api
+      CSWEB_COMPTE_SERVICE: ${CSWEB_COMPTE_SERVICE:?compte administrateur CSWeb dédié à la plateforme}
+      CSWEB_MOT_DE_PASSE_SERVICE: ${CSWEB_MOT_DE_PASSE_SERVICE:?mot de passe du compte de service CSWeb}
+      CSWEB_MODE_FICHIERS: volume
+      CSWEB_DOSSIER_FICHIERS: /csweb-files
+      CSWEB_RACINE: ${CSWEB_RACINE:-RGPH4}
+      # relance et suivi du breakout par les webhooks de CSWeb (jeton = BREAKOUT_WEBHOOK_TOKEN du .env de CSWeb)
+      CSWEB_WEBHOOK_URL: ${CSWEB_WEBHOOK_URL:-http://csweb-app}
+      CSWEB_WEBHOOK_JETON: ${CSWEB_WEBHOOK_JETON:-}
+      CSWEB_WEBHOOK_JETON_BREAKOUT: ${CSWEB_WEBHOOK_JETON_BREAKOUT:-}
+      CSWEB_WEBHOOK_JETON_STATUT: ${CSWEB_WEBHOOK_JETON_STATUT:-}
+      APP_BREAKOUT_DICTIONNAIRES_REQUIS: ${APP_BREAKOUT_DICTIONNAIRES_REQUIS:-UD_DICT,LOC_DICT}
+      REPORTING_BREAKOUT_URL: ${REPORTING_BREAKOUT_URL:-}
+      REPORTING_BREAKOUT_USER: ${REPORTING_BREAKOUT_USER:-}
+      REPORTING_BREAKOUT_PASSWORD: ${REPORTING_BREAKOUT_PASSWORD:-}
+      REPORTING_CSWEB_URL: ${REPORTING_CSWEB_URL:-}
+      REPORTING_CSWEB_USER: ${REPORTING_CSWEB_USER:-}
+      REPORTING_CSWEB_PASSWORD: ${REPORTING_CSWEB_PASSWORD:-}
+    volumes:
+      - csweb_files:/csweb-files
+    networks: [interne, csweb]
+
+  nginx:
+    volumes:
+      - ./nginx/csweb.conf.template:/etc/nginx/templates/csweb.conf.template:ro
+    networks: [interne, csweb]
+
+volumes:
+  csweb_files:
+    external: true
+    name: ${CSWEB_VOLUME_FICHIERS:-csweb-community_csweb_files}
+
+networks:
+  csweb:
+    external: true
+    name: ${CSWEB_RESEAU:-csweb-community_csweb-network}

@@ -1,0 +1,303 @@
+{
+  "software": "CSPro",
+  "version": 8.1,
+  "fileType": "dictionary",
+  "name": "BATI_DICT",
+  "languages": [
+    {
+      "name": "FR",
+      "label": "Français"
+    },
+    {
+      "name": "MLG",
+      "label": "Malagasy"
+    }
+  ],
+  "labels": [
+    {
+      "text": "CARTO2027 - Bâtis de référence (labo / IA), contrôle",
+      "language": "FR"
+    }
+  ],
+  "readOptimization": true,
+  "recordType": {
+    "start": 1,
+    "length": 1
+  },
+  "defaults": {
+    "decimalMark": true,
+    "zeroFill": true
+  },
+  "relativePositions": true,
+  "levels": [
+    {
+      "name": "BATI_LEVEL",
+      "labels": [
+        {
+          "text": "CARTO2027 - Bâtis de référence (labo / IA), contrôle",
+          "language": "FR"
+        }
+      ],
+      "ids": {
+        "items": [
+          {
+            "name": "BT_EQUIPE",
+            "labels": [
+              {
+                "text": "Équipe (ZXXX : 4 premiers caractères du login ZXXXYY, phase comprise)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 4,
+            "start": 2
+          },
+          {
+            "name": "BT_PREZD",
+            "labels": [
+              {
+                "text": "Pré-ZD (8)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 8,
+            "start": 6
+          },
+          {
+            "name": "BT_ILOT",
+            "labels": [
+              {
+                "text": "Îlot (5)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 5,
+            "start": 14
+          },
+          {
+            "name": "BT_NUM",
+            "labels": [
+              {
+                "text": "N° de bâti dans l'îlot (CODEBATI 14-16)",
+                "language": "FR"
+              }
+            ],
+            "contentType": "alpha",
+            "length": 3,
+            "start": 19
+          }
+        ]
+      },
+      "records": [
+        {
+          "name": "BT_REC",
+          "labels": [
+            {
+              "text": "Position du bâti",
+              "language": "FR"
+            }
+          ],
+          "recordType": "1",
+          "occurrences": {
+            "required": true,
+            "maximum": 1
+          },
+          "items": [
+            {
+              "name": "BT_LAT",
+              "labels": [
+                {
+                  "text": "Latitude du bâti",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "BT_LAT_VS1",
+                  "labels": [
+                    {
+                      "text": "Latitude du bâti"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Latitude du bâti"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "-26,0000000",
+                            "-11,0000000"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "BT_LON",
+              "labels": [
+                {
+                  "text": "Longitude du bâti",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true,
+              "valueSets": [
+                {
+                  "name": "BT_LON_VS1",
+                  "labels": [
+                    {
+                      "text": "Longitude du bâti"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Longitude du bâti"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "range": [
+                            "43,0000000",
+                            "51,0000000"
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "BT_SOURCE",
+              "labels": [
+                {
+                  "text": "Source",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "BT_SOURCE_VS1",
+                  "labels": [
+                    {
+                      "text": "Source"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Détection automatique (IA)"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Numérisation labo"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "2"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "BT_DEPLACE",
+              "labels": [
+                {
+                  "text": "Bâti déplacé sur le terrain",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true,
+              "valueSets": [
+                {
+                  "name": "BT_DEPLACE_VS1",
+                  "labels": [
+                    {
+                      "text": "Bâti déplacé sur le terrain"
+                    }
+                  ],
+                  "values": [
+                    {
+                      "labels": [
+                        {
+                          "text": "Non"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "0"
+                        }
+                      ]
+                    },
+                    {
+                      "labels": [
+                        {
+                          "text": "Oui"
+                        }
+                      ],
+                      "pairs": [
+                        {
+                          "value": "1"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "BT_DEPL_M",
+              "labels": [
+                {
+                  "text": "Distance cumulée des déplacements sur le terrain (m)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 4,
+              "zeroFill": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
