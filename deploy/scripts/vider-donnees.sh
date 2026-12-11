@@ -9,7 +9,7 @@
 # SUPPRIMÉ (11/12, « seuls les MBTiles sont conservés ») : équipes, vivier d'agents et comptes tablette (plateforme ET CSWeb),
 #   référentiel SIG (pré-ZD, îlots, bâtis, fokontany, localités), affectations, découpages et ZD, paquets publiés,
 #   manifestes, cas envoyés à CSWeb, signalements, visites, matériel, alertes, rapports, journal ; dans CSWeb : tous les cas
-#   des dictionnaires (sauf LOOK*), l'historique de synchro, les fichiers lim/ et le breakout.
+#   des dictionnaires (lookups compris), l'historique de synchro, les fichiers lim/ et le breakout.
 # GARDÉ : comptes web (ADMIN, superviseurs, géomaticien…), régions/districts/communes (liste INSTAT réamorcée au démarrage de
 #   toute façon), réglages, compte de service et administrateurs CSWeb, dictionnaires CSWeb,
 #   fichiers .mbtiles (volume CSWeb files/map/ et dossier paquets de l'API : le rapprochement CSWeb les réenregistre
@@ -38,7 +38,7 @@ for t in $TABLES_PLATEFORME equipes utilisateurs communes; do
   printf '  %-26s %s\n' "$t" "$(psql_plateforme -tAc "SELECT count(*) FROM $t" 2>/dev/null || echo '?')"
 done
 if [ -d "$CSWEB_DIR" ]; then
-  DICTS=$(mysql_csweb <<< "SELECT dictionary_name FROM cspro_dictionaries WHERE dictionary_name NOT LIKE 'LOOK%'" 2>/dev/null | tr '\n' ' ')
+  DICTS=$(mysql_csweb <<< "SELECT dictionary_name FROM cspro_dictionaries " 2>/dev/null | tr '\n' ' ')
   echo "  CSWeb, dictionnaires à vider : ${DICTS:-aucun}"
   for d in $DICTS; do printf '  %-26s %s\n' "$d" "$(mysql_csweb <<< "SELECT count(*) FROM \`$d\`" 2>/dev/null || echo '?')"; done
   printf '  %-26s %s\n' "cspro_sync_history" "$(mysql_csweb <<< 'SELECT count(*) FROM cspro_sync_history' 2>/dev/null || echo '?')"
