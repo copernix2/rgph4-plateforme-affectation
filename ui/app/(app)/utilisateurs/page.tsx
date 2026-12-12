@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { LockOpen, Plus, TabletSmartphone } from "lucide-react";
+import Link from "next/link";
+import { LockOpen, Plus, TabletSmartphone, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -81,7 +82,8 @@ export default function PageUtilisateurs() {
   return (
     <>
       <EnTete titre="Comptes et profils" description="Comptes nominatifs uniquement. Les chefs d'équipe et les agents sont créés depuis la page Équipes (vivier puis composition des équipes). Seul l'administrateur crée et modifie les comptes. Cinq profils web (administrateur, superviseurs national, régional, départemental, géomaticien : seul avec l'administrateur à déposer les cartes) et trois profils tablette (contrôleur, chef d'équipe, agent). Les profils tablette reçoivent le même identifiant et le même mot de passe dans CSWeb pour se connecter à l'application de la tablette."
-        actions={a("ADMIN") && <Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button>} />
+        actions={a("ADMIN") && <><Button asChild variant="outline"><Link href="/utilisateurs/import"><Upload className="size-4" />Importer un fichier de comptes</Link></Button>
+          <Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button></>} />
       <Card><CardContent className="space-y-4">
         <Input className="max-w-sm" placeholder="Identifiant, nom ou équipe" aria-label="Filtrer les comptes" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucun compte pour ce filtre.</Vide> : (

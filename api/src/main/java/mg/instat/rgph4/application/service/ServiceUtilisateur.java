@@ -89,6 +89,90 @@ public class ServiceUtilisateur {
         return vue(u);
     }
 
+    /**
+     * Import des comptes web depuis un fichier (login;nom;prenom;telephone;email;profil;zone;mot_de_passe), à la manière du
+     * fichier des agents de Kairos : l'administrateur charge d'un coup tous les comptes des superviseurs, contrôleurs et
+     * géomaticiens. Un login déjà connu est mis à jour (identité, profil, zone ; mot de passe seulement s'il est fourni) ; un
+     * mot de passe vide est tiré au hasard et renvoyé une seule fois. Les chefs d'équipe et les agents passent par le vivier.
+     */
+    @Transactional
+    public Vues.ResultatImportComptes importer(java.io.InputStream csv) throws java.io.IOException {
+        verifierDroitSurRole(Role.ADMIN);
+        List<String[]> lignes = ServiceReferentiel.lireCsv(csv, 2, true);
+        List<Vues.CompteImporte> res = new ArrayList<>();
+        int crees = 0, existants = 0, erreurs = 0, n = 1;
+        for (String[] l : lignes) {
+            n++;
+            String login = l[0].trim().toLowerCase(), nom = col(l, 1), prenom = col(l, 2), tel = col(l, 3), email = col(l, 4),
+                    profil = col(l, 5), zone = col(l, 6), mdp = col(l, 7);
+            try {
+                if (!login.matches("[a-z0-9._-]{3,64}")) throw ErreurMetier.invalide("login « " + login + " » invalide : minuscules, chiffres, point, tiret ; 3 à 64 caractères");
+                if (nom == null) throw ErreurMetier.invalide("nom manquant");
+                Role role = roleDe(profil);
+                if (ROLES_EQUIPE.contains(role)) throw ErreurMetier.invalide("un chef d'équipe ou un agent se crée par le vivier puis la composition d'équipe");
+                if (email != null && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) throw ErreurMetier.invalide("email « " + email + " » invalide");
+                String telephone = telephone(tel);
+                String[] z = zoneDe(role, zone);
+                verifierRattachement(role, null, z[0], z[1], null);
+                Optional<Utilisateur> deja = utilisateurs.findByLoginIgnoreCase(login);
+                if (deja.isPresent()) {
+                    Utilisateur u = deja.get();
+                    if (ROLES_EQUIPE.contains(u.getRole())) throw ErreurMetier.invalide("ce login est celui d'un chef ou d'un agent : il se gère dans la partie Équipes");
+                    u.setNom(nom); u.setPrenom(prenom); u.setTelephone(telephone); u.setEmail(email);
+                    u.setRole(role); u.setRegionCode(z[0]); u.setDistrictCode(z[1]);
+                    if (mdp != null) { verifierMotDePasse(role, mdp); appliquerMotDePasse(u, mdp); u.setMdpAChanger(!ROLES_TABLETTE.contains(role)); }
+                    else if (ROLES_TABLETTE.contains(role) && u.isActif()) synchroniserCsweb(u, null);
+                    existants++;
+                    res.add(new Vues.CompteImporte(n, "EXISTANT", login, nom, prenom, role.name(), zone, null, "compte déjà présent, mis à jour" + (mdp != null ? " avec le mot de passe du fichier" : "")));
+                    continue;
+                }
+                boolean genere = mdp == null;
+                String motDePasse = genere ? (ROLES_TABLETTE.contains(role) ? IdentifiantsTablette.motDePasse() : mg.instat.rgph4.domain.service.MotDePasseInitial.generer()) : mdp;
+                verifierMotDePasse(role, motDePasse);
+                Utilisateur u = Utilisateur.builder().login(login).nom(nom).prenom(prenom).telephone(telephone).email(email).role(role)
+                        .regionCode(z[0]).districtCode(z[1]).motDePasse(encodeur.encode(motDePasse)).mdpAChanger(!ROLES_TABLETTE.contains(role))
+                        .motDePasseTablette(ROLES_TABLETTE.contains(role) ? motDePasse : null).build();
+                utilisateurs.save(u);
+                synchroniserCsweb(u, motDePasse);
+                crees++;
+                res.add(new Vues.CompteImporte(n, "CREE", login, nom, prenom, role.name(), zone, genere ? motDePasse : null,
+                        u.getCswebErreur() != null ? "compte tablette CSWeb : " + u.getCswebErreur() : null));
+            } catch (ErreurMetier ex) {
+                erreurs++;
+                res.add(new Vues.CompteImporte(n, "ERREUR", login, nom, prenom, profil, zone, null, ex.getMessage()));
+            }
+        }
+        journal.tracer("IMPORT_COMPTES", "UTILISATEUR", null, Map.of("crees", crees, "existants", existants, "erreurs", erreurs));
+        return new Vues.ResultatImportComptes(crees, existants, erreurs, res);
+    }
+
+    /** Profil du fichier : nom du rôle (SUPERVISEUR_REGIONAL, « superviseur régional », « district »…). */
+    static Role roleDe(String profil) {
+        if (profil == null) throw ErreurMetier.invalide("profil manquant");
+        String p = java.text.Normalizer.normalize(profil.trim(), java.text.Normalizer.Form.NFD).replaceAll("\\p{M}", "")
+                .toUpperCase(Locale.ROOT).replaceAll("[\\s'-]+", "_");
+        switch (p) {
+            case "ADMINISTRATEUR" -> { return Role.ADMIN; }
+            case "NATIONAL" -> { return Role.SUPERVISEUR_NATIONAL; }
+            case "REGIONAL" -> { return Role.SUPERVISEUR_REGIONAL; }
+            case "DEPARTEMENTAL", "DISTRICT", "SUPERVISEUR_DISTRICT" -> { return Role.SUPERVISEUR_DEPARTEMENTAL; }
+            default -> { }
+        }
+        try { return Role.valueOf(p); }
+        catch (IllegalArgumentException e) { throw ErreurMetier.invalide("profil « " + profil + " » inconnu : " + java.util.Arrays.toString(Role.values())); }
+    }
+
+    /** Zone du fichier (code de région ou de district) → {région, district} selon le rôle. */
+    private String[] zoneDe(Role role, String zone) {
+        if (zone == null) return new String[]{null, null};
+        Optional<mg.instat.rgph4.domain.entity.District> d = districts.findById(zone);
+        if (d.isPresent()) return role == Role.SUPERVISEUR_REGIONAL ? new String[]{d.get().getRegionCode(), null} : new String[]{d.get().getRegionCode(), zone};
+        if (regions.existsById(zone)) return new String[]{zone, null};
+        throw ErreurMetier.invalide("zone « " + zone + " » inconnue : attendu un code de région ou de district");
+    }
+
+    private static String col(String[] l, int i) { return l.length > i && !l[i].isBlank() ? l[i].trim() : null; }
+
     @Transactional
     public Vues.UtilisateurVue modifier(Long id, Requetes.ModifierUtilisateur r) {
         Utilisateur u = utilisateurs.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Compte introuvable"));

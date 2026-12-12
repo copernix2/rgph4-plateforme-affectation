@@ -185,6 +185,17 @@ La mosaïque vectorielle de la commune (`CCCC_vNN_vect.mbtiles`, `RGPH4/cartes/{
 historique `POST /api/paquets`. Les écrans Pré-ZD et Paquets font ressortir, par pré-ZD : carte présente ou non,
 limite présente ou non, nombre d'îlots avec leur GeoJSON, avec un code couleur (critique = affectée sans carte).
 
+### Comptes web : import en un fichier (12/12/2026, « comme Kairos »)
+
+Les comptes nominatifs (administrateurs, superviseurs national, régional, départemental, contrôleurs, géomaticiens) se
+créent un à un (`POST /api/utilisateurs`) ou d'un coup depuis un fichier, à la manière du `team.xlsx` de Kairos :
+`POST /api/utilisateurs/import` (ADMIN, page Comptes et profils → Importer un fichier de comptes), CSV
+`login;nom;prenom;telephone;email;profil;zone;mot_de_passe`, modèle `GET /api/referentiel/modeles/comptes`. Le profil est
+le nom du rôle (ou « régional », « district »…), la zone un code de région ou de district selon le rôle. Un mot de passe
+vide est tiré au hasard (`MotDePasseInitial`, 10 caractères ; code à 4 chiffres pour un contrôleur) et renvoyé une seule
+fois dans le compte rendu ; l'import est rejouable (login connu = identité, profil et zone mis à jour, mot de passe
+seulement s'il est fourni). Les chefs et agents restent créés par le vivier et la composition des équipes.
+
 ### Comptes de tablette : login ZXXXYY (convention du 01/12/2026)
 
 Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :

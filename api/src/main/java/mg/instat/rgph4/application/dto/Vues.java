@@ -77,6 +77,12 @@ public final class Vues {
 
     public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) {}
 
+    /** Une ligne du compte rendu d'import des comptes (fichier à la manière de Kairos) : CREE, EXISTANT (mis à jour) ou ERREUR.
+     *  motDePasse n'est renseigné que s'il a été tiré au hasard par l'import (colonne vide) : il n'est montré qu'une fois. */
+    public record CompteImporte(int ligne, String statut, String login, String nom, String prenom, String role, String zone, String motDePasse, String message) {}
+
+    public record ResultatImportComptes(int crees, int existants, int erreurs, List<CompteImporte> lignes) {}
+
     /** Compte de tablette créé à l'entrée dans une équipe. Le code est aussi gardé pour les superviseurs (MembreVue.motDePasse). */
     public record CompteGenere(Long utilisateurId, String login, String motDePasse, Role role, String nom, String prenom, String telephone, String cswebErreur) {}
 

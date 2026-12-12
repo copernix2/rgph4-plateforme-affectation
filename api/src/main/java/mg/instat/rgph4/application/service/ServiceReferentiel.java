@@ -239,7 +239,12 @@ public class ServiceReferentiel {
             case "ilots" -> "pre_zd_code;ilot_numero;structures_attendues\n110101_001;01;25\n";
             case "materiel" -> "type;numero_serie;modele;identifiant_appareil;zone\nTABLETTE;SN-2026-0001;Samsung Tab A9;a1b2c3d4e5f6;116\nPOWER_BANK;PB-0001;Anker 20000;;116\nGPS;GPS-0001;Garmin eTrex 10;;\nCARTE_SIM;8926100000000000001;Telma;;\n";
             case "localites" -> "pre_zd_code;nom;type;menages_estimes;longitude;latitude\n110101_001;Ambohimanga;VILLAGE;120;47.5201;-18.9012\n110101_001;Ankadibe;HAMEAU;15;;\n";
-            case "equipes-agents", "agents", "comptes" -> "nom;prenom;telephone;email;zone\n"
+            case "comptes" -> "login;nom;prenom;telephone;email;profil;zone;mot_de_passe\n"
+                    + "rakoto.j;RAKOTO;Jean;0340000001;jean.rakoto@instat.mg;SUPERVISEUR_REGIONAL;11;\n"
+                    + "rabe.m;RABE;Marie;0340000002;;SUPERVISEUR_DEPARTEMENTAL;116;\n"
+                    + "randria.p;RANDRIA;Paul;0340000003;;CONTROLEUR;116;\n"
+                    + "rasoa.l;RASOA;Lala;;;GEOMATICIEN;;MotDePasseInitial2026\n";
+            case "equipes-agents", "agents" -> "nom;prenom;telephone;email;zone\n"
                     + "RAKOTO;Jean;0340000001;;116\nRABE;Marie;0340000002;;116\nRANDRIA;Paul;0340000003;;116\n"
                     + "RASOA;Lala;0340000004;;11\nRAZAFY;Hery;0340000005;;\n";
             case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";

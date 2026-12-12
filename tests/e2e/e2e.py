@@ -269,6 +269,27 @@ c,j=req("POST","/api/utilisateurs",adm,{"login":"agent.test","nom":"Test","role"
 c,j=req("POST","/api/utilisateurs",adm,{"login":"dep.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","districtCode":"9901","motDePasse":"MotDePasse123"}); check("créer un superviseur départemental",c in(200,201) and j.get("regionCode")=="99",j)
 c,j=req("POST","/api/utilisateurs",adm,{"login":"dep2.test","nom":"Test","role":"SUPERVISEUR_DEPARTEMENTAL","motDePasse":"MotDePasse123"}); check("départemental sans district refusé",c==400,(c,j))
 c,j=req("POST","/api/utilisateurs",cen,{"login":"admin2","nom":"X","role":"ADMIN","motDePasse":"MotDePasse123"}); check("national ne crée pas d'ADMIN",c==403 or c==400,(c,j))
+# --- import des comptes web en un fichier (comme le team.xlsx de Kairos, demande du 12/12) : login;nom;prenom;telephone;email;profil;zone;mot_de_passe
+csvc=("login;nom;prenom;telephone;email;profil;zone;mot_de_passe\n"
+      "imp.reg;IMPORT;Reg;0340000011;;superviseur régional;99;\n"
+      "imp.dep;IMPORT;Dep;;;SUPERVISEUR_DEPARTEMENTAL;9901;MotDePasseImport1\n"
+      "imp.ctl;IMPORT;Ctl;;;CONTROLEUR;9901;\n"
+      "imp.geo;IMPORT;Geo;;;GEOMATICIEN;;\n"
+      "dep.test;Test;Nouveau;;;SUPERVISEUR_DEPARTEMENTAL;9901;\n"
+      "imp.agent;IMPORT;Ag;;;AGENT;;\n"
+      "imp.zone;IMPORT;Zo;;;SUPERVISEUR_REGIONAL;9999;\n"
+      "Bad Login;IMPORT;X;;;ADMIN;;\n").encode("utf-8")
+body,ct=multipart("comptes.csv",csvc); c,ic=req("POST","/api/utilisateurs/import",adm,raw=body,ct=ct)
+check("import des comptes : 4 créés, 1 mis à jour, 3 erreurs (agent, zone inconnue, login invalide)", c==200 and ic["crees"]==4 and ic["existants"]==1 and ic["erreurs"]==3, ic if c!=200 else [(l["login"],l["statut"],l["message"]) for l in ic["lignes"]])
+lic={l["login"]:l for l in (ic["lignes"] if c==200 else [])}
+check("mot de passe tiré au hasard renvoyé une fois pour imp.reg, pas pour imp.dep (fourni)", bool(lic.get("imp.reg",{}).get("motDePasse")) and not lic.get("imp.dep",{}).get("motDePasse"), {k:bool(v.get("motDePasse")) for k,v in lic.items()})
+check("contrôleur importé : code tablette à 4 chiffres", (lic.get("imp.ctl",{}).get("motDePasse") or "").isdigit() and len(lic.get("imp.ctl",{}).get("motDePasse") or "")==4, lic.get("imp.ctl"))
+c,j=req("GET","/api/utilisateurs",adm); ur={u["login"]:u for u in (j if c==200 else [])}
+check("imp.reg : superviseur régional de la région 99 ; dep.test : prénom mis à jour", ur.get("imp.reg",{}).get("role")=="SUPERVISEUR_REGIONAL" and ur.get("imp.reg",{}).get("regionCode")=="99" and ur.get("dep.test",{}).get("prenom")=="Nouveau", (ur.get("imp.reg"),ur.get("dep.test")))
+if lic.get("imp.reg",{}).get("motDePasse"):
+    treg=login("imp.reg",lic["imp.reg"]["motDePasse"]); c,j=req("GET","/api/auth/me",treg); check("connexion avec le mot de passe généré, à changer à la première connexion", c==200 and j.get("motDePasseAChanger") is True, j)
+body,ct=multipart("comptes.csv",csvc); c,ic2=req("POST","/api/utilisateurs/import",adm,raw=body,ct=ct); check("import des comptes rejoué : 0 créé, 5 mis à jour", c==200 and ic2["crees"]==0 and ic2["existants"]==5, ic2 if c!=200 else {k:ic2[k] for k in ("crees","existants","erreurs")})
+body,ct=multipart("comptes.csv",csvc); c,j=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct); check("national n'importe pas les comptes", c==403, c)
 # --- mots de passe des comptes web (sprint G17) : mot de passe initial à changer, mot de passe oublié, verrou visible et déblocage
 c,j=req("GET","/api/utilisateurs",adm); dt=[u for u in j if u["login"]=="dep.test"]; check("nouveau compte web : mot de passe initial à changer",bool(dt) and dt[0].get("motDePasseAChanger") is True,dt)
 dtt=login("dep.test","MotDePasse123")
@@ -332,7 +353,7 @@ c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); mp={x["code"]:x for x in ma
 check("manifeste : limite + chemin map/ + îlots avec limite", mp[cible].get("limite") and mp[cible]["raster"]["chemin"]=="map/map_"+c7+".mbtiles" and sum(1 for i in mp[cible]["ilots"] if i.get("limite"))==2, mp.get(cible))
 c,an=req("GET","/api/reporting/anomalies",cen); check("anomalie PREZD_SANS_CARTE levée pour "+cible, not any(a["type"]=="PREZD_SANS_CARTE" and a["preZdCode"]==cible for a in an), [a for a in an if a["preZdCode"]==cible])
 # modèles
-for t in ["communes","pre-zd","ilots","agents","geometries-prezd","limite-ilot"]:
+for t in ["communes","pre-zd","ilots","agents","comptes","geometries-prezd","limite-ilot"]:
     r=urllib.request.Request(B+"/api/referentiel/modeles/"+t,headers={"Authorization":"Bearer "+cen})
     try:
         with op.open(r) as x: c=x.status; cd=x.headers.get("Content-Disposition",""); t2=x.read()

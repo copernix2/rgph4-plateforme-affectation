@@ -53,6 +53,11 @@ export const api = {
     f.append("fichier", fichier);
     return apiClient.post<T.ResultatImportAgents>("/api/agents-terrain/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
   },
+  importerComptes: (fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportComptes>("/api/utilisateurs/import", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
   phases: () => g<{ code: T.Phase; chiffre: number; libelle: string }[]>("/api/utilisateurs/import/phases"),
   importer: (type: string, fichier: File) => {
     const f = new FormData();

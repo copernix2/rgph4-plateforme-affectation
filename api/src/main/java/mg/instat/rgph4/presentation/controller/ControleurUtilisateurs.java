@@ -12,6 +12,9 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.io.IOException;
+import org.springframework.http.MediaType;
+import org.springframework.web.multipart.MultipartFile;
 
 @Tag(name = "Comptes")
 @RestController
@@ -30,6 +33,14 @@ public class ControleurUtilisateurs {
     @GetMapping
     @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
     public List<Vues.UtilisateurVue> lister(@RequestParam(required = false) Long equipeId) { return service.lister(equipeId); }
+
+    /** Fichier des comptes web (à la manière du team.xlsx de Kairos) : login;nom;prenom;telephone;email;profil;zone;mot_de_passe.
+     *  Modèle : GET /api/referentiel/modeles/comptes. Les chefs et agents passent par le vivier et les équipes. */
+    @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('ADMIN')")
+    public Vues.ResultatImportComptes importer(@RequestParam("fichier") MultipartFile f) throws IOException {
+        return service.importer(f.getInputStream());
+    }
 
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
