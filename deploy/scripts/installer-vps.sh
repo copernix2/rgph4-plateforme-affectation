@@ -230,6 +230,7 @@ chmod 600 .env
 mkdir -p nginx/certs nginx/acme
 
 COMPOSE=(docker compose -f docker-compose.yml -f docker-compose.csweb.yml)
+[ -f docker-compose.nginx-rgph.yml ] && COMPOSE+=(-f docker-compose.nginx-rgph.yml)   # site moto-taxis partagé
 "${COMPOSE[@]}" up -d --build
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -276,7 +277,7 @@ CSWeb : https://$CSWEB_DOMAINE
 Application CSPro (CFG_CSWEB_URL) : https://$CSWEB_DOMAINE/api
 Breakout PostgreSQL (dans Docker) : hôte postgres, base csweb_analytics, utilisateur csweb_analytics / $PG_BREAKOUT_PASSWORD
 
-Relance : cd $DEPLOY_DIR && docker compose -f docker-compose.yml -f docker-compose.csweb.yml up -d --build
+Relance : cd $DEPLOY_DIR && ${COMPOSE[*]} up -d --build
 EOF
 chmod 600 "$BASE/IDENTIFIANTS.txt"
 etape "Terminé. Identifiants : $BASE/IDENTIFIANTS.txt"
