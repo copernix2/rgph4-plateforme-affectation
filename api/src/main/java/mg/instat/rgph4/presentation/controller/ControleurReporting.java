@@ -29,12 +29,12 @@ public class ControleurReporting {
     private final EntreeJournalRepository journal;
 
     @GetMapping("/reporting/synthese")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('tableau_bord.lire')")
     public Vues.Synthese synthese() { return reporting.synthese(); }
 
     /** Avancement par région et district, limité au périmètre du profil. */
     @GetMapping("/reporting/territoires")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('tableau_bord.lire')")
     public List<Vues.AvancementTerritoire> territoires() {
         var u = courant.utilisateur();
         return reporting.avancementTerritoires().stream().filter(t -> switch (u.role()) {
@@ -50,7 +50,7 @@ public class ControleurReporting {
 
     /** Anomalies détectées par les contrôles automatiques, limitées au périmètre du profil. */
     @GetMapping("/reporting/anomalies")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
+    @PreAuthorize("hasAuthority('controles.lire')")
     public List<Vues.Anomalie> anomalies() {
         var u = courant.utilisateur();
         return reporting.anomalies().stream().filter(a -> switch (u.role()) {
@@ -86,7 +86,7 @@ public class ControleurReporting {
     }
 
     @GetMapping("/journal")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('journal.lire')")
     public Page<EntreeJournal> journal(@RequestParam(defaultValue = "0") int page, @RequestParam(defaultValue = "50") int taille,
                                        @RequestParam(required = false) String utilisateur) {
         PageRequest p = PageRequest.of(page, Math.min(taille, 200));

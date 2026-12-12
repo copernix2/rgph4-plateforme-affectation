@@ -25,14 +25,14 @@ public class ControleurAffectations {
     private final ServiceReferentiel referentiel;
 
     @PostMapping("/affectations/communes")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('affectation.communes')")
     public ResponseEntity<Void> affecterCommune(@Valid @RequestBody Requetes.AffecterCommune r) {
         service.affecterCommune(r);
         return ResponseEntity.noContent().build();
     }
 
     @DeleteMapping("/affectations/communes/{commune}/equipes/{equipeId}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('affectation.communes')")
     public ResponseEntity<Void> retirerCommune(@PathVariable String commune, @PathVariable Long equipeId) {
         service.retirerCommune(commune, equipeId);
         return ResponseEntity.noContent().build();
@@ -50,22 +50,22 @@ public class ControleurAffectations {
     }
 
     @PostMapping("/affectations/pre-zd")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('affectation.communes')")
     public List<Vues.PreZdVue> affecterPreZd(@Valid @RequestBody Requetes.AffecterPreZd r) { return service.affecterPreZd(r); }
 
     @GetMapping("/pre-zd/{code}/ilots")
     public List<Vues.IlotVue> ilots(@PathVariable String code) { return service.listerIlots(code); }
 
     @PostMapping("/pre-zd/{code}/ilots")
-    @PreAuthorize("hasRole('CHEF_EQUIPE')")
+    @PreAuthorize("hasAuthority('ilots.affecter')")
     public List<Vues.IlotVue> creerIlots(@PathVariable String code, @Valid @RequestBody Requetes.CreerIlots r) { return service.creerIlots(code, r); }
 
     @PostMapping("/affectations/ilots")
-    @PreAuthorize("hasRole('CHEF_EQUIPE')")
+    @PreAuthorize("hasAuthority('ilots.affecter')")
     public List<Vues.IlotVue> affecterIlots(@Valid @RequestBody Requetes.AffecterIlots r) { return service.affecterIlots(r); }
 
     @PatchMapping("/ilots/{id}/statut")
-    @PreAuthorize("hasRole('CHEF_EQUIPE')")
+    @PreAuthorize("hasAuthority('ilots.affecter')")
     public Vues.IlotVue statutIlot(@PathVariable Long id, @Valid @RequestBody Requetes.StatutIlotMaj r) { return service.changerStatutIlot(id, r.statut()); }
 
     @GetMapping("/mes-ilots")

@@ -30,6 +30,7 @@ public class Amorcage implements ApplicationRunner {
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
     private final PasswordEncoder encodeur;
+    private final mg.instat.rgph4.application.service.ServiceDroits droits;
 
     @Value("${app.admin.login:admin}") private String adminLogin;
     @Value("${app.admin.mot-de-passe:}") private String adminMdp;
@@ -39,6 +40,7 @@ public class Amorcage implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        droits.semerRolesSysteme();
         if (utilisateurs.count() == 0) {
             if (adminMdp == null || adminMdp.length() < 12) {
                 throw new IllegalStateException("Premier démarrage : définissez APP_ADMIN_MOT_DE_PASSE (12 caractères minimum)");

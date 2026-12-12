@@ -11,10 +11,17 @@ import java.util.Map;
 public final class Vues {
     private Vues() {}
 
+    /** roles = codes des rôles supplémentaires (table roles) ; permissions = union des permissions effectives (renseignée pour /me). */
     public record UtilisateurVue(Long id, String login, String nom, String prenom, String telephone, String email,
                                  Role role, Long equipeId, String equipeCode, Integer phase, String regionCode, String districtCode, boolean actif,
                                  Instant cswebSynchroLe, String cswebErreur, Instant derniereConnexion, String motDePasseTablette,
-                                 boolean motDePasseAChanger, Instant verrouilleJusquA) {}
+                                 boolean motDePasseAChanger, Instant verrouilleJusquA, List<String> roles, List<String> permissions) {}
+
+    /** Matrice des droits (modèle KATS) : catalogue des permissions par domaine, rôles avec leurs permissions et nombre de comptes. */
+    public record PermissionVue(String code, String domaine, String domaineLibelle, String libelle, boolean sensible, boolean verrouillee) {}
+    public record RoleVue(Long id, String code, String libelle, String description, boolean systeme, int comptes, List<String> permissions) {}
+    public record ChangementDroitsVue(Instant date, String par, String action, String cible, Map<String, Object> details) {}
+    public record MatriceDroitsVue(List<PermissionVue> permissions, List<RoleVue> roles, List<ChangementDroitsVue> journal) {}
     /** Sprint G17 : réponse à « mot de passe oublié » (jamais d'indication sur l'existence du compte). */
     public record DemandeReinitialisation(boolean courrielDisponible, String message) {}
     public record JetonReinitialisationVue(boolean valide, String login, Instant expireLe) {}

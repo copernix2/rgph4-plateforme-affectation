@@ -93,7 +93,7 @@ public class ServiceVisites {
         VisiteControle v = visites.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Fiche de visite introuvable"));
         perimetre.equipeVisible(v.getEquipeId());
         UtilisateurSession u = courant.utilisateur();
-        if (u.role() != Role.ADMIN && !u.login().equalsIgnoreCase(v.getControleurLogin())) throw ErreurMetier.interdit("Seul l'auteur de la fiche (ou l'admin) peut la modifier");
+        if (!u.a(mg.instat.rgph4.domain.entity.Permission.COMPTES_GERER) && !u.login().equalsIgnoreCase(v.getControleurLogin())) throw ErreurMetier.interdit("Seul l'auteur de la fiche (ou l'administrateur) peut la modifier");
         return v;
     }
 

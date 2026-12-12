@@ -20,8 +20,8 @@ export default function PageCommunes() {
 function Communes() {
   const params = useSearchParams();
   const router = useRouter();
-  const { a } = useAuth();
-  const central = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  const { peut } = useAuth();
+  const central = peut("affectation.communes");
   const communes = useQuery({ queryKey: ["communes"], queryFn: () => api.communes() });
   const preparation = useQuery({ queryKey: ["preparation"], queryFn: api.preparationCommunes, refetchInterval: 120_000 });
   const prep = Object.fromEntries((preparation.data ?? []).map((p) => [p.code, p]));

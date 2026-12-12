@@ -34,26 +34,26 @@ public class ControleurEquipes {
 
     /** Compose une équipe : chef puis agents choisis dans le vivier ; renvoie les comptes de tablette (mots de passe montrés une fois). */
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('equipes.gerer')")
     public Vues.EquipeComposee creer(@Valid @RequestBody Requetes.CreerEquipe r) { return service.creer(r); }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('equipes.gerer')")
     public Vues.EquipeVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.ModifierEquipe r) { return service.modifier(id, r); }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('equipes.gerer')")
     public void supprimer(@PathVariable Long id) { service.supprimer(id); }
 
     @GetMapping("/{id}/membres")
     public List<Vues.MembreVue> membres(@PathVariable Long id) { return service.membres(id); }
 
     @PostMapping("/{id}/membres")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('membres.gerer')")
     public Vues.EquipeComposee ajouterMembres(@PathVariable Long id, @Valid @RequestBody Requetes.AjouterMembres r) { return service.ajouterMembres(id, r); }
 
     @DeleteMapping("/{id}/membres/{utilisateurId}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('membres.gerer')")
     public void retirerMembre(@PathVariable Long id, @PathVariable Long utilisateurId) { service.retirerMembre(id, utilisateurId); }
 
     /** Manifeste tel que l'application CSPro du chef le lit dans CSWeb. */
@@ -65,14 +65,14 @@ public class ControleurEquipes {
 
     /** Cas CSPro de l'équipe dans CSWeb (REF_PREZD, BATI, AFFECT, EQUIPE_TERRAIN) : ce que la tablette reçoit par syncdata. */
     @GetMapping("/{id}/cas-csweb")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.telecharger')")
     public List<Vues.CasCswebVue> casCsweb(@PathVariable Long id) {
         perimetre.equipeVisible(id);
         return serviceCas.deLEquipe(id).stream().map(Vues.CasCswebVue::de).toList();
     }
 
     @PostMapping("/{id}/manifeste/publier")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('csweb.relancer')")
     public Map<String, Object> republier(@PathVariable Long id) {
         depot.demanderManifestes(List.of(id));
         depot.traiter();

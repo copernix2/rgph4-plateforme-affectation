@@ -31,38 +31,38 @@ public class ControleurUtilisateurs {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE')")
+    @PreAuthorize("hasAuthority('comptes.lire')")
     public List<Vues.UtilisateurVue> lister(@RequestParam(required = false) Long equipeId) { return service.lister(equipeId); }
 
     /** Fichier des comptes web (à la manière du team.xlsx de Kairos) : login;nom;prenom;telephone;email;profil;zone;mot_de_passe.
      *  Modèle : GET /api/referentiel/modeles/comptes. Les chefs et agents passent par le vivier et les équipes. */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('comptes.gerer')")
     public Vues.ResultatImportComptes importer(@RequestParam("fichier") MultipartFile f) throws IOException {
         return service.importer(f.getInputStream());
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('comptes.gerer')")
     public Vues.UtilisateurVue creer(@Valid @RequestBody Requetes.CreerUtilisateur r) { return service.creer(r); }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('comptes.gerer')")
     public Vues.UtilisateurVue modifier(@PathVariable Long id, @Valid @RequestBody Requetes.ModifierUtilisateur r) { return service.modifier(id, r); }
 
     @PostMapping("/{id}/mot-de-passe")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('comptes.mot_de_passe')")
     public Vues.UtilisateurVue reinitialiser(@PathVariable Long id, @Valid @RequestBody Requetes.ReinitialiserMotDePasse r) {
         return service.reinitialiserMotDePasse(id, r.motDePasse());
     }
 
     /** Lève le blocage après trop d'échecs de connexion (G17). */
     @PostMapping("/{id}/deverrouiller")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('comptes.mot_de_passe')")
     public Vues.UtilisateurVue deverrouiller(@PathVariable Long id) { return service.deverrouiller(id); }
 
     /** Recrée le compte de tablette dans CSWeb avec un nouveau code à 4 chiffres, renvoyé une seule fois. */
     @PostMapping("/{id}/compte-tablette")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('comptes.mot_de_passe')")
     public Vues.CompteTablette recreerCompteTablette(@PathVariable Long id) { return service.recreerCompteTablette(id); }
 }

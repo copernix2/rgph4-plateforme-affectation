@@ -21,10 +21,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/materiel")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
+@PreAuthorize("hasAuthority('materiel.lire')")
 public class ControleurMateriel {
 
-    private static final String GESTION = "hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')";
+    private static final String GESTION = "hasAuthority('materiel.gerer')";
 
     private final ServiceMateriel service;
 

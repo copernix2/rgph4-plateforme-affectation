@@ -15,6 +15,11 @@ public class Utilisateur {
     private String email;
     @Enumerated(EnumType.STRING) @Column(nullable = false) private Role role;
     @Column(name = "equipe_id") private Long equipeId;
+    /** Rôles paramétrables attribués en plus du profil de base (codes de la table roles). */
+    @ElementCollection(fetch = FetchType.EAGER)
+    @CollectionTable(name = "utilisateur_roles", joinColumns = @JoinColumn(name = "utilisateur_id"))
+    @Column(name = "role_id", nullable = false)
+    @Builder.Default private java.util.Set<Long> rolesSupplementaires = new java.util.HashSet<>();
     private Integer phase;
     @Column(name = "region_code") private String regionCode;
     @Column(name = "district_code") private String districtCode;

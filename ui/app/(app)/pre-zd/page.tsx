@@ -21,9 +21,9 @@ import { DialogueLocalites, DialogueImportLocalites } from "@/components/commun/
 import { MapPin, Upload } from "lucide-react";
 
 export default function PagePreZd() {
-  const { a } = useAuth();
-  const peutAffecter = a("ADMIN", "SUPERVISEUR_NATIONAL");
-  const gereLocalites = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL", "GEOMATICIEN");
+  const { peut } = useAuth();
+  const peutAffecter = peut("affectation.communes");
+  const gereLocalites = peut("localites.gerer");
   const [localites, setLocalites] = useState<PreZd | null>(null);
   const [importLoc, setImportLoc] = useState(false);
   const qc = useQueryClient();

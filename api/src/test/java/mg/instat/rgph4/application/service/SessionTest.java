@@ -10,7 +10,7 @@ final class SessionTest {
     private SessionTest() {}
 
     static UtilisateurPrincipal connecter(Role role, Long equipeId, String region, String district) {
-        UtilisateurPrincipal u = new UtilisateurPrincipal(1L, role.name().toLowerCase() + ".test", "x", role, equipeId, region, district, true);
+        UtilisateurPrincipal u = new UtilisateurPrincipal(1L, role.name().toLowerCase() + ".test", "x", role, equipeId, region, district, true, mg.instat.rgph4.domain.entity.Permission.parDefaut(role));
         SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(u, null, u.getAuthorities()));
         return u;
     }

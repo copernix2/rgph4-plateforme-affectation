@@ -166,6 +166,10 @@ export const api = {
   validerDecoupage: (id: number) => p<T.Decoupage>(`/api/decoupages/${id}/valider`),
   rejeterDecoupage: (id: number, motif: string) => p<T.Decoupage>(`/api/decoupages/${id}/rejeter`, { motif }),
 
+  droits: () => g<T.MatriceDroits>("/api/droits"),
+  creerRole: (b: { code: string; libelle: string; description?: string | null; permissions: string[] }) => p<T.RoleVue>("/api/droits/roles", b),
+  modifierRole: (id: number, b: { libelle: string; description?: string | null; permissions: string[] }) => apiClient.put<T.RoleVue>(`/api/droits/roles/${id}`, b).then((r) => r.data),
+  supprimerRole: (id: number) => apiClient.delete(`/api/droits/roles/${id}`),
   utilisateurs: (equipeId?: number) => g<T.Utilisateur[]>("/api/utilisateurs", { equipeId }),
   creerUtilisateur: (b: Record<string, unknown>) => p<T.Utilisateur>("/api/utilisateurs", b),
   modifierUtilisateur: (id: number, b: Record<string, unknown>) => apiClient.put<T.Utilisateur>(`/api/utilisateurs/${id}`, b).then((r) => r.data),

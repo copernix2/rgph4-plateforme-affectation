@@ -34,8 +34,6 @@ import java.util.stream.Collectors;
 public class ServiceSignalement {
 
     static final long PHOTO_MAX_OCTETS = 5L * 1024 * 1024;
-    private static final Set<Role> TRAITANTS = EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL, Role.SUPERVISEUR_REGIONAL,
-            Role.SUPERVISEUR_DEPARTEMENTAL, Role.CONTROLEUR, Role.GEOMATICIEN);
     private static final Map<String, String> TYPES_PHOTO = Map.of("image/jpeg", "jpg", "image/png", "png", "image/webp", "webp");
 
     private final SignalementRepository signalements;
@@ -130,7 +128,7 @@ public class ServiceSignalement {
     @Transactional
     public Vues.SignalementVue traiter(Long id, Requetes.TraiterSignalement r) {
         UtilisateurSession u = courant.utilisateur();
-        if (!TRAITANTS.contains(u.role())) throw ErreurMetier.interdit("Seuls les superviseurs, le contrôleur et le géomaticien traitent les signalements");
+        if (!u.a(mg.instat.rgph4.domain.entity.Permission.SIGNALEMENTS_TRAITER)) throw ErreurMetier.interdit("Votre profil ne traite pas les signalements (permission signalements.traiter)");
         Signalement s = visible(id);
         Instant maintenant = horloge.instant();
         if (r.responsable() != null) s.setResponsable(r.responsable());

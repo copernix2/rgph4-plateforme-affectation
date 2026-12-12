@@ -23,7 +23,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/exports/structures")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+@PreAuthorize("hasAuthority('exports.structures')")
 public class ControleurExports {
 
     private final ServiceExportStructures service;

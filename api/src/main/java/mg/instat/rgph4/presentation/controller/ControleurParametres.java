@@ -22,6 +22,6 @@ public class ControleurParametres {
     public Vues.Parametres lire() { return service.lire(); }
 
     @PutMapping("/phase-par-defaut")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('parametres.modifier')")
     public Vues.Parametres changerPhaseParDefaut(@Valid @RequestBody Requetes.PhaseParDefaut r) { return service.changerPhaseParDefaut(r.phase()); }
 }

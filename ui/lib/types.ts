@@ -38,6 +38,8 @@ export interface Utilisateur {
   id: number; login: string; nom: string; prenom?: string; telephone?: string; email?: string;
   role: Role; equipeId?: number; equipeCode?: string; phase?: number; regionCode?: string; districtCode?: string; actif: boolean;
   cswebSynchroLe?: string; cswebErreur?: string; derniereConnexion?: string;
+  /** Rôles supplémentaires (codes de la table roles) et permissions effectives (renseignées pour le compte connecté). */
+  roles?: string[]; permissions?: string[] | null;
   /** Code à 4 chiffres de la tablette (visible des superviseurs) ; absent pour les comptes antérieurs au 03/12/2026. */
   motDePasseTablette?: string | null;
   /** Mot de passe initial (création ou réinitialisation par un superviseur) à changer par l'intéressé (comptes web). */
@@ -45,6 +47,11 @@ export interface Utilisateur {
   /** Connexion refusée jusqu'à cette heure après trop d'échecs ; levée par « Débloquer ». */
   verrouilleJusquA?: string | null;
 }
+/** Matrice des droits (modèle KATS) : catalogue des permissions, rôles et journal des changements. */
+export interface PermissionVue { code: string; domaine: string; domaineLibelle: string; libelle: string; sensible: boolean; verrouillee: boolean }
+export interface RoleVue { id: number; code: string; libelle: string; description?: string | null; systeme: boolean; comptes: number; permissions: string[] }
+export interface ChangementDroits { date: string; par?: string; action: string; cible?: string; details?: Record<string, unknown> }
+export interface MatriceDroits { permissions: PermissionVue[]; roles: RoleVue[]; journal: ChangementDroits[] }
 export interface DemandeReinitialisation { courrielDisponible: boolean; message: string }
 export interface JetonReinitialisation { valide: boolean; login?: string; expireLe?: string }
 /** Compte de tablette recréé dans CSWeb : le code n'est montré qu'une fois. */

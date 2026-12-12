@@ -38,8 +38,8 @@ export default function PageSignalements() {
 
 function Signalements() {
   const params = useSearchParams();
-  const { utilisateur, a } = useAuth();
-  const traitant = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL", "CONTROLEUR", "GEOMATICIEN");
+  const { utilisateur, peut } = useAuth();
+  const traitant = peut("signalements.traiter");
   const qc = useQueryClient();
   const [statut, setStatut] = useState(params.get("statut") ?? "");
   const [responsable, setResponsable] = useState("");

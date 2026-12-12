@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { rolesAutorises } from "@/lib/navigation";
+import { peutOuvrir } from "@/lib/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
@@ -17,7 +17,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 /** Avertit quand les fichiers publiés n'ont pas atteint CSWeb : API sans CSWeb, dépôts en attente ou en échec. */
 function AvertissementCsweb() {
-  const { a } = useAuth();
+  const { peut } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["systeme", "etat"], queryFn: api.etatSysteme, staleTime: 30_000, refetchInterval: 60_000, retry: false });
   const relancer = useMutation({
@@ -28,7 +28,7 @@ function AvertissementCsweb() {
   if (q.error) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-red-300 bg-red-50 px-2 py-1 text-xs text-red-900"><AlertTriangle className="size-3.5" />État du système injoignable : {messageErreur(q.error)}</span>;
   if (!q.data) return null;
   const e = q.data;
-  const bouton = a("ADMIN", "SUPERVISEUR_NATIONAL") && e.cswebActif && <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs" disabled={relancer.isPending} onClick={() => relancer.mutate()} aria-label="Relancer les dépôts CSWeb"><RefreshCw className={`size-3 ${relancer.isPending ? "animate-spin" : ""}`} />Relancer</Button>;
+  const bouton = peut("csweb.relancer") && e.cswebActif && <Button size="sm" variant="ghost" className="h-6 px-1.5 text-xs" disabled={relancer.isPending} onClick={() => relancer.mutate()} aria-label="Relancer les dépôts CSWeb"><RefreshCw className={`size-3 ${relancer.isPending ? "animate-spin" : ""}`} />Relancer</Button>;
   if (!e.cswebActif) return <span role="status" className="ms-auto inline-flex items-center gap-1.5 rounded-md border border-amber-300 bg-amber-50 px-2 py-1 text-xs text-amber-900" title="Relancer l'API avec docker-compose.csweb.yml (CSWEB_ACTIF=true) : voir docs/DEPLOIEMENT.md">
     <AlertTriangle className="size-3.5" />CSWeb non branché : {e.depotsEnAttente} fichier(s) publié(s) en attente de dépôt, les tablettes ne les reçoivent pas
   </span>;
@@ -46,7 +46,7 @@ function AvertissementCsweb() {
   </span>;
   // Surveillance technique (sauvegarde, disque, certificat) : montrée aux administrateurs et au national, qui peuvent agir
   const critique = e.problemes?.find((p) => p.gravite === "CRITIQUE") ?? e.problemes?.[0];
-  if (critique && a("ADMIN", "SUPERVISEUR_NATIONAL")) return <span role={critique.gravite === "CRITIQUE" ? "alert" : "status"} className={`ms-auto inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${critique.gravite === "CRITIQUE" ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
+  if (critique && peut("systeme.lire")) return <span role={critique.gravite === "CRITIQUE" ? "alert" : "status"} className={`ms-auto inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs ${critique.gravite === "CRITIQUE" ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}`}
     title={e.problemes.map((p) => `${p.code} : ${p.message} (depuis ${new Date(p.depuis).toLocaleString("fr-FR")})`).join("\n")}>
     <AlertTriangle className="size-3.5" />{critique.message}{e.problemes.length > 1 ? ` (+${e.problemes.length - 1})` : ""}
   </span>;
@@ -70,8 +70,7 @@ export default function LayoutApp({ children }: { children: React.ReactNode }) {
   const { utilisateur, chargement } = useAuth();
   const router = useRouter();
   const chemin = usePathname();
-  const roles = rolesAutorises(chemin);
-  const admis = !utilisateur || !roles || roles.includes(utilisateur.role);
+  const admis = !utilisateur || peutOuvrir(utilisateur.permissions, chemin);
   useEffect(() => {
     if (!chargement && !utilisateur) router.replace("/login");
     else if (utilisateur?.motDePasseAChanger && chemin !== "/profil") { toast.info("Choisissez d'abord un nouveau mot de passe"); router.replace("/profil?initial=1"); }

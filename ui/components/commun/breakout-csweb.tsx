@@ -31,7 +31,7 @@ function etat(l: LigneBreakout): { texte: string; variante: "default" | "seconda
  * de dictionnaire et dès que des cas attendent, relu toutes les cinq minutes. Administrateur et national.
  */
 export function BreakoutCsweb() {
-  const { a } = useAuth();
+  const { peut } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["systeme", "etat"], queryFn: api.etatSysteme, staleTime: 30_000, refetchInterval: 60_000, retry: false });
   const relancer = useMutation({
@@ -54,7 +54,7 @@ export function BreakoutCsweb() {
             {v.erreurLecture && <span className="block text-red-700">CSWeb ne répond pas : {v.erreurLecture}</span>}
           </CardDescription>
         </div>
-        {a("ADMIN") && v.pilote && <Button size="sm" variant="outline" disabled={relancer.isPending} onClick={() => relancer.mutate(undefined)}>
+        {peut("systeme.gerer") && v.pilote && <Button size="sm" variant="outline" disabled={relancer.isPending} onClick={() => relancer.mutate(undefined)}>
           <RefreshCw className={`size-4 ${relancer.isPending ? "animate-spin" : ""}`} />Relancer le breakout
         </Button>}
       </CardHeader>

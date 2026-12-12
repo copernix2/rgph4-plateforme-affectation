@@ -27,7 +27,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/zd")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','GEOMATICIEN')")
+@PreAuthorize("hasAuthority('zd.lire')")
 public class ControleurZd {
 
     private static final String BOM = "﻿";

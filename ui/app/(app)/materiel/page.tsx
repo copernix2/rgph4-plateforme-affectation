@@ -28,8 +28,8 @@ const TON_ETAT: Record<EtatEquipement, string | undefined> = { EN_STOCK: undefin
 export default function PageMateriel() { return <Suspense fallback={<Chargement />}><Materiel /></Suspense>; }
 
 function Materiel() {
-  const { a } = useAuth();
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
+  const { peut } = useAuth();
+  const gerer = peut("materiel.gerer");
   const params = useSearchParams();
   const [appareil, setAppareil] = useState(params.get("appareil") ?? "");
   const [type, setType] = useState("");

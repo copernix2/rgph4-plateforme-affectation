@@ -11,7 +11,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Tag(name = "Outils")
 @RestController
 @RequestMapping("/api/outils")
-@PreAuthorize("isAuthenticated()")
+@PreAuthorize("hasAuthority('code_tablette.lire')")
 public class ControleurOutils {
 
     public record ReponseCodeTablette(String code, String reponse) {}

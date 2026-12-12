@@ -71,7 +71,7 @@ class ServiceSignalementTest {
         when(signalements.findById(3L)).thenReturn(Optional.of(autre));
         assertThatThrownBy(() -> service.voir(3L)).isInstanceOf(ErreurMetier.class).hasMessageContaining("périmètre");
         assertThatThrownBy(() -> service.traiter(3L, new Requetes.TraiterSignalement(null, Signalement.Statut.EN_COURS, null, null)))
-                .isInstanceOf(ErreurMetier.class).hasMessageContaining("traitent");
+                .isInstanceOf(ErreurMetier.class).hasMessageContaining("signalements.traiter");
         verify(signalements, never()).findAllByOrderByCreeLeDesc();
     }
 

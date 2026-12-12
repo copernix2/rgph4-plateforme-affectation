@@ -86,6 +86,31 @@ Profils **mobiles** (comptes tablette créés dans CSWeb, accès web limité) :
 | `CHEF_EQUIPE` | Son équipe | Affectation 3, soumission 4, lecture de son équipe |
 | `AGENT` | Ses îlots | Ses îlots. Pas d'accès web d'administration |
 
+### Permissions et rôles paramétrables (12/12/2026, modèle KATS PRAPS-2)
+
+Depuis le 12/12 les droits ne sont plus figés par rôle dans le code mais portés par un **catalogue de permissions**
+(`Permission.java`, 43 codes `domaine.action` groupés par rubrique du menu : `tableau_bord.lire`, `referentiel.importer`,
+`equipes.gerer`, `decoupages.decider`, `comptes.gerer`, `droits.gerer`…) et par des **rôles paramétrables** (tables
+`roles`, `role_permissions`, `utilisateur_roles`, V28). Chaque route de l'API exige une permission
+(`@PreAuthorize("hasAuthority('x.y')")`) et chaque page du menu en dépend (`ui/lib/navigation.ts`). Les permissions de la
+session sont relues en base à chaque requête (`ServiceDetailsUtilisateur` → `ServiceDroits.permissionsDe`), donc un
+changement de la matrice prend effet immédiatement, sans reconnexion.
+
+- Les 8 rôles existants sont semés comme **rôles système** (`ServiceDroits.semerRolesSysteme`, rejouable) avec exactement
+  les droits décidés le 03/12 (tableau ci-dessus) ; ils ne se suppriment pas, mais l'ADMIN peut en modifier les
+  permissions depuis la page **Rôles et droits** (`/droits`, `GET /api/droits`, permission `droits.gerer`).
+- L'ADMIN peut **créer d'autres rôles** (`POST /api/droits/roles`, code `[A-Z0-9_]`, matrice à cocher) et les supprimer
+  s'ils ne sont attribués à aucun compte. Les permissions **sensibles** demandent une confirmation dans la page ; les
+  permissions **verrouillées** (`comptes.gerer`, `droits.gerer`) ne peuvent pas être retirées au rôle ADMIN.
+- Un compte garde son **profil de base** (`Utilisateur.role`, qui pilote le périmètre région/district, les comptes
+  tablette et la logique d'équipe) et peut porter **plusieurs rôles supplémentaires** (`roles` dans `POST/PUT
+  /api/utilisateurs/{id}` ; colonne `profil` de l'import sous la forme `SUPERVISEUR_REGIONAL,ROLE_A,ROLE_B`). Ses
+  permissions sont l'union de celles de son profil de base et de ses rôles ; `/api/auth/me` les expose.
+- Toute modification de rôle ou d'attribution est tracée dans le journal (`objet DROITS` : `ROLE_CREE`, `ROLE_MODIFIE`,
+  `ROLE_SUPPRIME`, `ROLES_ATTRIBUES`), affiché en bas de la page Rôles et droits.
+- Écart par rapport au 03/12 : la page Comptes et profils s'ouvre à qui porte `comptes.mot_de_passe` (superviseurs
+  régional et départemental y voient les comptes de leur périmètre pour réinitialiser un mot de passe ou un code tablette).
+
 ### Menu de l'interface (réorganisé le 04/12/2026)
 
 Le plan du menu vit dans `ui/lib/navigation.ts` (données pures, sans React) : la barre latérale l'affiche et le

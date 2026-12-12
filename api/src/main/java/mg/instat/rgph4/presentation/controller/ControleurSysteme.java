@@ -31,12 +31,12 @@ public class ControleurSysteme {
 
     /** Breakout CSWeb par dictionnaire : dernier passage, cas traités et en attente, dernière relance de la plateforme. */
     @GetMapping("/csweb/breakout")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('systeme.lire')")
     public mg.instat.rgph4.application.service.ServiceBreakout.Vue breakout() { return breakout.vue(); }
 
     /** Relance le breakout d'un dictionnaire, ou de tous les dictionnaires suivis ; les passages se font un par un en arrière-plan. */
     @PostMapping("/csweb/breakout/relancer")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('systeme.gerer')")
     public mg.instat.rgph4.application.service.ServiceBreakout.Vue relancerBreakout(@org.springframework.web.bind.annotation.RequestParam(required = false) String dictionnaire) {
         if (!breakout.vue().pilote()) throw mg.instat.rgph4.application.service.ErreurMetier.invalide("Webhooks CSWeb non branchés : renseigner CSWEB_WEBHOOK_JETON (jeton BREAKOUT_WEBHOOK_TOKEN de CSWeb)");
         var liste = dictionnaire == null || dictionnaire.isBlank() ? breakout.suivis() : java.util.List.of(dictionnaire.trim().toUpperCase());
@@ -58,7 +58,7 @@ public class ControleurSysteme {
 
     /** Déclare ou met à jour dans CSWeb tous les dictionnaires CARTO2027 embarqués, puis régénère les cas des équipes actives. */
     @PostMapping("/csweb/dictionnaires")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('systeme.gerer')")
     public java.util.List<mg.instat.rgph4.application.service.ServiceCasCsweb.Declaration> declarerDictionnaires() {
         var r = serviceCas.declarerDictionnaires();
         // Une structure de dictionnaire qui change rend faux les cas déjà écrits : on régénère ceux de toutes les équipes actives
@@ -72,12 +72,12 @@ public class ControleurSysteme {
 
     /** Relit tout de suite dans CSWeb les ZD soumises par les chefs (ZD_DICT) et les clôtures de pré-ZD (REF_PREZD) ; sinon toutes les 10 minutes. */
     @PostMapping("/csweb/remontee")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
+    @PreAuthorize("hasAuthority('appareils.lire')")
     public Vues.Remontee remontee() { return remontee.lire(); }
 
     /** Rejoue tout de suite les dépôts CSWeb en attente ou en échec (paquets publiés, manifestes d'équipe). */
     @PostMapping("/depots/relancer")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('csweb.relancer')")
     public ServiceDepotCsweb.Bilan relancer() {
         ServiceDepotCsweb.Bilan b = depot.traiter();
         journal.tracer("DEPOTS_CSWEB_RELANCES", "SYSTEME", null, Map.of("paquets", b.paquetsDeposes(), "manifestes", b.manifestesDeposes(), "echecs", b.echecs(), "enAttente", b.enAttente()));

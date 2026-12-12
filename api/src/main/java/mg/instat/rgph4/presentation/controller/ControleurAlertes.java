@@ -15,7 +15,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/alertes")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL')")
+@PreAuthorize("hasAuthority('alertes.lire')")
 public class ControleurAlertes {
 
     private final ServiceAlertesMetier service;
@@ -32,6 +32,6 @@ public class ControleurAlertes {
     public Vues.BilanAlertes verifier() { return service.verifier(true); }
 
     @PostMapping("/tester")
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAuthority('alertes.configurer')")
     public Vues.BilanAlertes tester() { return service.tester(courant.utilisateur().login()); }
 }

@@ -19,12 +19,12 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ControleurVisites {
 
-    private static final String SAISIE = "hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')";
+    private static final String SAISIE = "hasAuthority('visites.saisir')";
 
     private final ServiceVisites service;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','GEOMATICIEN','CHEF_EQUIPE')")
+    @PreAuthorize("hasAuthority('visites.lire')")
     public List<Vues.VisiteVue> lister(@RequestParam(required = false) Long equipe) { return service.lister(equipe); }
 
     @PostMapping

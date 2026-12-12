@@ -18,16 +18,19 @@ import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import { LIBELLES_ROLE, ROLES_TABLETTE, type CompteTablette, type Role, type Utilisateur } from "@/lib/types";
 
-type Form = { login: string; nom: string; prenom: string; telephone: string; email: string; role: Role; equipeId: string; regionCode: string; districtCode: string; motDePasse: string; actif: boolean };
-const VIDE: Form = { login: "", nom: "", prenom: "", telephone: "", email: "", role: "CONTROLEUR", equipeId: "", regionCode: "", districtCode: "", motDePasse: "", actif: true };
+type Form = { login: string; nom: string; prenom: string; telephone: string; email: string; role: Role; equipeId: string; regionCode: string; districtCode: string; motDePasse: string; actif: boolean; roles: string[] };
+const VIDE: Form = { login: "", nom: "", prenom: "", telephone: "", email: "", role: "CONTROLEUR", equipeId: "", regionCode: "", districtCode: "", motDePasse: "", actif: true, roles: [] };
 
 export default function PageUtilisateurs() {
-  const { a, utilisateur: moi } = useAuth();
+  const { utilisateur: moi, peut } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["utilisateurs"], queryFn: () => api.utilisateurs() });
   const equipes = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });
+  // rôles paramétrables (matrice des droits) : proposés en plus du profil de base
+  const droits = useQuery({ queryKey: ["droits"], queryFn: api.droits, enabled: peut("comptes.gerer") });
+  const libelleRole = (code: string) => droits.data?.roles.find((r) => r.code === code)?.libelle ?? code;
   const [edition, setEdition] = useState<Utilisateur | "nouveau" | null>(null);
   const [f, setF] = useState<Form>(VIDE);
   const [mdp, setMdp] = useState<{ u: Utilisateur; v: string } | null>(null);
@@ -39,14 +42,14 @@ export default function PageUtilisateurs() {
   const ouvrir = (u: Utilisateur | "nouveau") => {
     setEdition(u);
     setF(u === "nouveau" ? VIDE : { login: u.login, nom: u.nom, prenom: u.prenom ?? "", telephone: u.telephone ?? "", email: u.email ?? "", role: u.role,
-      equipeId: u.equipeId ? String(u.equipeId) : "", regionCode: u.regionCode ?? "", districtCode: u.districtCode ?? "", motDePasse: "", actif: u.actif });
+      equipeId: u.equipeId ? String(u.equipeId) : "", regionCode: u.regionCode ?? "", districtCode: u.districtCode ?? "", motDePasse: "", actif: u.actif, roles: u.roles ?? [] });
   };
   const enregistrer = useMutation({
     mutationFn: () => {
       const corps = { nom: f.nom, prenom: f.prenom || null, telephone: f.telephone || null, email: f.email || null, role: f.role,
         equipeId: ["CHEF_EQUIPE", "AGENT"].includes(f.role) && f.equipeId ? Number(f.equipeId) : null,
         regionCode: f.role === "SUPERVISEUR_REGIONAL" ? f.regionCode || null : null,
-        districtCode: ["SUPERVISEUR_DEPARTEMENTAL", "CONTROLEUR"].includes(f.role) ? f.districtCode || null : null };
+        districtCode: ["SUPERVISEUR_DEPARTEMENTAL", "CONTROLEUR"].includes(f.role) ? f.districtCode || null : null, roles: f.roles.filter((r) => r !== f.role) };
       return edition === "nouveau" ? api.creerUtilisateur({ ...corps, login: f.login.trim().toLowerCase(), motDePasse: f.motDePasse })
         : api.modifierUtilisateur((edition as Utilisateur).id, { ...corps, actif: f.actif });
     },
@@ -82,7 +85,7 @@ export default function PageUtilisateurs() {
   return (
     <>
       <EnTete titre="Comptes et profils" description="Comptes nominatifs uniquement. Les chefs d'équipe et les agents sont créés depuis la page Équipes (vivier puis composition des équipes). Seul l'administrateur crée et modifie les comptes. Cinq profils web (administrateur, superviseurs national, régional, départemental, géomaticien : seul avec l'administrateur à déposer les cartes) et trois profils tablette (contrôleur, chef d'équipe, agent). Les profils tablette reçoivent le même identifiant et le même mot de passe dans CSWeb pour se connecter à l'application de la tablette."
-        actions={a("ADMIN") && <><Button asChild variant="outline"><Link href="/utilisateurs/import"><Upload className="size-4" />Importer un fichier de comptes</Link></Button>
+        actions={peut("comptes.gerer") && <><Button asChild variant="outline"><Link href="/utilisateurs/import"><Upload className="size-4" />Importer un fichier de comptes</Link></Button>
           <Button onClick={() => ouvrir("nouveau")}><Plus className="size-4" />Créer un compte</Button></>} />
       <Card><CardContent className="space-y-4">
         <Input className="max-w-sm" placeholder="Identifiant, nom ou équipe" aria-label="Filtrer les comptes" value={filtre} onChange={(e) => setFiltre(e.target.value)} />
@@ -92,7 +95,7 @@ export default function PageUtilisateurs() {
               <TableHead>Compte tablette</TableHead><TableHead>Dernière connexion</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{liste.map((u) => (
               <TableRow key={u.id}>
-                <TableCell className="font-medium">{u.login}</TableCell><TableCell>{u.prenom} {u.nom}</TableCell><TableCell>{LIBELLES_ROLE[u.role]}</TableCell>
+                <TableCell className="font-medium">{u.login}</TableCell><TableCell>{u.prenom} {u.nom}</TableCell><TableCell>{LIBELLES_ROLE[u.role]}{u.roles?.map((r) => <Badge key={r} variant="outline" className="ms-1" title="Rôle supplémentaire">{libelleRole(r)}</Badge>)}</TableCell>
                 <TableCell>{u.equipeCode ?? u.regionCode ?? "—"}</TableCell>
                 <TableCell>{!tablette(u.role) ? "—" : u.cswebErreur ? <span className="text-destructive" title={u.cswebErreur}>À corriger</span>
                   : u.cswebSynchroLe ? <span title={dateHeure(u.cswebSynchroLe)}>Synchronisé</span> : <span className="text-muted-foreground">CSWeb non branché</span>}
@@ -102,9 +105,9 @@ export default function PageUtilisateurs() {
                   {u.verrouilleJusquA && new Date(u.verrouilleJusquA) > new Date() && <Badge variant="destructive" title={`Trop d'échecs de connexion : refus jusqu'à ${dateHeure(u.verrouilleJusquA)}`}>Verrouillé</Badge>}
                   {u.motDePasseAChanger && <Badge variant="outline" title="Mot de passe initial non encore changé par l'intéressé (14 jours)">Mot de passe initial</Badge>}</TableCell>
                 <TableCell className="text-right whitespace-nowrap">
-                  {u.verrouilleJusquA && new Date(u.verrouilleJusquA) > new Date() && a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL") && (
+                  {u.verrouilleJusquA && new Date(u.verrouilleJusquA) > new Date() && peut("comptes.mot_de_passe") && (
                     <Button size="sm" variant="ghost" disabled={debloquer.isPending} onClick={() => debloquer.mutate(u)}><LockOpen className="size-4" />Débloquer</Button>)}
-                  {a("ADMIN") && <>
+                  {peut("comptes.gerer") && <>
                     <Button size="sm" variant="ghost" onClick={() => ouvrir(u)}>Modifier</Button>
                     <Button size="sm" variant="ghost" onClick={() => setMdp({ u, v: "" })}>Mot de passe</Button>
                     {tablette(u.role) && u.actif && (u.cswebErreur || !u.cswebSynchroLe) && (
@@ -135,6 +138,13 @@ export default function PageUtilisateurs() {
               <Choix id="dist" className="w-full" required value={f.districtCode} onChange={(v) => setF({ ...f, districtCode: v })}><option value="">Choisir…</option>{districts.data?.map((d) => <option key={d.code} value={d.code}>{d.nom} ({d.code})</option>)}</Choix></div>}
             {f.role === "SUPERVISEUR_REGIONAL" && <div className="space-y-1"><Label htmlFor="reg">Région</Label>
               <Choix id="reg" className="w-full" required value={f.regionCode} onChange={(v) => setF({ ...f, regionCode: v })}><option value="">Choisir…</option>{regions.data?.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix></div>}
+            {droits.data && droits.data.roles.some((r) => r.code !== f.role) && <fieldset className="col-span-2 space-y-1">
+              <legend className="text-sm font-medium">Rôles supplémentaires</legend>
+              <p className="text-xs text-muted-foreground">Les permissions du compte = celles de son profil + celles des rôles cochés (page Rôles et droits).</p>
+              <div className="flex flex-wrap gap-x-4 gap-y-1">{droits.data.roles.filter((r) => r.code !== f.role).map((r) => (
+                <label key={r.code} className="flex items-center gap-1.5 text-sm" title={r.description ?? undefined}>
+                  <input type="checkbox" checked={f.roles.includes(r.code)} onChange={(e) => setF({ ...f, roles: e.target.checked ? [...f.roles, r.code] : f.roles.filter((x) => x !== r.code) })} />{r.libelle}</label>))}</div>
+            </fieldset>}
             {edition === "nouveau" && <div className="col-span-2 space-y-1"><Label htmlFor="mdp">Mot de passe initial</Label>
               <Input id="mdp" type="password" autoComplete="new-password" minLength={minMdp(f.role)} value={f.motDePasse} onChange={(e) => setF({ ...f, motDePasse: e.target.value })} required />
               <p className="text-xs text-muted-foreground">{minMdp(f.role)} caractères minimum. Transmettez-le en main propre.</p></div>}

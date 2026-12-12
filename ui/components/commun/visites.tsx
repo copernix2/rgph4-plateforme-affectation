@@ -19,9 +19,9 @@ import type { PreZd, Visite, VisiteSaisie } from "@/lib/types";
 
 /** Sprint G10 : fiches de visite de contrôle d'une équipe, dans la fiche équipe. */
 export function VisitesEquipe({ equipeId, preZd }: { equipeId: number; preZd: PreZd[] }) {
-  const { a, utilisateur } = useAuth();
-  const saisit = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL", "CONTROLEUR");
-  const admin = a("ADMIN");
+  const { utilisateur, peut } = useAuth();
+  const saisit = peut("visites.saisir");
+  const admin = peut("comptes.gerer");
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["visites", equipeId], queryFn: () => api.visites(equipeId) });
   const [edition, setEdition] = useState<{ ouvert: boolean; v: Visite | null }>({ ouvert: false, v: null });

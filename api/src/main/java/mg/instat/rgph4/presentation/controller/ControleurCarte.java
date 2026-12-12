@@ -18,7 +18,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("/api/carte")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','GEOMATICIEN')")
+@PreAuthorize("hasAuthority('carte.lire')")
 public class ControleurCarte {
 
     private final ServiceCarte service;

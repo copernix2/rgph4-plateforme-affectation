@@ -20,7 +20,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ControleurLocalites {
 
-    private static final String GESTION = "hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','GEOMATICIEN')";
+    private static final String GESTION = "hasAuthority('localites.gerer')";
 
     private final ServiceLocalites service;
 

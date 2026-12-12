@@ -16,6 +16,8 @@ interface Contexte {
   /** Relit le compte courant (drapeaux de mot de passe, rattachement). */
   rafraichirUtilisateur: () => Promise<void>;
   a: (...roles: Role[]) => boolean;
+  /** Vrai si le compte connecté détient au moins une des permissions (matrice des droits, serveur de référence). */
+  peut: (...permissions: string[]) => boolean;
 }
 
 const AuthContext = createContext<Contexte | null>(null);
@@ -55,8 +57,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const rafraichirUtilisateur = useCallback(async () => { setUtilisateur(await api.moi()); }, []);
 
   const a = useCallback((...roles: Role[]) => !!utilisateur && roles.includes(utilisateur.role), [utilisateur]);
+  const peut = useCallback((...permissions: string[]) => !!utilisateur?.permissions && permissions.some((p) => utilisateur.permissions!.includes(p)), [utilisateur]);
 
-  const valeur = useMemo(() => ({ utilisateur, chargement, connecter, deconnecter, rafraichirUtilisateur, a }), [utilisateur, chargement, connecter, deconnecter, rafraichirUtilisateur, a]);
+  const valeur = useMemo(() => ({ utilisateur, chargement, connecter, deconnecter, rafraichirUtilisateur, a, peut }), [utilisateur, chargement, connecter, deconnecter, rafraichirUtilisateur, a, peut]);
   return <AuthContext.Provider value={valeur}>{children}</AuthContext.Provider>;
 }
 

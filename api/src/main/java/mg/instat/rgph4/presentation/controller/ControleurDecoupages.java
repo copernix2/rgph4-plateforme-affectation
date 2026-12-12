@@ -27,14 +27,14 @@ public class ControleurDecoupages {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('CHEF_EQUIPE')")
+    @PreAuthorize("hasAuthority('decoupages.soumettre')")
     public Vues.DecoupageVue soumettre(@Valid @RequestBody Requetes.SoumettreDecoupage r) { return service.soumettre(r); }
 
     @PostMapping("/{id}/valider")
-    @PreAuthorize("hasAnyRole('SUPERVISEUR_NATIONAL','CONTROLEUR')")
+    @PreAuthorize("hasAuthority('decoupages.decider')")
     public Vues.DecoupageVue valider(@PathVariable Long id) { return service.valider(id); }
 
     @PostMapping("/{id}/rejeter")
-    @PreAuthorize("hasAnyRole('SUPERVISEUR_NATIONAL','CONTROLEUR')")
+    @PreAuthorize("hasAuthority('decoupages.decider')")
     public Vues.DecoupageVue rejeter(@PathVariable Long id, @Valid @RequestBody Requetes.Rejet r) { return service.rejeter(id, r.motif()); }
 }

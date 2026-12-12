@@ -121,7 +121,7 @@ public class ServiceAuth {
         jetons.save(JetonRafraichissement.builder().jetonHash(hacher(brut)).utilisateurId(u.getId())
                 .expireLe(Instant.now().plusMillis(jwtProps.refreshExpiration()))
                 .appareil(appareil == null ? null : appareil.substring(0, Math.min(200, appareil.length()))).build());
-        return new Vues.Jetons(jwt.genererJetonAcces(UtilisateurPrincipal.de(u)), brut, "Bearer",
+        return new Vues.Jetons(jwt.genererJetonAcces(UtilisateurPrincipal.de(u, java.util.Set.of())), brut, "Bearer",
                 jwt.dureeAccesSecondes(), serviceUtilisateur.vue(u));
     }
 

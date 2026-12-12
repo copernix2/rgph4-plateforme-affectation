@@ -27,8 +27,6 @@ import java.util.stream.Collectors;
 public class ServiceEquipe {
 
     /** Profils qui relisent les codes à 4 chiffres des tablettes (pas les chefs ni les agents eux-mêmes). */
-    private static final Set<Role> ROLES_VOIENT_MOTS_DE_PASSE = EnumSet.of(Role.ADMIN, Role.SUPERVISEUR_NATIONAL,
-            Role.SUPERVISEUR_REGIONAL, Role.SUPERVISEUR_DEPARTEMENTAL);
 
     private final UtilisateurCourant courant;
     private final EquipeRepository equipes;
@@ -111,7 +109,7 @@ public class ServiceEquipe {
     @Transactional(readOnly = true)
     public List<Vues.MembreVue> membres(Long id) {
         perimetre.equipeVisible(id);
-        boolean voitMotsDePasse = ROLES_VOIENT_MOTS_DE_PASSE.contains(courant.utilisateur().role());
+        boolean voitMotsDePasse = courant.utilisateur().a(mg.instat.rgph4.domain.entity.Permission.COMPTES_MOT_DE_PASSE);
         List<Utilisateur> us = utilisateurs.findByEquipeIdOrderByNom(id);
         // un agent ne voit que lui-même
         if (courant.utilisateur().role() == Role.AGENT) us = us.stream().filter(x -> x.getId().equals(courant.utilisateur().id())).toList();

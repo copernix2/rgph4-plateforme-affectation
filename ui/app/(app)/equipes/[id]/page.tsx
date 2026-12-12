@@ -21,11 +21,11 @@ import { VisitesEquipe } from "@/components/commun/visites";
 
 export default function DetailEquipe({ params }: { params: Promise<{ id: string }> }) {
   const id = Number(use(params).id);
-  const { a } = useAuth();
+  const { peut } = useAuth();
   // l'administrateur crée, supprime et change de phase les équipes ; les coordonnateurs y ajoutent ou retirent des agents
-  const admin = a("ADMIN");
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
-  const voitMdp = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
+  const admin = peut("equipes.gerer");
+  const gerer = peut("membres.gerer");
+  const voitMdp = peut("comptes.mot_de_passe");
   const router = useRouter();
   const qc = useQueryClient();
   const e = useQuery({ queryKey: ["equipe", id], queryFn: () => api.equipe(id) });

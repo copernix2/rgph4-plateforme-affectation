@@ -63,12 +63,12 @@ function CartePreZd({ features, lignes }: { features: Feature[]; lignes: DetailP
 
 export default function PageCommune({ params }: { params: Promise<{ code: string }> }) {
   const { code } = use(params);
-  const { a } = useAuth();
+  const { peut } = useAuth();
   const d = useQuery({ queryKey: ["commune", code], queryFn: () => api.detailCommune(code), refetchInterval: 120_000 });
   const prep = useQuery({ queryKey: ["preparation", code], queryFn: () => api.preparationCommune(code), refetchInterval: 120_000 });
   const geo = useQuery({ queryKey: ["geojson", code], queryFn: async () => (await apiClient.get<{ features: Feature[] }>("/api/pre-zd/geojson", { params: { commune: code } })).data });
-  const peutRecuperer = a("SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
-  const central = a("ADMIN", "SUPERVISEUR_NATIONAL");
+  const peutRecuperer = peut("communes.recuperer");
+  const central = peut("affectation.communes");
 
   async function recuperer() {
     const r = await apiClient.get(api.urlDonneesCommune(code), { responseType: "blob" });

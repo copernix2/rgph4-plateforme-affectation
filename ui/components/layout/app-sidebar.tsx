@@ -39,7 +39,7 @@ export function AppSidebar() {
   const chemin = usePathname();
   const { estOuverte, basculer } = useEtatRubriques();
   if (!utilisateur) return null;
-  const rubriques = menuPour(utilisateur.role);
+  const rubriques = menuPour(utilisateur.permissions);
   const actif = lienDuChemin(chemin)?.href;
   // Replier n'a d'intérêt que pour les profils qui voient beaucoup de rubriques (administration, supervision)
   const repliable = rubriques.length > 3;

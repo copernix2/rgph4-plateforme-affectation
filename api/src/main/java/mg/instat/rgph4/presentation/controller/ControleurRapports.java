@@ -17,7 +17,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/rapports")
 @RequiredArgsConstructor
-@PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL')")
+@PreAuthorize("hasAuthority('rapports.lire')")
 public class ControleurRapports {
 
     private final ServiceRapports service;

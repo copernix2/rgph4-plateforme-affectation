@@ -37,17 +37,17 @@ public class ControleurPaquets {
 
     /** Reconnaît les cartes et limites copiées directement dans map/ ou lim/ de CSWeb et met à jour les lignes concernées. */
     @PostMapping("/rapprochement")
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.deposer')")
     public Vues.Rapprochement rapprocher() { return rapprochement.rapprocher(); }
 
     /** Dernier rapprochement effectué (périodique ou à la demande). */
     @GetMapping("/rapprochement")
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN','SUPERVISEUR_NATIONAL')")
+    @PreAuthorize("hasAuthority('cartes.telecharger')")
     public ResponseEntity<Vues.Rapprochement> dernierRapprochement() { return ResponseEntity.of(rapprochement.dernier()); }
 
     /** Dépose (ou remplace) la carte, la limite et les limites d'îlots d'une pré-ZD ; publication immédiate dans CSWeb. */
     @PostMapping(value = "/pre-zd/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.deposer')")
     public List<Vues.FichierDepose> deposer(@PathVariable String code, @RequestParam("fichiers") List<MultipartFile> f,
                                             @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM) throws IOException {
         List<Vues.FichierDepose> res = fichiers.deposer(code, f, zoneTamponM);
@@ -57,7 +57,7 @@ public class ControleurPaquets {
 
     /** Carte de la commune : fichier map_<code commune>.mbtiles, déposé dans map/ de CSWeb. */
     @PostMapping(value = "/commune/{code}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.deposer')")
     public Vues.FichierDepose deposerCarteCommune(@PathVariable String code, @RequestParam("fichier") MultipartFile fichier) throws java.io.IOException {
         Vues.FichierDepose res = carteCommune.deposer(code, fichier);
         depot.traiter();
@@ -65,15 +65,15 @@ public class ControleurPaquets {
     }
 
     @GetMapping("/pre-zd/{code}")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('paquets.lire')")
     public List<Vues.PaquetVue> historique(@PathVariable String code) { return fichiers.historique(code); }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR','CHEF_EQUIPE','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('paquets.lire')")
     public List<Vues.PaquetVue> lister(@RequestParam(required = false) String commune) { return service.lister(commune); }
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.deposer')")
     public Vues.PaquetVue envoyer(@RequestParam("fichier") MultipartFile fichier,
                                   @RequestParam(value = "zoneTamponM", required = false) Integer zoneTamponM,
                                   @RequestParam(value = "commentaire", required = false) String commentaire) throws IOException {
@@ -81,7 +81,7 @@ public class ControleurPaquets {
     }
 
     @PostMapping("/{id}/publier")
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.deposer')")
     public Vues.PaquetVue publier(@PathVariable Long id) {
         service.publier(id);
         depot.traiter();
@@ -89,11 +89,11 @@ public class ControleurPaquets {
     }
 
     @PostMapping("/{id}/retirer")
-    @PreAuthorize("hasAnyRole('ADMIN','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.deposer')")
     public Vues.PaquetVue retirer(@PathVariable Long id) { return service.retirer(id); }
 
     @GetMapping("/{id}/fichier")
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','GEOMATICIEN')")
+    @PreAuthorize("hasAuthority('cartes.telecharger')")
     public ResponseEntity<FileSystemResource> telecharger(@PathVariable Long id) {
         PaquetCarte p = service.lire(id);
         journal.tracer("PAQUET_TELECHARGE", "PAQUET", id, Map.of("fichier", p.getNomFichier()));

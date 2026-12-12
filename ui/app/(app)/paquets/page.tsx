@@ -31,9 +31,9 @@ function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; 
 }
 
 export default function PagePaquets() {
-  const { a } = useAuth();
+  const { peut } = useAuth();
   // dépôt des cartes : administrateur et géomaticien seulement
-  const gerer = a("ADMIN", "GEOMATICIEN");
+  const gerer = peut("cartes.deposer");
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["pre-zd", "toutes"], queryFn: () => api.preZd() });
   const [region, setRegion] = useState(""); const [district, setDistrict] = useState(""); const [commune, setCommune] = useState(""); const [fEtat, setFEtat] = useState(""); const [texte, setTexte] = useState("");
@@ -52,10 +52,10 @@ export default function PagePaquets() {
   return (
     <>
       <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD et l'état de leurs fichiers dans CSWeb : la carte files/map/map_xxxxxxx.mbtiles, la limite files/lim/lim_xxxxxxx.geojson et les limites d'îlots files/lim/ilot_xxxxxxx_zzzz.geojson. Un dépôt remplace le fichier en vigueur ; les versions précédentes restent conservées."
-        actions={<>{a("ADMIN") && <BoutonDictionnaires />}{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
+        actions={<>{peut("systeme.gerer") && <BoutonDictionnaires />}{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
           <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Îlots avec GeoJSON", "Îlots", "État"]}
             lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.limite ? `lim_${p.codeCsweb}.geojson v${p.limite.version}` : "", p.nbIlotsAvecGeojson, p.nbIlots, etat(p).texte])} /></>} />
-      {a("ADMIN", "SUPERVISEUR_NATIONAL") && <BreakoutCsweb />}
+      {peut("systeme.lire") && <BreakoutCsweb />}
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
         <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => setFEtat("")} actif={!fEtat} />
         <Tuile titre="Fichiers complets" valeur={n("complet")} ton={TONS.ok} detail="carte, limite et tous les îlots" onClick={() => bascule("complet")} actif={fEtat === "complet"} />

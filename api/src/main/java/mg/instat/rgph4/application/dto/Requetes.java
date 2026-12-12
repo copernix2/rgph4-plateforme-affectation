@@ -31,10 +31,15 @@ public final class Requetes {
             @NotBlank @Pattern(regexp = "[a-z0-9._-]{3,64}", message = "minuscules, chiffres, point, tiret ; 3 à 64 caractères") String login,
             @NotBlank String nom, String prenom, String telephone, @Email String email,
             @NotNull Role role, Long equipeId, String regionCode, String districtCode,
-            @NotBlank @Size(min = 4, max = 72) String motDePasse) {}
+            @NotBlank @Size(min = 4, max = 72) String motDePasse, List<String> roles) {}
 
+    /** roles = codes des rôles supplémentaires (null = inchangés). */
     public record ModifierUtilisateur(@NotBlank String nom, String prenom, String telephone, @Email String email,
-                                      @NotNull Role role, Long equipeId, String regionCode, String districtCode, Boolean actif) {}
+                                      @NotNull Role role, Long equipeId, String regionCode, String districtCode, Boolean actif, List<String> roles) {}
+
+    public record CreerRole(@NotBlank @Pattern(regexp = "[A-Z0-9_]{2,40}", message = "majuscules, chiffres et _ ; 2 à 40 caractères") String code,
+                            @NotBlank @Size(max = 80) String libelle, String description, List<String> permissions) {}
+    public record ModifierRole(@NotBlank @Size(max = 80) String libelle, String description, @NotNull List<String> permissions) {}
 
     /** 8 caractères au moins pour un profil web ; un code à 4 chiffres suffit pour un compte de tablette (règle vérifiée par le service). */
     public record ReinitialiserMotDePasse(@NotBlank @Size(min = 4, max = 72) String motDePasse) {}

@@ -290,6 +290,33 @@ if lic.get("imp.reg",{}).get("motDePasse"):
     treg=login("imp.reg",lic["imp.reg"]["motDePasse"]); c,j=req("GET","/api/auth/me",treg); check("connexion avec le mot de passe généré, à changer à la première connexion", c==200 and j.get("motDePasseAChanger") is True, j)
 body,ct=multipart("comptes.csv",csvc); c,ic2=req("POST","/api/utilisateurs/import",adm,raw=body,ct=ct); check("import des comptes rejoué : 0 créé, 5 mis à jour", c==200 and ic2["crees"]==0 and ic2["existants"]==5, ic2 if c!=200 else {k:ic2[k] for k in ("crees","existants","erreurs")})
 body,ct=multipart("comptes.csv",csvc); c,j=req("POST","/api/utilisateurs/import",cen,raw=body,ct=ct); check("national n'importe pas les comptes", c==403, c)
+# --- rôles et droits comme KATS (12/12) : catalogue de permissions, rôles paramétrables par l'ADMIN, comptes multi-rôles, effet immédiat
+c,m=req("GET","/api/droits",adm); check("matrice des droits : ≥ 40 permissions, 8 rôles système, journal", c==200 and len(m["permissions"])>=40 and len([r for r in m["roles"] if r["systeme"]])==8 and isinstance(m["journal"],list), (c, len(m.get("permissions",[])), len(m.get("roles",[]))) if c==200 else m)
+c,j=req("GET","/api/droits",cen); check("matrice des droits refusée au superviseur national", c==403, c)
+radm=next((r for r in m["roles"] if r["code"]=="ADMIN"),{}); rdep=next((r for r in m["roles"] if r["code"]=="SUPERVISEUR_DEPARTEMENTAL"),{})
+tab={p["code"] for p in m["permissions"] if p["domaine"]=="TABLETTE"}
+check("rôle ADMIN : droits du 03/12 (tout le web sauf décider les découpages et récupérer une commune, rien de tablette) ; départemental : ni comptes.gerer ni cartes.telecharger", set(radm.get("permissions",[]))=={p["code"] for p in m["permissions"]}-tab-{"decoupages.decider","communes.recuperer"} and len(tab)==3 and "comptes.gerer" not in rdep.get("permissions",[]) and "cartes.telecharger" not in rdep.get("permissions",[]), (len(radm.get("permissions",[])), rdep.get("permissions")))
+c,j=req("PUT",f"/api/droits/roles/{radm.get('id')}",adm,{"libelle":"Administrateur","description":None,"permissions":[p for p in radm.get("permissions",[]) if p!="comptes.gerer"]}); check("l'ADMIN ne peut pas perdre comptes.gerer (verrouillée)", c==400, (c,j))
+c,j=req("POST","/api/droits/roles",adm,{"code":"csweb test","libelle":"x","permissions":[]}); check("code de rôle invalide refusé", c==400, c)
+c,rn=req("POST","/api/droits/roles",adm,{"code":"CSWEB_TEST","libelle":"Contrôle CSWeb (test)","description":"Rôle créé par l'e2e","permissions":["cartes.telecharger","zd.lire"]}); check("création du rôle CSWEB_TEST avec 2 permissions", c==200 and rn.get("code")=="CSWEB_TEST" and sorted(rn.get("permissions",[]))==["cartes.telecharger","zd.lire"] and rn.get("systeme") is False, rn)
+c,j=req("POST","/api/droits/roles",adm,{"code":"CSWEB_TEST","libelle":"doublon","permissions":[]}); check("rôle en doublon refusé", c in (400,409), c)
+c,j=req("GET","/api/utilisateurs",adm); udep=next((u for u in j if u["login"]=="departemental.demo"),{})
+c,j=req("GET",f"/api/equipes/{e1}/cas-csweb",dep); check("avant attribution : départemental sans cartes.telecharger", c==403, c)
+corps={"nom":udep.get("nom"),"prenom":udep.get("prenom"),"telephone":udep.get("telephone"),"email":udep.get("email"),"role":"SUPERVISEUR_DEPARTEMENTAL","equipeId":None,"regionCode":udep.get("regionCode"),"districtCode":udep.get("districtCode"),"actif":True,"roles":["CSWEB_TEST"]}
+c,j=req("PUT",f"/api/utilisateurs/{udep.get('id')}",adm,corps); check("rôle CSWEB_TEST attribué à departemental.demo (profil de base inchangé)", c==200 and j.get("roles")==["CSWEB_TEST"] and j.get("role")=="SUPERVISEUR_DEPARTEMENTAL", j)
+c,j=req("GET","/api/auth/me",dep); check("effet immédiat sans reconnexion : /me expose cartes.telecharger", c==200 and "cartes.telecharger" in (j.get("permissions") or []) and "comptes.gerer" not in (j.get("permissions") or []), j.get("permissions") if c==200 else j)
+c,j=req("GET",f"/api/equipes/{e1}/cas-csweb",dep); check("après attribution : cas CSWeb ouverts au départemental", c==200, c)
+c,j=req("DELETE",f"/api/droits/roles/{rn.get('id')}",adm); check("suppression refusée tant que le rôle est attribué", c in (400,409), c)
+c,j=req("PUT",f"/api/droits/roles/{rn.get('id')}",adm,{"libelle":"Contrôle CSWeb (test)","description":None,"permissions":["zd.lire"]}); check("permission retirée du rôle", c==200 and j.get("permissions")==["zd.lire"], j)
+c,j=req("GET",f"/api/equipes/{e1}/cas-csweb",dep); check("retrait immédiat : cas CSWeb de nouveau refusés", c==403, c)
+c,m=req("GET","/api/droits",adm); check("journal des droits : ROLE_CREE, ROLES_ATTRIBUES et ROLE_MODIFIE tracés, rôle CSWEB_TEST = 1 compte", {"ROLE_CREE","ROLES_ATTRIBUES","ROLE_MODIFIE"} <= {e["action"] for e in m["journal"]} and next((r["comptes"] for r in m["roles"] if r["code"]=="CSWEB_TEST"),None)==1, ([e["action"] for e in m["journal"][:6]], [(r["code"],r["comptes"]) for r in m["roles"] if not r["systeme"]]))
+csvr=("login;nom;prenom;telephone;email;profil;zone;mot_de_passe\nimp.multi;IMPORT;Multi;;;SUPERVISEUR_REGIONAL,CSWEB_TEST;99;\nimp.inconnu;IMPORT;Inc;;;SUPERVISEUR_REGIONAL,ROLE_INEXISTANT;99;\n").encode("utf-8")
+body,ct=multipart("comptes.csv",csvr); c,ic3=req("POST","/api/utilisateurs/import",adm,raw=body,ct=ct); check("import : profil « SUPERVISEUR_REGIONAL,CSWEB_TEST » accepté, rôle inconnu en erreur", c==200 and ic3["crees"]==1 and ic3["erreurs"]==1, ic3 if c!=200 else [(l["login"],l["statut"],l["message"]) for l in ic3["lignes"]])
+c,j=req("GET","/api/utilisateurs",adm); um=next((u for u in j if u["login"]=="imp.multi"),{}); check("imp.multi : régional + rôle CSWEB_TEST", um.get("role")=="SUPERVISEUR_REGIONAL" and um.get("roles")==["CSWEB_TEST"], um)
+corps["roles"]=[]; c,j=req("PUT",f"/api/utilisateurs/{udep.get('id')}",adm,corps); um["roles"]=[]
+c,j=req("PUT",f"/api/utilisateurs/{um.get('id')}",adm,{"nom":um.get("nom"),"prenom":um.get("prenom"),"telephone":None,"email":None,"role":"SUPERVISEUR_REGIONAL","equipeId":None,"regionCode":"99","districtCode":None,"actif":True,"roles":[]})
+c,j=req("DELETE",f"/api/droits/roles/{rn.get('id')}",adm); check("rôle retiré des comptes puis supprimé", c in (200,204), (c,j))
+c,j=req("DELETE",f"/api/droits/roles/{radm.get('id')}",adm); check("un rôle système ne se supprime pas", c==400, c)
 # --- mots de passe des comptes web (sprint G17) : mot de passe initial à changer, mot de passe oublié, verrou visible et déblocage
 c,j=req("GET","/api/utilisateurs",adm); dt=[u for u in j if u["login"]=="dep.test"]; check("nouveau compte web : mot de passe initial à changer",bool(dt) and dt[0].get("motDePasseAChanger") is True,dt)
 dtt=login("dep.test","MotDePasse123")

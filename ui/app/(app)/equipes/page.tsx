@@ -23,10 +23,10 @@ import { DialogueCloturePhase } from "@/components/commun/cloture-phase";
 import { usePhaseParDefaut } from "@/lib/parametres";
 
 export default function PageEquipes() {
-  const { a } = useAuth();
+  const { peut } = useAuth();
   // l'administrateur crée les équipes ; les coordonnateurs tiennent le vivier de leur territoire
-  const admin = a("ADMIN");
-  const gerer = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL");
+  const admin = peut("equipes.gerer");
+  const gerer = peut("membres.gerer", "vivier.gerer");
   const q = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
   const districts = useQuery({ queryKey: ["districts"], queryFn: () => api.districts() });

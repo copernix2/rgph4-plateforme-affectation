@@ -25,8 +25,8 @@ const LIBELLES_TYPES: Record<string, string> = {
 };
 
 export default function PageAlertes() {
-  const { a } = useAuth();
-  const admin = a("ADMIN");
+  const { peut } = useAuth();
+  const admin = peut("alertes.configurer");
   const qc = useQueryClient();
   const regles = useQuery({ queryKey: ["alertes-regles"], queryFn: api.reglesAlertes });
   const alertes = useQuery({ queryKey: ["alertes"], queryFn: api.alertes, refetchInterval: 60_000 });

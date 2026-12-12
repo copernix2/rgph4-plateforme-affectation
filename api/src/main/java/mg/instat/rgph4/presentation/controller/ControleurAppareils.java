@@ -19,6 +19,6 @@ public class ControleurAppareils {
     private final ServiceAppareils service;
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN','SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL','CONTROLEUR')")
+    @PreAuthorize("hasAuthority('appareils.lire')")
     public Vues.TableauAppareils tableau() { return service.tableau(); }
 }

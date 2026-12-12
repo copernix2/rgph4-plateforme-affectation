@@ -37,7 +37,7 @@ public class ControleurCommunes {
 
     /** « Récupérer les données CSWeb » : export CSV des données de listing de la commune. */
     @GetMapping(value = "/{code}/donnees.csv")
-    @PreAuthorize("hasAnyRole('SUPERVISEUR_NATIONAL','SUPERVISEUR_REGIONAL','SUPERVISEUR_DEPARTEMENTAL')")
+    @PreAuthorize("hasAuthority('communes.recuperer')")
     public ResponseEntity<byte[]> donnees(@PathVariable String code) {
         String csv = service.exporterDonneesCsv(code);
         journal.tracer("DONNEES_RECUPEREES", "COMMUNE", code, Map.of("lignes", Math.max(0, csv.split("\n").length - 1)));

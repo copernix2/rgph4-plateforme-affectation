@@ -18,9 +18,9 @@ import { useAuth } from "@/lib/auth";
 import type { Decoupage } from "@/lib/types";
 
 export default function PageDecoupages() {
-  const { a } = useAuth();
-  const decider = a("SUPERVISEUR_NATIONAL", "CONTROLEUR");
-  const relire = a("ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL", "SUPERVISEUR_DEPARTEMENTAL", "CONTROLEUR");
+  const { peut } = useAuth();
+  const decider = peut("decoupages.decider");
+  const relire = peut("controles.lire");
   const qc = useQueryClient();
   const [statut, setStatut] = useState("SOUMIS");
   const q = useQuery({ queryKey: ["decoupages", { statut }], queryFn: () => api.decoupages({ statut: statut || undefined }) });

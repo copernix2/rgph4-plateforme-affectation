@@ -1,61 +1,59 @@
 import {
   BarChart3, BellRing, Boxes, ClipboardCheck, FileDown, FileText, Globe, Layers, ListChecks, Map, MapPinned, MessageSquareWarning,
-  KeyRound, Package, ScrollText, Shapes, ShieldAlert, TabletSmartphone, Upload, UserCog, Users,
+  KeyRound, Package, ScrollText, Shapes, ShieldAlert, ShieldCheck, TabletSmartphone, Upload, UserCog, Users,
 } from "lucide-react";
-import { ROLES_CARTES, ROLES_NATIONAUX, ROLES_SUPERVISION, ROLES_TABLETTE, type Role } from "@/lib/types";
+import type { Utilisateur } from "@/lib/types";
 
 /**
  * Plan du menu de la plateforme : données pures, sans React, partagées par la barre latérale (affichage)
  * et par le layout (garde par route). Les rubriques suivent le déroulé du travail :
  * mon travail (tablette) → vue d'ensemble → préparation → affectation → contrôle → terrain → rapports → administration.
- * Les rôles de chaque lien sont ceux des profils décidés (voir docs/ARCHITECTURE.md) ; changer l'ordre ou la rubrique
- * d'un lien ne change pas ses droits.
+ * Chaque lien dépend d'une permission de la matrice des droits (modèle KATS, 12/12/2026) : le menu d'un compte est celui
+ * de ses permissions effectives, renvoyées par /api/auth/me ; changer l'ordre ou la rubrique d'un lien ne change pas ses droits.
  */
-export type Lien = { href: string; titre: string; icone: React.ComponentType<{ className?: string }>; roles: Role[]; aide?: string };
+export type Lien = { href: string; titre: string; icone: React.ComponentType<{ className?: string }>; permission: string; aide?: string };
 export type Rubrique = { cle: string; titre: string; liens: Lien[] };
 
-const SUPERVISION: Role[] = ROLES_SUPERVISION;
-const CENTRAL: Role[] = ROLES_NATIONAUX;
-const TOUS: Role[] = [...ROLES_SUPERVISION, "GEOMATICIEN", ...ROLES_TABLETTE];
 
 export const RUBRIQUES: Rubrique[] = [
   { cle: "mon-travail", titre: "Mon travail", liens: [
-    { href: "/mon-equipe", titre: "Mon équipe", icone: Users, roles: ["CHEF_EQUIPE"] },
-    { href: "/mes-ilots", titre: "Mes îlots", icone: ListChecks, roles: ["AGENT"] },
+    { href: "/mon-equipe", titre: "Mon équipe", icone: Users, permission: "ilots.affecter" },
+    { href: "/mes-ilots", titre: "Mes îlots", icone: ListChecks, permission: "mes_ilots.lire" },
   ] },
   { cle: "vue-ensemble", titre: "Vue d'ensemble", liens: [
-    { href: "/tableau-de-bord", titre: "Tableau de bord", icone: BarChart3, roles: SUPERVISION, aide: "Indicateurs et rythme d'avancement" },
-    { href: "/carte", titre: "Carte de situation", icone: Globe, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN"] },
-    { href: "/communes", titre: "Communes", icone: Map, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN"], aide: "Situation commune par commune" },
+    { href: "/tableau-de-bord", titre: "Tableau de bord", icone: BarChart3, permission: "tableau_bord.lire", aide: "Indicateurs et rythme d'avancement" },
+    { href: "/carte", titre: "Carte de situation", icone: Globe, permission: "carte.lire" },
+    { href: "/communes", titre: "Communes", icone: Map, permission: "communes.lire", aide: "Situation commune par commune" },
   ] },
   { cle: "preparation", titre: "Référentiels et cartes", liens: [
-    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, roles: ROLES_CARTES },
-    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN"] },
+    { href: "/referentiel", titre: "Référentiel (imports)", icone: Upload, permission: "referentiel.importer" },
+    { href: "/paquets", titre: "Paquets de cartes", icone: Boxes, permission: "paquets.lire" },
   ] },
   { cle: "affectation", titre: "Équipes et affectation", liens: [
-    { href: "/equipes", titre: "Équipes", icone: Users, roles: [...SUPERVISION, "CONTROLEUR"], aide: "Vivier d'agents et composition des équipes" },
-    { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, roles: CENTRAL },
-    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN"] },
+    { href: "/equipes", titre: "Équipes", icone: Users, permission: "equipes.lire", aide: "Vivier d'agents et composition des équipes" },
+    { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, permission: "affectation.communes" },
+    { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, permission: "pre_zd.lire" },
   ] },
   { cle: "controle", titre: "Contrôle qualité", liens: [
-    { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, roles: [...SUPERVISION, "CONTROLEUR", "CHEF_EQUIPE"] },
-    { href: "/controles", titre: "Contrôles (anomalies)", icone: ShieldAlert, roles: [...SUPERVISION, "CONTROLEUR"] },
-    { href: "/zd-validees", titre: "ZD validées", icone: Shapes, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN"] },
+    { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, permission: "decoupages.lire" },
+    { href: "/controles", titre: "Contrôles (anomalies)", icone: ShieldAlert, permission: "controles.lire" },
+    { href: "/zd-validees", titre: "ZD validées", icone: Shapes, permission: "zd.lire" },
   ] },
   { cle: "terrain", titre: "Terrain et logistique", liens: [
-    { href: "/signalements", titre: "Signalements", icone: MessageSquareWarning, roles: [...SUPERVISION, "CONTROLEUR", "GEOMATICIEN", "CHEF_EQUIPE", "AGENT"] },
-    { href: "/appareils", titre: "Appareils", icone: TabletSmartphone, roles: [...SUPERVISION, "CONTROLEUR"] },
-    { href: "/materiel", titre: "Matériel", icone: Package, roles: [...SUPERVISION, "CONTROLEUR"] },
-    { href: "/code-tablette", titre: "Code tablette", icone: KeyRound, roles: TOUS, aide: "Réponse au code de réinitialisation de la tablette" },
+    { href: "/signalements", titre: "Signalements", icone: MessageSquareWarning, permission: "signalements.lire" },
+    { href: "/appareils", titre: "Appareils", icone: TabletSmartphone, permission: "appareils.lire" },
+    { href: "/materiel", titre: "Matériel", icone: Package, permission: "materiel.lire" },
+    { href: "/code-tablette", titre: "Code tablette", icone: KeyRound, permission: "code_tablette.lire", aide: "Réponse au code de réinitialisation de la tablette" },
   ] },
   { cle: "rapports", titre: "Rapports et exports", liens: [
-    { href: "/rapports", titre: "Rapports", icone: FileText, roles: ["ADMIN", "SUPERVISEUR_NATIONAL", "SUPERVISEUR_REGIONAL"] },
-    { href: "/exports", titre: "Export des structures", icone: FileDown, roles: SUPERVISION },
+    { href: "/rapports", titre: "Rapports", icone: FileText, permission: "rapports.lire" },
+    { href: "/exports", titre: "Export des structures", icone: FileDown, permission: "exports.structures" },
   ] },
   { cle: "administration", titre: "Administration", liens: [
-    { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, roles: CENTRAL },
-    { href: "/alertes", titre: "Alertes envoyées", icone: BellRing, roles: CENTRAL },
-    { href: "/journal", titre: "Journal", icone: ScrollText, roles: CENTRAL },
+    { href: "/utilisateurs", titre: "Comptes et profils", icone: UserCog, permission: "comptes.mot_de_passe" },
+    { href: "/alertes", titre: "Alertes envoyées", icone: BellRing, permission: "alertes.lire" },
+    { href: "/droits", titre: "Rôles et droits", icone: ShieldCheck, permission: "droits.gerer", aide: "Matrice des permissions par rôle" },
+    { href: "/journal", titre: "Journal", icone: ScrollText, permission: "journal.lire" },
   ] },
 ];
 
@@ -68,12 +66,21 @@ export function lienDuChemin(chemin: string): Lien | null {
   return TOUS_LIENS.filter((l) => couvre(l, chemin)).sort((a, b) => b.href.length - a.href.length)[0] ?? null;
 }
 
-/** Rôles admis sur un chemin de l'interface (garde par route) ; une page hors menu (profil, détails) est ouverte à tous les rôles connectés. */
-export function rolesAutorises(chemin: string): Role[] | null {
-  return lienDuChemin(chemin)?.roles ?? null;
+/** Permission exigée sur un chemin de l'interface (garde par route) ; une page hors menu (profil, détails) est ouverte à tout compte connecté. */
+export function permissionRequise(chemin: string): string | null {
+  return lienDuChemin(chemin)?.permission ?? null;
 }
 
-/** Menu d'un profil : rubriques réduites aux liens qu'il peut ouvrir, rubriques vides retirées. */
-export function menuPour(role: Role): Rubrique[] {
-  return RUBRIQUES.map((r) => ({ ...r, liens: r.liens.filter((l) => l.roles.includes(role)) })).filter((r) => r.liens.length > 0);
+/** Vrai si un compte (ses permissions effectives) peut ouvrir un chemin. */
+export function peutOuvrir(permissions: readonly string[] | null | undefined, chemin: string): boolean {
+  const p = permissionRequise(chemin);
+  return p === null || (permissions ?? []).includes(p);
 }
+
+/** Menu d'un compte : rubriques réduites aux liens que ses permissions ouvrent, rubriques vides retirées. */
+export function menuPour(permissions: readonly string[] | null | undefined): Rubrique[] {
+  const ps = permissions ?? [];
+  return RUBRIQUES.map((r) => ({ ...r, liens: r.liens.filter((l) => ps.includes(l.permission)) })).filter((r) => r.liens.length > 0);
+}
+
+export function menuDe(u: Pick<Utilisateur, "permissions">): Rubrique[] { return menuPour(u.permissions); }
