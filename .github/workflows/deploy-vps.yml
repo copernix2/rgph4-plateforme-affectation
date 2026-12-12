@@ -30,7 +30,7 @@ jobs:
       HOTE: ${{ vars.VPS_HOST || '77.216.183.43' }}
       SONDE: ${{ vars.VPS_SONDE || 'https://affectation.77-216-183-43.sslip.io/api/systeme/sonde' }}
       SERVICES: ${{ github.event.inputs.services || 'api ui nginx' }}
-      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.csweb.yml
+      COMPOSE: docker compose -f docker-compose.yml -f docker-compose.csweb.yml $([ -f docker-compose.nginx-rgph.yml ] && echo -f docker-compose.nginx-rgph.yml)
     steps:
       - uses: actions/checkout@v4
         with:
