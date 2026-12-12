@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Plus, Save, Trash2 } from "lucide-react";
@@ -24,16 +24,16 @@ export default function PageDroits() {
   const qc = useQueryClient();
   const { rafraichirUtilisateur } = useAuth();
   const q = useQuery({ queryKey: ["droits"], queryFn: api.droits });
-  // état local des coches : rôle → permissions ; enregistré rôle par rôle
+  // coches en cours de modification : rôle → permissions (absent = état du serveur) ; enregistré rôle par rôle
   const [coches, setCoches] = useState<Record<number, Set<string>>>({});
+  const cochesDe = (r: RoleVue) => coches[r.id] ?? new Set(r.permissions);
   const [nouveau, setNouveau] = useState<{ code: string; libelle: string; description: string } | null>(null);
   const [confirmation, setConfirmation] = useState<{ role: RoleVue; permission: PermissionVue } | null>(null);
-  useEffect(() => { if (q.data) setCoches(Object.fromEntries(q.data.roles.map((r) => [r.id, new Set(r.permissions)]))); }, [q.data]);
   const maj = async () => { await qc.invalidateQueries({ queryKey: ["droits"] }); await rafraichirUtilisateur(); };
 
   const enregistrer = useMutation({
-    mutationFn: (r: RoleVue) => api.modifierRole(r.id, { libelle: r.libelle, description: r.description, permissions: [...(coches[r.id] ?? [])] }),
-    onSuccess: (r) => { toast.success(`Permissions du rôle ${r.libelle} enregistrées`); maj(); },
+    mutationFn: (r: RoleVue) => api.modifierRole(r.id, { libelle: r.libelle, description: r.description, permissions: [...cochesDe(r)] }),
+    onSuccess: (r) => { toast.success(`Permissions du rôle ${r.libelle} enregistrées`); setCoches((c) => { const n = { ...c }; delete n[r.id]; return n; }); maj(); },
     onError: (e) => toast.error(messageErreur(e)),
   });
   const creer = useMutation({
@@ -54,7 +54,7 @@ export default function PageDroits() {
   }, [q.data]);
   const modifie = (r: RoleVue) => { const c = coches[r.id]; return !!c && (c.size !== r.permissions.length || r.permissions.some((p) => !c.has(p))); };
   const basculer = (r: RoleVue, p: PermissionVue, valeur: boolean) => {
-    setCoches((c) => { const s = new Set(c[r.id] ?? []); if (valeur) s.add(p.code); else s.delete(p.code); return { ...c, [r.id]: s }; });
+    setCoches((c) => { const s = new Set(c[r.id] ?? r.permissions); if (valeur) s.add(p.code); else s.delete(p.code); return { ...c, [r.id]: s }; });
   };
   const demander = (r: RoleVue, p: PermissionVue, valeur: boolean) => {
     if (valeur && p.sensible) setConfirmation({ role: r, permission: p }); else basculer(r, p, valeur);
@@ -90,7 +90,7 @@ export default function PageDroits() {
                     {d.roles.map((r) => {
                       const verrou = p.verrouillee && r.code === "ADMIN";
                       return <TableCell key={r.id} className="text-center">
-                        <input type="checkbox" aria-label={`${p.code} pour ${r.libelle}`} disabled={verrou} checked={coches[r.id]?.has(p.code) ?? false} onChange={(e) => demander(r, p, e.target.checked)} />
+                        <input type="checkbox" aria-label={`${p.code} pour ${r.libelle}`} disabled={verrou} checked={cochesDe(r).has(p.code)} onChange={(e) => demander(r, p, e.target.checked)} />
                       </TableCell>; })}
                   </TableRow>))}
               </>))}
