@@ -381,14 +381,7 @@ public class GenerateurCasEquipe {
      * (îlot 001 sans extension → « 00100 », îlot 001 extension 2 → « 00102 »). Même chaîne dans AFFECT, BATI et ILOT :
      * le mobile fait la jointure sur cette clé. Un numéro hors de ce format est gardé tel quel.
      */
-    static String ilot5(String numero) {
-        String n = numero == null ? "" : numero.trim();
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([0-9]+)(?:-([0-9]+))?").matcher(n);
-        if (!m.matches()) return n;
-        int lilot = Integer.parseInt(m.group(1)), ext = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
-        if (lilot > 999 || ext > 99) return n;
-        return String.format("%03d%02d", lilot, ext);
-    }
+    static String ilot5(String numero) { return mg.instat.rgph4.domain.service.NommageCsweb.numeroIlotTablette(numero); }
 
     /** Code de pré-ZD sur 8 positions, comme pad_zeros(prezd, 8) de l'application mobile (codes de démonstration à 7 chiffres). */
     static String prezd8(String code) {
