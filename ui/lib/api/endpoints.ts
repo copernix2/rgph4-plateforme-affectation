@@ -66,9 +66,10 @@ export const api = {
       { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
   },
   /** Import du dossier SIG d'une commune ; `progression` reçoit le pourcentage envoyé (100 = reçu, le serveur traite ensuite). */
-  importerSig: (fichier: File, progression?: (pct: number) => void) => {
+  importerSig: (fichier: File, progression?: (pct: number) => void, confirmer = false) => {
     const f = new FormData();
     f.append("fichier", fichier);
+    if (confirmer) f.append("confirmer", "true");
     return apiClient.post<T.ResultatImportSig>("/api/referentiel/import/sig-commune", f, {
       headers: { "Content-Type": "multipart/form-data" },
       onUploadProgress: (e) => progression?.(e.total ? Math.round((100 * e.loaded) / e.total) : 0),

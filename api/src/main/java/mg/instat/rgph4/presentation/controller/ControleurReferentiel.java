@@ -53,9 +53,11 @@ public class ControleurReferentiel {
     /** Dossier SIG d'une commune : zip des shapefiles du labo (lim_com, lim_fkt, lim_pzd, lim_ilot, bati_com). */
     @PostMapping(value = "/import/sig-commune", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize("hasAuthority('referentiel.importer')")
-    public ServiceImportSig.Resultat importerSig(@RequestParam("fichier") MultipartFile f) throws IOException {
+    public ServiceImportSig.Resultat importerSig(@RequestParam("fichier") MultipartFile f,
+                                                 @RequestParam(value = "confirmer", defaultValue = "false") boolean confirmer) throws IOException {
         ServiceImportSig.Resultat r;
-        try (java.io.InputStream in = f.getInputStream()) { r = importSig.importer(in); }
+        try (java.io.InputStream in = f.getInputStream()) { r = importSig.importer(in, confirmer); }
+        if (!r.applique()) return r; // îlots entamés : l'écran demande confirmation, rien n'a été écrit
         ServiceDepotCsweb.Bilan b = depot.traiter();
         return b.echecs() == 0 && b.cswebActif() ? r : r.avecAvertissements(b.messages());
     }

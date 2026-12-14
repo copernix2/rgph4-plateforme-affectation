@@ -48,12 +48,23 @@ public class ServiceImportSig {
     private final ServiceJournal journal;
     private final JdbcTemplate jdbc;
 
-    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {
+    /**
+     * applique = false : rien n'a été écrit, car des îlots déjà entamés changeraient de limite (ilotsEntames) ;
+     * le client redemande avec confirmer = true après accord de l'utilisateur (règle d'Oumar du 14/12/2026).
+     */
+    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements,
+                           boolean applique, List<IlotEntame> ilotsEntames) {
+        public Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {
+            this(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, avertissements, true, List.of());
+        }
         public Resultat avecAvertissements(List<String> supplement) {
             List<String> l = new ArrayList<>(avertissements); l.addAll(supplement);
-            return new Resultat(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, l);
+            return new Resultat(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, l, applique, ilotsEntames);
         }
     }
+
+    /** Îlot dont la collecte a commencé (statut sur la plateforme, ou cas ILOT validé / redessiné sur la tablette) et dont la limite changerait. */
+    public record IlotEntame(String preZd, String ilot, String statut, String equipe, boolean reprisParTablette) {}
 
     /** Couches reconnues par le préfixe de leur nom de fichier. */
     private record Couche(String prefixe, boolean obligatoire) {}
@@ -62,13 +73,27 @@ public class ServiceImportSig {
     /** Autres préfixes rencontrés dans les dossiers du labo, ramenés à la couche canonique (lim_zdp_* = pré-ZD). */
     private static final Map<String, String> ALIAS = Map.of("lim_zdp", "lim_pzd");
 
+
+    /**
+     * Charge le dossier SIG d'une commune. Les statuts de collecte des îlots (plateforme et cas ILOT) ne sont jamais touchés : seule la
+     * limite change. Si des îlots déjà entamés changeraient de limite et que confirmer est faux, rien n'est écrit et la liste est rendue.
+     */
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
-    public Resultat importer(InputStream zip) throws IOException {
+    public Resultat importer(InputStream zip, boolean confirmer) throws IOException {
         Map<String, Map<String, byte[]>> fichiersParCouche = lireZip(zip);
         for (Couche c : COUCHES) if (c.obligatoire() && !fichiersParCouche.containsKey(c.prefixe()))
             throw ErreurMetier.invalide("Le zip ne contient pas la couche " + c.prefixe() + "_*.shp (+ .dbf)");
         List<String> avertissements = new ArrayList<>();
+        if (!confirmer) {
+            List<IlotEntame> entames = ilotsEntamesModifies(couche(fichiersParCouche, "lim_ilot"));
+            if (!entames.isEmpty()) {
+                List<Entite> com = couche(fichiersParCouche, "lim_com");
+                String codeCommune = com.isEmpty() ? null : com.get(0).attributs().get("C_COM_N");
+                return new Resultat(codeCommune, codeCommune == null ? null : communes.findById(codeCommune).map(Commune::getNom).orElse(null),
+                        0, 0, 0, 0, 0, List.of(), false, entames);
+            }
+        }
 
         // Commune (et sa région, son district)
         List<Entite> com = couche(fichiersParCouche, "lim_com");
@@ -179,6 +204,29 @@ public class ServiceImportSig {
     private void geometrie(String table, String colonne, String code, String geojson) {
         if (geojson == null) return;
         jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3)) WHERE " + colonne + " = ?", geojson, code);
+    }
+
+    /** Îlots du fichier déjà existants, entamés, et dont la limite changerait (une limite identique ne demande pas de confirmation). */
+    private List<IlotEntame> ilotsEntamesModifies(List<Entite> fichier) {
+        List<IlotEntame> res = new ArrayList<>();
+        for (Entite e : fichier) {
+            Map<String, String> f = e.attributs();
+            if (f.get("C_ZDR") == null || f.get("C_ZDR").isBlank()) continue;
+            String code = CodesSig.codePreZd(f.get("C_ZDR"));
+            String numero = CodesSig.numeroIlot(f.getOrDefault("LILOT", f.get("NILOT")), f.get("EXT"));
+            List<IlotEntame> l = jdbc.query("""
+                    SELECT i.statut, e.code AS equipe,
+                           EXISTS (SELECT 1 FROM cas_csweb c WHERE c.dictionnaire = 'ILOT_DICT' AND c.pre_zd_code = i.pre_zd_code
+                                   AND c.libelle = 'Îlot ' || i.numero || ' ' || i.pre_zd_code AND c.repris_par_tablette) AS repris,
+                           i.geom IS NULL OR NOT ST_Equals(i.geom, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3))) AS change
+                    FROM ilots i JOIN pre_zd p ON p.code = i.pre_zd_code LEFT JOIN equipes e ON e.id = p.equipe_id
+                    WHERE i.pre_zd_code = ? AND i.numero = ?""",
+                    (rs, n) -> rs.getBoolean("change") && (!"A_FAIRE".equals(rs.getString("statut")) || rs.getBoolean("repris"))
+                            ? new IlotEntame(code, numero, rs.getString("statut"), rs.getString("equipe"), rs.getBoolean("repris")) : null,
+                    e.geometrieGeoJson(), code, numero);
+            l.stream().filter(Objects::nonNull).forEach(res::add);
+        }
+        return res;
     }
 
     private static List<Entite> couche(Map<String, Map<String, byte[]>> fichiers, String prefixe) throws IOException {

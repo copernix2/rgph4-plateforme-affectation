@@ -218,7 +218,10 @@ export interface NiveauCarteVue {
 export type SourceConcessions = "BREAKOUT" | "SIG" | "DEMO" | "AUCUNE";
 export interface ResultatImportSig {
   commune: string; communeNom: string; fokontany: number; preZd: number; ilots: number; batiments: number; limitesPubliees: number; avertissements: string[];
+  /** false : rien n'a été écrit, des îlots déjà entamés changeraient de limite ; relancer avec confirmer après accord. */
+  applique: boolean; ilotsEntames: IlotEntame[];
 }
+export interface IlotEntame { preZd: string; ilot: string; statut: string; equipe?: string; reprisParTablette: boolean }
 export interface Repartition { cle: string; libelle: string; nombre: number }
 export interface VolumeJour { jour: string; structures: number; menages: number }
 export interface TableauPreZd {

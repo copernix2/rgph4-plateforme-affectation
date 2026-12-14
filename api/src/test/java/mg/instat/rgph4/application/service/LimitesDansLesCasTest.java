@@ -53,7 +53,7 @@ class LimitesDansLesCasTest {
         DispositionCspro d = LecteurDictionnaireCspro.depuisRessource("ILOT.dcf");
         Map<String, Object> ids = Map.of("IL_EQUIPE", "1001", "IL_PREZD", "11614001", "IL_ILOT", "00027");
         String distant = d.cas(ids, List.of(
-                new DispositionCspro.Ligne("IL_REC", Map.of("IL_UUID", "x", "IL_AGENT", "100101", "IL_VALID", 0, "IL_GEO_SRC", 1)),
+                new DispositionCspro.Ligne("IL_REC", Map.of("IL_UUID", "x", "IL_AGENT", "100101", "IL_VALID", 0, "IL_STATUT", 2, "IL_GEO_SRC", 1)),
                 sommet(1, 1, "47.5", "-18.9"), sommet(1, 1, "47.6", "-18.9"), sommet(1, 1, "47.5", "-18.9")));
         List<DispositionCspro.Ligne> nouvelle = new ArrayList<>();
         nouvelle.add(new DispositionCspro.Ligne("IL_REC", Map.of("IL_UUID", "y", "IL_VALID", 0, "IL_STATUT", 0, "IL_GEO_SRC", 1)));
@@ -64,6 +64,7 @@ class LimitesDansLesCasTest {
         assertThat(r.path("IL_GEO")).hasSize(4);
         assertThat(r.path("IL_REC").path("IL_AGENT").asText()).isEqualTo("100101");
         assertThat(r.path("IL_REC").path("IL_UUID").asText()).isEqualTo("x");
+        assertThat(r.path("IL_REC").path("IL_STATUT").asInt()).isEqualTo(2); // statut de collecte de la tablette jamais écrasé
         assertThat(r.path("IL_GEO").get(2).path("ILG_LAT").decimalValue()).isEqualByComparingTo(new BigDecimal("-18.8"));
     }
 
