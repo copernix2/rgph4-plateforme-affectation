@@ -21,6 +21,12 @@ public interface PreZdRepository extends JpaRepository<PreZd, String> {
     @org.springframework.data.jpa.repository.Query(value = "SELECT code FROM pre_zd WHERE geom IS NOT NULL", nativeQuery = true)
     java.util.List<String> codesAvecLimite();
 
+    /** [code, limite de la pré-ZD mise à jour le, dernière mise à jour d'une limite d'îlot] (déclencheurs V30). */
+    @org.springframework.data.jpa.repository.Query(value = """
+            SELECT p.code, p.limite_maj_le, (SELECT max(i.limite_maj_le) FROM ilots i WHERE i.pre_zd_code = p.code)
+            FROM pre_zd p WHERE p.code = ANY (CAST(:codes AS text[]))""", nativeQuery = true)
+    java.util.List<Object[]> datesDesLimites(@org.springframework.data.repository.query.Param("codes") String[] codes);
+
     /**
      * Limites trop détaillées pour la tablette (plafond de 2 000 sommets après simplification à ~1 m, 14/12/2026) :
      * [code pré-ZD, numéro d'îlot ou null pour la limite de la pré-ZD, nombre de sommets].

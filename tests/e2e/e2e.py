@@ -376,6 +376,8 @@ c,j=req("GET","/api/paquets/rapprochement",cen); check("dernier rapprochement li
 c,j=req("POST","/api/paquets/rapprochement",dep); check("rapprochement refusé au départemental",c==403,c)
 c,j=req("POST","/api/systeme/depots/relancer",cen); check("relance des dépôts : rien en attente", c==200 and j["cswebActif"] and j["echecs"]==0 and j["enAttente"]==0, j)
 c,j=req("POST","/api/systeme/depots/relancer",dep); check("relance des dépôts refusée au départemental", c==403, c)
+c,pz=req("GET","/api/pre-zd?commune=9901",cen); sl=next((p.get("suiviLimites") or {} for p in pz if p["code"]==codes[0]),{}) if c==200 else {}
+check("suivi des limites : REF_PREZD de la pré-ZD affectée écrit et reçu par CSWeb, limite datée", sl.get("refPrezdVersion") and (sl.get("refPrezdEnvoyee") or 0)>=sl["refPrezdVersion"] and sl.get("limiteMajLe") and sl.get("ilotsCas",0)>=1 and sl.get("ilotsEnErreur")==0, sl)
 c,man=req("GET",f"/api/equipes/{e1}/manifeste",cen); mp={x["code"]:x for x in man.get("pre_zd",[])}
 check("manifeste : limite + chemin map/ + îlots avec limite", mp[cible].get("limite") and mp[cible]["raster"]["chemin"]=="map/map_"+c7+".mbtiles" and sum(1 for i in mp[cible]["ilots"] if i.get("limite"))==2, mp.get(cible))
 c,an=req("GET","/api/reporting/anomalies",cen); check("anomalie PREZD_SANS_CARTE levée pour "+cible, not any(a["type"]=="PREZD_SANS_CARTE" and a["preZdCode"]==cible for a in an), [a for a in an if a["preZdCode"]==cible])
@@ -524,7 +526,7 @@ c,regs=req("GET","/api/referentiel/regions",cen); check("région 11 Analamanga c
 c,dis=req("GET","/api/referentiel/districts?region=11",cen); check("district 116 Antananarivo Avaradrano", [ (d["code"],d["nom"]) for d in dis]==[("116","Antananarivo Avaradrano")], dis)
 c,coms=req("GET","/api/referentiel/communes?district=116",cen); check("commune 11614 Masindray, rurale, 15 pré-ZD", len(coms)==1 and coms[0]["nom"]=="Masindray" and coms[0]["milieu"]=="RURAL" and coms[0]["nbPreZd"]==15, coms)
 c,pz=req("GET","/api/pre-zd?commune=11614",cen); pzm={p["code"]:p for p in pz}
-check("pré-ZD 11614_002 : population 1044, ménages 699, îlots avec limite en base (plus de fichier lim/ publié)", pzm.get("11614_002",{}).get("populationEstimee")==1044 and pzm["11614_002"]["menagesEstimes"]==699 and pzm["11614_002"]["limite"] is None and pzm["11614_002"]["nbIlotsAvecGeojson"]==pzm["11614_002"]["nbIlots"]>0, pzm.get("11614_002"))
+check("pré-ZD 11614_002 : population 1044, ménages 699, îlots avec limite en base (plus de fichier lim/ publié)", pzm.get("11614_002",{}).get("populationEstimee")==1044 and pzm["11614_002"]["menagesEstimes"]==699 and pzm["11614_002"]["limite"] is None and pzm["11614_002"]["avecLimite"] and (pzm["11614_002"].get("suiviLimites") or {}).get("limiteMajLe") and (pzm["11614_002"].get("suiviLimites") or {}).get("ilotsCas")==0 and pzm["11614_002"]["nbIlotsAvecGeojson"]==pzm["11614_002"]["nbIlots"]>0, pzm.get("11614_002"))
 c,j=req("GET","/api/carte/regions",cen); check("carte régions : Analamanga avec contour (union des communes)", c==200 and any(u["code"]=="11" and u["avecGeometrie"] for u in j["unites"]), [ (u["code"],u["avecGeometrie"]) for u in j["unites"]])
 c,j=req("GET","/api/carte/pre-zd?commune=11614",cen); check("carte pré-ZD Masindray : 15 unités, 11 fokontany en surimpression", c==200 and len(j["unites"])==15 and j.get("fokontanyGeojson") and len(json.loads(j["fokontanyGeojson"])["features"])==11, (len(j["unites"]), bool(j.get("fokontanyGeojson"))) if c==200 else j)
 # bâtis SIG comme concessions (pré-ZD non affectée : la source SIG s'applique quand même)

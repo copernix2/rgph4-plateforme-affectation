@@ -139,7 +139,7 @@ public class ServiceCasCsweb {
             try {
                 distants = rapprocher(e.getKey(), liste);
             } catch (RuntimeException ex) {
-                marquer(liste, ex.getMessage() == null ? ex.toString() : ex.getMessage());
+                marquer(liste, ex.getMessage() == null ? ex.toString() : ex.getMessage(), Set.of());
                 echecs += liste.size();
                 messages.add(e.getKey() + " : " + ex.getMessage());
                 continue;
@@ -148,8 +148,13 @@ public class ServiceCasCsweb {
                 List<CasCsweb> lot = liste.subList(i, Math.min(liste.size(), i + LOT));
                 try {
                     // un îlot que la tablette a pris en main n'est plus réécrit : il compte comme envoyé
-                    List<CasCspro> envoi = lot.stream().map(c -> aEnvoyer(e.getKey(), c, distants.get(c.getId()))).filter(Objects::nonNull).toList();
-                    if (envoi.isEmpty()) { marquer(lot, null); envoyes += lot.size(); continue; }
+                    Set<Long> repris = new HashSet<>();
+                    List<CasCspro> envoi = new ArrayList<>();
+                    for (CasCsweb c : lot) {
+                        CasCspro x = aEnvoyer(e.getKey(), c, distants.get(c.getId()));
+                        if (x == null) repris.add(c.getId()); else envoi.add(x);
+                    }
+                    if (envoi.isEmpty()) { marquer(lot, null, repris); envoyes += lot.size(); continue; }
                     try {
                         csweb.deposerCas(e.getKey(), envoi);
                     } catch (mg.instat.rgph4.domain.service.cspro.DictionnaireInconnuException inconnu) {
@@ -164,10 +169,10 @@ public class ServiceCasCsweb {
                             throw new IllegalStateException("CSWeb refuse les cas " + e.getKey() + " après déclaration du dictionnaire (voir le journal CSWeb)");
                         }
                     }
-                    marquer(lot, null);
+                    marquer(lot, null, repris);
                     envoyes += lot.size();
                 } catch (RuntimeException ex) {
-                    marquer(lot, ex.getMessage() == null ? ex.toString() : ex.getMessage());
+                    marquer(lot, ex.getMessage() == null ? ex.toString() : ex.getMessage(), Set.of());
                     echecs += lot.size();
                     messages.add(e.getKey() + " : " + ex.getMessage());
                     break; // le dictionnaire est en défaut : inutile d'insister sur les lots suivants
@@ -220,12 +225,12 @@ public class ServiceCasCsweb {
         return new CasCspro(c.getGuid(), c.getCle(), c.getLibelle(), texte, c.isSupprime(), c.getVersion(), distant == null ? null : distant.horloge());
     }
 
-    private void marquer(List<CasCsweb> lot, String erreur) {
+    private void marquer(List<CasCsweb> lot, String erreur, Set<Long> repris) {
         Instant maintenant = horloge.instant();
         tx.executeWithoutResult(s -> {
             for (CasCsweb c : cas.findAllById(lot.stream().map(CasCsweb::getId).toList())) {
                 c.setTentatives(c.getTentatives() + 1);
-                if (erreur == null) { c.setEnvoyeVersion(c.getVersion()); c.setEnvoyeLe(maintenant); c.setErreur(null); }
+                if (erreur == null) { c.setEnvoyeVersion(c.getVersion()); c.setEnvoyeLe(maintenant); c.setErreur(null); c.setReprisParTablette(repris.contains(c.getId())); }
                 else c.setErreur(tronquer(erreur, 500));
                 cas.save(c);
             }

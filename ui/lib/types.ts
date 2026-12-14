@@ -79,7 +79,12 @@ export interface PreZd {
   regionCode?: string; regionNom?: string; numero: string; populationEstimee?: number;
   menagesEstimes?: number; equipeId?: number; equipeCode?: string; statut: StatutPreZd;
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
-  carte?: Carte; limite?: Carte; /** limite en base, envoyée dans REF_PREZD (RP_LIM) à l'affectation */ avecLimite: boolean; nbLocalites: number; cloture?: CloturePreZd;
+  carte?: Carte; limite?: Carte; /** limite en base, envoyée dans REF_PREZD (RP_LIM) à l'affectation */ avecLimite: boolean; suiviLimites?: SuiviLimites; nbLocalites: number; cloture?: CloturePreZd;
+}
+/** Limites envoyées dans les cas CSPro : mise à jour en base, cas REF_PREZD (version voulue / envoyée), cas ILOT envoyés, en attente, en erreur, repris par la tablette. */
+export interface SuiviLimites {
+  limiteMajLe?: string; ilotsMajLe?: string; refPrezdVersion?: number; refPrezdEnvoyee?: number; refPrezdEnvoyeLe?: string; refPrezdErreur?: string;
+  ilotsCas: number; ilotsEnAttente: number; ilotsEnErreur: number; ilotsRepris: number; ilotsEnvoyesLe?: string;
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "LIMITE_ILOTS_PREZD" | "CARTE_COMMUNE" | "LIMITE_ZD";
 /** Résultat du rapprochement avec le dossier de fichiers de CSWeb (cartes copiées à la main dans map/ ou lim/). */

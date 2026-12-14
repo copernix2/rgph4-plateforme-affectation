@@ -40,6 +40,7 @@ public class ServiceAffectation {
     private final ServiceDepotCsweb depot;
     private final LocaliteRepository localites;
     private final GenerateurCasEquipe generateur;
+    private final CasCswebRepository cas;
 
     // ---------- 1. Commune -> équipe ----------
 
@@ -255,6 +256,9 @@ public class ServiceAffectation {
             Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
             List<String> codes = liste.stream().map(PreZd::getCode).toList();
             Map<String, Long> nbLocalites = localites.compterParPreZd().stream().collect(Collectors.toMap(o -> (String) o[0], o -> (Long) o[1]));
+            String[] tableau = codes.toArray(String[]::new);
+            Map<String, Object[]> dates = codes.isEmpty() ? Map.of() : preZds.datesDesLimites(tableau).stream().collect(Collectors.toMap(o -> (String) o[0], o -> o));
+            Map<String, Object[]> suivis = codes.isEmpty() ? Map.of() : cas.suiviLimites(tableau).stream().collect(Collectors.toMap(o -> (String) o[0], o -> o, (a, b) -> a));
             Set<String> avecLimite = codes.isEmpty() ? Set.of() : new HashSet<>(preZds.codesAvecLimite()); // limite en base → RP_LIM de REF_PREZD
             Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(codes).stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
             List<PaquetCarte> publies = codes.isEmpty() ? List.of() : paquets.findByStatutAndPreZdCodeIn(StatutPaquet.PUBLIE, codes);
@@ -276,11 +280,28 @@ public class ServiceAffectation {
                         (int) is.stream().filter(i -> i.getAgentId() != null).count(),
                         (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
                         (int) is.stream().filter(i -> Boolean.TRUE.equals(i.getAvecGeometrie())).count(),
-                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())), avecLimite.contains(p.getCode()),
+                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())), avecLimite.contains(p.getCode()), suivi(dates.get(p.getCode()), suivis.get(p.getCode())),
                         nbLocalites.getOrDefault(p.getCode(), 0L).intValue(),
                         new Vues.ClotureVue(p.isCloturee(), p.getClotureLe(), p.getCloturePar(), p.getClotureIlots(), p.getClotureUd(), p.getClotureMenages()));
             }).toList();
         });
+    }
+
+    private static Vues.SuiviLimites suivi(Object[] d, Object[] s) {
+        return new Vues.SuiviLimites(d == null ? null : instant(d[1]), d == null ? null : instant(d[2]),
+                s == null ? null : entier(s[1]), s == null ? null : entier(s[2]), s == null ? null : instant(s[3]), s == null ? null : (String) s[4],
+                s == null ? 0 : entier(s[5]), s == null ? 0 : entier(s[6]), s == null ? 0 : entier(s[7]), s == null ? 0 : entier(s[8]), s == null ? null : instant(s[9]));
+    }
+
+    private static Integer entier(Object o) { return o == null ? null : ((Number) o).intValue(); }
+
+    private static Instant instant(Object o) {
+        if (o == null) return null;
+        if (o instanceof Instant i) return i;
+        if (o instanceof java.sql.Timestamp t) return t.toInstant();
+        if (o instanceof java.time.OffsetDateTime t) return t.toInstant();
+        if (o instanceof java.time.LocalDateTime t) return t.atZone(java.time.ZoneId.systemDefault()).toInstant();
+        return null;
     }
 
     private List<Vues.IlotVue> vuesIlots(List<Ilot> liste) {

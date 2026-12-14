@@ -24,6 +24,8 @@ public class CasCsweb {
     @Builder.Default @Column(name = "envoye_version", nullable = false) private int envoyeVersion = 0;
     @Column(name = "envoye_le") private Instant envoyeLe;
     private String erreur;
+    /** Îlot (ILOT_DICT) validé ou redessiné sur la tablette : la plateforme ne réécrit plus sa limite. */
+    @Builder.Default @Column(name = "repris_par_tablette", nullable = false) private boolean reprisParTablette = false;
     @Builder.Default @Column(nullable = false) private int tentatives = 0;
     @Builder.Default @Column(name = "modifie_le", nullable = false) private Instant modifieLe = Instant.now();
 
