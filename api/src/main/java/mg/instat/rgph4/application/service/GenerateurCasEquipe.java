@@ -376,10 +376,18 @@ public class GenerateurCasEquipe {
         return switch (m.trim().toUpperCase(Locale.ROOT)) { case "URBAIN", "1" -> 1; case "RURAL", "2" -> 2; default -> null; };
     }
 
-    /** Numéro d'îlot sur 5 positions (chiffres complétés de zéros ; un suffixe lettré est gardé tel quel). */
+    /**
+     * Numéro d'îlot sur 5 positions comme dans les .dcf de CARTO2027 : LILOT sur 3 + extension EXT sur 2
+     * (îlot 001 sans extension → « 00100 », îlot 001 extension 2 → « 00102 »). Même chaîne dans AFFECT, BATI et ILOT :
+     * le mobile fait la jointure sur cette clé. Un numéro hors de ce format est gardé tel quel.
+     */
     static String ilot5(String numero) {
         String n = numero == null ? "" : numero.trim();
-        return n.matches("[0-9]+") ? String.format("%5s", n).replace(' ', '0') : n;
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([0-9]+)(?:-([0-9]+))?").matcher(n);
+        if (!m.matches()) return n;
+        int lilot = Integer.parseInt(m.group(1)), ext = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
+        if (lilot > 999 || ext > 99) return n;
+        return String.format("%03d%02d", lilot, ext);
     }
 
     /** Code de pré-ZD sur 8 positions, comme pad_zeros(prezd, 8) de l'application mobile (codes de démonstration à 7 chiffres). */

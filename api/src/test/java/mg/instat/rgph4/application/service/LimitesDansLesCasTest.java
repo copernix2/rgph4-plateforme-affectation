@@ -21,6 +21,15 @@ class LimitesDansLesCasTest {
     private static final ObjectMapper JSON = new ObjectMapper();
 
     @Test
+    void numeroIlot_LILOT3_plus_EXT2_commeLeMobile() {
+        assertThat(GenerateurCasEquipe.ilot5("001")).isEqualTo("00100");
+        assertThat(GenerateurCasEquipe.ilot5("1")).isEqualTo("00100");
+        assertThat(GenerateurCasEquipe.ilot5("001-2")).isEqualTo("00102");
+        assertThat(GenerateurCasEquipe.ilot5("027")).isEqualTo("02700");
+        assertThat(GenerateurCasEquipe.ilot5("A12")).isEqualTo("A12");
+    }
+
+    @Test
     void lesDictionnairesEmbarquesPortentLesSommets() throws Exception {
         DispositionCspro ilot = LecteurDictionnaireCspro.depuisRessource("ILOT.dcf");
         assertThat(ilot.nom()).isEqualTo(DictionnairesCarto2027.ILOT);
