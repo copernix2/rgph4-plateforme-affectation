@@ -50,7 +50,7 @@ else echec "archive des fichiers de la plateforme"; fi
 
 # 3. CSWeb Community (métadonnées MySQL, breakout PostgreSQL, fichiers synchronisés), si le compose est présent
 if [ -n "$CSWEB_DIR" ] && [ -f "$CSWEB_DIR/docker-compose.yml" ]; then
-  ( cd "$CSWEB_DIR"; set -a; . ./.env 2>/dev/null; set +a
+  ( cd "$CSWEB_DIR"; unset COMPOSE_FILE COMPOSE_PROJECT_NAME; set -a; . ./.env 2>/dev/null; set +a
     if f=$(docker compose exec -T mysql sh -c 'exec mysqldump --single-transaction --routines -uroot -p"$MYSQL_ROOT_PASSWORD" --all-databases' | emballer "$CIBLE/csweb_mysql.sql"); then
       note "CSWeb MySQL : $(du -h "$f" | cut -f1)"; else echec "mysqldump CSWeb"; fi
     if docker compose ps --services 2>/dev/null | grep -qx postgres; then

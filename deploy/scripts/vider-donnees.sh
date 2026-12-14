@@ -26,8 +26,8 @@ COMPOSE=(docker compose -f docker-compose.yml)
 set -a; . ./.env; set +a
 PGU="${POSTGRES_USER:-rgph4}"; PGDB="${POSTGRES_DB:-rgph4}"
 psql_plateforme() { "${COMPOSE[@]}" exec -T postgis psql -v ON_ERROR_STOP=1 -U "$PGU" -d "$PGDB" "$@"; }
-mysql_csweb() { (cd "$CSWEB_DIR" && docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N csweb_metadata' "$@"); }
-psql_breakout() { (cd "$CSWEB_DIR" && docker compose exec -T postgres sh -c 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d csweb_analytics' "$@"); }
+mysql_csweb() { (cd "$CSWEB_DIR" && unset COMPOSE_FILE COMPOSE_PROJECT_NAME && docker compose exec -T mysql sh -c 'exec mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -N csweb_metadata' "$@"); }
+psql_breakout() { (cd "$CSWEB_DIR" && unset COMPOSE_FILE COMPOSE_PROJECT_NAME && docker compose exec -T postgres sh -c 'exec psql -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d csweb_analytics' "$@"); }
 
 TABLES_PLATEFORME="mouvements_equipement equipements visites_controle signalement_commentaires signalements alertes_envoyees rapports journal cas_csweb manifestes_equipe zd decoupages paquets_cartes localites batiments ilots fokontany affectations_commune pre_zd agents_terrain"
 # Comptes tablette (chefs, agents, contrôleurs rattachés à une équipe) : supprimés de la plateforme et de CSWeb ; les profils web restent.
@@ -42,7 +42,7 @@ if [ -d "$CSWEB_DIR" ]; then
   echo "  CSWeb, dictionnaires à vider : ${DICTS:-aucun}"
   for d in $DICTS; do printf '  %-26s %s\n' "$d" "$(mysql_csweb <<< "SELECT count(*) FROM \`$d\`" 2>/dev/null || echo '?')"; done
   printf '  %-26s %s\n' "cspro_sync_history" "$(mysql_csweb <<< 'SELECT count(*) FROM cspro_sync_history' 2>/dev/null || echo '?')"
-  echo "  fichiers CSWeb : $(cd "$CSWEB_DIR" && docker compose exec -T csweb sh -c 'echo "$(ls files/map 2>/dev/null | wc -l) map, $(ls files/lim 2>/dev/null | wc -l) lim"' 2>/dev/null)"
+  echo "  fichiers CSWeb : $(cd "$CSWEB_DIR" && unset COMPOSE_FILE COMPOSE_PROJECT_NAME && docker compose exec -T csweb sh -c 'echo "$(ls files/map 2>/dev/null | wc -l) map, $(ls files/lim 2>/dev/null | wc -l) lim"' 2>/dev/null)"
 fi
 LOGINS_TABLETTE=$(psql_plateforme -tAc "SELECT login FROM utilisateurs WHERE $FILTRE_COMPTES_TABLETTE" 2>/dev/null | tr '\n' ' ')
 echo "  comptes tablette à supprimer (plateforme + CSWeb) : ${LOGINS_TABLETTE:-aucun}"
@@ -73,7 +73,7 @@ if [ -d "$CSWEB_DIR" ]; then
           for d in $DICTS; do for t in "$d" "${d}_notes" "${d}_case_binary_data"; do grep -qx "$t" /tmp/vider_tables_existantes.txt && echo "TRUNCATE TABLE \`$t\`;"; done; done
           echo "TRUNCATE TABLE cspro_sync_history; SET FOREIGN_KEY_CHECKS=1;"; })
   printf '%s\n' "$SQL" | mysql_csweb || echo "  ÉCHEC : cas CSWeb non vidés"
-  (cd "$CSWEB_DIR" && docker compose exec -T csweb sh -c 'rm -rf files/lim/* files/ilots 2>/dev/null; find files -type f ! -path "files/map/*" -delete 2>/dev/null; true')
+  (cd "$CSWEB_DIR" && unset COMPOSE_FILE COMPOSE_PROJECT_NAME && docker compose exec -T csweb sh -c 'rm -rf files/lim/* files/ilots 2>/dev/null; find files -type f ! -path "files/map/*" -delete 2>/dev/null; true')
   # un seul TRUNCATE de toutes les tables (les tables du breakout se référencent par clés étrangères, ex. affect_af_rec)
   psql_breakout <<'SQL' || echo "  ÉCHEC : breakout non vidé"
 DO $$ DECLARE l text; BEGIN
