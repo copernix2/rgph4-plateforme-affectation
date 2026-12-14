@@ -197,7 +197,7 @@ public class ServiceImportSig {
         Resultat r = new Resultat(codeCommune, commune.getNom(), nFkt, nPzd, nIlots, nBati, publiees, avertissements);
         journal.tracer("IMPORT_SIG_COMMUNE", "REFERENTIEL", codeCommune, Map.of("fokontany", nFkt, "preZd", nPzd, "ilots", nIlots, "batiments", nBati,
                 "limitesPubliees", publiees, "avertissements", avertissements.size()));
-        log.info("Dossier SIG importé pour la commune {} : {} pré-ZD, {} îlots, {} bâtis, {} limites publiées", codeCommune, nPzd, nIlots, nBati, publiees);
+        log.info("Dossier SIG importé pour la commune {} : {} pré-ZD, {} îlots, {} bâtis, {} limites en base (envoyées dans les cas à l'affectation)", codeCommune, nPzd, nIlots, nBati, publiees);
         return r;
     }
 
