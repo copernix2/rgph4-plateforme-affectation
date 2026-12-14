@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.domain.service.CodesSig;
-import mg.instat.rgph4.domain.service.NommageCsweb;
 import mg.instat.rgph4.infrastructure.seed.Amorcage;
 import mg.instat.rgph4.infrastructure.sig.LecteurShapefile;
 import mg.instat.rgph4.infrastructure.sig.LecteurShapefile.Entite;
@@ -27,8 +26,8 @@ import java.util.zip.ZipInputStream;
  * Import du dossier SIG d'une commune, tel que le produit le labo cartographique (zip de shapefiles WGS84) :
  *  lim_com_* (commune : région, district, milieu, nb de fokontany et de ZD prévues, contour), lim_fkt_* (fokontany), lim_pzd_* ou lim_zdp_* (pré-ZD : population et ménages
  *  estimés, contour), lim_ilot_* (îlots : bâtis attendus, contour) et bati_com_* (bâtis numérisés, données test des concessions).
- * Les codes sont convertis par {@link CodesSig}. Les limites des pré-ZD et des îlots sont ensuite publiées dans CSWeb sous les noms
- * de {@link NommageCsweb}, comme si elles avaient été déposées à la main. Import rejouable (mise à jour des lignes existantes).
+ * Les codes sont convertis par {@link CodesSig}. Les limites des pré-ZD et des îlots partent ensuite vers les tablettes dans les cas
+ * REF_PREZD et ILOT des équipes (refonte du 14/12/2026, plus de fichiers GeoJSON). Import rejouable (mise à jour des lignes existantes).
  */
 @Service
 @RequiredArgsConstructor
@@ -45,17 +44,27 @@ public class ServiceImportSig {
     private final CommuneRepository communes;
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
-    private final ServiceFichiersPreZd fichiers;
     private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
     private final JdbcTemplate jdbc;
 
-    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {
+    /**
+     * applique = false : rien n'a été écrit, car des îlots déjà entamés changeraient de limite (ilotsEntames) ;
+     * le client redemande avec confirmer = true après accord de l'utilisateur (règle d'Oumar du 14/12/2026).
+     */
+    public record Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements,
+                           boolean applique, List<IlotEntame> ilotsEntames) {
+        public Resultat(String commune, String communeNom, int fokontany, int preZd, int ilots, int batiments, int limitesPubliees, List<String> avertissements) {
+            this(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, avertissements, true, List.of());
+        }
         public Resultat avecAvertissements(List<String> supplement) {
             List<String> l = new ArrayList<>(avertissements); l.addAll(supplement);
-            return new Resultat(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, l);
+            return new Resultat(commune, communeNom, fokontany, preZd, ilots, batiments, limitesPubliees, l, applique, ilotsEntames);
         }
     }
+
+    /** Îlot dont la collecte a commencé (statut sur la plateforme, ou cas ILOT validé / redessiné sur la tablette) et dont la limite changerait. */
+    public record IlotEntame(String preZd, String ilot, String statut, String equipe, boolean reprisParTablette) {}
 
     /** Couches reconnues par le préfixe de leur nom de fichier. */
     private record Couche(String prefixe, boolean obligatoire) {}
@@ -64,13 +73,27 @@ public class ServiceImportSig {
     /** Autres préfixes rencontrés dans les dossiers du labo, ramenés à la couche canonique (lim_zdp_* = pré-ZD). */
     private static final Map<String, String> ALIAS = Map.of("lim_zdp", "lim_pzd");
 
+
+    /**
+     * Charge le dossier SIG d'une commune. Les statuts de collecte des îlots (plateforme et cas ILOT) ne sont jamais touchés : seule la
+     * limite change. Si des îlots déjà entamés changeraient de limite et que confirmer est faux, rien n'est écrit et la liste est rendue.
+     */
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
-    public Resultat importer(InputStream zip) throws IOException {
+    public Resultat importer(InputStream zip, boolean confirmer) throws IOException {
         Map<String, Map<String, byte[]>> fichiersParCouche = lireZip(zip);
         for (Couche c : COUCHES) if (c.obligatoire() && !fichiersParCouche.containsKey(c.prefixe()))
             throw ErreurMetier.invalide("Le zip ne contient pas la couche " + c.prefixe() + "_*.shp (+ .dbf)");
         List<String> avertissements = new ArrayList<>();
+        if (!confirmer) {
+            List<IlotEntame> entames = ilotsEntamesModifies(couche(fichiersParCouche, "lim_ilot"));
+            if (!entames.isEmpty()) {
+                List<Entite> com = couche(fichiersParCouche, "lim_com");
+                String codeCommune = com.isEmpty() ? null : com.get(0).attributs().get("C_COM_N");
+                return new Resultat(codeCommune, codeCommune == null ? null : communes.findById(codeCommune).map(Commune::getNom).orElse(null),
+                        0, 0, 0, 0, 0, List.of(), false, entames);
+            }
+        }
 
         // Commune (et sa région, son district)
         List<Entite> com = couche(fichiersParCouche, "lim_com");
@@ -158,22 +181,18 @@ public class ServiceImportSig {
 
         Amorcage.recalculerContoursSuperieurs(jdbc, List.of(codeCommune));
 
-        // Publication des limites (pré-ZD et îlots) dans CSWeb, sous les noms attendus par l'appli CSPro
+        // Refonte du 14/12/2026 (Oumar) : plus de lim_*.geojson ni d'ilot_*.geojson ; les limites voyagent dans les cas REF_PREZD (RP_LIM)
+        // et ILOT (IL_GEO) des équipes, régénérés ci-dessous. « Limites » = pré-ZD et îlots qui ont une géométrie en base.
         int publiees = 0;
         Set<Long> equipesTouchees = new HashSet<>();
         for (String code : codesPreZd) {
             PreZd p = preZds.findById(code).orElseThrow();
-            String lim = jdbc.query("SELECT ST_AsGeoJSON(geom, 7) FROM pre_zd WHERE code = ? AND geom IS NOT NULL", rs -> rs.next() ? rs.getString(1) : null, code);
-            if (lim != null) { fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_PREZD, code, null), feature(code, null, lim)); publiees++; }
-            for (Map<String, Object> i : jdbc.queryForList("SELECT numero, ST_AsGeoJSON(geom, 7) AS g FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL ORDER BY numero", code)) {
-                fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_ILOT, code, (String) i.get("numero")), feature(code, (String) i.get("numero"), (String) i.get("g")));
-                publiees++;
-            }
-            if (fichiers.publierIlotsReunis(p).isPresent()) publiees++; // lim/ilots_<code>.geojson : tous les îlots en un seul téléchargement
+            Integer n = jdbc.queryForObject("SELECT (SELECT count(*) FROM pre_zd WHERE code = ? AND geom IS NOT NULL) + (SELECT count(*) FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL)",
+                    Integer.class, code, code);
+            publiees += n == null ? 0 : n;
             if (p.getEquipeId() != null) equipesTouchees.add(p.getEquipeId());
         }
         if (!equipesTouchees.isEmpty()) depot.demanderManifestes(equipesTouchees);
-        else if (publiees > 0) depot.traiterApresValidation();
 
         Resultat r = new Resultat(codeCommune, commune.getNom(), nFkt, nPzd, nIlots, nBati, publiees, avertissements);
         journal.tracer("IMPORT_SIG_COMMUNE", "REFERENTIEL", codeCommune, Map.of("fokontany", nFkt, "preZd", nPzd, "ilots", nIlots, "batiments", nBati,
@@ -182,14 +201,32 @@ public class ServiceImportSig {
         return r;
     }
 
-    private static byte[] feature(String preZd, String ilot, String geom) {
-        String props = ilot == null ? "{\"pre_zd\":\"" + preZd + "\"}" : "{\"pre_zd\":\"" + preZd + "\",\"ilot\":\"" + ilot + "\"}";
-        return ("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":" + props + ",\"geometry\":" + geom + "}]}").getBytes(StandardCharsets.UTF_8);
-    }
-
     private void geometrie(String table, String colonne, String code, String geojson) {
         if (geojson == null) return;
         jdbc.update("UPDATE " + table + " SET geom = ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3)) WHERE " + colonne + " = ?", geojson, code);
+    }
+
+    /** Îlots du fichier déjà existants, entamés, et dont la limite changerait (une limite identique ne demande pas de confirmation). */
+    private List<IlotEntame> ilotsEntamesModifies(List<Entite> fichier) {
+        List<IlotEntame> res = new ArrayList<>();
+        for (Entite e : fichier) {
+            Map<String, String> f = e.attributs();
+            if (f.get("C_ZDR") == null || f.get("C_ZDR").isBlank()) continue;
+            String code = CodesSig.codePreZd(f.get("C_ZDR"));
+            String numero = CodesSig.numeroIlot(f.getOrDefault("LILOT", f.get("NILOT")), f.get("EXT"));
+            List<IlotEntame> l = jdbc.query("""
+                    SELECT i.statut, e.code AS equipe,
+                           EXISTS (SELECT 1 FROM cas_csweb c WHERE c.dictionnaire = 'ILOT_DICT' AND c.pre_zd_code = i.pre_zd_code
+                                   AND c.libelle = 'Îlot ' || i.numero || ' ' || i.pre_zd_code AND c.repris_par_tablette) AS repris,
+                           i.geom IS NULL OR NOT ST_Equals(i.geom, ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SetSRID(ST_GeomFromGeoJSON(?), 4326)), 3))) AS change
+                    FROM ilots i JOIN pre_zd p ON p.code = i.pre_zd_code LEFT JOIN equipes e ON e.id = p.equipe_id
+                    WHERE i.pre_zd_code = ? AND i.numero = ?""",
+                    (rs, n) -> rs.getBoolean("change") && (!"A_FAIRE".equals(rs.getString("statut")) || rs.getBoolean("repris"))
+                            ? new IlotEntame(code, numero, rs.getString("statut"), rs.getString("equipe"), rs.getBoolean("repris")) : null,
+                    e.geometrieGeoJson(), code, numero);
+            l.stream().filter(Objects::nonNull).forEach(res::add);
+        }
+        return res;
     }
 
     private static List<Entite> couche(Map<String, Map<String, byte[]>> fichiers, String prefixe) throws IOException {

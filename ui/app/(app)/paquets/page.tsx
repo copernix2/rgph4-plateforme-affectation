@@ -24,9 +24,9 @@ const LIBELLE_TYPE: Record<TypePaquet, string> = { RASTER_PREZD: "Carte (map)", 
 /** État des fichiers d'une pré-ZD pour la tablette : complet, incomplet, critique (affectée sans carte). */
 function etat(p: PreZd): { code: "complet" | "incomplet" | "critique" | "vide"; ton: string; texte: string } {
   const ilotsOk = p.nbIlots > 0 && p.nbIlotsAvecGeojson >= p.nbIlots;
-  if (p.carte && p.limite && ilotsOk) return { code: "complet", ton: TONS.ok, texte: "complet" };
+  if (p.carte && p.avecLimite && ilotsOk) return { code: "complet", ton: TONS.ok, texte: "complet" };
   if (!p.carte && p.equipeId) return { code: "critique", ton: TONS.critique, texte: "affectée sans carte" };
-  if (!p.carte && !p.limite && p.nbIlotsAvecGeojson === 0) return { code: "vide", ton: TONS.neutre, texte: "aucun fichier" };
+  if (!p.carte && !p.avecLimite && p.nbIlotsAvecGeojson === 0) return { code: "vide", ton: TONS.neutre, texte: "aucun fichier" };
   return { code: "incomplet", ton: TONS.alerte, texte: "incomplet" };
 }
 
@@ -51,10 +51,10 @@ export default function PagePaquets() {
 
   return (
     <>
-      <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD et l'état de leurs fichiers dans CSWeb : la carte files/map/map_xxxxxxx.mbtiles, la limite files/lim/lim_xxxxxxx.geojson et les limites d'îlots files/lim/ilot_xxxxxxx_zzzz.geojson. Un dépôt remplace le fichier en vigueur ; les versions précédentes restent conservées."
+      <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD : la carte files/map/map_xxxxxxx.mbtiles déposée dans CSWeb, et les limites de la pré-ZD et des îlots gardées dans la plateforme, qui les écrit dans les cas REF_PREZD et ILOT au moment de l'affectation (aucun fichier de limite dans CSWeb). La colonne Cas CSWeb suit ces cas : version voulue et version reçue par CSWeb, îlots repris par la tablette (validés ou redessinés, que la plateforme ne réécrit plus). Un GeoJSON déposé ici met seulement la limite à jour (nouvelle version du cas, renvoyée d'office). Les versions précédentes restent conservées."
         actions={<>{peut("systeme.gerer") && <BoutonDictionnaires />}{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
-          <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Îlots avec GeoJSON", "Îlots", "État"]}
-            lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.limite ? `lim_${p.codeCsweb}.geojson v${p.limite.version}` : "", p.nbIlotsAvecGeojson, p.nbIlots, etat(p).texte])} /></>} />
+          <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Limite mise à jour", "Îlots avec limite", "Îlots", "REF_PREZD version", "REF_PREZD envoyée", "Cas ILOT", "ILOT en attente", "ILOT en erreur", "ILOT repris par la tablette", "État"]}
+            lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.avecLimite ? "oui" : "", p.suiviLimites?.limiteMajLe ? dateHeure(p.suiviLimites.limiteMajLe) : "", p.nbIlotsAvecGeojson, p.nbIlots, p.suiviLimites?.refPrezdVersion ?? "", p.suiviLimites?.refPrezdEnvoyee ?? "", p.suiviLimites?.ilotsCas ?? 0, p.suiviLimites?.ilotsEnAttente ?? 0, p.suiviLimites?.ilotsEnErreur ?? 0, p.suiviLimites?.ilotsRepris ?? 0, etat(p).texte])} /></>} />
       {peut("systeme.lire") && <BreakoutCsweb />}
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
         <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => setFEtat("")} actif={!fEtat} />
@@ -75,7 +75,7 @@ export default function PagePaquets() {
         {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune pré-ZD pour ces filtres.</Vide> : (
           <div className="overflow-x-auto"><Table>
             <TableHeader><TableRow><TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead>Équipe</TableHead>
-              <TableHead>Carte (map)</TableHead><TableHead>Limite (lim)</TableHead><TableHead>Îlots (ilot)</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
+              <TableHead>Carte (map)</TableHead><TableHead>Limite</TableHead><TableHead>Îlots</TableHead><TableHead>Cas CSWeb</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
             <TableBody>{pag.lignes.map((p) => { const e = etat(p); return (
               <TableRow key={p.code} style={{ boxShadow: `inset 3px 0 0 ${e.ton}` }}>
                 <TableCell className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">{p.codeCsweb}</div></TableCell>
@@ -83,11 +83,12 @@ export default function PagePaquets() {
                 <TableCell><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
                 <TableCell>{p.equipeCode ?? <span className="text-muted-foreground">non affectée</span>}</TableCell>
                 <TableCell>{p.carte ? <Cellule ok texte={`map_${p.codeCsweb}.mbtiles`} detail={`v${String(p.carte.version).padStart(2, "0")} · ${taille(p.carte.tailleOctets)}${p.carte.zoneTamponM ? ` · tampon ${p.carte.zoneTamponM} m` : ""}`} /> : <Cellule ok={false} texte="absente" ton={p.equipeId ? TONS.critique : TONS.alerte} />}</TableCell>
-                <TableCell>{p.limite ? <Cellule ok texte={`lim_${p.codeCsweb}.geojson`} detail={`v${String(p.limite.version).padStart(2, "0")} · ${dateHeure(p.limite.publieLe)}`} /> : <Cellule ok={false} texte="absente" ton={TONS.alerte} />}</TableCell>
-                <TableCell>{p.nbIlots === 0 ? <Cellule ok={false} texte="aucun îlot" ton={TONS.alerte} /> : <Cellule ok={p.nbIlotsAvecGeojson >= p.nbIlots} texte={`${p.nbIlotsAvecGeojson} / ${p.nbIlots} avec GeoJSON`} detail={`ilot_${p.codeCsweb}_zzzz.geojson`} ton={p.nbIlotsAvecGeojson >= p.nbIlots ? undefined : TONS.alerte} />}</TableCell>
+                <TableCell>{p.avecLimite ? <Cellule ok texte="en base" detail={p.suiviLimites?.limiteMajLe ? `mise à jour ${dateHeure(p.suiviLimites.limiteMajLe)}` : "envoyée dans REF_PREZD à l'affectation"} /> : <Cellule ok={false} texte="absente" ton={TONS.alerte} />}</TableCell>
+                <TableCell>{p.nbIlots === 0 ? <Cellule ok={false} texte="aucun îlot" ton={TONS.alerte} /> : <Cellule ok={p.nbIlotsAvecGeojson >= p.nbIlots} texte={`${p.nbIlotsAvecGeojson} / ${p.nbIlots} avec limite`} detail={p.suiviLimites?.ilotsMajLe ? `mise à jour ${dateHeure(p.suiviLimites.ilotsMajLe)}` : "cas ILOT à l'affectation"} ton={p.nbIlotsAvecGeojson >= p.nbIlots ? undefined : TONS.alerte} />}</TableCell>
+                <TableCell><CellCas p={p} /></TableCell>
                 <TableCell><Badge variant={e.code === "complet" ? "default" : "outline"} style={e.code === "complet" ? { background: e.ton } : { color: e.ton, borderColor: e.ton }}>{e.texte}</Badge></TableCell>
                 <TableCell className="text-right whitespace-nowrap">
-                  {gerer && <Button size="sm" variant={p.carte ? "outline" : "default"} onClick={() => setCible(p)}><Upload className="size-4" />{p.carte || p.limite ? "Remplacer / ajouter" : "Déposer"}</Button>}
+                  {gerer && <Button size="sm" variant={p.carte ? "outline" : "default"} onClick={() => setCible(p)}><Upload className="size-4" />{p.carte ? "Remplacer / ajouter" : "Déposer"}</Button>}
                   <Button size="sm" variant="ghost" onClick={() => setHisto(p)}>Historique</Button>
                 </TableCell>
               </TableRow>); })}
@@ -140,9 +141,33 @@ function BoutonRapprochement() {
   });
   const d = dernier.data;
   return (
-    <Button variant="outline" disabled={m.isPending} onClick={() => m.mutate()} title={d ? `Dernier rapprochement : ${dateHeure(d.le)} · ${d.examines} fichier(s), ${d.nouveaux} nouveau(x)` : "Reconnaît les fichiers copiés directement dans map/ ou lim/ de CSWeb"}>
+    <Button variant="outline" disabled={m.isPending} onClick={() => m.mutate()} title={d ? `Dernier rapprochement : ${dateHeure(d.le)} · ${d.examines} fichier(s), ${d.nouveaux} nouveau(x)` : "Reconnaît les cartes copiées directement dans map/ de CSWeb"}>
       <RefreshCw className={`size-4 ${m.isPending ? "animate-spin" : ""}`} />{m.isPending ? "Lecture de CSWeb…" : "Fichiers déposés dans CSWeb"}
     </Button>
+  );
+}
+
+/**
+ * Cas CSPro écrits par la plateforme pour la pré-ZD : REF_PREZD (sa limite, RP_LIM) avec la version voulue et la version reçue par CSWeb,
+ * et les cas ILOT (limites d'îlots, IL_GEO). Un îlot « repris par la tablette » (validé ou redessiné par le chef) n'est plus réécrit.
+ */
+function CellCas({ p }: { p: PreZd }) {
+  const s = p.suiviLimites;
+  if (!s || (s.refPrezdVersion == null && s.ilotsCas === 0)) return <Cellule ok={false} texte={p.equipeId ? "en préparation" : "à l'affectation"} ton={p.equipeId ? TONS.alerte : TONS.neutre} />;
+  const refOk = s.refPrezdVersion != null && (s.refPrezdEnvoyee ?? 0) >= s.refPrezdVersion;
+  const ilotsEnvoyes = s.ilotsCas - s.ilotsEnAttente - s.ilotsEnErreur;
+  const erreur = s.refPrezdErreur || s.ilotsEnErreur > 0;
+  const ton = erreur ? TONS.critique : refOk && s.ilotsEnAttente === 0 ? undefined : TONS.alerte;
+  const lignes = [
+    s.refPrezdVersion == null ? "REF_PREZD absent" : `REF_PREZD v${s.refPrezdVersion}${refOk ? " reçu" : s.refPrezdErreur ? " en erreur" : " en attente"}`,
+    `ILOT ${ilotsEnvoyes}/${s.ilotsCas} reçus${s.ilotsEnErreur ? ` · ${s.ilotsEnErreur} en erreur` : ""}${s.ilotsRepris ? ` · ${s.ilotsRepris} repris par la tablette` : ""}`,
+  ];
+  const quand = [s.refPrezdEnvoyeLe, s.ilotsEnvoyesLe].filter(Boolean).sort().at(-1);
+  return (
+    <div className="text-sm" style={ton ? { color: ton } : undefined} title={s.refPrezdErreur ?? undefined}>
+      <div className="font-mono text-xs">{lignes[0]}</div><div className="text-xs">{lignes[1]}</div>
+      {quand && <div className="text-xs text-muted-foreground">envoi {dateHeure(quand)}</div>}
+    </div>
   );
 }
 
@@ -194,7 +219,7 @@ function DialogueDepot({ p, onClose, onDone }: { p: PreZd; onClose: () => void; 
           {renommes.length > 0 && <div role="alert" className="rounded border px-3 py-2 text-xs font-medium" style={{ color: TONS.critique, borderColor: TONS.critique, background: `${TONS.critique}0D` }}>
             Attention : {renommes.length === 1 ? "le fichier" : `${renommes.length} fichiers`} {renommes.map((f) => `« ${f.name} »`).join(", ")} ne {renommes.length === 1 ? "porte" : "portent"} pas le nom attendu pour la pré-ZD {p.code}. {renommes.length === 1 ? "Il sera renommé" : "Ils seront renommés"} dans CSWeb ({renommes.map((f) => nomCsweb(f)!.nom).join(", ")}) : vérifiez que c&apos;est bien {renommes.length === 1 ? "le fichier" : "les fichiers"} de cette pré-ZD avant de publier.</div>}
           {aCarte && <div className="space-y-1"><Label htmlFor="tampon">Zone tampon de la carte (m)</Label><Input id="tampon" className="w-28" inputMode="numeric" value={tampon} onChange={(e) => setTampon(e.target.value.replace(/\D/g, ""))} /></div>}
-          <div className="text-xs text-muted-foreground">Actuellement : carte {p.carte ? `v${p.carte.version}` : "absente"} · limite {p.limite ? `v${p.limite.version}` : "absente"} · {p.nbIlotsAvecGeojson} / {p.nbIlots} îlots avec GeoJSON.</div>
+          <div className="text-xs text-muted-foreground">Actuellement : carte {p.carte ? `v${p.carte.version}` : "absente"} · limite {p.avecLimite ? "en base" : "absente"} · {p.nbIlotsAvecGeojson} / {p.nbIlots} îlots avec limite.</div>
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Annuler</Button>
           <Button disabled={fichiers.length === 0 || !valides || envoyer.isPending || (aCarte && !tampon)} onClick={() => envoyer.mutate()}><Upload className="size-4" />{envoyer.isPending ? `Envoi ${pct} %` : `Publier ${fichiers.length} fichier(s)`}</Button></DialogFooter>

@@ -19,7 +19,7 @@ const STATUT: Record<AlerteEnvoyee["statut"], { l: string; v: "default" | "secon
   ENVOYEE: { l: "Envoyée", v: "default" }, SANS_CANAL: { l: "Consignée (aucun canal)", v: "outline" }, ECHEC: { l: "Échec", v: "destructive" },
 };
 const LIBELLES_TYPES: Record<string, string> = {
-  TABLETTE_SANS_SYNCHRO: "tablette sans synchro (48 h)", PREZD_SANS_DONNEES: "pré-ZD sans donnée", PREZD_SANS_CARTE: "pré-ZD sans carte", COMMUNE_SANS_CARTE: "commune sans carte map_",
+  TABLETTE_SANS_SYNCHRO: "tablette sans synchro (48 h)", PREZD_SANS_DONNEES: "pré-ZD sans donnée", PREZD_SANS_CARTE: "pré-ZD sans carte", LIMITE_TROP_DETAILLEE: "limite de plus de 2 000 sommets", COMMUNE_SANS_CARTE: "commune sans carte map_",
   COMMUNE_NON_AFFECTEE: "commune sans équipe", ILOT_TERMINE_SANS_STRUCTURE: "îlot terminé sans structure", MENAGES_SUPERIEURS: "ménages très au-dessus", MENAGES_INFERIEURS: "ménages sous la moitié",
   STRUCTURES_SANS_GPS: "structures sans GPS", STRUCTURES_HORS_PREZD: "structures hors pré-ZD", DOUBLONS: "doublons",
 };

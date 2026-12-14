@@ -84,6 +84,10 @@ public class Amorcage implements ApplicationRunner {
                 for (int i = 1; i <= 6; i++) ilots.save(Ilot.builder().preZdCode(code).numero(String.format("%02d", i)).structuresAttendues(20 + i).build());
             }
         }
+        // fokontany de démonstration (sans contour) : le cahier commune en a besoin avant toute affectation (règle du 14/12/2026)
+        for (String c : new String[]{"9901", "9902"})
+            for (int f = 1; f <= 2; f++) jdbc.update("INSERT INTO fokontany (code, commune_code, numero, nom) VALUES (?, ?, ?, ?) ON CONFLICT DO NOTHING",
+                    c + String.format("%03d", f), c, String.format("%03d", f), "Fokontany démo " + c + "-" + f);
         geometriesDemo();
         log.info("Jeu de démonstration créé (mot de passe commun des comptes .demo défini par APP_DEMO_MOT_DE_PASSE)");
     }

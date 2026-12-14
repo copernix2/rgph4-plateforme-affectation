@@ -79,7 +79,12 @@ export interface PreZd {
   regionCode?: string; regionNom?: string; numero: string; populationEstimee?: number;
   menagesEstimes?: number; equipeId?: number; equipeCode?: string; statut: StatutPreZd;
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
-  carte?: Carte; limite?: Carte; nbLocalites: number; cloture?: CloturePreZd;
+  carte?: Carte; limite?: Carte; /** limite en base, envoyée dans REF_PREZD (RP_LIM) à l'affectation */ avecLimite: boolean; suiviLimites?: SuiviLimites; nbLocalites: number; cloture?: CloturePreZd;
+}
+/** Limites envoyées dans les cas CSPro : mise à jour en base, cas REF_PREZD (version voulue / envoyée), cas ILOT envoyés, en attente, en erreur, repris par la tablette. */
+export interface SuiviLimites {
+  limiteMajLe?: string; ilotsMajLe?: string; refPrezdVersion?: number; refPrezdEnvoyee?: number; refPrezdEnvoyeLe?: string; refPrezdErreur?: string;
+  ilotsCas: number; ilotsEnAttente: number; ilotsEnErreur: number; ilotsRepris: number; ilotsEnvoyesLe?: string;
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "LIMITE_ILOTS_PREZD" | "CARTE_COMMUNE" | "LIMITE_ZD";
 /** Résultat du rapprochement avec le dossier de fichiers de CSWeb (cartes copiées à la main dans map/ ou lim/). */
@@ -92,7 +97,9 @@ export interface AgentTerrain {
   disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string;
 }
 export interface AgentImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; nom?: string; prenom?: string; telephone?: string; zone?: string; message?: string }
-export interface ResultatImportAgents { crees: number; existants: number; erreurs: number; lignes: AgentImporte[] }
+/** Équipe demandée par les colonnes equipe;fonction de l'import (14/12/2026). */
+export interface EquipeImportee { repere: string; statut: "CREEE" | "EXISTANTE" | "ERREUR"; message?: string; composee?: EquipeComposee }
+export interface ResultatImportAgents { crees: number; existants: number; erreurs: number; lignes: AgentImporte[]; equipes?: EquipeImportee[] }
 /** Ligne du compte rendu d'import des comptes web ; motDePasse n'est présent que s'il a été tiré au hasard (montré une fois). */
 export interface CompteImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; login: string; nom?: string; prenom?: string; role?: string; zone?: string; motDePasse?: string; message?: string }
 export interface ResultatImportComptes { crees: number; existants: number; erreurs: number; lignes: CompteImporte[] }
@@ -140,7 +147,7 @@ export interface Calendrier {
 }
 export type TypeAnomalie = "PREZD_SANS_CARTE" | "PREZD_SANS_DONNEES" | "ILOT_TERMINE_SANS_STRUCTURE" | "MENAGES_SUPERIEURS" | "MENAGES_INFERIEURS"
   | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO"
-  | "COMMUNE_SANS_CARTE" | "COMMUNE_NON_AFFECTEE";
+  | "COMMUNE_SANS_CARTE" | "COMMUNE_NON_AFFECTEE" | "LIMITE_TROP_DETAILLEE";
 export interface Anomalie {
   type: TypeAnomalie; libelle: string; regionCode?: string; districtCode?: string; communeCode?: string; communeNom?: string;
   preZdCode?: string; equipeCode?: string; agent?: string; valeur?: number; detail?: string;
@@ -211,7 +218,10 @@ export interface NiveauCarteVue {
 export type SourceConcessions = "BREAKOUT" | "SIG" | "DEMO" | "AUCUNE";
 export interface ResultatImportSig {
   commune: string; communeNom: string; fokontany: number; preZd: number; ilots: number; batiments: number; limitesPubliees: number; avertissements: string[];
+  /** false : rien n'a été écrit, des îlots déjà entamés changeraient de limite ; relancer avec confirmer après accord. */
+  applique: boolean; ilotsEntames: IlotEntame[];
 }
+export interface IlotEntame { preZd: string; ilot: string; statut: string; equipe?: string; reprisParTablette: boolean }
 export interface Repartition { cle: string; libelle: string; nombre: number }
 export interface VolumeJour { jour: string; structures: number; menages: number }
 export interface TableauPreZd {

@@ -267,6 +267,7 @@ public class ServiceReporting {
         Instant limiteSynchro = Instant.now().minus(ServiceCommune.RETARD);
         Instant limiteDonnees = Instant.now().minus(joursSansDonnees, ChronoUnit.DAYS);
         ArrayList<Vues.Anomalie> res = new ArrayList<>();
+        Map<String, List<Object[]>> tropDetaillees = preZds.limitesTropDetaillees().stream().collect(Collectors.groupingBy(o -> (String) o[0]));
 
         // Par pré-ZD : carte, données, écart de ménages, qualité GPS, doublons
         Map<String, List<LigneBreakout>> boParPreZd = bo.map(l -> l.stream().collect(Collectors.groupingBy(LigneBreakout::preZd))).orElse(null);
@@ -280,6 +281,10 @@ public class ServiceReporting {
             if (e != null && !preZdAvecCarte.contains(p.getCode()))
                 res.add(new Vues.Anomalie("PREZD_SANS_CARTE", "Pré-ZD affectée sans carte publiée", region, c.getDistrictCode(), c.getCode(), c.getNom(),
                         p.getCode(), eq, null, null, "Produire et publier le raster de la pré-ZD"));
+            // refonte du 14/12/2026 : une limite de plus de 2 000 sommets (après simplification) ne part pas vers la tablette
+            for (Object[] t : tropDetaillees.getOrDefault(p.getCode(), List.of()))
+                res.add(new Vues.Anomalie("LIMITE_TROP_DETAILLEE", "Limite trop détaillée pour la tablette (plus de 2 000 sommets)", region, c.getDistrictCode(), c.getCode(), c.getNom(),
+                        p.getCode(), eq, null, ((Number) t[2]).longValue(), t[1] == null ? "limite de la pré-ZD non envoyée" : "îlot " + t[1] + " non envoyé"));
             if (boParPreZd == null) continue;
             List<LigneBreakout> lignes = boParPreZd.getOrDefault(p.getCode(), List.of());
             long structures = lignes.stream().mapToLong(LigneBreakout::structures).sum();

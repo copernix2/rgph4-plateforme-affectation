@@ -57,7 +57,13 @@ public final class Vues {
                            String regionCode, String regionNom, String numero, Integer populationEstimee,
                            Integer menagesEstimes, Long equipeId, String equipeCode, StatutPreZd statut,
                            int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, int nbIlotsAvecGeojson, Integer versionRaster,
-                           CarteVue carte, CarteVue limite, int nbLocalites, ClotureVue cloture) {}
+                           CarteVue carte, CarteVue limite, boolean avecLimite, SuiviLimites suiviLimites, int nbLocalites, ClotureVue cloture) {}
+    /**
+     * Limites envoyées dans les cas CSPro (14/12/2026) : date de la dernière mise à jour en base (pré-ZD, îlots), version du cas REF_PREZD
+     * (voulue / envoyée), cas ILOT envoyés, en attente, en erreur, et îlots repris par la tablette (validés ou redessinés : plus réécrits).
+     */
+    public record SuiviLimites(Instant limiteMajLe, Instant ilotsMajLe, Integer refPrezdVersion, Integer refPrezdEnvoyee, Instant refPrezdEnvoyeLe,
+                               String refPrezdErreur, int ilotsCas, int ilotsEnAttente, int ilotsEnErreur, int ilotsRepris, Instant ilotsEnvoyesLe) {}
     /** Clôture de la pré-ZD saisie par le chef sur la tablette (REF_PREZD, RP_CLOT*). */
     public record ClotureVue(boolean cloturee, Instant le, String par, Integer ilots, Integer unites, Integer menages) {}
 
@@ -82,7 +88,12 @@ public final class Vues {
     /** Une ligne du compte rendu d'import du vivier : CREE, EXISTANT (coordonnées mises à jour) ou ERREUR. */
     public record AgentImporte(int ligne, String statut, String nom, String prenom, String telephone, String zone, String message) {}
 
-    public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) {}
+    /** Équipe demandée par les colonnes equipe;fonction de l'import : statut CREEE, EXISTANTE (import rejoué) ou ERREUR. */
+    public record EquipeImportee(String repere, String statut, String message, EquipeComposee composee) {}
+
+    public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes, List<EquipeImportee> equipes) {
+        public ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) { this(crees, existants, erreurs, lignes, List.of()); }
+    }
 
     /** Une ligne du compte rendu d'import des comptes (fichier à la manière de Kairos) : CREE, EXISTANT (mis à jour) ou ERREUR.
      *  motDePasse n'est renseigné que s'il a été tiré au hasard par l'import (colonne vide) : il n'est montré qu'une fois. */

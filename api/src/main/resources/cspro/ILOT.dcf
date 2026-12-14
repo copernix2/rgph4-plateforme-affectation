@@ -506,6 +506,18 @@
               "contentType": "numeric",
               "length": 10,
               "zeroFill": true
+            },
+            {
+              "name": "IL_GEO_SRC",
+              "labels": [
+                {
+                  "text": "Origine de la limite : 1 plateforme, 2 validation sur tablette",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 1,
+              "zeroFill": true
             }
           ]
         },
@@ -533,6 +545,74 @@
               ],
               "contentType": "alpha",
               "length": 8
+            }
+          ]
+        },
+        {
+          "name": "IL_GEO",
+          "labels": [
+            {
+              "text": "Limite de l'îlot (sommets)",
+              "language": "FR"
+            }
+          ],
+          "recordType": "3",
+          "occurrences": {
+            "required": false,
+            "maximum": 2000
+          },
+          "items": [
+            {
+              "name": "ILG_POLY",
+              "labels": [
+                {
+                  "text": "N° de polygone (multipolygone)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true
+            },
+            {
+              "name": "ILG_ANNEAU",
+              "labels": [
+                {
+                  "text": "N° d'anneau dans le polygone (1 = extérieur)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 2,
+              "zeroFill": true
+            },
+            {
+              "name": "ILG_LON",
+              "labels": [
+                {
+                  "text": "Longitude (WGS84)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true
+            },
+            {
+              "name": "ILG_LAT",
+              "labels": [
+                {
+                  "text": "Latitude (WGS84)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true
             }
           ]
         }

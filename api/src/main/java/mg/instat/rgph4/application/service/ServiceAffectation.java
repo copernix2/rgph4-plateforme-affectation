@@ -39,6 +39,8 @@ public class ServiceAffectation {
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
     private final LocaliteRepository localites;
+    private final GenerateurCasEquipe generateur;
+    private final CasCswebRepository cas;
 
     // ---------- 1. Commune -> équipe ----------
 
@@ -46,11 +48,13 @@ public class ServiceAffectation {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public void affecterCommune(Requetes.AffecterCommune r) {
         if (!communes.existsById(r.communeCode())) throw ErreurMetier.introuvable("Commune inconnue : " + r.communeCode());
-        Equipe e = equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
+        Equipe e = equipeDuTerritoire(r.equipeId());
+        communeDuTerritoire(r.communeCode());
         if (!e.isActif()) throw ErreurMetier.invalide("L'équipe " + e.getCode() + " est désactivée");
         if (preZds.findByCommuneCodeOrderByCode(r.communeCode()).isEmpty()) {
             throw ErreurMetier.invalide("La commune " + r.communeCode() + " n'a pas encore de pré-ZD : importez son dossier SIG (ou ses pré-ZD) avant de l'affecter");
         }
+        cahierCommunePossible(r.communeCode());
         if (!affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) {
             affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
                     .affectePar(courant.utilisateur().login()).build());
@@ -75,6 +79,7 @@ public class ServiceAffectation {
     public void retirerCommune(String communeCode, Long equipeId) {
         AffectationCommune a = affectations.findByCommuneCodeAndEquipeId(communeCode, equipeId)
                 .orElseThrow(() -> ErreurMetier.introuvable("Affectation introuvable"));
+        communeDuTerritoire(communeCode);
         if (preZds.countByCommuneCodeAndEquipeId(communeCode, equipeId) > 0) {
             throw ErreurMetier.conflit("L'équipe a encore des pré-ZD dans cette commune : retirez-les d'abord");
         }
@@ -112,15 +117,17 @@ public class ServiceAffectation {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public List<Vues.PreZdVue> affecterPreZd(Requetes.AffecterPreZd r) {
-        Equipe e = r.equipeId() == null ? null : equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
+        Equipe e = r.equipeId() == null ? null : equipeDuTerritoire(r.equipeId());
         Set<Long> touchees = new HashSet<>();
         List<PreZd> modifiees = new ArrayList<>();
         Map<String, PreZd> chargees = preZds.findAllById(r.preZdCodes()).stream().collect(Collectors.toMap(PreZd::getCode, p -> p));
         Set<String> communesDeLEquipe = e == null ? Set.of()
                 : affectations.findByEquipeId(e.getId()).stream().map(AffectationCommune::getCommuneCode).collect(Collectors.toSet());
+        Set<String> communesVerifiees = new HashSet<>();
         for (String code : r.preZdCodes()) {
             PreZd p = chargees.get(code);
             if (p == null) throw ErreurMetier.introuvable("Pré-ZD introuvable : " + code);
+            communeDuTerritoire(p.getCommuneCode());
             if (p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS || p.getStatut() == StatutPreZd.VALIDEE) {
                 throw ErreurMetier.conflit("La pré-ZD " + code + " a déjà un découpage soumis ou validé");
             }
@@ -128,6 +135,7 @@ public class ServiceAffectation {
                 throw ErreurMetier.invalide("L'équipe " + e.getCode() + " n'est pas affectée à la commune " + p.getCommuneCode()
                         + " : affectez d'abord la commune");
             }
+            if (e != null && communesVerifiees.add(p.getCommuneCode())) cahierCommunePossible(p.getCommuneCode());
             if (Objects.equals(p.getEquipeId(), r.equipeId())) continue;
             if (p.getEquipeId() != null) touchees.add(p.getEquipeId());
             p.setEquipeId(r.equipeId());
@@ -143,6 +151,29 @@ public class ServiceAffectation {
         if (e != null) touchees.add(e.getId());
         depot.demanderManifestes(touchees);
         return modifiees.stream().collect(vuesPreZd());
+    }
+
+    // ---------- règles communes aux affectations 1 et 2 ----------
+
+    /**
+     * Territoire du coordonnateur (14/12/2026) : l'administrateur et le national partout ; le régional et le départemental
+     * n'affectent que les communes de leur territoire, à des équipes de leur territoire.
+     */
+    private void communeDuTerritoire(String communeCode) {
+        if (!courant.utilisateur().estNational()) perimetre.communeVisible(communeCode);
+    }
+
+    private Equipe equipeDuTerritoire(Long equipeId) {
+        return courant.utilisateur().estNational()
+                ? equipes.findById(equipeId).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"))
+                : perimetre.equipeGeree(equipeId);
+    }
+
+    /** Le cahier commune (et sa liste de fokontany) part vers la tablette du chef avant toute assignation dans la commune. */
+    private void cahierCommunePossible(String communeCode) {
+        generateur.obstacleCahierCommune(communeCode).ifPresent(m -> {
+            throw ErreurMetier.invalide("Affectation impossible dans la commune " + communeCode + " : " + m);
+        });
     }
 
     // ---------- 3. Lot d'îlots -> agent (chef d'équipe) ----------
@@ -225,6 +256,10 @@ public class ServiceAffectation {
             Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
             List<String> codes = liste.stream().map(PreZd::getCode).toList();
             Map<String, Long> nbLocalites = localites.compterParPreZd().stream().collect(Collectors.toMap(o -> (String) o[0], o -> (Long) o[1]));
+            String[] tableau = codes.toArray(String[]::new);
+            Map<String, Object[]> dates = codes.isEmpty() ? Map.of() : preZds.datesDesLimites(tableau).stream().collect(Collectors.toMap(o -> (String) o[0], o -> o));
+            Map<String, Object[]> suivis = codes.isEmpty() ? Map.of() : cas.suiviLimites(tableau).stream().collect(Collectors.toMap(o -> (String) o[0], o -> o, (a, b) -> a));
+            Set<String> avecLimite = codes.isEmpty() ? Set.of() : new HashSet<>(preZds.codesAvecLimite()); // limite en base → RP_LIM de REF_PREZD
             Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(codes).stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
             List<PaquetCarte> publies = codes.isEmpty() ? List.of() : paquets.findByStatutAndPreZdCodeIn(StatutPaquet.PUBLIE, codes);
             Map<String, PaquetCarte> cartes = new HashMap<>(), limites = new HashMap<>();
@@ -245,11 +280,28 @@ public class ServiceAffectation {
                         (int) is.stream().filter(i -> i.getAgentId() != null).count(),
                         (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
                         (int) is.stream().filter(i -> Boolean.TRUE.equals(i.getAvecGeometrie())).count(),
-                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())),
+                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())), avecLimite.contains(p.getCode()), suivi(dates.get(p.getCode()), suivis.get(p.getCode())),
                         nbLocalites.getOrDefault(p.getCode(), 0L).intValue(),
                         new Vues.ClotureVue(p.isCloturee(), p.getClotureLe(), p.getCloturePar(), p.getClotureIlots(), p.getClotureUd(), p.getClotureMenages()));
             }).toList();
         });
+    }
+
+    private static Vues.SuiviLimites suivi(Object[] d, Object[] s) {
+        return new Vues.SuiviLimites(d == null ? null : instant(d[1]), d == null ? null : instant(d[2]),
+                s == null ? null : entier(s[1]), s == null ? null : entier(s[2]), s == null ? null : instant(s[3]), s == null ? null : (String) s[4],
+                s == null ? 0 : entier(s[5]), s == null ? 0 : entier(s[6]), s == null ? 0 : entier(s[7]), s == null ? 0 : entier(s[8]), s == null ? null : instant(s[9]));
+    }
+
+    private static Integer entier(Object o) { return o == null ? null : ((Number) o).intValue(); }
+
+    private static Instant instant(Object o) {
+        if (o == null) return null;
+        if (o instanceof Instant i) return i;
+        if (o instanceof java.sql.Timestamp t) return t.toInstant();
+        if (o instanceof java.time.OffsetDateTime t) return t.toInstant();
+        if (o instanceof java.time.LocalDateTime t) return t.atZone(java.time.ZoneId.systemDefault()).toInstant();
+        return null;
     }
 
     private List<Vues.IlotVue> vuesIlots(List<Ilot> liste) {

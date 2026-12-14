@@ -80,13 +80,15 @@ public class ServiceReferentiel {
         }).toList();
     }
 
-    /** Nombre de pré-ZD par commune dont la carte, la limite et toutes les limites d'îlots sont publiées dans CSWeb. */
+    /**
+     * Nombre de pré-ZD par commune dont la carte est publiée et qui ont, en base, leur limite et celles de tous leurs îlots
+     * (depuis le 14/12/2026 les limites partent dans les cas REF_PREZD et ILOT, plus en fichiers GeoJSON).
+     */
     private Map<String, Long> preZdIntrantsComplets(List<PreZd> toutes) {
-        Set<String> cartes = new HashSet<>(), limites = new HashSet<>();
+        Set<String> cartes = new HashSet<>(), limites = new HashSet<>(preZds.codesAvecLimite());
         for (PaquetCarte x : paquets.findByStatut(StatutPaquet.PUBLIE)) {
             if (x.getPreZdCode() == null) continue;
             if (x.getType() == TypePaquet.RASTER_PREZD) cartes.add(x.getPreZdCode());
-            if (x.getType() == TypePaquet.LIMITE_PREZD) limites.add(x.getPreZdCode());
         }
         Map<String, long[]> parPreZd = new HashMap<>();
         for (Object[] r : ilots.compterParPreZd()) {
@@ -244,9 +246,10 @@ public class ServiceReferentiel {
                     + "rabe.m;RABE;Marie;0340000002;;SUPERVISEUR_DEPARTEMENTAL;116;\n"
                     + "randria.p;RANDRIA;Paul;0340000003;;CONTROLEUR;116;\n"
                     + "rasoa.l;RASOA;Lala;;;GEOMATICIEN;;MotDePasseInitial2026\n";
-            case "equipes-agents", "agents" -> "nom;prenom;telephone;email;zone\n"
-                    + "RAKOTO;Jean;0340000001;;116\nRABE;Marie;0340000002;;116\nRANDRIA;Paul;0340000003;;116\n"
-                    + "RASOA;Lala;0340000004;;11\nRAZAFY;Hery;0340000005;;\n";
+            // colonnes equipe et fonction facultatives (14/12/2026) : les lignes d'un même repère d'équipe forment une équipe, son chef = CHEF
+            case "equipes-agents", "agents" -> "nom;prenom;telephone;email;zone;equipe;fonction\n"
+                    + "RAKOTO;Jean;0340000001;;116;A;CHEF\nRABE;Marie;0340000002;;116;A;AGENT\nRANDRIA;Paul;0340000003;;116;A;AGENT\n"
+                    + "RASOA;Lala;0340000004;;116;B;CHEF\nRAZAFY;Hery;0340000005;;116;B;AGENT\nRAHARISON;Tiana;0340000006;;116;;\n";
             case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";
             case "geometries-prezd", "limite-prezd" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101_001\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.52,-18.90],[47.52,-18.92],[47.50,-18.92],[47.50,-18.90]]]}}]}\n";
             case "limite-ilot" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"110101_001\",\"ilot\":\"01\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.51,-18.90],[47.51,-18.91],[47.50,-18.91],[47.50,-18.90]]]}}]}\n";

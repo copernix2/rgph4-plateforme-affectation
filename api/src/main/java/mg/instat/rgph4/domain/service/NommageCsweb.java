@@ -25,6 +25,19 @@ public final class NommageCsweb {
     /** Code complet d'un îlot, tel que la tablette le cite dans une ZD (ZDI_ILOT, 13 car.) : code CSWeb de la pré-ZD + numéro d'îlot. */
     public static String codeIlot(String codePreZd, String numeroIlot) { return codeCsweb(codePreZd) + numeroIlot; }
 
+    /**
+     * Numéro d'îlot de la tablette (AF_ILOT, BT_ILOT, IL_ILOT, fin de ZDI_ILOT) : LILOT sur 3 + EXT sur 2,
+     * à partir du numéro de la base (« 001 » ou « 001-2 ») → « 00100 », « 00102 ». Hors de ce format : inchangé.
+     */
+    public static String numeroIlotTablette(String numero) {
+        String n = numero == null ? "" : numero.trim();
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([0-9]+)(?:-([0-9]+))?").matcher(n);
+        if (!m.matches() || m.group(1).length() > 9 || (m.group(2) != null && m.group(2).length() > 9)) return n;
+        int lilot = Integer.parseInt(m.group(1)), ext = m.group(2) == null ? 0 : Integer.parseInt(m.group(2));
+        if (lilot > 999 || ext > 99) return n;
+        return String.format("%03d%02d", lilot, ext);
+    }
+
     public static String nomFichier(TypePaquet type, String codePreZd, String ilot) {
         String c = codeCsweb(codePreZd);
         return switch (type) {

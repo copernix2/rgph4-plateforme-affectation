@@ -17,11 +17,11 @@ export const COULEURS_SITUATION: Record<NiveauSituation, { couleur: string; fond
   vide: { couleur: "#C81E1E", fond: "#FBE9E9", libelle: "Aucune donnée" },
 };
 
-export function situationPreZd(p: Pick<PreZd, "carte" | "limite" | "nbIlots" | "nbIlotsAvecGeojson">): SituationPreZd {
+export function situationPreZd(p: Pick<PreZd, "carte" | "avecLimite" | "nbIlots" | "nbIlotsAvecGeojson">): SituationPreZd {
   const presents: string[] = [];
   const manques: string[] = [];
   (p.carte ? presents : manques).push("carte");
-  (p.limite ? presents : manques).push("limite");
+  (p.avecLimite ? presents : manques).push("limite");
   (p.nbIlots > 0 ? presents : manques).push("îlots");
   if (p.nbIlots > 0) (p.nbIlotsAvecGeojson >= p.nbIlots ? presents : manques).push(p.nbIlotsAvecGeojson < p.nbIlots && p.nbIlotsAvecGeojson > 0 ? `limites d'îlots (${p.nbIlotsAvecGeojson}/${p.nbIlots})` : "limites d'îlots");
   const niveau: NiveauSituation = manques.length === 0 ? "complete" : presents.length === 0 ? "vide" : "partielle";

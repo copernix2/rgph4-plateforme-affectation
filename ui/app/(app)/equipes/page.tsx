@@ -24,8 +24,9 @@ import { usePhaseParDefaut } from "@/lib/parametres";
 
 export default function PageEquipes() {
   const { peut } = useAuth();
-  // l'administrateur crée les équipes ; les coordonnateurs tiennent le vivier de leur territoire
+  // l'administrateur gère les équipes (phase, clôture) ; les coordonnateurs tiennent le vivier et créent les équipes de leur territoire
   const admin = peut("equipes.gerer");
+  const composer = peut("equipes.gerer", "equipes.composer");
   const gerer = peut("membres.gerer", "vivier.gerer");
   const q = useQuery({ queryKey: ["equipes"], queryFn: api.equipes });
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
@@ -72,10 +73,10 @@ export default function PageEquipes() {
       <EnTete titre="Équipes" description="On constitue d'abord le vivier des agents (import ou saisie), puis on crée chaque équipe en choisissant son chef et ses agents. Le code, le nom (celui du chef), les identifiants tablette et les mots de passe à 4 chiffres sont attribués automatiquement."
         actions={gerer && <>
           {admin && <PhaseParDefaut />}
-          <Button asChild variant="outline"><Link href="/equipes/import"><Upload className="size-4" />Importer des agents</Link></Button>
+          <Button asChild variant="outline"><Link href="/equipes/import"><Upload className="size-4" />Importer agents et équipes</Link></Button>
           <Button variant="outline" onClick={() => setAgent({ ouvert: true, a: null })}><UserPlus className="size-4" />Ajouter un agent</Button>
           {admin && nbFormation > 0 && <Button variant="outline" onClick={() => setCloture(true)}><Archive className="size-4" />Clore la phase 0</Button>}
-          {admin && <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button>}</>} />
+          {composer && <Button onClick={() => setCreation(true)}><Plus className="size-4" />Créer une équipe</Button>}</>} />
       {gerer ? (
         <Tabs defaultValue="equipes">
           <TabsList><TabsTrigger value="equipes">Équipes{q.data ? ` (${equipesVisibles.length})` : ""}</TabsTrigger>

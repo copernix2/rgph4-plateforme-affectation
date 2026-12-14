@@ -84,6 +84,7 @@ public class ServiceDecoupage {
             ancien.setDecidePar("plateforme");
             ancien.setDecideLe(Instant.now());
         }
+        zds = versCodesPlateforme(zds, ps);
         List<String> anomalies = ControleDecoupage.anomalies(ilotsAttendus(ps), zds.stream().map(z -> new ControleDecoupage.ZdProposee(z.numero(), z.ilots())).toList());
         String a = anomalies.isEmpty() ? null : tronquer(String.join(" ; ", anomalies), 2000);
         return Optional.of(enregistrer(equipeId, commune, version, par, Decoupage.SOURCE_TABLETTE, null, a, zds, ps));
@@ -153,6 +154,22 @@ public class ServiceDecoupage {
     private List<PreZd> preZdsDeLEquipe(Long equipeId, String commune) {
         if (equipeId == null) return List.of();
         return preZds.findByCommuneCodeOrderByCode(commune).stream().filter(p -> equipeId.equals(p.getEquipeId())).toList();
+    }
+
+    /**
+     * La tablette cite un îlot par ZDI_ILOT = pré-ZD + numéro LILOT(3)+EXT(2) (« 00100 ») ; la plateforme garde le numéro
+     * de la base (« 001 »). Traduit les codes connus ; un code inconnu reste tel quel (il sortira en anomalie).
+     */
+    private List<Requetes.ZdSoumise> versCodesPlateforme(List<Requetes.ZdSoumise> zds, List<PreZd> ps) {
+        Map<String, String> parCodeTablette = new HashMap<>();
+        for (Ilot i : ilots.findByPreZdCodeIn(ps.stream().map(PreZd::getCode).toList())) {
+            String num = NommageCsweb.numeroIlotTablette(i.getNumero()), plateforme = NommageCsweb.codeIlot(i.getPreZdCode(), i.getNumero());
+            String c = NommageCsweb.codeCsweb(i.getPreZdCode());
+            parCodeTablette.put(c + num, plateforme);
+            if (c.matches("[0-9]{1,7}")) parCodeTablette.put(String.format("%8s", c).replace(' ', '0') + num, plateforme);
+        }
+        return zds.stream().map(z -> new Requetes.ZdSoumise(z.numero(),
+                z.ilots() == null ? null : z.ilots().stream().map(x -> parCodeTablette.getOrDefault(x, x)).toList(), z.menages(), z.population())).toList();
     }
 
     private Set<String> ilotsAttendus(List<PreZd> ps) {

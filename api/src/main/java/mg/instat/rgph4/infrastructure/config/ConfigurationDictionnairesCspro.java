@@ -12,8 +12,9 @@ public class ConfigurationDictionnairesCspro {
     @Bean public DictionnairesCarto2027 dictionnairesCarto2027() throws java.io.IOException {
         java.util.Map<String, String> sources = new java.util.LinkedHashMap<>();
         java.util.Map<String, DispositionCspro> d = new java.util.LinkedHashMap<>();
-        for (String f : java.util.List.of("REF_PREZD.dcf", "BATI.dcf", "AFFECT.dcf", "EQUIPE_TERRAIN.dcf", "CAHIER_COMMUNE.dcf")) {
-            if (f.equals("CAHIER_COMMUNE.dcf") && ConfigurationDictionnairesCspro.class.getResource("/cspro/" + f) == null) continue; // en attente du .dcf final
+        for (String f : java.util.List.of("REF_PREZD.dcf", "BATI.dcf", "AFFECT.dcf", "EQUIPE_TERRAIN.dcf", "CAHIER_COMMUNE.dcf", "ILOT.dcf")) {
+            // cahier commune et ILOT (limites des îlots, 14/12/2026) : alimentés seulement si leur .dcf est embarqué
+            if ((f.equals("CAHIER_COMMUNE.dcf") || f.equals("ILOT.dcf")) && ConfigurationDictionnairesCspro.class.getResource("/cspro/" + f) == null) continue;
             DispositionCspro disp = LecteurDictionnaireCspro.depuisRessource(f);
             d.put(disp.nom(), disp);
             sources.put(disp.nom(), LecteurDictionnaireCspro.sourceRessource(f));

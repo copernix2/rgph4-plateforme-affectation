@@ -8,9 +8,9 @@ import type { PreZd } from "@/lib/types";
 export function problemes(p: PreZd) {
   const l: { texte: string; grave: boolean }[] = [];
   if (p.equipeId && !p.carte) l.push({ texte: "sans carte", grave: true });
-  if (!p.limite) l.push({ texte: "sans limite GeoJSON", grave: !!p.equipeId });
+  if (!p.avecLimite) l.push({ texte: "sans limite", grave: !!p.equipeId });
   if (p.nbIlots === 0) l.push({ texte: "aucun îlot", grave: !!p.equipeId });
-  else if (p.nbIlotsAvecGeojson < p.nbIlots) l.push({ texte: `${p.nbIlots - p.nbIlotsAvecGeojson} îlot(s) sans GeoJSON`, grave: false });
+  else if (p.nbIlotsAvecGeojson < p.nbIlots) l.push({ texte: `${p.nbIlots - p.nbIlotsAvecGeojson} îlot(s) sans limite`, grave: false });
   if (p.statut === "EN_COURS" && p.nbIlotsAffectes === 0) l.push({ texte: "aucun îlot confié", grave: false });
   return l;
 }

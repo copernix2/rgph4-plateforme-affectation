@@ -33,5 +33,7 @@ class ControleDecoupageTest {
     @Test
     void code_complet_d_un_ilot() {
         assertThat(NommageCsweb.codeIlot("11105_001", "00002")).isEqualTo("1110500100002");
+        assertThat(NommageCsweb.numeroIlotTablette("001")).isEqualTo("00100");
+        assertThat(NommageCsweb.numeroIlotTablette("012-3")).isEqualTo("01203");
     }
 }

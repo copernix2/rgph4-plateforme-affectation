@@ -41,7 +41,6 @@ import java.util.regex.Pattern;
 public class ServiceRapprochementCsweb {
 
     private static final Pattern CARTE_PREZD = Pattern.compile("^map_([0-9]{4,5})([0-9]{3})\\.mbtiles$", Pattern.CASE_INSENSITIVE);
-    private static final Pattern LIMITE = Pattern.compile("^(lim|ilots|ilot|zd)_([0-9]{4,5})([0-9]{3})(?:_([0-9A-Za-z]{1,6}))?\\.geojson$", Pattern.CASE_INSENSITIVE);
 
     private final PasserelleCsweb csweb;
     private final PaquetCarteRepository paquets;
@@ -71,7 +70,6 @@ public class ServiceRapprochementCsweb {
         boolean lisible = csweb.fichiersLisibles();
         Set<Long> equipes = new HashSet<>();
         Set<String> cartes = lisible ? csweb.fichiersPresents(NommageCsweb.DOSSIER_CARTES) : Set.of();
-        Set<String> limites = lisible ? csweb.fichiersPresents(NommageCsweb.DOSSIER_LIMITES) : Set.of();
         for (String nom : trier(cartes)) {
             Optional<Path> f = csweb.fichierLocal(NommageCsweb.DOSSIER_CARTES + "/" + nom);
             if (f.isEmpty()) continue;
@@ -100,39 +98,7 @@ public class ServiceRapprochementCsweb {
                 log.warn("Rapprochement CSWeb, map/{} : {}", nom, e.getMessage());
             }
         }
-        Map<String, PreZd> ilotsAReunir = new LinkedHashMap<>(); // pré-ZD dont un contour d'îlot a changé : ilots_<code>.geojson à régénérer
-        for (String nom : trier(limites)) {
-            Optional<Path> f = csweb.fichierLocal(NommageCsweb.DOSSIER_LIMITES + "/" + nom);
-            if (f.isEmpty()) continue;
-            examines++;
-            Matcher m = LIMITE.matcher(nom);
-            if (!m.matches()) { ignores.add(nom + " : nom hors convention (lim_, ilots_, ilot_ ou zd_ + code pré-ZD)"); continue; }
-            String prefixe = m.group(1).toLowerCase(Locale.ROOT), suffixe = m.group(4);
-            boolean sansSuffixe = prefixe.equals("lim") || prefixe.equals("ilots");
-            if (sansSuffixe != (suffixe == null)) { ignores.add(nom + " : nom hors convention (lim_cccccppp, ilots_cccccppp ou ilot_cccccppp_zzzz / zd_cccccppp_nn)"); continue; }
-            try {
-                Optional<PreZd> p = preZds.findById(m.group(2) + "_" + m.group(3));
-                if (p.isEmpty()) { ignores.add(nom + " : pré-ZD inconnue " + m.group(2) + "_" + m.group(3)); continue; }
-                TypePaquet type = switch (prefixe) { case "ilot" -> TypePaquet.LIMITE_ILOT; case "ilots" -> TypePaquet.LIMITE_ILOTS_PREZD; case "zd" -> TypePaquet.LIMITE_ZD; default -> TypePaquet.LIMITE_PREZD; };
-                PaquetCarte courant = sansSuffixe
-                        ? premier(paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(type, p.get().getCommuneCode(), p.get().getCode(), StatutPaquet.PUBLIE))
-                        : premier(paquets.findByTypeAndPreZdCodeAndIlotNumeroAndStatut(type, p.get().getCode(), suffixe, StatutPaquet.PUBLIE));
-                switch (comparer(f.get(), courant)) {
-                    case INCHANGE -> inchanges++;
-                    case NOUVEAU -> { fichiersPreZd.enregistrerDepuisCsweb(p.get(), f.get()); nouveaux++; enregistres.add("lim/" + nom + " → pré-ZD " + p.get().getCode()); memoriser(f.get()); if (p.get().getEquipeId() != null) equipes.add(p.get().getEquipeId()); if (type == TypePaquet.LIMITE_ILOT) ilotsAReunir.put(p.get().getCode(), p.get()); }
-                }
-            } catch (IOException | RuntimeException e) {
-                erreurs.add("lim/" + nom + " : " + e.getMessage());
-                log.warn("Rapprochement CSWeb, lim/{} : {}", nom, e.getMessage());
-            }
-        }
-        for (PreZd p : fichiersPreZd.preZdSansIlotsReunis()) { // pré-ZD importées avant la mise en place du fichier réuni
-            if (!ilotsAReunir.containsKey(p.getCode())) { ilotsAReunir.put(p.getCode(), p); if (p.getEquipeId() != null) equipes.add(p.getEquipeId()); }
-        }
-        for (PreZd p : ilotsAReunir.values()) {
-            try { fichiersPreZd.publierIlotsReunis(p).ifPresent(x -> enregistres.add(x.cheminCsweb() + " régénéré")); }
-            catch (IOException | RuntimeException e) { erreurs.add("lim/ilots_" + NommageCsweb.codeCsweb(p.getCode()) + ".geojson : " + e.getMessage()); }
-        }
+        // depuis le 14/12/2026, les limites ne passent plus par des fichiers lim/ (cas REF_PREZD et ILOT) : seul map/ est rapproché
         if (!equipes.isEmpty()) depot.demanderManifestes(equipes); // les md5 des manifestes suivent les nouvelles versions
         if (nouveaux > 0) journal.tracer("RAPPROCHEMENT_CSWEB", "CSWEB", null, Map.of("nouveaux", nouveaux, "fichiers", enregistres));
         dernier = new Vues.Rapprochement(debut, lisible, examines, nouveaux, inchanges, enregistres, ignores, erreurs);
