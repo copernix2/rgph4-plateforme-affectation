@@ -96,41 +96,6 @@ public class ServiceFichiersPreZd {
         return deposerUn(p, nomFichier, new java.io.ByteArrayInputStream(contenu), null, OrigineFichier.utilisateur(courant.utilisateur().login(), nomFichier));
     }
 
-    /** Pré-ZD qui ont des contours d'îlots mais pas encore de fichier ilots_<code>.geojson publié (reprise après mise à jour). */
-    @Transactional(readOnly = true)
-    public List<PreZd> preZdSansIlotsReunis() {
-        if (true) return List.of(); // refonte du 14/12/2026 : plus de fichier ilots_<code>.geojson
-        List<String> codes = jdbc.queryForList("""
-                SELECT p.code FROM pre_zd p
-                WHERE EXISTS (SELECT 1 FROM ilots i WHERE i.pre_zd_code = p.code AND i.geom IS NOT NULL)
-                  AND NOT EXISTS (SELECT 1 FROM paquets_cartes q WHERE q.type = 'LIMITE_ILOTS_PREZD' AND q.statut = 'PUBLIE' AND q.pre_zd_code = p.code)
-                ORDER BY p.code""", String.class);
-        return codes.isEmpty() ? List.of() : preZds.findAllById(codes);
-    }
-
-    /**
-     * Publie (ou republie) le fichier lim/ilots_<code>.geojson réunissant tous les îlots de la pré-ZD qui ont un contour,
-     * une Feature par îlot (propriétés pre_zd, code_csweb, ilot). Rien n'est publié tant qu'aucun îlot n'a de contour.
-     * Appelé après tout changement de contour d'îlot (import SIG, dépôt d'un ilot_*.geojson, fichier trouvé dans CSWeb).
-     */
-    @Transactional
-    public Optional<Vues.FichierDepose> publierIlotsReunis(PreZd p) throws IOException {
-        if (true) return Optional.empty(); // refonte du 14/12/2026 : les limites des îlots partent dans les cas ILOT
-        List<Map<String, Object>> lignes = jdbc.queryForList("SELECT numero, ST_AsGeoJSON(geom, 7) AS g FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL ORDER BY numero", p.getCode());
-        if (lignes.isEmpty()) return Optional.empty();
-        String codeCsweb = NommageCsweb.codeCsweb(p.getCode());
-        StringBuilder sb = new StringBuilder("{\"type\":\"FeatureCollection\",\"features\":[");
-        for (int i = 0; i < lignes.size(); i++) {
-            if (i > 0) sb.append(',');
-            sb.append("{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"").append(p.getCode()).append("\",\"code_csweb\":\"").append(codeCsweb)
-              .append("\",\"ilot\":\"").append(lignes.get(i).get("numero")).append("\"},\"geometry\":").append(lignes.get(i).get("g")).append('}');
-        }
-        sb.append("]}");
-        String nom = NommageCsweb.nomFichier(TypePaquet.LIMITE_ILOTS_PREZD, p.getCode(), null);
-        return Optional.of(deposerUn(p, nom, new java.io.ByteArrayInputStream(sb.toString().getBytes(StandardCharsets.UTF_8)), null,
-                OrigineFichier.utilisateur(courant.utilisateur().login(), nom)));
-    }
-
     /**
      * Enregistre un fichier trouvé directement dans le dossier map/ ou lim/ de CSWeb (copié à la main, sans passer par l'écran) :
      * nouvelle version déjà déposée, géométrie mise à jour pour un GeoJSON. Le manifeste est à republier par l'appelant.

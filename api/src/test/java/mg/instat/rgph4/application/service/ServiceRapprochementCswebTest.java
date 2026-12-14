@@ -99,7 +99,7 @@ class ServiceRapprochementCswebTest {
         Vues.Rapprochement r = service.rapprocher();
         assertThat(r.inchanges()).isEqualTo(1);
         assertThat(r.nouveaux()).isZero();
-        verify(fichiers, never()).enregistrerDepuisCsweb(any(), any()); verify(fichiers, never()).publierIlotsReunis(any()); verifyNoInteractions(depot);
+        verify(fichiers, never()).enregistrerDepuisCsweb(any(), any()); verifyNoInteractions(depot);
     }
 
     @Test
@@ -115,29 +115,12 @@ class ServiceRapprochementCswebTest {
     }
 
     @Test
-    void memeContenuQueLaVersionPubliee_inchangeMemeSiLaDateEstPosterieure() throws Exception {
-        Path f = fichier("lim/lim_11614004.geojson", "{}", maintenant);
-        String md5 = java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("MD5").digest(Files.readAllBytes(f)));
-        when(preZds.findById("11614_004")).thenReturn(Optional.of(PreZd.builder().code("11614_004").communeCode("11614").numero("004").build()));
-        when(paquets.findByTypeAndCommuneCodeAndPreZdCodeAndStatut(TypePaquet.LIMITE_PREZD, "11614", "11614_004", StatutPaquet.PUBLIE))
-                .thenReturn(List.of(publie(TypePaquet.LIMITE_PREZD, 2L, md5, maintenant.minusSeconds(300))));
-        assertThat(service.rapprocher().inchanges()).isEqualTo(1);
-        assertThat(service.rapprocher().inchanges()).isEqualTo(1); // second passage : signature mémorisée
-        verify(fichiers, never()).enregistrerDepuisCsweb(any(), any()); verify(fichiers, never()).publierIlotsReunis(any());
-    }
-
-    @Test
-    void limitesIlotEtZd_rattacheesALaPreZd_nomsHorsConventionIgnores() throws Exception {
+    void fichiersDeLimites_plusRapproches() throws Exception { // 14/12/2026 : les limites passent par les cas REF_PREZD et ILOT
+        fichier("lim/lim_11614004.geojson", "{}", maintenant);
         fichier("lim/ilot_11614004_0012.geojson", "{}", maintenant);
-        fichier("lim/zd_11614004_03.geojson", "{}", maintenant);
-        fichier("lim/lim_11614004_0012.geojson", "{}", maintenant);
-        fichier("lim/lim_99999001.geojson", "{}", maintenant);
-        when(preZds.findById("11614_004")).thenReturn(Optional.of(PreZd.builder().code("11614_004").communeCode("11614").numero("004").build()));
-        when(preZds.findById("99999_001")).thenReturn(Optional.empty());
         Vues.Rapprochement r = service.rapprocher();
-        assertThat(r.nouveaux()).isEqualTo(2);
-        assertThat(r.ignores()).hasSize(2);
-        verify(paquets).findByTypeAndPreZdCodeAndIlotNumeroAndStatut(TypePaquet.LIMITE_ILOT, "11614_004", "0012", StatutPaquet.PUBLIE);
-        verify(paquets).findByTypeAndPreZdCodeAndIlotNumeroAndStatut(TypePaquet.LIMITE_ZD, "11614_004", "03", StatutPaquet.PUBLIE);
+        assertThat(r.examines()).isZero();
+        assertThat(r.nouveaux()).isZero();
+        verify(fichiers, never()).enregistrerDepuisCsweb(any(), any());
     }
 }

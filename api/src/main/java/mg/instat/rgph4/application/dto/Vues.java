@@ -57,7 +57,7 @@ public final class Vues {
                            String regionCode, String regionNom, String numero, Integer populationEstimee,
                            Integer menagesEstimes, Long equipeId, String equipeCode, StatutPreZd statut,
                            int nbIlots, int nbIlotsAffectes, int nbIlotsTermines, int nbIlotsAvecGeojson, Integer versionRaster,
-                           CarteVue carte, CarteVue limite, int nbLocalites, ClotureVue cloture) {}
+                           CarteVue carte, CarteVue limite, boolean avecLimite, int nbLocalites, ClotureVue cloture) {}
     /** Clôture de la pré-ZD saisie par le chef sur la tablette (REF_PREZD, RP_CLOT*). */
     public record ClotureVue(boolean cloturee, Instant le, String par, Integer ilots, Integer unites, Integer menages) {}
 

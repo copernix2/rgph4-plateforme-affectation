@@ -40,7 +40,7 @@ export default function PagePreZd() {
   const communesChoix = (communes.data ?? []).filter((c) => (!region || c.regionCode === region) && (!district || c.districtCode === district));
   const liste = toutes.filter((p) => (!region || p.regionCode === region) && (!district || p.districtCode === district) && (!commune || p.communeCode === commune)
     && (!statut || p.statut === statut) && (!equipeF || (equipeF === "aucune" ? !p.equipeId : p.equipeCode === equipeF))
-    && (!probleme || (probleme === "sans-carte" ? !p.carte : probleme === "sans-limite" ? !p.limite : probleme === "ilots" ? p.nbIlotsAvecGeojson < p.nbIlots : probleme === "critique" ? problemes(p).some((x) => x.grave) : true))
+    && (!probleme || (probleme === "sans-carte" ? !p.carte : probleme === "sans-limite" ? !p.avecLimite : probleme === "ilots" ? p.nbIlotsAvecGeojson < p.nbIlots : probleme === "critique" ? problemes(p).some((x) => x.grave) : true))
     && (!texte || `${p.code} ${p.codeCsweb} ${p.communeNom} ${p.districtNom} ${p.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase())));
   const pag = usePagination(liste, 25, `${region}|${district}|${commune}|${statut}|${equipeF}|${probleme}|${texte}`);
   const affecter = useMutation({
@@ -68,8 +68,8 @@ export default function PagePreZd() {
   return (
     <>
       <EnTete titre="Affectation des pré-ZD" description="Étape 2 : chaque pré-ZD est confiée à une seule équipe, déjà affectée à sa commune. Les badges signalent ce qui manque pour la tablette : carte (map), limite (lim) et limites d'îlots."
-        actions={<>{gereLocalites && <Button variant="outline" size="sm" onClick={() => setImportLoc(true)}><Upload className="size-4" />Importer des localités</Button>}<BoutonExport nomFichier="pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Population est.", "Ménages est.", "Équipe", "Statut", "Îlots", "Îlots confiés", "Îlots avec GeoJSON", "Carte", "Limite", "Problèmes"]}
-          lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.populationEstimee, p.menagesEstimes, p.equipeCode, p.statut, p.nbIlots, p.nbIlotsAffectes, p.nbIlotsAvecGeojson, p.carte ? `v${p.carte.version}` : "", p.limite ? `v${p.limite.version}` : "", problemes(p).map((x) => x.texte).join(", ")])} /></>} />
+        actions={<>{gereLocalites && <Button variant="outline" size="sm" onClick={() => setImportLoc(true)}><Upload className="size-4" />Importer des localités</Button>}<BoutonExport nomFichier="pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Population est.", "Ménages est.", "Équipe", "Statut", "Îlots", "Îlots confiés", "Îlots avec limite", "Carte", "Limite", "Problèmes"]}
+          lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.populationEstimee, p.menagesEstimes, p.equipeCode, p.statut, p.nbIlots, p.nbIlotsAffectes, p.nbIlotsAvecGeojson, p.carte ? `v${p.carte.version}` : "", p.avecLimite ? "oui" : "", problemes(p).map((x) => x.texte).join(", ")])} /></>} />
       {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-4 lg:grid-cols-8">
         <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => { setStatut(""); setProbleme(""); }} actif={!statut && !probleme} />
         <Tuile titre="À affecter" valeur={n((p) => p.statut === "A_AFFECTER")} ton={n((p) => p.statut === "A_AFFECTER") ? TONS.alerte : undefined} onClick={() => basculeStatut("A_AFFECTER")} actif={statut === "A_AFFECTER"} />
@@ -78,7 +78,7 @@ export default function PagePreZd() {
         <Tuile titre="Découpage soumis" valeur={n((p) => p.statut === "DECOUPAGE_SOUMIS")} onClick={() => basculeStatut("DECOUPAGE_SOUMIS")} actif={statut === "DECOUPAGE_SOUMIS"} />
         <Tuile titre="Validées" valeur={n((p) => p.statut === "VALIDEE")} ton={TONS.ok} onClick={() => basculeStatut("VALIDEE")} actif={statut === "VALIDEE"} />
         <Tuile titre="Affectées sans carte" valeur={n((p) => !!p.equipeId && !p.carte)} ton={n((p) => !!p.equipeId && !p.carte) ? TONS.critique : undefined} detail="critique pour la tablette" onClick={() => basculeProbleme("sans-carte")} actif={probleme === "sans-carte"} />
-        <Tuile titre="Sans limite GeoJSON" valeur={n((p) => !p.limite)} ton={n((p) => !p.limite) ? TONS.alerte : undefined} detail={`${n((p) => p.nbIlotsAvecGeojson < p.nbIlots)} avec îlots incomplets`} onClick={() => basculeProbleme("sans-limite")} actif={probleme === "sans-limite"} />
+        <Tuile titre="Sans limite" valeur={n((p) => !p.avecLimite)} ton={n((p) => !p.avecLimite) ? TONS.alerte : undefined} detail={`${n((p) => p.nbIlotsAvecGeojson < p.nbIlots)} avec îlots incomplets`} onClick={() => basculeProbleme("sans-limite")} actif={probleme === "sans-limite"} />
       </CardContent></Card>}
       <Card><CardContent className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
@@ -91,7 +91,7 @@ export default function PagePreZd() {
             <option value="">Tous les statuts</option>{Object.entries(LIBELLES_PREZD).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </Choix>
           <Choix value={equipeF} onChange={setEquipeF} aria-label="Équipe"><option value="">Toutes les équipes</option><option value="aucune">Sans équipe</option>{equipes.data?.map((e) => <option key={e.id} value={e.code}>{e.code}</option>)}</Choix>
-          <Choix value={probleme} onChange={setProbleme} aria-label="Problème"><option value="">Tous les états de fichiers</option><option value="critique">Problèmes critiques</option><option value="sans-carte">Sans carte</option><option value="sans-limite">Sans limite GeoJSON</option><option value="ilots">Îlots sans GeoJSON</option></Choix>
+          <Choix value={probleme} onChange={setProbleme} aria-label="Problème"><option value="">Tous les états de fichiers</option><option value="critique">Problèmes critiques</option><option value="sans-carte">Sans carte</option><option value="sans-limite">Sans limite</option><option value="ilots">Îlots sans limite</option></Choix>
           <Input placeholder="Pré-ZD, commune, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Filtrer les pré-ZD" />
         </div>
         {peutAffecter && sel.size > 0 && (
@@ -111,7 +111,7 @@ export default function PagePreZd() {
               {peutAffecter && <TableHead className="w-8"><Checkbox aria-label="Tout sélectionner" checked={sel.size === liste.length && liste.length > 0}
                 onCheckedChange={(v) => setSel(v ? new Set(liste.map((p) => p.code)) : new Set())} /></TableHead>}
               <TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead className="text-right">Ménages est.</TableHead>
-              <TableHead>Équipe</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Îlots confiés</TableHead><TableHead>Carte</TableHead><TableHead>Limite GeoJSON</TableHead><TableHead className="text-right">Îlots GeoJSON</TableHead><TableHead>Localités</TableHead><TableHead>À corriger</TableHead>
+              <TableHead>Équipe</TableHead><TableHead>Statut</TableHead><TableHead className="text-right">Îlots confiés</TableHead><TableHead>Carte</TableHead><TableHead>Limite</TableHead><TableHead className="text-right">Îlots avec limite</TableHead><TableHead>Localités</TableHead><TableHead>À corriger</TableHead>
             </TableRow></TableHeader>
             <TableBody>{pag.lignes.map((p) => (
               <TableRow key={p.code} data-state={sel.has(p.code) ? "selected" : undefined} className={problemes(p).some((x) => x.grave) ? "bg-red-50/60" : undefined}>
@@ -124,8 +124,8 @@ export default function PagePreZd() {
                 <TableCell data-label="Statut"><div className="flex flex-wrap gap-1"><Statut valeur={p.statut as StatutPreZd} />{p.cloture?.cloturee && <Badge variant="secondary" title={`Clôturée par le chef${p.cloture.le ? " le " + dateHeure(p.cloture.le) : ""}${p.cloture.menages != null ? " · " + p.cloture.menages + " ménages" : ""}`}>Clôturée</Badge>}</div></TableCell>
                 <TableCell data-label="Îlots confiés" className="text-right tabular-nums">{p.nbIlotsAffectes} / {p.nbIlots}</TableCell>
                 <TableCell data-label="Carte">{p.carte ? <Badge variant="secondary" title={p.carte.nomFichier}>map v{String(p.carte.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell data-label="Limite GeoJSON">{p.limite ? <Badge variant="secondary" title={p.limite.nomFichier}>lim v{String(p.limite.version).padStart(2, "0")}</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
-                <TableCell data-label="Îlots GeoJSON" className="text-right tabular-nums" style={p.nbIlots && p.nbIlotsAvecGeojson < p.nbIlots ? { color: TONS.alerte } : undefined}>{p.nbIlotsAvecGeojson} / {p.nbIlots}</TableCell>
+                <TableCell data-label="Limite">{p.avecLimite ? <Badge variant="secondary" title="Envoyée dans REF_PREZD à l'affectation">en base</Badge> : <span className="text-muted-foreground">—</span>}</TableCell>
+                <TableCell data-label="Îlots avec limite" className="text-right tabular-nums" style={p.nbIlots && p.nbIlotsAvecGeojson < p.nbIlots ? { color: TONS.alerte } : undefined}>{p.nbIlotsAvecGeojson} / {p.nbIlots}</TableCell>
                 <TableCell data-label="Localités"><Button variant="ghost" size="sm" className="h-7 px-2" title={gereLocalites ? "Voir ou saisir les localités attendues" : "Voir les localités attendues"} onClick={() => setLocalites(p)}><MapPin className="size-3.5" />{p.nbLocalites || (gereLocalites ? "saisir" : "—")}</Button></TableCell>
                 <TableCell data-label="À corriger"><BadgesProblemes p={p} /></TableCell>
               </TableRow>))}

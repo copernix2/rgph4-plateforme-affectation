@@ -79,7 +79,7 @@ export interface PreZd {
   regionCode?: string; regionNom?: string; numero: string; populationEstimee?: number;
   menagesEstimes?: number; equipeId?: number; equipeCode?: string; statut: StatutPreZd;
   nbIlots: number; nbIlotsAffectes: number; nbIlotsTermines: number; nbIlotsAvecGeojson: number; versionRaster?: number;
-  carte?: Carte; limite?: Carte; nbLocalites: number; cloture?: CloturePreZd;
+  carte?: Carte; limite?: Carte; /** limite en base, envoyée dans REF_PREZD (RP_LIM) à l'affectation */ avecLimite: boolean; nbLocalites: number; cloture?: CloturePreZd;
 }
 export type TypePaquet = "RASTER_PREZD" | "VECTEUR_COMMUNE" | "LIMITE_PREZD" | "LIMITE_ILOT" | "LIMITE_ILOTS_PREZD" | "CARTE_COMMUNE" | "LIMITE_ZD";
 /** Résultat du rapprochement avec le dossier de fichiers de CSWeb (cartes copiées à la main dans map/ ou lim/). */

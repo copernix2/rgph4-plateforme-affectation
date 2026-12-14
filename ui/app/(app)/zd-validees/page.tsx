@@ -33,7 +33,7 @@ export default function PageZdValidees() {
   const communesValidees = (cv.data ?? []).filter((c) => !commune || c.code === commune);
   return (
     <>
-      <EnTete titre="ZD validées" description="Les zones de dénombrement issues des découpages validés : chaque ZD réunit les îlots que le chef d'équipe lui a attribués. Exports par commune, district ou région pour le labo SIG (GeoJSON, shapefile) et table de correspondance pré-ZD → ZD → îlots ; chaque commune validée se télécharge en un dossier complet. La limite de chaque ZD est aussi redescendue vers les tablettes (lim/zd_…)."
+      <EnTete titre="ZD validées" description="Les zones de dénombrement issues des découpages validés : chaque ZD réunit les îlots que le chef d'équipe lui a attribués. Exports par commune, district ou région pour le labo SIG (GeoJSON, shapefile) et table de correspondance pré-ZD → ZD → îlots ; chaque commune validée se télécharge en un dossier complet."
         actions={<>
           <Button variant="outline" size="sm" disabled={!t?.zd} onClick={() => exporter("geojson")}><Download className="size-4" />GeoJSON</Button>
           <Button variant="outline" size="sm" disabled={!t?.zd} onClick={() => exporter("zip")}><Download className="size-4" />Shapefile (zip)</Button>

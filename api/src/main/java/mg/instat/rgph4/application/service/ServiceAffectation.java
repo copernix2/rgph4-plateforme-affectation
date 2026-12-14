@@ -255,6 +255,7 @@ public class ServiceAffectation {
             Map<String, String> rs = regions.findAll().stream().collect(Collectors.toMap(Region::getCode, Region::getNom));
             List<String> codes = liste.stream().map(PreZd::getCode).toList();
             Map<String, Long> nbLocalites = localites.compterParPreZd().stream().collect(Collectors.toMap(o -> (String) o[0], o -> (Long) o[1]));
+            Set<String> avecLimite = codes.isEmpty() ? Set.of() : new HashSet<>(preZds.codesAvecLimite()); // limite en base → RP_LIM de REF_PREZD
             Map<String, List<Ilot>> parPreZd = ilots.findByPreZdCodeIn(codes).stream().collect(Collectors.groupingBy(Ilot::getPreZdCode));
             List<PaquetCarte> publies = codes.isEmpty() ? List.of() : paquets.findByStatutAndPreZdCodeIn(StatutPaquet.PUBLIE, codes);
             Map<String, PaquetCarte> cartes = new HashMap<>(), limites = new HashMap<>();
@@ -275,7 +276,7 @@ public class ServiceAffectation {
                         (int) is.stream().filter(i -> i.getAgentId() != null).count(),
                         (int) is.stream().filter(i -> i.getStatut() == StatutIlot.TERMINE).count(),
                         (int) is.stream().filter(i -> Boolean.TRUE.equals(i.getAvecGeometrie())).count(),
-                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())),
+                        carte == null ? null : carte.getVersion(), Vues.CarteVue.de(carte), Vues.CarteVue.de(limites.get(p.getCode())), avecLimite.contains(p.getCode()),
                         nbLocalites.getOrDefault(p.getCode(), 0L).intValue(),
                         new Vues.ClotureVue(p.isCloturee(), p.getClotureLe(), p.getCloturePar(), p.getClotureIlots(), p.getClotureUd(), p.getClotureMenages()));
             }).toList();
