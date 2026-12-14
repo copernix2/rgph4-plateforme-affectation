@@ -77,7 +77,7 @@ if [ -d "$CSWEB_DIR" ]; then
           [ -n "$LISTE_DICTS" ] && echo "DELETE h FROM cspro_sync_history h JOIN cspro_dictionaries d ON d.id = h.dictionary_id WHERE d.dictionary_name IN (${LISTE_DICTS%,});"
           echo "SET FOREIGN_KEY_CHECKS=1;"; })
   printf '%s\n' "$SQL" | mysql_csweb || echo "  ÉCHEC : cas CSWeb non vidés"
-  (cd "$CSWEB_DIR" && unset COMPOSE_FILE COMPOSE_PROJECT_NAME && docker compose exec -T csweb sh -c 'rm -rf files/lim/* files/ilots files/RGPH4 2>/dev/null; true')
+  (cd "$CSWEB_DIR" && unset COMPOSE_FILE COMPOSE_PROJECT_NAME && docker compose exec -T csweb sh -c 'rm -rf files/lim files/ilots files/RGPH4 2>/dev/null; true')
   # un seul TRUNCATE de toutes les tables (les tables du breakout se référencent par clés étrangères, ex. affect_af_rec)
   # seulement les tables des dictionnaires vidés (préfixe = nom du dictionnaire sans _DICT, en minuscules : ud_, affect_…)
   PREFIXES=$(for d in $DICTS; do printf "'%s'," "$(echo "${d%_DICT}" | tr 'A-Z' 'a-z')"; done)
