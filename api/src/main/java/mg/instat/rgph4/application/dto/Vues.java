@@ -82,7 +82,12 @@ public final class Vues {
     /** Une ligne du compte rendu d'import du vivier : CREE, EXISTANT (coordonnées mises à jour) ou ERREUR. */
     public record AgentImporte(int ligne, String statut, String nom, String prenom, String telephone, String zone, String message) {}
 
-    public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) {}
+    /** Équipe demandée par les colonnes equipe;fonction de l'import : statut CREEE, EXISTANTE (import rejoué) ou ERREUR. */
+    public record EquipeImportee(String repere, String statut, String message, EquipeComposee composee) {}
+
+    public record ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes, List<EquipeImportee> equipes) {
+        public ResultatImportAgents(int crees, int existants, int erreurs, List<AgentImporte> lignes) { this(crees, existants, erreurs, lignes, List.of()); }
+    }
 
     /** Une ligne du compte rendu d'import des comptes (fichier à la manière de Kairos) : CREE, EXISTANT (mis à jour) ou ERREUR.
      *  motDePasse n'est renseigné que s'il a été tiré au hasard par l'import (colonne vide) : il n'est montré qu'une fois. */

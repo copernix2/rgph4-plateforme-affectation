@@ -32,9 +32,12 @@ public class ControleurEquipes {
     @GetMapping("/{id}")
     public Vues.EquipeVue lire(@PathVariable Long id) { return service.lire(id); }
 
-    /** Compose une équipe : chef puis agents choisis dans le vivier ; renvoie les comptes de tablette (mots de passe montrés une fois). */
+    /**
+     * Compose une équipe : chef puis agents choisis dans le vivier ; renvoie les comptes de tablette (mots de passe montrés une fois).
+     * L'administrateur partout ; un coordonnateur (equipes.composer) dans son territoire seulement.
+     */
     @PostMapping
-    @PreAuthorize("hasAuthority('equipes.gerer')")
+    @PreAuthorize("hasAnyAuthority('equipes.gerer', 'equipes.composer')")
     public Vues.EquipeComposee creer(@Valid @RequestBody Requetes.CreerEquipe r) { return service.creer(r); }
 
     @PutMapping("/{id}")

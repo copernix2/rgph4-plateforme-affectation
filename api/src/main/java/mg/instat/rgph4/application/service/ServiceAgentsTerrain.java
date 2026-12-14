@@ -8,6 +8,7 @@ import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.domain.entity.AgentTerrain;
 import mg.instat.rgph4.domain.entity.District;
 import mg.instat.rgph4.domain.entity.Equipe;
+import mg.instat.rgph4.domain.entity.Permission;
 import mg.instat.rgph4.domain.entity.Utilisateur;
 import mg.instat.rgph4.domain.repository.*;
 import org.springframework.stereotype.Service;
@@ -88,20 +89,28 @@ public class ServiceAgentsTerrain {
     }
 
     /**
-     * Import CSV du vivier. Colonnes : nom;prenom;telephone;email;zone (zone = code de région ou de district, facultatif).
-     * Rejouable : une personne déjà présente (même nom, prénom et téléphone) voit ses coordonnées mises à jour.
+     * Import CSV du vivier. Colonnes : nom;prenom;telephone;email;zone (zone = code de région ou de district, facultatif),
+     * puis, facultatives, equipe;fonction (demande d'Oumar du 14/12/2026) : les lignes qui portent le même repère d'équipe
+     * (A, B, 1, 2…) forment une équipe dont le chef est la ligne de fonction CHEF ; l'équipe est créée comme dans
+     * « Créer une équipe » (code suivant de la phase par défaut, comptes tablette), si l'utilisateur a le droit de créer des équipes.
+     * Rejouable : une personne déjà présente (même nom, prénom et téléphone) voit ses coordonnées mises à jour, et une équipe
+     * dont tous les membres sont déjà ensemble n'est pas recréée.
      */
     @Transactional
     public Vues.ResultatImportAgents importer(InputStream csv) throws IOException {
         List<String[]> lignes = ServiceReferentiel.lireCsv(csv, 1, false);
         List<AgentTerrain> tous = new ArrayList<>(agents.findAll());
         List<Vues.AgentImporte> res = new ArrayList<>();
+        Map<String, List<LigneEquipe>> groupes = new LinkedHashMap<>();
+        Set<String> groupesEnErreur = new HashSet<>();
         int crees = 0, existants = 0, erreurs = 0, n = 1;
         for (String[] l : lignes) {
             n++;
             String nom = l[0].trim(), prenom = col(l, 1), email = col(l, 3), zoneTexte = col(l, 4);
             String tel = col(l, 2);
+            String repere = col(l, 5), fonction = col(l, 6);
             try {
+                boolean chef = estChef(fonction);
                 tel = telephone(tel);
                 final String telephone = tel;
                 if (nom.isEmpty()) throw ErreurMetier.invalide("nom manquant");
@@ -118,6 +127,7 @@ public class ServiceAgentsTerrain {
                     if (zoneTexte != null) { a.setRegionCode(zone[0]); a.setDistrictCode(zone[1]); }
                     existants++;
                     res.add(new Vues.AgentImporte(n, "EXISTANT", nom, prenom, tel, zoneTexte, "déjà dans le vivier, coordonnées mises à jour"));
+                    if (repere != null) groupes.computeIfAbsent(repere, k -> new ArrayList<>()).add(new LigneEquipe(n, a, chef));
                     continue;
                 }
                 AgentTerrain a = agents.save(AgentTerrain.builder().nom(nom).prenom(prenom).telephone(tel).email(email)
@@ -125,13 +135,71 @@ public class ServiceAgentsTerrain {
                 tous.add(a);
                 crees++;
                 res.add(new Vues.AgentImporte(n, "CREE", nom, prenom, tel, zoneTexte, null));
+                if (repere != null) groupes.computeIfAbsent(repere, k -> new ArrayList<>()).add(new LigneEquipe(n, a, chef));
             } catch (ErreurMetier ex) {
                 erreurs++;
                 res.add(new Vues.AgentImporte(n, "ERREUR", nom, prenom, tel, zoneTexte, ex.getMessage()));
+                if (repere != null) { groupes.computeIfAbsent(repere, k -> new ArrayList<>()); groupesEnErreur.add(repere); }
             }
         }
-        journal.tracer("IMPORT_AGENTS_TERRAIN", "AGENT_TERRAIN", null, Map.of("crees", crees, "existants", existants, "erreurs", erreurs));
-        return new Vues.ResultatImportAgents(crees, existants, erreurs, res);
+        List<Vues.EquipeImportee> equipesImportees = composerEquipes(groupes, groupesEnErreur);
+        journal.tracer("IMPORT_AGENTS_TERRAIN", "AGENT_TERRAIN", null, Map.of("crees", crees, "existants", existants, "erreurs", erreurs,
+                "equipesCreees", equipesImportees.stream().filter(x -> x.statut().equals("CREEE")).count()));
+        return new Vues.ResultatImportAgents(crees, existants, erreurs, res, equipesImportees);
+    }
+
+    private record LigneEquipe(int ligne, AgentTerrain agent, boolean chef) {}
+
+    /**
+     * Équipes demandées par la colonne equipe. Tout est vérifié AVANT d'appeler la création (une erreur levée dans
+     * ServiceEquipe.creer annulerait l'import entier) : un seul chef, personnes disponibles et dans le territoire.
+     */
+    private List<Vues.EquipeImportee> composerEquipes(Map<String, List<LigneEquipe>> groupes, Set<String> groupesEnErreur) {
+        if (groupes.isEmpty()) return List.of();
+        UtilisateurSession u = courant.utilisateur();
+        boolean peutCreer = u.a(Permission.EQUIPES_COMPOSER) || u.a(Permission.EQUIPES_GERER);
+        List<Vues.EquipeImportee> res = new ArrayList<>();
+        for (Map.Entry<String, List<LigneEquipe>> g : groupes.entrySet()) {
+            String repere = g.getKey();
+            List<LigneEquipe> ls = g.getValue();
+            if (!peutCreer) { res.add(erreur(repere, "vous n'avez pas le droit de créer des équipes : les personnes sont seulement ajoutées au vivier")); continue; }
+            if (groupesEnErreur.contains(repere)) { res.add(erreur(repere, "une ligne de cette équipe est en erreur : corrigez-la puis réimportez le fichier")); continue; }
+            List<LigneEquipe> chefs = ls.stream().filter(LigneEquipe::chef).toList();
+            if (chefs.size() != 1) { res.add(erreur(repere, chefs.isEmpty() ? "aucune ligne de fonction CHEF" : chefs.size() + " lignes de fonction CHEF (une seule attendue)")); continue; }
+            List<AgentTerrain> agentsDuGroupe = ls.stream().filter(x -> !x.chef()).map(LigneEquipe::agent).toList();
+            if (agentsDuGroupe.size() > 99) { res.add(erreur(repere, "une équipe compte 99 agents au plus")); continue; }
+            // import rejoué : toutes les personnes sont déjà ensemble dans une même équipe
+            Set<Long> equipesDesMembres = ls.stream().map(x -> equipeDe(x.agent())).collect(Collectors.toSet());
+            if (equipesDesMembres.size() == 1 && !equipesDesMembres.contains(null)) {
+                Long id = equipesDesMembres.iterator().next();
+                res.add(new Vues.EquipeImportee(repere, "EXISTANTE", "déjà créée : équipe " + equipes.findById(id).map(Equipe::getCode).orElse("?"), null));
+                continue;
+            }
+            Optional<LigneEquipe> prise = ls.stream().filter(x -> !x.agent().estDisponible()).findFirst();
+            if (prise.isPresent()) { res.add(erreur(repere, "ligne " + prise.get().ligne() + " : " + prise.get().agent().nomComplet() + " est déjà membre d'une autre équipe")); continue; }
+            Optional<LigneEquipe> horsZone = ls.stream().filter(x -> !perimetre.zoneGeree(x.agent().getRegionCode(), x.agent().getDistrictCode())).findFirst();
+            if (horsZone.isPresent()) { res.add(erreur(repere, "ligne " + horsZone.get().ligne() + " : " + horsZone.get().agent().nomComplet() + " est hors de votre territoire (colonne zone)")); continue; }
+            AgentTerrain chef = chefs.get(0).agent();
+            if (chef.getRegionCode() == null && chef.getDistrictCode() == null && !u.estNational()) { res.add(erreur(repere, "le chef n'a pas de zone")); continue; }
+            Vues.EquipeComposee c = serviceEquipe.creer(new Requetes.CreerEquipe(null, chef.getId(), agentsDuGroupe.stream().map(AgentTerrain::getId).toList(), null, null));
+            res.add(new Vues.EquipeImportee(repere, "CREEE", "équipe " + c.equipe().code() + " créée avec " + c.comptes().size() + " compte(s) tablette", c));
+        }
+        return res;
+    }
+
+    private static Vues.EquipeImportee erreur(String repere, String message) { return new Vues.EquipeImportee(repere, "ERREUR", message, null); }
+
+    private Long equipeDe(AgentTerrain a) {
+        return a.getUtilisateurId() == null ? null : utilisateurs.findById(a.getUtilisateurId()).map(Utilisateur::getEquipeId).orElse(null);
+    }
+
+    /** Fonction de la ligne : CHEF (ou « chef d'équipe », C) ; tout le reste, vide compris, = agent cartographe. */
+    static boolean estChef(String fonction) {
+        if (fonction == null) return false;
+        String f = fonction.trim().toUpperCase(Locale.ROOT);
+        if (f.startsWith("CHEF") || f.equals("C")) return true;
+        if (f.isEmpty() || f.startsWith("AGENT") || f.equals("A") || f.startsWith("CARTO")) return false;
+        throw ErreurMetier.invalide("fonction « " + fonction + " » inconnue : CHEF ou AGENT");
     }
 
     // ---------- territoire du coordonnateur ----------

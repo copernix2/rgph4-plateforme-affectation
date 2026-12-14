@@ -278,6 +278,17 @@ public class GenerateurCasEquipe {
                 ORDER BY f.numero""", preZd);
     }
 
+    /**
+     * Ce qui empêche de faire le cahier commune d'une commune (demande d'Oumar du 14/12/2026 : le cahier commune doit être fait
+     * avant l'assignation, pour que les agents aient la liste des fokontany). Vide quand le cahier peut partir avec sa liste COM2.
+     */
+    public Optional<String> obstacleCahierCommune(String communeCode) {
+        if (dicos.commune().isEmpty()) return Optional.of("le dictionnaire du cahier commune (COM_DICT) n'est pas chargé sur la plateforme");
+        if (fokontanyDeLaCommune(communeCode).isEmpty())
+            return Optional.of("aucun fokontany de la commune " + communeCode + " dans le référentiel, le cahier commune n'aurait pas la liste des fokontany : importez d'abord le dossier SIG de la commune");
+        return Optional.empty();
+    }
+
     /** Fokontany d'une commune (numéro sur 3 positions et nom), dans l'ordre des numéros. */
     List<Map<String, Object>> fokontanyDeLaCommune(String communeCode) {
         return jdbc.queryForList("SELECT numero, nom FROM fokontany WHERE commune_code = ? AND numero ~ '^[0-9]{1,3}$' ORDER BY numero", communeCode);

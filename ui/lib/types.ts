@@ -92,7 +92,9 @@ export interface AgentTerrain {
   disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string;
 }
 export interface AgentImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; nom?: string; prenom?: string; telephone?: string; zone?: string; message?: string }
-export interface ResultatImportAgents { crees: number; existants: number; erreurs: number; lignes: AgentImporte[] }
+/** Équipe demandée par les colonnes equipe;fonction de l'import (14/12/2026). */
+export interface EquipeImportee { repere: string; statut: "CREEE" | "EXISTANTE" | "ERREUR"; message?: string; composee?: EquipeComposee }
+export interface ResultatImportAgents { crees: number; existants: number; erreurs: number; lignes: AgentImporte[]; equipes?: EquipeImportee[] }
 /** Ligne du compte rendu d'import des comptes web ; motDePasse n'est présent que s'il a été tiré au hasard (montré une fois). */
 export interface CompteImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; login: string; nom?: string; prenom?: string; role?: string; zone?: string; motDePasse?: string; message?: string }
 export interface ResultatImportComptes { crees: number; existants: number; erreurs: number; lignes: CompteImporte[] }

@@ -29,9 +29,12 @@ public enum Permission {
     // Équipes et affectation
     EQUIPES_LIRE("equipes.lire", Domaine.EQUIPES, "Voir les équipes et le vivier", G.SUPERVISION_CONTROLE),
     EQUIPES_GERER("equipes.gerer", Domaine.EQUIPES, "Créer, modifier et supprimer les équipes, changer leur phase", EnumSet.of(ADMIN), true, false),
+    // Demande d'Oumar du 14/12/2026 : les coordonnateurs créent les équipes de leur territoire à partir des agents dont ils disposent
+    EQUIPES_COMPOSER("equipes.composer", Domaine.EQUIPES, "Créer les équipes de son territoire à partir du vivier (saisie ou import)", G.SUPERVISION),
     VIVIER_GERER("vivier.gerer", Domaine.EQUIPES, "Ajouter, importer et modifier les agents du vivier", G.SUPERVISION),
     MEMBRES_GERER("membres.gerer", Domaine.EQUIPES, "Ajouter et retirer des membres d'une équipe", G.SUPERVISION),
-    AFFECTATION_COMMUNES("affectation.communes", Domaine.EQUIPES, "Affecter les communes et les pré-ZD aux équipes", G.NATIONAUX),
+    // 14/12/2026 : ouverte aux coordonnateurs régionaux et de district, dans leur territoire (ServiceAffectation)
+    AFFECTATION_COMMUNES("affectation.communes", Domaine.EQUIPES, "Affecter les communes et les pré-ZD aux équipes de son territoire", G.SUPERVISION),
     PRE_ZD_LIRE("pre_zd.lire", Domaine.EQUIPES, "Voir les pré-ZD et leurs îlots", G.SUPERVISION_CONTROLE_GEO),
     // Contrôle qualité
     DECOUPAGES_LIRE("decoupages.lire", Domaine.CONTROLE, "Voir les découpages en ZD", EnumSet.of(ADMIN, SUPERVISEUR_NATIONAL, SUPERVISEUR_REGIONAL, SUPERVISEUR_DEPARTEMENTAL, CONTROLEUR, CHEF_EQUIPE)),

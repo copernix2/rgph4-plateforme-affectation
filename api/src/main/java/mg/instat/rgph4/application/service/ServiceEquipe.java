@@ -66,7 +66,15 @@ public class ServiceEquipe {
         if (membres.size() > 99) throw ErreurMetier.invalide("Une équipe compte 99 agents au plus");
 
         String[] zone = r.regionCode() != null || r.districtCode() != null ? zone(r.regionCode(), r.districtCode())
-                : new String[]{chef.getRegionCode(), chef.getDistrictCode()};
+                : chef.getRegionCode() != null || chef.getDistrictCode() != null ? new String[]{chef.getRegionCode(), chef.getDistrictCode()}
+                : perimetre.zoneParDefaut();
+        // un coordonnateur compose les équipes de son territoire, avec des personnes recrutées dans ce territoire (demande du 14/12/2026)
+        if (!perimetre.zoneGeree(zone[0], zone[1]))
+            throw ErreurMetier.interdit("La zone de l'équipe est hors de votre territoire : choisissez votre région ou un de vos districts");
+        for (AgentTerrain a : concat(chef, membres)) {
+            if (!perimetre.zoneGeree(a.getRegionCode(), a.getDistrictCode()))
+                throw ErreurMetier.interdit(a.nomComplet() + " est recruté hors de votre territoire : seul l'administrateur peut l'envoyer dans ce district");
+        }
         String code;
         try {
             code = IdentifiantsTablette.codeEquipeSuivant(equipes.findByPhaseOrderByCode(phase).stream().map(Equipe::getCode).toList());
@@ -244,6 +252,10 @@ public class ServiceEquipe {
         AgentTerrain a = agentsTerrain.findById(agentTerrainId).orElseThrow(() -> ErreurMetier.introuvable("Agent introuvable dans le vivier : " + agentTerrainId));
         if (!a.estDisponible()) throw ErreurMetier.conflit(a.nomComplet() + " est déjà membre d'une équipe");
         return a;
+    }
+
+    private static List<AgentTerrain> concat(AgentTerrain chef, List<AgentTerrain> agents) {
+        List<AgentTerrain> l = new ArrayList<>(agents); l.add(0, chef); return l;
     }
 
     private Equipe equipe(Long id) { return equipes.findById(id).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable")); }

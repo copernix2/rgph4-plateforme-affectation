@@ -39,6 +39,7 @@ public class ServiceAffectation {
     private final ServiceJournal journal;
     private final ServiceDepotCsweb depot;
     private final LocaliteRepository localites;
+    private final GenerateurCasEquipe generateur;
 
     // ---------- 1. Commune -> équipe ----------
 
@@ -46,11 +47,13 @@ public class ServiceAffectation {
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public void affecterCommune(Requetes.AffecterCommune r) {
         if (!communes.existsById(r.communeCode())) throw ErreurMetier.introuvable("Commune inconnue : " + r.communeCode());
-        Equipe e = equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
+        Equipe e = equipeDuTerritoire(r.equipeId());
+        communeDuTerritoire(r.communeCode());
         if (!e.isActif()) throw ErreurMetier.invalide("L'équipe " + e.getCode() + " est désactivée");
         if (preZds.findByCommuneCodeOrderByCode(r.communeCode()).isEmpty()) {
             throw ErreurMetier.invalide("La commune " + r.communeCode() + " n'a pas encore de pré-ZD : importez son dossier SIG (ou ses pré-ZD) avant de l'affecter");
         }
+        cahierCommunePossible(r.communeCode());
         if (!affectations.existsByCommuneCodeAndEquipeId(r.communeCode(), r.equipeId())) {
             affectations.save(AffectationCommune.builder().communeCode(r.communeCode()).equipeId(r.equipeId())
                     .affectePar(courant.utilisateur().login()).build());
@@ -75,6 +78,7 @@ public class ServiceAffectation {
     public void retirerCommune(String communeCode, Long equipeId) {
         AffectationCommune a = affectations.findByCommuneCodeAndEquipeId(communeCode, equipeId)
                 .orElseThrow(() -> ErreurMetier.introuvable("Affectation introuvable"));
+        communeDuTerritoire(communeCode);
         if (preZds.countByCommuneCodeAndEquipeId(communeCode, equipeId) > 0) {
             throw ErreurMetier.conflit("L'équipe a encore des pré-ZD dans cette commune : retirez-les d'abord");
         }
@@ -112,15 +116,17 @@ public class ServiceAffectation {
     @Transactional
     @CacheEvict(cacheNames = "reporting", allEntries = true)
     public List<Vues.PreZdVue> affecterPreZd(Requetes.AffecterPreZd r) {
-        Equipe e = r.equipeId() == null ? null : equipes.findById(r.equipeId()).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"));
+        Equipe e = r.equipeId() == null ? null : equipeDuTerritoire(r.equipeId());
         Set<Long> touchees = new HashSet<>();
         List<PreZd> modifiees = new ArrayList<>();
         Map<String, PreZd> chargees = preZds.findAllById(r.preZdCodes()).stream().collect(Collectors.toMap(PreZd::getCode, p -> p));
         Set<String> communesDeLEquipe = e == null ? Set.of()
                 : affectations.findByEquipeId(e.getId()).stream().map(AffectationCommune::getCommuneCode).collect(Collectors.toSet());
+        Set<String> communesVerifiees = new HashSet<>();
         for (String code : r.preZdCodes()) {
             PreZd p = chargees.get(code);
             if (p == null) throw ErreurMetier.introuvable("Pré-ZD introuvable : " + code);
+            communeDuTerritoire(p.getCommuneCode());
             if (p.getStatut() == StatutPreZd.DECOUPAGE_SOUMIS || p.getStatut() == StatutPreZd.VALIDEE) {
                 throw ErreurMetier.conflit("La pré-ZD " + code + " a déjà un découpage soumis ou validé");
             }
@@ -128,6 +134,7 @@ public class ServiceAffectation {
                 throw ErreurMetier.invalide("L'équipe " + e.getCode() + " n'est pas affectée à la commune " + p.getCommuneCode()
                         + " : affectez d'abord la commune");
             }
+            if (e != null && communesVerifiees.add(p.getCommuneCode())) cahierCommunePossible(p.getCommuneCode());
             if (Objects.equals(p.getEquipeId(), r.equipeId())) continue;
             if (p.getEquipeId() != null) touchees.add(p.getEquipeId());
             p.setEquipeId(r.equipeId());
@@ -143,6 +150,29 @@ public class ServiceAffectation {
         if (e != null) touchees.add(e.getId());
         depot.demanderManifestes(touchees);
         return modifiees.stream().collect(vuesPreZd());
+    }
+
+    // ---------- règles communes aux affectations 1 et 2 ----------
+
+    /**
+     * Territoire du coordonnateur (14/12/2026) : l'administrateur et le national partout ; le régional et le départemental
+     * n'affectent que les communes de leur territoire, à des équipes de leur territoire.
+     */
+    private void communeDuTerritoire(String communeCode) {
+        if (!courant.utilisateur().estNational()) perimetre.communeVisible(communeCode);
+    }
+
+    private Equipe equipeDuTerritoire(Long equipeId) {
+        return courant.utilisateur().estNational()
+                ? equipes.findById(equipeId).orElseThrow(() -> ErreurMetier.introuvable("Équipe introuvable"))
+                : perimetre.equipeGeree(equipeId);
+    }
+
+    /** Le cahier commune (et sa liste de fokontany) part vers la tablette du chef avant toute assignation dans la commune. */
+    private void cahierCommunePossible(String communeCode) {
+        generateur.obstacleCahierCommune(communeCode).ifPresent(m -> {
+            throw ErreurMetier.invalide("Affectation impossible dans la commune " + communeCode + " : " + m);
+        });
     }
 
     // ---------- 3. Lot d'îlots -> agent (chef d'équipe) ----------

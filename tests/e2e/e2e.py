@@ -192,7 +192,7 @@ check("préparation : synchro non vérifiable sans historique CSWeb (réserve)",
 c,lp=req("GET","/api/communes/preparation",dep); check("préparation de toutes les communes du district",c==200 and {x["code"] for x in lp}=={"9901","9902"} and all("feu" in x for x in lp),lp)
 c,j=req("GET","/api/communes/9999/preparation",dep); check("préparation commune hors périmètre refusée",c in (403,404),(c,j))
 c,j=req("GET","/api/communes/9901/detail",ch2); check("chef d'équipe sans accès au détail commune",c==403,(c,j))
-c,j=req("POST","/api/affectations/communes",dep,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("départemental n'affecte pas",c==403,(c,j))
+c,j=req("POST","/api/affectations/communes",dep,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("départemental affecte une commune de son district (14/12)",c in(200,201,204),(c,j))
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9902","equipeId":e2,"toutesLesPreZd":True}); check("affecter toute la commune 9902→EQ-D02",c in(200,201,204),j)
 c,pz2=req("GET","/api/pre-zd?commune=9902",cen); check("toutes les pré-ZD de 9902 affectées à EQ-D02",c==200 and all(p.get("equipeCode")=="EQ-D02" for p in pz2),pz2)
 c,j=req("POST","/api/affectations/communes",cen,{"communeCode":"9901","equipeId":e2,"preZdCodes":codes[2:3]}); check("affecter une partie (1 pré-ZD) 9901→EQ-D02",c in(200,201,204),j)
@@ -398,7 +398,7 @@ c,viv=req("GET","/api/agents-terrain?disponibles=true",cen); check("vivier : age
 vid={(a["nom"],a["prenom"]):a["id"] for a in (viv if c==200 else [])}
 chefT=None
 if len(vid)>=5:
-    c,eqc=req("POST","/api/equipes",cen,{"phase":1,"chefId":vid[("RAKOTO","Jean")],"agentIds":[vid[("RABE","Marie")],vid[("RANDRIA","Paul")]]}); check("national ne compose pas d'équipe (réservé à l'admin)",c==403,c)
+    c,eqc=req("POST","/api/equipes",ch,{"phase":1,"chefId":vid[("RAKOTO","Jean")],"agentIds":[vid[("RABE","Marie")],vid[("RANDRIA","Paul")]]}); check("un chef d'équipe ne compose pas d'équipe",c==403,c)
     c,eqc=req("POST","/api/equipes",adm,{"phase":1,"chefId":vid[("RAKOTO","Jean")],"agentIds":[vid[("RABE","Marie")],vid[("RANDRIA","Paul")]]})
     check("équipe terrain composée : code 003 (EQ-D01/EQ-D02 occupent 1 et 2), zone du chef 9901", c in(200,201) and eqc["equipe"]["code"]=="003" and eqc["equipe"]["districtCode"]=="9901" and eqc["equipe"]["regionCode"]=="99", eqc)
     if c in(200,201):
@@ -587,6 +587,22 @@ c,j=req("POST","/api/systeme/csweb/dictionnaires",cen); check("déclaration des 
 c,j=req("GET","/api/systeme/sonde"); check("sonde publique sans jeton : OK ou DEGRADE avec codes seulement",c in (200,503) and j.get("etat") in ("OK","DEGRADE") and isinstance(j.get("problemes"),list) and all(isinstance(x,str) for x in j["problemes"]),(c,j))
 c,j=req("GET","/api/systeme/etat",ch); check("état système : problèmes de surveillance et sauvegarde exposés", "problemes" in j and isinstance(j["problemes"],list) and "sauvegarde" in j,{k:j.get(k) for k in ("problemes","sauvegarde")})
 check("état système : réplication lue sur la base (principale, sans secondaire)", j.get("replication") is not None and j["replication"].get("primaire") is True and j["replication"].get("secondaires")==[] and not any(p.get("code","").startswith("REPLICATION") for p in j["problemes"]), j.get("replication"))
+# --- 14/12 : les coordonnateurs créent les équipes de leur territoire (saisie ou import equipe;fonction) et font les affectations ---
+csv=("nom;prenom;telephone;email;zone;equipe;fonction\n"
+     "RAVELO;Chef;;;9901;R1;CHEF\nRAVELO;Agent1;;;9901;R1;AGENT\nRAVELO;Agent2;;;9901;R1;\n"
+     "RAVELO;SansChef;;;9901;R2;AGENT\nRAVELO;Libre;;;9901;;\n").encode("utf-8")
+body,ct=multipart("equipes.csv",csv); c,imp=req("POST","/api/agents-terrain/import",sup,raw=body,ct=ct)
+eqi={x["repere"]:x for x in (imp.get("equipes") or [])} if c==200 else {}
+check("import du régional : 5 agents, équipe R1 créée (chef + 2 agents), R2 refusée sans chef", c==200 and imp["crees"]==5 and eqi.get("R1",{}).get("statut")=="CREEE" and len(eqi["R1"]["composee"]["comptes"])==3 and eqi.get("R2",{}).get("statut")=="ERREUR", imp if c!=200 else eqi)
+body,ct=multipart("equipes.csv",csv); c,imp2=req("POST","/api/agents-terrain/import",sup,raw=body,ct=ct)
+check("import rejoué : équipe R1 déjà créée, pas de doublon", c==200 and {x["repere"]:x["statut"] for x in imp2.get("equipes",[])}.get("R1")=="EXISTANTE", imp2 if c!=200 else imp2.get("equipes"))
+eR1=eqi.get("R1",{}).get("composee",{}).get("equipe",{}).get("id")
+if eR1:
+    c,j=req("POST","/api/affectations/communes",sup,{"communeCode":"9901","equipeId":eR1}); check("le régional affecte une commune de sa région à son équipe",c in(200,201,204),(c,j))
+    c,j=req("POST","/api/affectations/communes",sup,{"communeCode":"11105","equipeId":eR1}); check("commune hors de sa région refusée au régional",c==403,(c,j))
+c,viv=req("GET","/api/agents-terrain?disponibles=true",dep); lib=[x for x in viv if x["nom"]=="RAVELO"] if c==200 else []
+if len(lib)>=2:
+    c,j=req("POST","/api/equipes",dep,{"chefId":lib[0]["id"],"agentIds":[lib[1]["id"]]}); check("le départemental crée une équipe de son district depuis le vivier", c in(200,201) and j["equipe"]["districtCode"]=="9901" and len(j["comptes"])==2, (c,j))
 for pth in ["/","/login","/tableau-de-bord","/carte"]:
     r=urllib.request.Request(B+pth)
     try:
