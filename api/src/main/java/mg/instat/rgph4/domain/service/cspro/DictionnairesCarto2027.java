@@ -13,7 +13,11 @@ import java.util.*;
  *  - EQUIPE_TERRAIN_DICT : la liste des chefs et agents (clé = login), reçue en entier par toutes les tablettes ;
  *  - COM_DICT (cahier commune, demande d'Oumar du 06/12) : posé à l'affectation d'une commune (clé phase + équipe + commune) ;
  *    la plateforme ne rédige que ses items de COM1 (libellés, population projetée), le chef remplit le reste sur la tablette :
- *    à chaque écriture le cas est relu dans CSWeb et seules les positions de ces items sont réécrites ; jamais supprimé.
+ *    à chaque écriture le cas est relu dans CSWeb et seules les positions de ces items sont réécrites ; jamais supprimé ;
+ *  - ILOT_DICT (refonte des limites, décision d'Oumar du 14/12/2026 : plus de fichiers GeoJSON) : la plateforme crée le cas de chaque
+ *    îlot avec sa limite d'origine (enregistrement IL_GEO, IL_GEO_SRC = 1) et ne réécrit que la limite tant que la tablette n'a pas
+ *    validé l'îlot (IL_VALID = 0 et IL_GEO_SRC différent de 2) ; ensuite elle n'y touche plus ; jamais supprimé. La limite de la
+ *    pré-ZD voyage de la même façon dans REF_PREZD (enregistrement RP_LIM, entièrement rédigé par la plateforme).
  */
 public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions, Map<String, String> sources) {
 
@@ -22,6 +26,9 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
     public static final String AFFECT = "AFFECT_DICT";
     public static final String EQUIPE_TERRAIN = "EQUIPE_TERRAIN_DICT";
     public static final String COMMUNE = "COM_DICT";
+    public static final String ILOT = "ILOT_DICT";
+    /** Plafond d'occurrences des sommets d'une limite (IL_GEO d'un îlot, RP_LIM d'une pré-ZD), accord d'Oumar du 14/12/2026. */
+    public static final int SOMMETS_MAX = 2000;
 
     /** Items rédigés par la plateforme dans un dictionnaire partagé avec la tablette (tout le reste du cas est conservé). Depuis le
      *  07/12/2026 tous les dictionnaires sont synchronisés dans les deux sens : chacun est donc partagé.
@@ -32,7 +39,9 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
             // (contrôle AF_CTRL*, annulation AF_ANNUL* et items de connexion de la tablette conservés)
             AFFECT, Set.of("AF_UUID", "AF_AGENT", "AF_ACTIF", "AF_PAR", "AF_DATE", "AF_SOURCE"),
             EQUIPE_TERRAIN, Set.of("CX101", "CX102", "CX105", "CX106", "CX107C", "CX108"),
-            BATI, Set.of("BT_LAT", "BT_LON", "BT_SOURCE"));
+            BATI, Set.of("BT_LAT", "BT_LON", "BT_SOURCE"),
+            // 14/12/2026 : limite d'origine de l'îlot ; le reste du cas (validation, statut, fokontany, localité…) est à la tablette
+            ILOT, Set.of("IL_GEO_SRC", "ILG_POLY", "ILG_ANNEAU", "ILG_LON", "ILG_LAT"));
 
     public DictionnairesCarto2027(DispositionCspro refPrezd, DispositionCspro bati, DispositionCspro affect, DispositionCspro equipeTerrain) {
         this(ordonnes(refPrezd, bati, affect, equipeTerrain), Map.of());
@@ -52,6 +61,30 @@ public record DictionnairesCarto2027(Map<String, DispositionCspro> dispositions,
     public DispositionCspro bati() { return disposition(BATI); }
     public DispositionCspro affect() { return disposition(AFFECT); }
     public DispositionCspro equipeTerrain() { return disposition(EQUIPE_TERRAIN); }
+    /** Les limites d'îlots ne partent dans CSWeb que si le .dcf ILOT (avec IL_GEO) est embarqué. */
+    public Optional<DispositionCspro> ilot() {
+        DispositionCspro d = dispositions.get(ILOT);
+        return d != null && d.aItem("ILG_LON") ? Optional.of(d) : Optional.empty();
+    }
+
+    /**
+     * Îlot que la tablette a pris en main (contrat du 14/12/2026 avec CARTO2027) : validé (IL_VALID différent de 0) ou limite validée
+     * sur la tablette (IL_GEO_SRC = 2). La plateforme ne touche alors plus jamais au cas.
+     */
+    public static boolean ilotPrisEnMainParLaTablette(String texteDistant) {
+        if (texteDistant == null || !DispositionCspro.estJson(texteDistant)) return false;
+        try {
+            com.fasterxml.jackson.databind.JsonNode n = new com.fasterxml.jackson.databind.ObjectMapper().readTree(texteDistant);
+            com.fasterxml.jackson.databind.JsonNode rec = null;
+            for (java.util.Iterator<String> it = n.fieldNames(); it.hasNext(); ) {
+                com.fasterxml.jackson.databind.JsonNode e = n.get(it.next());
+                if (e.has("IL_VALID") || e.has("IL_GEO_SRC")) { rec = e; break; }
+            }
+            if (rec == null) return false;
+            return rec.path("IL_VALID").asInt(0) != 0 || rec.path("IL_GEO_SRC").asInt(0) == 2;
+        } catch (com.fasterxml.jackson.core.JsonProcessingException e) { return false; }
+    }
+
     /** Le cahier commune n'est alimenté que si son .dcf est embarqué. */
     public Optional<DispositionCspro> commune() { return Optional.ofNullable(dispositions.get(COMMUNE)); }
 

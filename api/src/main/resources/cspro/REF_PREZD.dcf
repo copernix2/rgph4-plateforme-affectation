@@ -614,6 +614,74 @@
               "length": 60
             }
           ]
+        },
+        {
+          "name": "RP_LIM",
+          "labels": [
+            {
+              "text": "Limite de la pré-ZD (sommets)",
+              "language": "FR"
+            }
+          ],
+          "recordType": "4",
+          "occurrences": {
+            "required": false,
+            "maximum": 2000
+          },
+          "items": [
+            {
+              "name": "RPL_POLY",
+              "labels": [
+                {
+                  "text": "N° de polygone (multipolygone)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            },
+            {
+              "name": "RPL_ANNEAU",
+              "labels": [
+                {
+                  "text": "N° d'anneau dans le polygone (1 = extérieur)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 3,
+              "zeroFill": true
+            },
+            {
+              "name": "RPL_LON",
+              "labels": [
+                {
+                  "text": "Longitude (WGS84)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true
+            },
+            {
+              "name": "RPL_LAT",
+              "labels": [
+                {
+                  "text": "Latitude (WGS84)",
+                  "language": "FR"
+                }
+              ],
+              "contentType": "numeric",
+              "length": 12,
+              "zeroFill": false,
+              "decimals": 7,
+              "decimalMark": true
+            }
+          ]
         }
       ]
     }

@@ -72,7 +72,7 @@ export default function PageDroits() {
           <CardDescription>Cocher accorde, décocher retire. <Badge variant="outline" className="ms-1">sensible</Badge> = confirmation demandée ; <Badge variant="secondary" className="ms-1">verrouillée</Badge> = gardée par l&apos;Administrateur.</CardDescription></CardHeader>
         <CardContent className="overflow-x-auto">
           <Table>
-            <TableHeader><TableRow><TableHead className="min-w-64">Permission</TableHead>
+            <TableHeader><TableRow><TableHead className="sticky left-0 z-20 min-w-64 border-e bg-card">Permission</TableHead>
               {d.roles.map((r) => <TableHead key={r.id} className="text-center align-bottom">
                 <div className="font-medium">{r.libelle}</div>
                 <div className="text-xs font-normal text-muted-foreground">{r.code}{r.systeme ? " · système" : ""} · {r.comptes} compte(s)</div>
@@ -83,10 +83,10 @@ export default function PageDroits() {
             </TableRow></TableHeader>
             <TableBody>
               {domaines.map((dom) => (<>
-                <TableRow key={"d-" + dom.libelle} className="bg-muted/50"><TableCell colSpan={d.roles.length + 1} className="text-xs font-semibold uppercase tracking-wide">{dom.libelle}</TableCell></TableRow>
+                <TableRow key={"d-" + dom.libelle} className="bg-muted/50"><TableCell colSpan={d.roles.length + 1} className="text-xs font-semibold uppercase tracking-wide"><span className="sticky left-2">{dom.libelle}</span></TableCell></TableRow>
                 {dom.permissions.map((p) => (
                   <TableRow key={p.code}>
-                    <TableCell><div>{p.libelle}</div><div className="font-mono text-xs text-muted-foreground">{p.code}{p.sensible && <Badge variant="outline" className="ms-1">sensible</Badge>}{p.verrouillee && <Badge variant="secondary" className="ms-1">verrouillée</Badge>}</div></TableCell>
+                    <TableCell className="sticky left-0 z-10 min-w-64 border-e bg-card"><div>{p.libelle}</div><div className="font-mono text-xs text-muted-foreground">{p.code}{p.sensible && <Badge variant="outline" className="ms-1">sensible</Badge>}{p.verrouillee && <Badge variant="secondary" className="ms-1">verrouillée</Badge>}</div></TableCell>
                     {d.roles.map((r) => {
                       const verrou = p.verrouillee && r.code === "ADMIN";
                       return <TableCell key={r.id} className="text-center">

@@ -74,7 +74,8 @@ public class GenerateurCasEquipe {
             String codeCsweb = prezd8(NommageCsweb.codeCsweb(p.getCode()));
             Map<String, Object> ids = identifiants(dicos.refPrezd(), phase, numero, univers, Map.of("RP_PREZD", codeCsweb));
             try {
-                voulus.add(refPrezd(e, p, ids, codeCsweb, versionsCartes.get(p.getCode())));
+                voulus.add(refPrezd(e, p, ids, codeCsweb, versionsCartes.get(p.getCode()), avertissements));
+                voulus.addAll(ilotsAvecLimite(p, phase, numero, univers, codeCsweb, avertissements));
                 for (Ilot i : ilots.findByPreZdCodeOrderByNumero(p.getCode())) {
                     Utilisateur agent = i.getAgentId() == null ? null : parId.get(i.getAgentId());
                     if (agent == null) continue;
@@ -100,7 +101,7 @@ public class GenerateurCasEquipe {
         return voulus;
     }
 
-    private CasVoulu refPrezd(Equipe e, PreZd p, Map<String, Object> ids, String codeCsweb, Integer versionCarte) {
+    private CasVoulu refPrezd(Equipe e, PreZd p, Map<String, Object> ids, String codeCsweb, Integer versionCarte, List<String> avertissements) {
         DispositionCspro d = dicos.refPrezd();
         Commune c = communes.findById(p.getCommuneCode()).orElse(null);
         District di = c == null ? null : districts.findById(c.getDistrictCode()).orElse(null);
@@ -142,7 +143,71 @@ public class GenerateurCasEquipe {
             ml.put("RP_LOC_FKT", codeFokontany(p.getCommuneCode(), fktDesLocalites.get(l.getId()), locFktSur8)); ml.put("RP_LOC_CODE", String.format("%03d", n + 1)); ml.put("RP_LOC_NOM", l.getNom());
             lignes.add(new DispositionCspro.Ligne("RP_LOC", ml));
         }
+        // Limite de la pré-ZD (refonte du 14/12/2026 : plus de lim_*.geojson) : un sommet par occurrence de RP_LIM, anneaux fermés
+        if (d.enregistrements().stream().anyMatch(x -> x.nom().equals("RP_LIM"))) {
+            Map<String, List<Sommet>> lim = sommets("SELECT code AS cle, geom FROM pre_zd WHERE code = ? AND geom IS NOT NULL", p.getCode());
+            List<Sommet> ss = lim.getOrDefault(p.getCode(), List.of());
+            int maxLim = Math.min(d.enregistrement("RP_LIM").maximum(), DictionnairesCarto2027.SOMMETS_MAX);
+            if (ss.size() > maxLim) avertissements.add("pré-ZD " + p.getCode() + " : limite de " + ss.size() + " sommets après simplification (plafond " + maxLim + "), non envoyée");
+            else for (Sommet x : ss) lignes.add(new DispositionCspro.Ligne("RP_LIM", Map.of("RPL_POLY", x.poly(), "RPL_ANNEAU", x.anneau(), "RPL_LON", x.lon(), "RPL_LAT", x.lat())));
+        }
         return new CasVoulu(DictionnairesCarto2027.REF_PREZD, d.cle(ids), p.getCode() + (c == null ? "" : " " + c.getNom()), d.cas(ids, lignes), p.getCode());
+    }
+
+    /** Un sommet d'une limite : n° de polygone, n° d'anneau (1 = extérieur, 2+ = trous), coordonnées à 7 décimales. */
+    public record Sommet(int poly, int anneau, java.math.BigDecimal lon, java.math.BigDecimal lat) {}
+
+    /** Tolérance de simplification des limites (Douglas-Peucker sans auto-intersection), environ 1 m en degrés. */
+    static final double TOLERANCE_SIMPLIFICATION = 0.00001;
+
+    /**
+     * Sommets des limites, par clé (code de pré-ZD ou numéro d'îlot), dans l'ordre : polygone, anneau, sommet ; chaque anneau est
+     * fermé (dernier sommet = premier). La requête rend deux colonnes, cle et geom. Les géométries sont simplifiées à ~1 m.
+     */
+    Map<String, List<Sommet>> sommets(String requete, Object... args) {
+        Map<String, List<Sommet>> m = new LinkedHashMap<>();
+        Object[] a = new Object[args.length + 1];
+        a[0] = TOLERANCE_SIMPLIFICATION;
+        System.arraycopy(args, 0, a, 1, args.length);
+        jdbc.query("""
+                SELECT cle, (dp).path[1] AS poly, (dp).path[2] AS anneau, ST_X((dp).geom) AS lon, ST_Y((dp).geom) AS lat
+                FROM (SELECT g.cle, ST_DumpPoints(ST_Multi(ST_CollectionExtract(ST_MakeValid(ST_SimplifyPreserveTopology(g.geom, ?)), 3))) AS dp
+                      FROM (""" + requete + """
+                ) g) s
+                ORDER BY cle, (dp).path[1], (dp).path[2], (dp).path[3]""", rs -> {
+            m.computeIfAbsent(rs.getString("cle"), k -> new ArrayList<>()).add(new Sommet(rs.getInt("poly"), rs.getInt("anneau"),
+                    java.math.BigDecimal.valueOf(rs.getDouble("lon")).setScale(7, java.math.RoundingMode.HALF_UP),
+                    java.math.BigDecimal.valueOf(rs.getDouble("lat")).setScale(7, java.math.RoundingMode.HALF_UP)));
+        }, a);
+        return m;
+    }
+
+    /**
+     * Cas ILOT des îlots de la pré-ZD qui ont une limite (contrat du 14/12/2026 avec CARTO2027) : la plateforme crée le cas avec la
+     * limite d'origine (IL_GEO, IL_GEO_SRC = 1, IL_VALID = 0, IL_STATUT = 0) ; à l'envoi, un cas déjà pris en main par la tablette
+     * n'est plus touché (voir ServiceCasCsweb). Un îlot dont la limite dépasse le plafond n'est pas envoyé : il est signalé.
+     */
+    private List<CasVoulu> ilotsAvecLimite(PreZd p, String phase, String numero, String univers, String codeCsweb, List<String> avertissements) {
+        if (dicos.ilot().isEmpty()) return List.of();
+        DispositionCspro d = dicos.ilot().get();
+        int max = Math.min(d.enregistrement("IL_GEO").maximum(), DictionnairesCarto2027.SOMMETS_MAX);
+        List<CasVoulu> res = new ArrayList<>();
+        for (Map.Entry<String, List<Sommet>> e : sommets("SELECT numero AS cle, geom FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL", p.getCode()).entrySet()) {
+            if (e.getValue().size() > max) {
+                avertissements.add("îlot " + p.getCode() + "/" + e.getKey() + " : limite de " + e.getValue().size() + " sommets après simplification (plafond " + max + "), non envoyée");
+                continue;
+            }
+            Map<String, Object> ids = identifiants(d, phase, numero, univers, Map.of("IL_PREZD", codeCsweb, "IL_ILOT", ilot5(e.getKey())));
+            String cle = d.cle(ids);
+            Map<String, Object> v = new LinkedHashMap<>();
+            v.put("IL_UUID", mg.instat.rgph4.domain.service.cspro.CasCspro.identifiant(DictionnairesCarto2027.ILOT, cle).toString());
+            v.put("IL_VALID", 0); v.put("IL_STATUT", 0); v.put("IL_GEO_SRC", SOURCE_PLATEFORME);
+            List<DispositionCspro.Ligne> lignes = new ArrayList<>();
+            lignes.add(new DispositionCspro.Ligne("IL_REC", v));
+            for (Sommet x : e.getValue()) lignes.add(new DispositionCspro.Ligne("IL_GEO", Map.of("ILG_POLY", x.poly(), "ILG_ANNEAU", x.anneau(), "ILG_LON", x.lon(), "ILG_LAT", x.lat())));
+            res.add(new CasVoulu(DictionnairesCarto2027.ILOT, cle, "Îlot " + e.getKey() + " " + p.getCode(), d.cas(ids, lignes), p.getCode()));
+        }
+        return res;
     }
 
     private CasVoulu affect(Equipe e, PreZd p, Ilot i, Utilisateur agent, String chef, String phase, String numero, String univers, String codeCsweb) {

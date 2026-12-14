@@ -80,13 +80,15 @@ public class ServiceReferentiel {
         }).toList();
     }
 
-    /** Nombre de pré-ZD par commune dont la carte, la limite et toutes les limites d'îlots sont publiées dans CSWeb. */
+    /**
+     * Nombre de pré-ZD par commune dont la carte est publiée et qui ont, en base, leur limite et celles de tous leurs îlots
+     * (depuis le 14/12/2026 les limites partent dans les cas REF_PREZD et ILOT, plus en fichiers GeoJSON).
+     */
     private Map<String, Long> preZdIntrantsComplets(List<PreZd> toutes) {
-        Set<String> cartes = new HashSet<>(), limites = new HashSet<>();
+        Set<String> cartes = new HashSet<>(), limites = new HashSet<>(preZds.codesAvecLimite());
         for (PaquetCarte x : paquets.findByStatut(StatutPaquet.PUBLIE)) {
             if (x.getPreZdCode() == null) continue;
             if (x.getType() == TypePaquet.RASTER_PREZD) cartes.add(x.getPreZdCode());
-            if (x.getType() == TypePaquet.LIMITE_PREZD) limites.add(x.getPreZdCode());
         }
         Map<String, long[]> parPreZd = new HashMap<>();
         for (Object[] r : ilots.compterParPreZd()) {

@@ -74,6 +74,7 @@ class ServicePreparationTest {
                 paquet(TypePaquet.CARTE_COMMUNE, null, EtatDepot.DEPOSE)));
         when(sources.situationSynchros()).thenReturn(SituationSource.DISPONIBLE);
         when(sources.dernieresSynchros()).thenReturn(Map.of("100100", Instant.now(), "100111", Instant.now()));
+        when(preZds.codesAvecLimite()).thenReturn(List.of("11614_001", "11614_002")); // limites en base → envoyées dans REF_PREZD
         // la pré-ZD 002 n'a pas d'îlot chargé : réserve sur les limites d'îlots seulement
         Vues.PreparationCommune p = service.commune("11614");
         assertThat(p.controles()).extracting(Vues.ControlePreparation::cle, Vues.ControlePreparation::etat).contains(

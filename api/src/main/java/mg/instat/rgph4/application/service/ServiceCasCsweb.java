@@ -82,7 +82,7 @@ public class ServiceCasCsweb {
             CasCsweb c = e.getValue();
             if (vus.contains(e.getKey()) || !c.isActif()) continue;
             retirer(c);
-            if (!DictionnairesCarto2027.COMMUNE.equals(c.getDictionnaire())) c.setVersion(c.getVersion() + 1); // le cahier commune n'est pas renvoyé
+            if (!jamaisRetire(c.getDictionnaire())) c.setVersion(c.getVersion() + 1); // le cahier commune et les îlots ne sont pas renvoyés
             c.setErreur(null); c.setModifieLe(maintenant);
             cas.save(c);
         }
@@ -95,7 +95,7 @@ public class ServiceCasCsweb {
         for (CasCsweb c : cas.findByEquipeIdOrderByDictionnaireAscCleAsc(equipeId)) {
             if (!c.isActif()) continue;
             retirer(c);
-            if (!DictionnairesCarto2027.COMMUNE.equals(c.getDictionnaire())) c.setVersion(c.getVersion() + 1); // le cahier commune n'est pas renvoyé
+            if (!jamaisRetire(c.getDictionnaire())) c.setVersion(c.getVersion() + 1); // le cahier commune et les îlots ne sont pas renvoyés
             c.setErreur(null); c.setModifieLe(maintenant);
             cas.save(c);
         }
@@ -114,9 +114,14 @@ public class ServiceCasCsweb {
                 if (DispositionCspro.estJson(c.getTexte())) c.setTexte(d.remplacer(c.getTexte(), "CX106", GenerateurCasEquipe.CX106_REMPLACE));
                 else c.setSupprime(true);
             }
-            case DictionnairesCarto2027.COMMUNE -> { /* le cahier déjà rempli par le chef reste dans CSWeb (retrait porté par REF_PREZD à 9) */ }
+            case DictionnairesCarto2027.COMMUNE, DictionnairesCarto2027.ILOT -> { /* le cahier commune et les îlots (travail de la tablette) restent dans CSWeb ; retrait porté par REF_PREZD à 9 */ }
             default -> c.setSupprime(true);
         }
+    }
+
+    /** Dictionnaires dont la plateforme ne supprime jamais un cas : la tablette y a écrit son travail. */
+    static boolean jamaisRetire(String dictionnaire) {
+        return DictionnairesCarto2027.COMMUNE.equals(dictionnaire) || DictionnairesCarto2027.ILOT.equals(dictionnaire);
     }
 
     /** Envoie à CSWeb, dictionnaire par dictionnaire et par lots, tout ce dont la version dépasse la version envoyée. */
@@ -142,7 +147,9 @@ public class ServiceCasCsweb {
             for (int i = 0; i < liste.size(); i += LOT) {
                 List<CasCsweb> lot = liste.subList(i, Math.min(liste.size(), i + LOT));
                 try {
-                    List<CasCspro> envoi = lot.stream().map(c -> aEnvoyer(e.getKey(), c, distants.get(c.getId()))).toList();
+                    // un îlot que la tablette a pris en main n'est plus réécrit : il compte comme envoyé
+                    List<CasCspro> envoi = lot.stream().map(c -> aEnvoyer(e.getKey(), c, distants.get(c.getId()))).filter(Objects::nonNull).toList();
+                    if (envoi.isEmpty()) { marquer(lot, null); envoyes += lot.size(); continue; }
                     try {
                         csweb.deposerCas(e.getKey(), envoi);
                     } catch (mg.instat.rgph4.domain.service.cspro.DictionnaireInconnuException inconnu) {
@@ -201,8 +208,12 @@ public class ServiceCasCsweb {
         return distants;
     }
 
-    /** Le cas tel qu'il part vers CSWeb : texte entier de la plateforme, ou fusion avec le cas distant pour un dictionnaire partagé. */
+    /**
+     * Le cas tel qu'il part vers CSWeb : texte entier de la plateforme, ou fusion avec le cas distant pour un dictionnaire partagé ;
+     * null pour un îlot déjà pris en main par la tablette (validé ou limite validée), auquel la plateforme ne touche plus.
+     */
     private CasCspro aEnvoyer(String dictionnaire, CasCsweb c, CasCspro.Distant distant) {
+        if (DictionnairesCarto2027.ILOT.equals(dictionnaire) && distant != null && DictionnairesCarto2027.ilotPrisEnMainParLaTablette(distant.texte())) return null;
         String texte = c.getTexte();
         Optional<Set<String>> partage = distant == null ? dicos.itemsPlateforme(dictionnaire) : dicos.itemsPlateforme(dictionnaire, distant.texte());
         if (partage.isPresent() && distant != null) texte = dicos.disposition(dictionnaire).fusionner(distant.texte(), texte, partage.get(), dicos.clesOccurrences(dictionnaire));

@@ -76,7 +76,6 @@ public class ServiceFichiersPreZd {
             ControleFichiers.verifierEspace(Files.createDirectories(stockage.racine()), f.getSize());
             try (InputStream in = f.getInputStream()) { res.add(deposerUn(p, nom, in, zoneTamponM, OrigineFichier.utilisateur(courant.utilisateur().login(), nom))); }
         }
-        if (res.stream().anyMatch(f -> f.type() == TypePaquet.LIMITE_ILOT)) publierIlotsReunis(p).ifPresent(res::add);
         if (p.getEquipeId() != null) depot.demanderManifestes(Set.of(p.getEquipeId()));
         else depot.traiterApresValidation();
         return res;
@@ -100,6 +99,7 @@ public class ServiceFichiersPreZd {
     /** Pré-ZD qui ont des contours d'îlots mais pas encore de fichier ilots_<code>.geojson publié (reprise après mise à jour). */
     @Transactional(readOnly = true)
     public List<PreZd> preZdSansIlotsReunis() {
+        if (true) return List.of(); // refonte du 14/12/2026 : plus de fichier ilots_<code>.geojson
         List<String> codes = jdbc.queryForList("""
                 SELECT p.code FROM pre_zd p
                 WHERE EXISTS (SELECT 1 FROM ilots i WHERE i.pre_zd_code = p.code AND i.geom IS NOT NULL)
@@ -115,6 +115,7 @@ public class ServiceFichiersPreZd {
      */
     @Transactional
     public Optional<Vues.FichierDepose> publierIlotsReunis(PreZd p) throws IOException {
+        if (true) return Optional.empty(); // refonte du 14/12/2026 : les limites des îlots partent dans les cas ILOT
         List<Map<String, Object>> lignes = jdbc.queryForList("SELECT numero, ST_AsGeoJSON(geom, 7) AS g FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL ORDER BY numero", p.getCode());
         if (lignes.isEmpty()) return Optional.empty();
         String codeCsweb = NommageCsweb.codeCsweb(p.getCode());
@@ -199,7 +200,9 @@ public class ServiceFichiersPreZd {
                 .sha256(HexFormat.of().formatHex(sha.digest()))
                 .zoneTamponM(type != TypePaquet.RASTER_PREZD ? null : zoneTamponM != null ? zoneTamponM
                         : anciens.stream().map(PaquetCarte::getZoneTamponM).filter(Objects::nonNull).findFirst().orElse(null)) // fichier trouvé dans CSWeb : on garde le tampon connu
-                .statut(StatutPaquet.PUBLIE).depotCsweb(origine.depot()).deposeLe(origine.dejaDansCsweb() ? maintenant : null)
+                // refonte du 14/12/2026 : un GeoJSON ne va plus dans CSWeb (les limites partent dans les cas REF_PREZD et ILOT) ;
+                // il ne sert qu'à mettre la géométrie à jour en base, et reste dans l'historique et les exports
+                .statut(StatutPaquet.PUBLIE).depotCsweb(type.geojson() ? EtatDepot.SANS_OBJET : origine.depot()).deposeLe(origine.dejaDansCsweb() ? maintenant : null)
                 .cheminStockage(cible.toString()).cheminCsweb(chemin).commentaire(origine.commentaire())
                 .creePar(origine.auteur()).publiePar(origine.auteur()).publieLe(maintenant).build());
         journal.tracer(origine.dejaDansCsweb() ? "FICHIER_PREZD_TROUVE_CSWEB" : "FICHIER_PREZD_DEPOSE", "PAQUET", n.getId(), Map.of("preZd", p.getCode(), "type", type.name(), "csweb", chemin,

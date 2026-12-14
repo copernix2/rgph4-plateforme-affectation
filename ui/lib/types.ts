@@ -142,7 +142,7 @@ export interface Calendrier {
 }
 export type TypeAnomalie = "PREZD_SANS_CARTE" | "PREZD_SANS_DONNEES" | "ILOT_TERMINE_SANS_STRUCTURE" | "MENAGES_SUPERIEURS" | "MENAGES_INFERIEURS"
   | "STRUCTURES_SANS_GPS" | "STRUCTURES_HORS_PREZD" | "DOUBLONS" | "ZD_HORS_FOURCHETTE" | "TABLETTE_SANS_SYNCHRO"
-  | "COMMUNE_SANS_CARTE" | "COMMUNE_NON_AFFECTEE";
+  | "COMMUNE_SANS_CARTE" | "COMMUNE_NON_AFFECTEE" | "LIMITE_TROP_DETAILLEE";
 export interface Anomalie {
   type: TypeAnomalie; libelle: string; regionCode?: string; districtCode?: string; communeCode?: string; communeNom?: string;
   preZdCode?: string; equipeCode?: string; agent?: string; valeur?: number; detail?: string;

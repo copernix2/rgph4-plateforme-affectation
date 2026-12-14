@@ -68,6 +68,7 @@ public class ServicePreparation {
         Map<String, List<PaquetCarte>> publies = paquets.findByStatutAndCommuneCodeIn(StatutPaquet.PUBLIE, codes).stream().collect(Collectors.groupingBy(PaquetCarte::getCommuneCode));
         List<String> codesPreZd = pz.values().stream().flatMap(List::stream).map(PreZd::getCode).toList();
         Map<String, long[]> ilotsParPreZd = new HashMap<>();
+        Set<String> avecLimite = new HashSet<>(preZds.codesAvecLimite());
         if (!codesPreZd.isEmpty()) ilots.findByPreZdCodeIn(codesPreZd).forEach(i -> {
             long[] n = ilotsParPreZd.computeIfAbsent(i.getPreZdCode(), k -> new long[2]); n[0]++; if (Boolean.TRUE.equals(i.getAvecGeometrie())) n[1]++;
         });
@@ -88,8 +89,8 @@ public class ServicePreparation {
             ctl.add(equipe(p, ids, eqs, membres));
             ctl.add(comptes(tablettes, cswebActif));
             ctl.add(fichiersPreZd("cartes", "Cartes des pré-ZD déposées dans CSWeb", TypePaquet.RASTER_PREZD, p, pub, cswebActif, EtatControle.MANQUE));
-            ctl.add(fichiersPreZd("limites", "Limites des pré-ZD déposées dans CSWeb", TypePaquet.LIMITE_PREZD, p, pub, cswebActif, EtatControle.MANQUE));
-            ctl.add(limitesIlots(p, pub, ilotsParPreZd, cswebActif));
+            ctl.add(limitesPreZd(p, avecLimite));
+            ctl.add(limitesIlots(p, ilotsParPreZd));
             ctl.add(carteCommune(c, pub, cswebActif));
             ctl.add(synchro(tablettes, synchros, sitSynchro));
             int manques = (int) ctl.stream().filter(x -> x.etat() == EtatControle.MANQUE).count();
@@ -136,16 +137,24 @@ public class ServicePreparation {
         return new ControlePreparation(cle, lib, EtatControle.OK, p.size() + " fichiers déposés", List.of());
     }
 
-    private static ControlePreparation limitesIlots(List<PreZd> p, List<PaquetCarte> pub, Map<String, long[]> ilotsParPreZd, boolean cswebActif) {
-        String lib = "Limites des îlots déposées dans CSWeb";
+    /** Limite de chaque pré-ZD en base : elle part vers la tablette dans le cas REF_PREZD (RP_LIM), refonte du 14/12/2026. */
+    private static ControlePreparation limitesPreZd(List<PreZd> p, Set<String> avecLimite) {
+        String lib = "Limites des pré-ZD (envoyées dans REF_PREZD)";
+        if (p.isEmpty()) return new ControlePreparation("limites", lib, EtatControle.MANQUE, "aucune pré-ZD", List.of());
+        List<String> sans = p.stream().map(PreZd::getCode).filter(c -> !avecLimite.contains(c)).toList();
+        if (!sans.isEmpty()) return new ControlePreparation("limites", lib, EtatControle.MANQUE, sans.size() + " pré-ZD sur " + p.size() + " sans limite : importez le dossier SIG", sans);
+        return new ControlePreparation("limites", lib, EtatControle.OK, p.size() + " limites en base", List.of());
+    }
+
+    /** Limites des îlots en base : elles partent vers la tablette dans les cas ILOT (IL_GEO), refonte du 14/12/2026. */
+    private static ControlePreparation limitesIlots(List<PreZd> p, Map<String, long[]> ilotsParPreZd) {
+        String lib = "Limites des îlots (envoyées dans les cas ILOT)";
         if (p.isEmpty()) return new ControlePreparation("ilots", lib, EtatControle.ATTENTION, "aucune pré-ZD", List.of());
-        Map<String, Long> deposes = pub.stream().filter(x -> x.getType() == TypePaquet.LIMITE_ILOT && x.getPreZdCode() != null && x.getDepotCsweb() == EtatDepot.DEPOSE)
-                .collect(Collectors.groupingBy(PaquetCarte::getPreZdCode, Collectors.counting()));
-        List<String> incompletes = p.stream().filter(x -> { long[] n = ilotsParPreZd.getOrDefault(x.getCode(), new long[2]); return n[0] == 0 || deposes.getOrDefault(x.getCode(), 0L) < n[0]; })
+        List<String> incompletes = p.stream().filter(x -> { long[] n = ilotsParPreZd.getOrDefault(x.getCode(), new long[2]); return n[0] == 0 || n[1] < n[0]; })
                 .map(PreZd::getCode).toList();
         if (!incompletes.isEmpty()) return new ControlePreparation("ilots", lib, EtatControle.ATTENTION,
-                incompletes.size() + " pré-ZD sur " + p.size() + " sans îlots ou avec des limites d'îlots manquantes" + (cswebActif ? "" : " (CSWeb non branché)"), incompletes);
-        return new ControlePreparation("ilots", lib, EtatControle.OK, "toutes les limites d'îlots sont déposées", List.of());
+                incompletes.size() + " pré-ZD sur " + p.size() + " sans îlots ou avec des îlots sans limite", incompletes);
+        return new ControlePreparation("ilots", lib, EtatControle.OK, "tous les îlots ont leur limite", List.of());
     }
 
     private static ControlePreparation carteCommune(Commune c, List<PaquetCarte> pub, boolean cswebActif) {

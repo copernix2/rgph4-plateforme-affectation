@@ -31,7 +31,7 @@ public class ServiceAlertesMetier {
     private static final Logger log = LoggerFactory.getLogger(ServiceAlertesMetier.class);
     private static final Map<String, String> LIBELLES = Map.ofEntries(
             Map.entry("TABLETTE_SANS_SYNCHRO", "tablettes sans synchronisation (48 h ou jamais)"), Map.entry("PREZD_SANS_DONNEES", "pré-ZD affectées sans aucune donnée"),
-            Map.entry("PREZD_SANS_CARTE", "pré-ZD affectées sans carte publiée"), Map.entry("COMMUNE_SANS_CARTE", "communes sans carte map_"),
+            Map.entry("PREZD_SANS_CARTE", "pré-ZD affectées sans carte publiée"), Map.entry("LIMITE_TROP_DETAILLEE", "limites de plus de 2 000 sommets non envoyées aux tablettes"), Map.entry("COMMUNE_SANS_CARTE", "communes sans carte map_"),
             Map.entry("COMMUNE_NON_AFFECTEE", "communes découpées sans équipe"), Map.entry("ILOT_TERMINE_SANS_STRUCTURE", "îlots terminés sans structure"),
             Map.entry("MENAGES_SUPERIEURS", "ménages très au-dessus de l'estimation"), Map.entry("MENAGES_INFERIEURS", "pré-ZD terminées sous la moitié des ménages"),
             Map.entry("STRUCTURES_SANS_GPS", "structures sans GPS"), Map.entry("STRUCTURES_HORS_PREZD", "structures hors de la pré-ZD"), Map.entry("DOUBLONS", "structures en double"));

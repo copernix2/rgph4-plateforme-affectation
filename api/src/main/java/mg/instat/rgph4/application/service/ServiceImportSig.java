@@ -5,7 +5,6 @@ import lombok.extern.slf4j.Slf4j;
 import mg.instat.rgph4.domain.entity.*;
 import mg.instat.rgph4.domain.repository.*;
 import mg.instat.rgph4.domain.service.CodesSig;
-import mg.instat.rgph4.domain.service.NommageCsweb;
 import mg.instat.rgph4.infrastructure.seed.Amorcage;
 import mg.instat.rgph4.infrastructure.sig.LecteurShapefile;
 import mg.instat.rgph4.infrastructure.sig.LecteurShapefile.Entite;
@@ -27,8 +26,8 @@ import java.util.zip.ZipInputStream;
  * Import du dossier SIG d'une commune, tel que le produit le labo cartographique (zip de shapefiles WGS84) :
  *  lim_com_* (commune : région, district, milieu, nb de fokontany et de ZD prévues, contour), lim_fkt_* (fokontany), lim_pzd_* ou lim_zdp_* (pré-ZD : population et ménages
  *  estimés, contour), lim_ilot_* (îlots : bâtis attendus, contour) et bati_com_* (bâtis numérisés, données test des concessions).
- * Les codes sont convertis par {@link CodesSig}. Les limites des pré-ZD et des îlots sont ensuite publiées dans CSWeb sous les noms
- * de {@link NommageCsweb}, comme si elles avaient été déposées à la main. Import rejouable (mise à jour des lignes existantes).
+ * Les codes sont convertis par {@link CodesSig}. Les limites des pré-ZD et des îlots partent ensuite vers les tablettes dans les cas
+ * REF_PREZD et ILOT des équipes (refonte du 14/12/2026, plus de fichiers GeoJSON). Import rejouable (mise à jour des lignes existantes).
  */
 @Service
 @RequiredArgsConstructor
@@ -45,7 +44,6 @@ public class ServiceImportSig {
     private final CommuneRepository communes;
     private final PreZdRepository preZds;
     private final IlotRepository ilots;
-    private final ServiceFichiersPreZd fichiers;
     private final ServiceDepotCsweb depot;
     private final ServiceJournal journal;
     private final JdbcTemplate jdbc;
@@ -158,33 +156,24 @@ public class ServiceImportSig {
 
         Amorcage.recalculerContoursSuperieurs(jdbc, List.of(codeCommune));
 
-        // Publication des limites (pré-ZD et îlots) dans CSWeb, sous les noms attendus par l'appli CSPro
+        // Refonte du 14/12/2026 (Oumar) : plus de lim_*.geojson ni d'ilot_*.geojson ; les limites voyagent dans les cas REF_PREZD (RP_LIM)
+        // et ILOT (IL_GEO) des équipes, régénérés ci-dessous. « Limites » = pré-ZD et îlots qui ont une géométrie en base.
         int publiees = 0;
         Set<Long> equipesTouchees = new HashSet<>();
         for (String code : codesPreZd) {
             PreZd p = preZds.findById(code).orElseThrow();
-            String lim = jdbc.query("SELECT ST_AsGeoJSON(geom, 7) FROM pre_zd WHERE code = ? AND geom IS NOT NULL", rs -> rs.next() ? rs.getString(1) : null, code);
-            if (lim != null) { fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_PREZD, code, null), feature(code, null, lim)); publiees++; }
-            for (Map<String, Object> i : jdbc.queryForList("SELECT numero, ST_AsGeoJSON(geom, 7) AS g FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL ORDER BY numero", code)) {
-                fichiers.publierContenu(p, NommageCsweb.nomFichier(TypePaquet.LIMITE_ILOT, code, (String) i.get("numero")), feature(code, (String) i.get("numero"), (String) i.get("g")));
-                publiees++;
-            }
-            if (fichiers.publierIlotsReunis(p).isPresent()) publiees++; // lim/ilots_<code>.geojson : tous les îlots en un seul téléchargement
+            Integer n = jdbc.queryForObject("SELECT (SELECT count(*) FROM pre_zd WHERE code = ? AND geom IS NOT NULL) + (SELECT count(*) FROM ilots WHERE pre_zd_code = ? AND geom IS NOT NULL)",
+                    Integer.class, code, code);
+            publiees += n == null ? 0 : n;
             if (p.getEquipeId() != null) equipesTouchees.add(p.getEquipeId());
         }
         if (!equipesTouchees.isEmpty()) depot.demanderManifestes(equipesTouchees);
-        else if (publiees > 0) depot.traiterApresValidation();
 
         Resultat r = new Resultat(codeCommune, commune.getNom(), nFkt, nPzd, nIlots, nBati, publiees, avertissements);
         journal.tracer("IMPORT_SIG_COMMUNE", "REFERENTIEL", codeCommune, Map.of("fokontany", nFkt, "preZd", nPzd, "ilots", nIlots, "batiments", nBati,
                 "limitesPubliees", publiees, "avertissements", avertissements.size()));
         log.info("Dossier SIG importé pour la commune {} : {} pré-ZD, {} îlots, {} bâtis, {} limites publiées", codeCommune, nPzd, nIlots, nBati, publiees);
         return r;
-    }
-
-    private static byte[] feature(String preZd, String ilot, String geom) {
-        String props = ilot == null ? "{\"pre_zd\":\"" + preZd + "\"}" : "{\"pre_zd\":\"" + preZd + "\",\"ilot\":\"" + ilot + "\"}";
-        return ("{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":" + props + ",\"geometry\":" + geom + "}]}").getBytes(StandardCharsets.UTF_8);
     }
 
     private void geometrie(String table, String colonne, String code, String geojson) {
