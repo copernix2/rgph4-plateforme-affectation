@@ -36,7 +36,7 @@ public class ControleurAgentsTerrain {
     @DeleteMapping("/{id}")
     public void supprimer(@PathVariable Long id) { service.supprimer(id); }
 
-    /** CSV nom;prenom;telephone;email;zone — modèle : GET /api/referentiel/modeles/agents. */
+    /** CSV nom;prenom;telephone;email;zone;equipe;fonction;matricule — modèle : GET /api/referentiel/modeles/agents. */
     @PostMapping(value = "/import", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public Vues.ResultatImportAgents importer(@RequestParam("fichier") MultipartFile f) throws IOException {
         return service.importer(f.getInputStream());

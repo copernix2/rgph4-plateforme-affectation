@@ -28,20 +28,20 @@ export function libelleZone(regionCode: string | undefined, districtCode: string
 export function DialogueAgent({ ouvert, onOpenChange, agent }: { ouvert: boolean; onOpenChange: (o: boolean) => void; agent?: AgentTerrain | null }) {
   const qc = useQueryClient();
   const regions = useQuery({ queryKey: ["regions"], queryFn: api.regions });
-  const vierge: AgentTerrainSaisi = { nom: "", prenom: "", telephone: "", email: "", regionCode: "", districtCode: "" };
+  const vierge: AgentTerrainSaisi = { nom: "", prenom: "", telephone: "", email: "", regionCode: "", districtCode: "", matricule: "" };
   const [f, setF] = useState<AgentTerrainSaisi>(vierge);
   const [cle, setCle] = useState<string | null>(null);
   // réinitialise le formulaire à chaque ouverture
   const cleCourante = ouvert ? `${agent?.id ?? "nouveau"}` : null;
   if (cleCourante !== cle) {
     setCle(cleCourante);
-    setF(agent ? { nom: agent.nom, prenom: agent.prenom ?? "", telephone: agent.telephone ?? "", email: agent.email ?? "", regionCode: agent.regionCode ?? "", districtCode: agent.districtCode ?? "" } : vierge);
+    setF(agent ? { nom: agent.nom, prenom: agent.prenom ?? "", telephone: agent.telephone ?? "", email: agent.email ?? "", regionCode: agent.regionCode ?? "", districtCode: agent.districtCode ?? "", matricule: agent.matricule ?? "" } : vierge);
   }
   const districts = useQuery({ queryKey: ["districts", f.regionCode], queryFn: () => api.districts(f.regionCode || undefined), enabled: !!f.regionCode });
   const m = useMutation({
     mutationFn: () => {
       const b = { ...f, nom: f.nom.trim(), prenom: f.prenom?.trim() || undefined, telephone: f.telephone?.trim() || undefined, email: f.email?.trim() || undefined,
-        regionCode: f.regionCode || undefined, districtCode: f.districtCode || undefined };
+        matricule: f.matricule?.trim() || undefined, regionCode: f.regionCode || undefined, districtCode: f.districtCode || undefined };
       return agent ? api.modifierAgentTerrain(agent.id, b) : api.creerAgentTerrain(b);
     },
     onSuccess: (a) => {
@@ -62,6 +62,8 @@ export function DialogueAgent({ ouvert, onOpenChange, agent }: { ouvert: boolean
           <div className="space-y-1"><Label htmlFor="a-tel">Téléphone</Label><Input id="a-tel" inputMode="tel" placeholder="034 12 345 67" pattern="\s*0(3[2-9]|20)([\s.\-]*[0-9]){7}\s*" title="Numéro malgache sans indicatif : 10 chiffres commençant par 032 à 039 (ou 020)" value={f.telephone} onChange={(e) => setF({ ...f, telephone: e.target.value })} />
             <p className="text-xs text-muted-foreground">10 chiffres, sans +261.</p></div>
           <div className="space-y-1"><Label htmlFor="a-email">Email</Label><Input id="a-email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></div>
+          <div className="space-y-1 sm:col-span-2"><Label htmlFor="a-matricule">Matricule</Label><Input id="a-matricule" className="font-mono uppercase" maxLength={16} value={f.matricule} onChange={(e) => setF({ ...f, matricule: e.target.value })} />
+            <p className="text-xs text-muted-foreground">Lettres et chiffres, 12 au plus. L&apos;agent le saisit sur la tablette à l&apos;évaluation QCM : sa note lui est rattachée d&apos;office.</p></div>
           <div className="space-y-1"><Label htmlFor="a-region">Zone de recrutement : région</Label>
             <Choix id="a-region" className="w-full" value={f.regionCode ?? ""} onChange={(v) => setF({ ...f, regionCode: v, districtCode: "" })}>
               <option value="">Non précisée</option>{regions.data?.map((r) => <option key={r.code} value={r.code}>{r.nom}</option>)}</Choix></div>

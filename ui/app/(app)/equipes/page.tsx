@@ -127,20 +127,20 @@ function Vivier({ onModifier }: { onModifier: (a: AgentTerrain) => void }) {
     onError: (e) => toast.error(messageErreur(e)),
   });
   const liste = (q.data ?? []).filter((x) => etat === "tous" || (etat === "disponibles" ? x.disponible : !x.disponible))
-    .filter((x) => !texte || `${x.nom} ${x.prenom ?? ""} ${x.telephone ?? ""} ${x.login ?? ""} ${x.equipeCode ?? ""}`.toLowerCase().includes(texte.toLowerCase()));
+    .filter((x) => !texte || `${x.nom} ${x.prenom ?? ""} ${x.telephone ?? ""} ${x.login ?? ""} ${x.equipeCode ?? ""} ${x.matricule ?? ""}`.toLowerCase().includes(texte.toLowerCase()));
   const nbDispo = (q.data ?? []).filter((x) => x.disponible).length;
   return (
     <Card><CardContent className="space-y-3">
       <div className="flex flex-wrap gap-2">
         <Choix value={etat} onChange={setEtat} aria-label="Disponibilité"><option value="disponibles">Disponibles ({nbDispo})</option><option value="membres">Membres d&apos;une équipe ({(q.data?.length ?? 0) - nbDispo})</option><option value="tous">Tous ({q.data?.length ?? 0})</option></Choix>
-        <Input placeholder="Nom, téléphone, identifiant, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Rechercher dans le vivier" />
+        <Input placeholder="Nom, téléphone, matricule, identifiant, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Rechercher dans le vivier" />
       </div>
       {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>{q.data.length === 0 ? "Le vivier est vide : importez la liste des agents recrutés ou ajoutez-les un par un." : "Aucune personne ne correspond aux filtres."}</Vide> : (
         <div className="overflow-x-auto"><Table>
-          <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Téléphone</TableHead><TableHead>Zone</TableHead><TableHead>Équipe</TableHead><TableHead>Identifiant</TableHead><TableHead /></TableRow></TableHeader>
+          <TableHeader><TableRow><TableHead>Nom</TableHead><TableHead>Matricule</TableHead><TableHead>Téléphone</TableHead><TableHead>Zone</TableHead><TableHead>Équipe</TableHead><TableHead>Identifiant</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{liste.map((x) => (
             <TableRow key={x.id}>
-              <TableCell className="font-medium">{nomComplet(x)}</TableCell><TableCell>{x.telephone ?? "—"}</TableCell>
+              <TableCell className="font-medium">{nomComplet(x)}</TableCell><TableCell className="font-mono">{x.matricule ?? "—"}</TableCell><TableCell>{x.telephone ?? "—"}</TableCell>
               <TableCell>{libelleZone(x.regionCode, x.districtCode, regions.data, districts.data)}</TableCell>
               <TableCell>{x.disponible ? <Badge variant="outline">Disponible</Badge> : <Link className="text-primary underline-offset-4 hover:underline" href={`/equipes/${x.equipeId}`}>{x.equipeCode} · {x.role ? LIBELLES_ROLE[x.role] : ""}</Link>}</TableCell>
               <TableCell className="font-mono">{x.login ?? "—"}</TableCell>

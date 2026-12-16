@@ -45,7 +45,7 @@ export default function PageImportAgents() {
         actions={<><BoutonModele type="agents" /><Button asChild variant="outline"><Link href="/equipes">Voir les équipes</Link></Button></>} />
       <Card>
         <CardHeader><CardTitle className="text-base">Fichier à importer</CardTitle>
-          <CardDescription className="font-mono text-xs">nom;prenom;telephone;email;zone;equipe;fonction</CardDescription></CardHeader>
+          <CardDescription className="font-mono text-xs">nom;prenom;telephone;email;zone;equipe;fonction;matricule</CardDescription></CardHeader>
         <CardContent className="space-y-3">
           <div className="flex flex-wrap items-end gap-3">
             <div className="space-y-1"><Label htmlFor="csv">CSV (séparateur ; ou ,)</Label><Input id="csv" type="file" accept=".csv,.txt" className="w-80 max-w-full" onChange={(e) => setF(e.target.files?.[0] ?? null)} /></div>
@@ -55,7 +55,8 @@ export default function PageImportAgents() {
             <li><b>nom</b> obligatoire ; <b>prenom</b>, <b>telephone</b>, <b>email</b> facultatifs. Le téléphone est un numéro malgache sans indicatif : 10 chiffres commençant par 032 à 039 (ou 020), ex. 0341234567 ; une ligne avec +261 ou un autre format est refusée.</li>
             <li><b>zone</b> : code de la région ou du district de recrutement (facultatif) ; elle sert à filtrer les personnes à la création des équipes et devient la zone de l&apos;équipe par défaut.</li>
             <li><b>equipe</b> et <b>fonction</b> (facultatifs) : les lignes qui portent le même repère d&apos;équipe (A, B, 1, 2…) forment une équipe ; la ligne de fonction <b>CHEF</b> en est le chef, les autres (AGENT ou vide) ses agents cartographes. L&apos;équipe reçoit le numéro suivant de la phase par défaut et la zone de son chef, qui doit être dans votre territoire. Une ligne sans repère va seulement au vivier.</li>
-            <li>L&apos;import peut être rejoué : une personne déjà présente (même nom, prénom et téléphone) voit ses coordonnées mises à jour, et une équipe déjà créée n&apos;est pas recréée.</li>
+            <li><b>matricule</b> (facultatif) : lettres et chiffres, 12 au plus, propre à chaque personne. L&apos;agent le saisit sur la tablette quand il passe l&apos;évaluation QCM : la plateforme lui rattache sa note d&apos;office (page Évaluation QCM).</li>
+            <li>L&apos;import peut être rejoué : une personne déjà présente (même matricule, ou même nom, prénom et téléphone) voit ses coordonnées mises à jour, et une équipe déjà créée n&apos;est pas recréée.</li>
           </ul>
         </CardContent>
       </Card>

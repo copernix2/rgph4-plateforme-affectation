@@ -94,8 +94,18 @@ export interface FichierDepose { id: number; nomOrigine: string; type: TypePaque
 /** Personne du vivier des agents de terrain ; disponible tant qu'elle n'est membre d'aucune équipe. */
 export interface AgentTerrain {
   id: number; nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string;
-  disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string;
+  disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string; matricule?: string;
 }
+
+/** Note de l'évaluation QCM (EVAL_DICT relu dans CSWeb) ; agentId absent = note à retrouver (matricule inconnu, compte démo). */
+export interface EvaluationQcm {
+  id: number; equipe: string; matricule?: string; login?: string; nom?: string; note?: number; nbQuestions?: number; pourcentage?: number;
+  reussie: boolean; statut: number; debut?: string; dureeS?: number; formateur?: string; demo: boolean;
+  agentId?: number; agentNom?: string; agentMatricule?: string; agentLogin?: string; agentEquipeId?: number; agentEquipeCode?: string;
+  rattachement?: "MATRICULE" | "MANUEL"; rattachePar?: string; rattacheLe?: string; compteDifferent: boolean; recueLe: string;
+}
+export interface EvaluationsQcm { seuilReussite: number; derniereLecture?: string; notes: EvaluationQcm[] }
+export interface LectureEvaluations { le: string; cswebActif: boolean; casLus: number; nouvelles: number; misesAJour: number; rattachees: number; erreurs: string[] }
 export interface AgentImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; nom?: string; prenom?: string; telephone?: string; zone?: string; message?: string }
 /** Équipe demandée par les colonnes equipe;fonction de l'import (14/12/2026). */
 export interface EquipeImportee { repere: string; statut: "CREEE" | "EXISTANTE" | "ERREUR"; message?: string; composee?: EquipeComposee }

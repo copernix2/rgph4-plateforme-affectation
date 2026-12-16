@@ -9,7 +9,7 @@ import type { Role } from "@/lib/types";
 const PERMISSIONS_ATTENDUES: Record<string, string> = {
   "/tableau-de-bord": "tableau_bord.lire", "/carte": "carte.lire", "/communes": "communes.lire",
   "/referentiel": "referentiel.importer", "/paquets": "paquets.lire",
-  "/equipes": "equipes.lire", "/affectation": "affectation.communes", "/pre-zd": "pre_zd.lire",
+  "/equipes": "equipes.lire", "/affectation": "affectation.communes", "/pre-zd": "pre_zd.lire", "/evaluations": "evaluations.lire",
   "/decoupages": "decoupages.lire", "/controles": "controles.lire", "/zd-validees": "zd.lire",
   "/signalements": "signalements.lire", "/appareils": "appareils.lire", "/materiel": "materiel.lire", "/code-tablette": "code_tablette.lire",
   "/rapports": "rapports.lire", "/exports": "exports.structures",
@@ -20,11 +20,11 @@ const PERMISSIONS_ATTENDUES: Record<string, string> = {
 /** Permissions par défaut des rôles système (semence de Permission.java, droits du 03/12/2026), pour vérifier la forme des menus. */
 const PERMISSIONS_DEMO: Record<Role, string[]> = {
   ADMIN: Object.values(PERMISSIONS_ATTENDUES).filter((p) => !["ilots.affecter", "mes_ilots.lire"].includes(p)),
-  SUPERVISEUR_NATIONAL: ["tableau_bord.lire", "carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "equipes.composer", "affectation.communes", "pre_zd.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire", "rapports.lire", "exports.structures", "comptes.mot_de_passe", "alertes.lire", "journal.lire"],
-  SUPERVISEUR_REGIONAL: ["tableau_bord.lire", "carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "equipes.composer", "affectation.communes", "pre_zd.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire", "rapports.lire", "exports.structures", "comptes.mot_de_passe"],
-  SUPERVISEUR_DEPARTEMENTAL: ["tableau_bord.lire", "carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "equipes.composer", "affectation.communes", "pre_zd.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire", "exports.structures", "comptes.mot_de_passe"],
+  SUPERVISEUR_NATIONAL: ["tableau_bord.lire", "carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "equipes.composer", "affectation.communes", "pre_zd.lire", "evaluations.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire", "rapports.lire", "exports.structures", "comptes.mot_de_passe", "alertes.lire", "journal.lire"],
+  SUPERVISEUR_REGIONAL: ["tableau_bord.lire", "carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "equipes.composer", "affectation.communes", "pre_zd.lire", "evaluations.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire", "rapports.lire", "exports.structures", "comptes.mot_de_passe"],
+  SUPERVISEUR_DEPARTEMENTAL: ["tableau_bord.lire", "carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "equipes.composer", "affectation.communes", "pre_zd.lire", "evaluations.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire", "exports.structures", "comptes.mot_de_passe"],
   GEOMATICIEN: ["carte.lire", "communes.lire", "referentiel.importer", "paquets.lire", "pre_zd.lire", "zd.lire", "signalements.lire", "code_tablette.lire"],
-  CONTROLEUR: ["carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "pre_zd.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire"],
+  CONTROLEUR: ["carte.lire", "communes.lire", "paquets.lire", "equipes.lire", "pre_zd.lire", "evaluations.lire", "decoupages.lire", "controles.lire", "zd.lire", "signalements.lire", "appareils.lire", "materiel.lire", "code_tablette.lire"],
   CHEF_EQUIPE: ["ilots.affecter", "paquets.lire", "decoupages.lire", "signalements.lire", "code_tablette.lire"],
   AGENT: ["mes_ilots.lire", "signalements.lire", "code_tablette.lire"],
 };

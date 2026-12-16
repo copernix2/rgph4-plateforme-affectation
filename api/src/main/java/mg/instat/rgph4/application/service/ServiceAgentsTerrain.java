@@ -38,6 +38,7 @@ public class ServiceAgentsTerrain {
     private final ServicePerimetre perimetre;
     private final ServiceEquipe serviceEquipe;
     private final IlotRepository ilots;
+    private final ServiceEvaluationsQcm evaluations;
 
     /**
      * Personnes du vivier visibles : tout le pays pour l'admin et le national ; pour un coordonnateur, celles de son territoire
@@ -54,9 +55,11 @@ public class ServiceAgentsTerrain {
     @Transactional
     public Vues.AgentTerrainVue creer(Requetes.AgentTerrain r) {
         String[] zone = zoneAutorisee(zone(r.regionCode(), r.districtCode()));
+        String mat = matriculeLibre(r.matricule(), null);
         AgentTerrain a = agents.save(AgentTerrain.builder().nom(r.nom().trim()).prenom(vide(r.prenom())).telephone(telephone(r.telephone()))
-                .email(vide(r.email())).regionCode(zone[0]).districtCode(zone[1]).build());
+                .email(vide(r.email())).matricule(mat).regionCode(zone[0]).districtCode(zone[1]).build());
         journal.tracer("AGENT_TERRAIN_CREE", "AGENT_TERRAIN", a.getId(), Map.of("nom", a.nomComplet()));
+        if (mat != null) evaluations.rattacherAutomatiquement();
         return vues(List.of(a)).get(0);
     }
 
@@ -66,7 +69,10 @@ public class ServiceAgentsTerrain {
         AgentTerrain a = agentGere(id);
         String[] zone = zoneAutorisee(zone(r.regionCode(), r.districtCode()));
         muterSiAutreDistrict(a, zone);
+        String mat = matriculeLibre(r.matricule(), a.getId());
+        boolean matriculeChange = !Objects.equals(mat, a.getMatricule());
         a.setNom(r.nom().trim()); a.setPrenom(vide(r.prenom())); a.setTelephone(telephone(r.telephone())); a.setEmail(vide(r.email()));
+        a.setMatricule(mat);
         a.setRegionCode(zone[0]); a.setDistrictCode(zone[1]);
         if (a.getUtilisateurId() != null) utilisateurs.findById(a.getUtilisateurId()).ifPresent(u -> {
             u.setNom(a.getNom()); u.setPrenom(a.getPrenom()); u.setTelephone(a.getTelephone()); u.setEmail(a.getEmail());
@@ -76,6 +82,7 @@ public class ServiceAgentsTerrain {
             }
         });
         journal.tracer("AGENT_TERRAIN_MODIFIE", "AGENT_TERRAIN", id, Map.of("nom", a.nomComplet()));
+        if (matriculeChange) { agents.flush(); evaluations.rattacherAutomatiquement(); }
         return vues(List.of(a)).get(0);
     }
 
@@ -93,8 +100,9 @@ public class ServiceAgentsTerrain {
      * puis, facultatives, equipe;fonction (demande d'Oumar du 14/12/2026) : les lignes qui portent le même repère d'équipe
      * (A, B, 1, 2…) forment une équipe dont le chef est la ligne de fonction CHEF ; l'équipe est créée comme dans
      * « Créer une équipe » (code suivant de la phase par défaut, comptes tablette), si l'utilisateur a le droit de créer des équipes.
-     * Rejouable : une personne déjà présente (même nom, prénom et téléphone) voit ses coordonnées mises à jour, et une équipe
-     * dont tous les membres sont déjà ensemble n'est pas recréée.
+     * Rejouable : une personne déjà présente (même matricule, ou même nom, prénom et téléphone) voit ses coordonnées mises à jour,
+     * et une équipe dont tous les membres sont déjà ensemble n'est pas recréée.
+     * Dernière colonne facultative matricule (16/12/2026) : il retrouve la note de l'évaluation QCM saisie sur la tablette.
      */
     @Transactional
     public Vues.ResultatImportAgents importer(InputStream csv) throws IOException {
@@ -108,7 +116,7 @@ public class ServiceAgentsTerrain {
             n++;
             String nom = l[0].trim(), prenom = col(l, 1), email = col(l, 3), zoneTexte = col(l, 4);
             String tel = col(l, 2);
-            String repere = col(l, 5), fonction = col(l, 6);
+            String repere = col(l, 5), fonction = col(l, 6), matriculeTexte = col(l, 7);
             try {
                 boolean chef = estChef(fonction);
                 tel = telephone(tel);
@@ -116,21 +124,30 @@ public class ServiceAgentsTerrain {
                 if (nom.isEmpty()) throw ErreurMetier.invalide("nom manquant");
                 if (email != null && !email.matches("[^@\\s]+@[^@\\s]+\\.[^@\\s]+")) throw ErreurMetier.invalide("email « " + email + " » invalide");
                 String[] zone = zoneTexte == null ? zoneAutorisee(new String[]{null, null}) : zoneAutorisee(zoneDe(zoneTexte));
-                Optional<AgentTerrain> deja = tous.stream().filter(a -> a.getNom().equalsIgnoreCase(nom) && Objects.equals(min(a.getPrenom()), min(prenom))
-                        && (telephone == null || a.getTelephone() == null || telephone.equals(a.getTelephone()))).findFirst();
+                final String mat = matricule(matriculeTexte);
+                Optional<AgentTerrain> deja = mat == null ? Optional.empty() : tous.stream().filter(a -> mat.equals(a.getMatricule())).findFirst();
+                if (deja.isEmpty()) deja = tous.stream().filter(a -> a.getNom().equalsIgnoreCase(nom) && Objects.equals(min(a.getPrenom()), min(prenom))
+                        && (telephone == null || a.getTelephone() == null || telephone.equals(a.getTelephone()))
+                        && (mat == null || a.getMatricule() == null)).findFirst();
+                if (mat != null) {
+                    Long soi = deja.map(AgentTerrain::getId).orElse(null);
+                    tous.stream().filter(a -> mat.equals(a.getMatricule()) && !Objects.equals(a.getId(), soi)).findFirst().ifPresent(a -> {
+                        throw ErreurMetier.invalide("matricule " + mat + " déjà porté par " + a.nomComplet()); });
+                }
                 if (deja.isPresent()) {
                     AgentTerrain a = deja.get();
                     if (!gere(a)) throw ErreurMetier.invalide("déjà dans le vivier d'un autre territoire");
                     if (zoneTexte != null) muterSiAutreDistrict(a, zone);
                     if (tel != null) a.setTelephone(tel);
                     if (email != null) a.setEmail(email);
+                    if (mat != null) a.setMatricule(mat);
                     if (zoneTexte != null) { a.setRegionCode(zone[0]); a.setDistrictCode(zone[1]); }
                     existants++;
                     res.add(new Vues.AgentImporte(n, "EXISTANT", nom, prenom, tel, zoneTexte, "déjà dans le vivier, coordonnées mises à jour"));
                     if (repere != null) groupes.computeIfAbsent(repere, k -> new ArrayList<>()).add(new LigneEquipe(n, a, chef));
                     continue;
                 }
-                AgentTerrain a = agents.save(AgentTerrain.builder().nom(nom).prenom(prenom).telephone(tel).email(email)
+                AgentTerrain a = agents.save(AgentTerrain.builder().nom(nom).prenom(prenom).telephone(tel).email(email).matricule(mat)
                         .regionCode(zone[0]).districtCode(zone[1]).build());
                 tous.add(a);
                 crees++;
@@ -143,6 +160,8 @@ public class ServiceAgentsTerrain {
             }
         }
         List<Vues.EquipeImportee> equipesImportees = composerEquipes(groupes, groupesEnErreur);
+        agents.flush();
+        evaluations.rattacherAutomatiquement();
         journal.tracer("IMPORT_AGENTS_TERRAIN", "AGENT_TERRAIN", null, Map.of("crees", crees, "existants", existants, "erreurs", erreurs,
                 "equipesCreees", equipesImportees.stream().filter(x -> x.statut().equals("CREEE")).count()));
         return new Vues.ResultatImportAgents(crees, existants, erreurs, res, equipesImportees);
@@ -260,7 +279,7 @@ public class ServiceAgentsTerrain {
             Utilisateur u = a.getUtilisateurId() == null ? null : comptes.get(a.getUtilisateurId());
             return new Vues.AgentTerrainVue(a.getId(), a.getNom(), a.getPrenom(), a.getTelephone(), a.getEmail(), a.getRegionCode(), a.getDistrictCode(),
                     a.estDisponible(), a.getUtilisateurId(), u == null ? null : u.getLogin(), u == null ? null : u.getRole(),
-                    u == null ? null : u.getEquipeId(), u == null || u.getEquipeId() == null ? null : codes.get(u.getEquipeId()));
+                    u == null ? null : u.getEquipeId(), u == null || u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), a.getMatricule());
         }).toList();
     }
 
@@ -287,6 +306,19 @@ public class ServiceAgentsTerrain {
     private static String telephone(String saisi) {
         try { return mg.instat.rgph4.domain.service.TelephoneMalgache.normaliser(saisi); }
         catch (IllegalArgumentException e) { throw ErreurMetier.invalide(e.getMessage()); }
+    }
+
+    private static String matricule(String saisi) {
+        try { return mg.instat.rgph4.domain.service.Matricule.normaliser(saisi); }
+        catch (IllegalArgumentException e) { throw ErreurMetier.invalide(e.getMessage()); }
+    }
+
+    /** Matricule saisi dans le formulaire, refusé s'il est déjà porté par une autre personne du vivier. */
+    private String matriculeLibre(String saisi, Long soi) {
+        String m = matricule(saisi);
+        if (m != null) agents.findByMatriculeIgnoreCase(m).filter(a -> !a.getId().equals(soi)).ifPresent(a -> {
+            throw ErreurMetier.conflit("Le matricule " + m + " est déjà porté par " + a.nomComplet()); });
+        return m;
     }
 
     private static String col(String[] l, int i) { return l.length > i ? vide(l[i]) : null; }

@@ -45,7 +45,7 @@ public final class Requetes {
     public record ReinitialiserMotDePasse(@NotBlank @Size(min = 4, max = 72) String motDePasse) {}
 
     /** Personne du vivier : zone = région ou district de recrutement (facultative). */
-    public record AgentTerrain(@NotBlank String nom, String prenom, String telephone, @Email String email, String regionCode, String districtCode) {}
+    public record AgentTerrain(@NotBlank String nom, String prenom, String telephone, @Email String email, String regionCode, String districtCode, String matricule) {}
 
     /**
      * Composition d'une équipe à partir du vivier : le chef puis les agents. Le code (001…) et le nom (celui du chef) sont attribués
@@ -89,4 +89,7 @@ public final class Requetes {
 
     /** Phase proposée d'office : 0 formation, 1 terrain. */
     public record PhaseParDefaut(@NotNull @Min(0) @Max(1) Integer phase) {}
+
+    /** Rattachement manuel d'une note QCM ; reporterMatricule : donner à l'agent le matricule saisi sur la tablette s'il n'en a pas. */
+    public record RattacherEvaluation(@NotNull Long agentId, boolean reporterMatricule) {}
 }

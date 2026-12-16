@@ -1,6 +1,6 @@
 import {
   BarChart3, BellRing, Boxes, ClipboardCheck, FileDown, FileText, Globe, Layers, ListChecks, Map, MapPinned, MessageSquareWarning,
-  KeyRound, Package, ScrollText, Shapes, ShieldAlert, ShieldCheck, TabletSmartphone, Upload, UserCog, Users,
+  GraduationCap, KeyRound, Package, ScrollText, Shapes, ShieldAlert, ShieldCheck, TabletSmartphone, Upload, UserCog, Users,
 } from "lucide-react";
 import type { Utilisateur } from "@/lib/types";
 
@@ -33,6 +33,7 @@ export const RUBRIQUES: Rubrique[] = [
     { href: "/equipes", titre: "Équipes", icone: Users, permission: "equipes.lire", aide: "Vivier d'agents et composition des équipes" },
     { href: "/affectation", titre: "Communes → équipes", icone: MapPinned, permission: "affectation.communes" },
     { href: "/pre-zd", titre: "Pré-ZD → équipes", icone: Layers, permission: "pre_zd.lire" },
+    { href: "/evaluations", titre: "Évaluation QCM", icone: GraduationCap, permission: "evaluations.lire", aide: "Notes des agents à l'évaluation de la formation" },
   ] },
   { cle: "controle", titre: "Contrôle qualité", liens: [
     { href: "/decoupages", titre: "Découpages en ZD", icone: ClipboardCheck, permission: "decoupages.lire" },

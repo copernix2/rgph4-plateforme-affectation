@@ -148,7 +148,7 @@ Menu **Référentiel** (ADMIN ou GEOMATICIEN), dans cet ordre :
 
 Chaque import a un bouton **Télécharger le modèle** (en-tête + ligne d'exemple).
 
-Puis importer les agents dans le vivier (page **Équipes** → **Importer des agents**, CSV `nom;prenom;telephone;email;zone`,
+Puis importer les agents dans le vivier (page **Équipes** → **Importer des agents**, CSV `nom;prenom;telephone;email;zone;equipe;fonction;matricule`,
 zone = code de région ou de district) et créer chaque équipe (**Créer une équipe** : phase, chef, agents) : le code
 (001…N), le nom (celui du chef), les logins `ZXXXYY` et les mots de passe de tablette à 4 chiffres sont générés,
 créés dans CSWeb ; les codes restent lisibles par l'admin et les superviseurs dans le détail de l'équipe (export CSV). La page **Comptes et profils** reste
