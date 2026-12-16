@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { BoutonExport, BoutonModele, Chargement, Choix, EnTete, Erreur, Statut, Tuile, TONS, Vide, dateHeure, taille, Pagination, usePagination } from "@/components/commun/commun";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
@@ -52,49 +53,59 @@ export default function PagePaquets() {
   return (
     <>
       <EnTete titre="Paquets de cartes" description="Toutes les pré-ZD : la carte files/map/map_xxxxxxx.mbtiles déposée dans CSWeb, et les limites de la pré-ZD et des îlots gardées dans la plateforme, qui les écrit dans les cas REF_PREZD et ILOT au moment de l'affectation (aucun fichier de limite dans CSWeb). La colonne Cas CSWeb suit ces cas : version voulue et version reçue par CSWeb, îlots repris par la tablette (validés ou redessinés, que la plateforme ne réécrit plus). Un GeoJSON déposé ici met seulement la limite à jour (nouvelle version du cas, renvoyée d'office). Les versions précédentes restent conservées."
-        actions={<>{peut("systeme.gerer") && <BoutonDictionnaires />}{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
+        actions={<>{gerer && <BoutonRapprochement />}<BoutonModele type="limite-prezd" libelle="Modèle lim" /><BoutonModele type="limite-ilot" libelle="Modèle ilot" />
           <BoutonExport nomFichier="fichiers_pre_zd" disabled={!q.data} colonnes={["Pré-ZD", "Code CSWeb", "Région", "District", "Commune", "Équipe", "Carte", "Limite", "Limite mise à jour", "Îlots avec limite", "Îlots", "REF_PREZD version", "REF_PREZD envoyée", "Cas ILOT", "ILOT en attente", "ILOT en erreur", "ILOT repris par la tablette", "État"]}
             lignes={() => liste.map((p) => [p.code, p.codeCsweb, p.regionNom ?? p.regionCode, p.districtNom, p.communeNom, p.equipeCode, p.carte ? `map_${p.codeCsweb}.mbtiles v${p.carte.version}` : "", p.avecLimite ? "oui" : "", p.suiviLimites?.limiteMajLe ? dateHeure(p.suiviLimites.limiteMajLe) : "", p.nbIlotsAvecGeojson, p.nbIlots, p.suiviLimites?.refPrezdVersion ?? "", p.suiviLimites?.refPrezdEnvoyee ?? "", p.suiviLimites?.ilotsCas ?? 0, p.suiviLimites?.ilotsEnAttente ?? 0, p.suiviLimites?.ilotsEnErreur ?? 0, p.suiviLimites?.ilotsRepris ?? 0, etat(p).texte])} /></>} />
-      {peut("systeme.lire") && <BreakoutCsweb />}
-      {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
-        <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => setFEtat("")} actif={!fEtat} />
-        <Tuile titre="Fichiers complets" valeur={n("complet")} ton={TONS.ok} detail="carte, limite et tous les îlots" onClick={() => bascule("complet")} actif={fEtat === "complet"} />
-        <Tuile titre="Incomplets" valeur={n("incomplet")} ton={n("incomplet") ? TONS.alerte : undefined} onClick={() => bascule("incomplet")} actif={fEtat === "incomplet"} />
-        <Tuile titre="Affectées sans carte" valeur={n("critique")} ton={n("critique") ? TONS.critique : undefined} detail="la tablette n'aura pas de fond de carte" onClick={() => bascule("critique")} actif={fEtat === "critique"} />
-        <Tuile titre="Sans aucun fichier" valeur={n("vide")} onClick={() => bascule("vide")} actif={fEtat === "vide"} />
-      </CardContent></Card>}
-      <CartesCommunes gerer={gerer} region={region} district={district} commune={commune} />
-      <Card><CardContent className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); setCommune(""); }} aria-label="Région"><option value="">Toutes les régions</option>{regions.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
-          <Choix value={district} onChange={(v) => { setDistrict(v); setCommune(""); }} aria-label="District"><option value="">Tous les districts</option>{districts.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
-          <Choix value={commune} onChange={setCommune} aria-label="Commune"><option value="">Toutes les communes</option>{communes.map(([c, nom]) => <option key={c} value={c}>{c} · {nom}</option>)}</Choix>
-          <Choix value={fEtat} onChange={setFEtat} aria-label="État des fichiers"><option value="">Tous les états</option><option value="critique">Affectées sans carte</option><option value="incomplet">Incomplets</option><option value="complet">Complets</option><option value="vide">Sans aucun fichier</option></Choix>
-          <Input placeholder="Pré-ZD, code CSWeb, commune, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Filtrer" />
-        </div>
-        {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune pré-ZD pour ces filtres.</Vide> : (
-          <div className="overflow-x-auto"><Table>
-            <TableHeader><TableRow><TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead>Équipe</TableHead>
-              <TableHead>Carte (map)</TableHead><TableHead>Limite</TableHead><TableHead>Îlots</TableHead><TableHead>Cas CSWeb</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
-            <TableBody>{pag.lignes.map((p) => { const e = etat(p); return (
-              <TableRow key={p.code} style={{ boxShadow: `inset 3px 0 0 ${e.ton}` }}>
-                <TableCell className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">{p.codeCsweb}</div></TableCell>
-                <TableCell><div>{p.regionNom ?? p.regionCode ?? "—"}</div><div className="text-xs text-muted-foreground">{p.districtNom ?? p.districtCode}</div></TableCell>
-                <TableCell><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
-                <TableCell>{p.equipeCode ?? <span className="text-muted-foreground">non affectée</span>}</TableCell>
-                <TableCell>{p.carte ? <Cellule ok texte={`map_${p.codeCsweb}.mbtiles`} detail={`v${String(p.carte.version).padStart(2, "0")} · ${taille(p.carte.tailleOctets)}${p.carte.zoneTamponM ? ` · tampon ${p.carte.zoneTamponM} m` : ""}`} /> : <Cellule ok={false} texte="absente" ton={p.equipeId ? TONS.critique : TONS.alerte} />}</TableCell>
-                <TableCell>{p.avecLimite ? <Cellule ok texte="en base" detail={p.suiviLimites?.limiteMajLe ? `mise à jour ${dateHeure(p.suiviLimites.limiteMajLe)}` : "envoyée dans REF_PREZD à l'affectation"} /> : <Cellule ok={false} texte="absente" ton={TONS.alerte} />}</TableCell>
-                <TableCell>{p.nbIlots === 0 ? <Cellule ok={false} texte="aucun îlot" ton={TONS.alerte} /> : <Cellule ok={p.nbIlotsAvecGeojson >= p.nbIlots} texte={`${p.nbIlotsAvecGeojson} / ${p.nbIlots} avec limite`} detail={p.suiviLimites?.ilotsMajLe ? `mise à jour ${dateHeure(p.suiviLimites.ilotsMajLe)}` : "cas ILOT à l'affectation"} ton={p.nbIlotsAvecGeojson >= p.nbIlots ? undefined : TONS.alerte} />}</TableCell>
-                <TableCell><CellCas p={p} /></TableCell>
-                <TableCell><Badge variant={e.code === "complet" ? "default" : "outline"} style={e.code === "complet" ? { background: e.ton } : { color: e.ton, borderColor: e.ton }}>{e.texte}</Badge></TableCell>
-                <TableCell className="text-right whitespace-nowrap">
-                  {gerer && <Button size="sm" variant={p.carte ? "outline" : "default"} onClick={() => setCible(p)}><Upload className="size-4" />{p.carte ? "Remplacer / ajouter" : "Déposer"}</Button>}
-                  <Button size="sm" variant="ghost" onClick={() => setHisto(p)}>Historique</Button>
-                </TableCell>
-              </TableRow>); })}
-            </TableBody></Table><Pagination {...pag} nb={pag.lignes.length} unite="pré-ZD" /></div>
-        )}
-      </CardContent></Card>
+      {/* deux onglets : les cartes (pré-ZD et communes) et le breakout CSWeb (administrateur et national) */}
+      <Tabs defaultValue="cartes">
+        {peut("systeme.lire") && <TabsList><TabsTrigger value="cartes">Cartes{q.data ? ` (${toutes.length} pré-ZD)` : ""}</TabsTrigger>
+          <TabsTrigger value="breakout" title="Copie des cas des tablettes dans la base lue par le reporting">Breakout CSWeb</TabsTrigger></TabsList>}
+        <TabsContent value="cartes" className="space-y-6">
+        {q.data && <Card className="py-0"><CardContent className="grid grid-cols-2 divide-x p-0 md:grid-cols-5">
+          <Tuile titre="Pré-ZD" valeur={toutes.length} onClick={() => setFEtat("")} actif={!fEtat} />
+          <Tuile titre="Fichiers complets" valeur={n("complet")} ton={TONS.ok} detail="carte, limite et tous les îlots" onClick={() => bascule("complet")} actif={fEtat === "complet"} />
+          <Tuile titre="Incomplets" valeur={n("incomplet")} ton={n("incomplet") ? TONS.alerte : undefined} onClick={() => bascule("incomplet")} actif={fEtat === "incomplet"} />
+          <Tuile titre="Affectées sans carte" valeur={n("critique")} ton={n("critique") ? TONS.critique : undefined} detail="la tablette n'aura pas de fond de carte" onClick={() => bascule("critique")} actif={fEtat === "critique"} />
+          <Tuile titre="Sans aucun fichier" valeur={n("vide")} onClick={() => bascule("vide")} actif={fEtat === "vide"} />
+        </CardContent></Card>}
+        <CartesCommunes gerer={gerer} region={region} district={district} commune={commune} />
+        <Card><CardContent className="space-y-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <Choix value={region} onChange={(v) => { setRegion(v); setDistrict(""); setCommune(""); }} aria-label="Région"><option value="">Toutes les régions</option>{regions.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
+            <Choix value={district} onChange={(v) => { setDistrict(v); setCommune(""); }} aria-label="District"><option value="">Tous les districts</option>{districts.map(([c, nom]) => <option key={c} value={c}>{nom}</option>)}</Choix>
+            <Choix value={commune} onChange={setCommune} aria-label="Commune"><option value="">Toutes les communes</option>{communes.map(([c, nom]) => <option key={c} value={c}>{c} · {nom}</option>)}</Choix>
+            <Choix value={fEtat} onChange={setFEtat} aria-label="État des fichiers"><option value="">Tous les états</option><option value="critique">Affectées sans carte</option><option value="incomplet">Incomplets</option><option value="complet">Complets</option><option value="vide">Sans aucun fichier</option></Choix>
+            <Input placeholder="Pré-ZD, code CSWeb, commune, équipe" value={texte} onChange={(e) => setTexte(e.target.value)} className="max-w-xs" aria-label="Filtrer" />
+          </div>
+          {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : liste.length === 0 ? <Vide>Aucune pré-ZD pour ces filtres.</Vide> : (
+            <div className="overflow-x-auto"><Table>
+              <TableHeader><TableRow><TableHead>Pré-ZD</TableHead><TableHead>Région / district</TableHead><TableHead>Commune</TableHead><TableHead>Équipe</TableHead>
+                <TableHead>Carte (map)</TableHead><TableHead>Limite</TableHead><TableHead>Îlots</TableHead><TableHead>Cas CSWeb</TableHead><TableHead>État</TableHead><TableHead /></TableRow></TableHeader>
+              <TableBody>{pag.lignes.map((p) => { const e = etat(p); return (
+                <TableRow key={p.code} style={{ boxShadow: `inset 3px 0 0 ${e.ton}` }}>
+                  <TableCell className="font-medium">{p.code}<div className="text-xs font-normal text-muted-foreground">{p.codeCsweb}</div></TableCell>
+                  <TableCell><div>{p.regionNom ?? p.regionCode ?? "—"}</div><div className="text-xs text-muted-foreground">{p.districtNom ?? p.districtCode}</div></TableCell>
+                  <TableCell><Link href={`/communes/${p.communeCode}`} className="underline-offset-4 hover:underline">{p.communeNom}</Link></TableCell>
+                  <TableCell>{p.equipeCode ?? <span className="text-muted-foreground">non affectée</span>}</TableCell>
+                  <TableCell>{p.carte ? <Cellule ok texte={`map_${p.codeCsweb}.mbtiles`} detail={`v${String(p.carte.version).padStart(2, "0")} · ${taille(p.carte.tailleOctets)}${p.carte.zoneTamponM ? ` · tampon ${p.carte.zoneTamponM} m` : ""}`} /> : <Cellule ok={false} texte="absente" ton={p.equipeId ? TONS.critique : TONS.alerte} />}</TableCell>
+                  <TableCell>{p.avecLimite ? <Cellule ok texte="en base" detail={p.suiviLimites?.limiteMajLe ? `mise à jour ${dateHeure(p.suiviLimites.limiteMajLe)}` : "envoyée dans REF_PREZD à l'affectation"} /> : <Cellule ok={false} texte="absente" ton={TONS.alerte} />}</TableCell>
+                  <TableCell>{p.nbIlots === 0 ? <Cellule ok={false} texte="aucun îlot" ton={TONS.alerte} /> : <Cellule ok={p.nbIlotsAvecGeojson >= p.nbIlots} texte={`${p.nbIlotsAvecGeojson} / ${p.nbIlots} avec limite`} detail={p.suiviLimites?.ilotsMajLe ? `mise à jour ${dateHeure(p.suiviLimites.ilotsMajLe)}` : "cas ILOT à l'affectation"} ton={p.nbIlotsAvecGeojson >= p.nbIlots ? undefined : TONS.alerte} />}</TableCell>
+                  <TableCell><CellCas p={p} /></TableCell>
+                  <TableCell><Badge variant={e.code === "complet" ? "default" : "outline"} style={e.code === "complet" ? { background: e.ton } : { color: e.ton, borderColor: e.ton }}>{e.texte}</Badge></TableCell>
+                  <TableCell className="text-right whitespace-nowrap">
+                    {gerer && <Button size="sm" variant={p.carte ? "outline" : "default"} onClick={() => setCible(p)}><Upload className="size-4" />{p.carte ? "Remplacer / ajouter" : "Déposer"}</Button>}
+                    <Button size="sm" variant="ghost" onClick={() => setHisto(p)}>Historique</Button>
+                  </TableCell>
+                </TableRow>); })}
+              </TableBody></Table><Pagination {...pag} nb={pag.lignes.length} unite="pré-ZD" /></div>
+          )}
+        </CardContent></Card>
+        </TabsContent>
+        {peut("systeme.lire") && <TabsContent value="breakout" className="space-y-4">
+          {peut("systeme.gerer") && <div className="flex justify-end"><BoutonDictionnaires /></div>}
+          <BreakoutCsweb />
+        </TabsContent>}
+      </Tabs>
       {cible && <DialogueDepot p={cible} onClose={() => setCible(null)} onDone={() => { setCible(null); qc.invalidateQueries({ queryKey: ["pre-zd"] }); qc.invalidateQueries({ queryKey: ["paquets"] }); }} />}
       {histo && <DialogueHistorique p={histo} onClose={() => setHisto(null)} />}
     </>
