@@ -53,6 +53,14 @@ export const api = {
   rattacherEvaluation: (id: number, agentId: number, reporterMatricule: boolean) =>
     apiClient.put<T.EvaluationQcm>(`/api/evaluations/${id}/agent`, { agentId, reporterMatricule }).then((r) => r.data),
   detacherEvaluation: (id: number) => apiClient.delete(`/api/evaluations/${id}/agent`),
+  detailEvaluation: (id: number) => g<T.DetailEvaluationQcm>(`/api/evaluations/${id}`),
+  bilanQuestionsQcm: () => g<T.BilanQuestionQcm[]>("/api/evaluations/questions"),
+  banqueQcm: () => g<T.QuestionQcm[]>("/api/evaluations/banque"),
+  importerBanqueQcm: (fichier: File) => {
+    const f = new FormData();
+    f.append("fichier", fichier);
+    return apiClient.post<T.ResultatImportQcm>("/api/evaluations/banque", f, { headers: { "Content-Type": "multipart/form-data" } }).then((r) => r.data);
+  },
   importerAgents: (fichier: File) => {
     const f = new FormData();
     f.append("fichier", fichier);

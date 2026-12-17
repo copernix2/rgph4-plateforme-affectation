@@ -248,6 +248,8 @@ public class ServiceReferentiel {
                     + "rasoa.l;RASOA;Lala;;;GEOMATICIEN;;MotDePasseInitial2026\n";
             // colonnes equipe et fonction facultatives (14/12/2026) : les lignes d'un même repère d'équipe forment une équipe, son chef = CHEF
             // colonne matricule facultative (16/12/2026) : retrouve la note de l'évaluation QCM saisie sur la tablette
+            // banque de l'évaluation QCM (17/12/2026) ; le classeur banque_qcm.xlsx du mobile est accepté tel quel
+            case "qcm" -> ServiceBanqueQcm.MODELE;
             case "equipes-agents", "agents" -> "nom;prenom;telephone;email;zone;equipe;fonction;matricule\n"
                     + "RAKOTO;Jean;0340000001;;116;A;CHEF;A00001\nRABE;Marie;0340000002;;116;A;AGENT;A00002\nRANDRIA;Paul;0340000003;;116;A;AGENT;A00003\n"
                     + "RASOA;Lala;0340000004;;116;B;CHEF;A00004\nRAZAFY;Hery;0340000005;;116;B;AGENT;A00005\nRAHARISON;Tiana;0340000006;;116;;;A00006\n";

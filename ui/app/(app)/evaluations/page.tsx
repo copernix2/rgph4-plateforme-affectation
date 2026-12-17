@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Link2, Link2Off, RefreshCw } from "lucide-react";
+import { Check, Link2, Link2Off, ListChecks, RefreshCw, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -14,12 +14,14 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { BoutonExport, Chargement, Choix, dateHeure, EnTete, Erreur, Pagination, TONS, Tuile, usePagination, Vide } from "@/components/commun/commun";
+import { BoutonExport, BoutonModele, Chargement, Choix, dateHeure, EnTete, Erreur, Pagination, TONS, Tuile, usePagination, Vide } from "@/components/commun/commun";
 import { SelecteurAgents } from "@/components/commun/equipes";
 import { api } from "@/lib/api/endpoints";
 import { messageErreur } from "@/lib/api/client";
 import { useAuth } from "@/lib/auth";
 import type { EvaluationQcm } from "@/lib/types";
+
+const LETTRES = ["", "A", "B", "C", "D"];
 
 const STATUTS: Record<number, string> = { 1: "En cours", 2: "Terminée", 3: "Temps écoulé" };
 const duree = (s?: number) => (s === undefined || s === null ? "—" : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, "0")} s`);
@@ -35,6 +37,8 @@ const equipeDe = (n: EvaluationQcm) => n.agentEquipeCode ?? (n.demo ? "démo" : 
 export default function PageEvaluations() {
   const { peut } = useAuth();
   const rattacher = peut("evaluations.rattacher");
+  const importerBanque = peut("evaluations.banque");
+  const [detail, setDetail] = useState<EvaluationQcm | null>(null);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["evaluations"], queryFn: api.evaluations });
   const [texte, setTexte] = useState("");
@@ -69,7 +73,7 @@ export default function PageEvaluations() {
 
   return (
     <>
-      <EnTete titre="Évaluation QCM" description={`Notes de l'évaluation de la formation, relues dans CSWeb après la synchronisation des tablettes. Chaque note est rattachée à l'agent du vivier qui porte le matricule saisi sur la tablette ; les autres sont à retrouver. Seuil de réussite : ${seuil} %.`}
+      <EnTete titre="Évaluation QCM" description={`Notes de l'évaluation de la formation, relues dans CSWeb après la synchronisation des tablettes. Chaque note est rattachée à l'agent du vivier qui porte le matricule saisi sur la tablette ; les autres sont à retrouver. Les résultats et le détail des questions réussies et ratées ne se voient qu'ici, pas sur les tablettes. Seuil de réussite : ${seuil} %.`}
         actions={<>
           <BoutonExport nomFichier="notes_qcm" disabled={!notes.length} colonnes={["Agent", "Matricule de l'agent", "Équipe", "Nom saisi", "Matricule saisi", "Compte utilisé", "Note", "Questions", "%", "Statut", "Début", "Durée (s)", "Rattachement"]}
             lignes={() => notes.map((n) => [n.agentNom, n.agentMatricule, equipeDe(n), n.nom, n.matricule, n.login, n.note, n.nbQuestions, n.pourcentage, STATUTS[n.statut] ?? n.statut, n.debut, n.dureeS, n.rattachement ?? "à retrouver"])} />
@@ -92,14 +96,19 @@ export default function PageEvaluations() {
               <TabsTrigger value="agents">Par agent ({rattachees.length})</TabsTrigger>
               <TabsTrigger value="equipes">Par équipe</TabsTrigger>
               <TabsTrigger value="retrouver">À retrouver ({aRetrouver.length})</TabsTrigger>
+              <TabsTrigger value="questions">Par question</TabsTrigger>
+              <TabsTrigger value="banque">Banque de questions</TabsTrigger>
             </TabsList>
-            <TabsContent value="agents"><NotesParAgent notes={rattachees} rattacher={rattacher} onDetacher={(n) => detacher.mutate(n)} /></TabsContent>
+            <TabsContent value="agents"><NotesParAgent notes={rattachees} rattacher={rattacher} onDetacher={(n) => detacher.mutate(n)} onDetail={setDetail} /></TabsContent>
             <TabsContent value="equipes"><NotesParEquipe notes={rattachees} seuil={seuil} /></TabsContent>
-            <TabsContent value="retrouver"><NotesARetrouver notes={aRetrouver} rattacher={rattacher} onRattacher={setARattacher} /></TabsContent>
+            <TabsContent value="retrouver"><NotesARetrouver notes={aRetrouver} rattacher={rattacher} onRattacher={setARattacher} onDetail={setDetail} /></TabsContent>
+            <TabsContent value="questions"><BilanQuestions /></TabsContent>
+            <TabsContent value="banque"><Banque importer={importerBanque} /></TabsContent>
           </Tabs>
         </div>
       )}
       <DialogueRattacher note={aRattacher} onClose={() => setARattacher(null)} />
+      <DialogueDetail note={detail} onClose={() => setDetail(null)} />
     </>
   );
 }
@@ -109,14 +118,22 @@ function Note({ n }: { n: EvaluationQcm }) {
   return <span className="tabular-nums font-medium" style={{ color: n.statut >= 2 ? (n.reussie ? TONS.ok : TONS.critique) : undefined }}>{n.note} / {n.nbQuestions ?? "?"} <span className="text-xs font-normal text-muted-foreground">({pc(n)})</span></span>;
 }
 
-function NotesParAgent({ notes, rattacher, onDetacher }: { notes: EvaluationQcm[]; rattacher: boolean; onDetacher: (n: EvaluationQcm) => void }) {
+/** Bouton « justes / fausses » qui ouvre le détail des questions. */
+function BoutonDetail({ n, onDetail }: { n: EvaluationQcm; onDetail: (n: EvaluationQcm) => void }) {
+  if (n.nbJustes + n.nbFausses + n.nbSansReponse === 0) return <span className="text-xs text-muted-foreground">—</span>;
+  return <Button size="sm" variant="ghost" className="h-7 gap-2 px-2" onClick={() => onDetail(n)} title="Voir les questions réussies et ratées">
+    <ListChecks className="size-4" /><span className="tabular-nums" style={{ color: TONS.ok }}>{n.nbJustes} justes</span>
+    <span className="tabular-nums" style={{ color: TONS.critique }}>{n.nbFausses + n.nbSansReponse} fausses</span></Button>;
+}
+
+function NotesParAgent({ notes, rattacher, onDetacher, onDetail }: { notes: EvaluationQcm[]; rattacher: boolean; onDetacher: (n: EvaluationQcm) => void; onDetail: (n: EvaluationQcm) => void }) {
   const tries = [...notes].sort((a, b) => (a.agentNom ?? "").localeCompare(b.agentNom ?? "") || (b.recueLe ?? "").localeCompare(a.recueLe ?? ""));
   const p = usePagination(tries, 25);
   return (
     <Card><CardContent>
       {notes.length === 0 ? <Vide>Aucune note rattachée. Les notes arrivent quand les tablettes se synchronisent après l&apos;évaluation ; vérifiez que les agents ont un matricule dans le vivier.</Vide> : <>
         <div className="overflow-x-auto"><Table>
-          <TableHeader><TableRow><TableHead>Agent</TableHead><TableHead>Matricule</TableHead><TableHead>Équipe</TableHead><TableHead>Note</TableHead><TableHead>Statut</TableHead>
+          <TableHeader><TableRow><TableHead>Agent</TableHead><TableHead>Matricule</TableHead><TableHead>Équipe</TableHead><TableHead>Note</TableHead><TableHead>Détail</TableHead><TableHead>Statut</TableHead>
             <TableHead>Passée le</TableHead><TableHead>Durée</TableHead><TableHead>Compte utilisé</TableHead><TableHead>Rattachement</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{p.lignes.map((n) => (
             <TableRow key={n.id}>
@@ -124,6 +141,7 @@ function NotesParAgent({ notes, rattacher, onDetacher }: { notes: EvaluationQcm[
               <TableCell className="font-mono">{n.agentMatricule ?? "—"}</TableCell>
               <TableCell>{n.agentEquipeId ? <Link className="text-primary underline-offset-4 hover:underline" href={`/equipes/${n.agentEquipeId}`}>{n.agentEquipeCode}</Link> : "—"}</TableCell>
               <TableCell><Note n={n} /></TableCell>
+              <TableCell><BoutonDetail n={n} onDetail={onDetail} /></TableCell>
               <TableCell>{STATUTS[n.statut] ?? "—"}</TableCell>
               <TableCell className="whitespace-nowrap">{n.debut ?? "—"}</TableCell>
               <TableCell className="whitespace-nowrap">{duree(n.dureeS)}</TableCell>
@@ -167,14 +185,14 @@ function NotesParEquipe({ notes, seuil }: { notes: EvaluationQcm[]; seuil: numbe
   );
 }
 
-function NotesARetrouver({ notes, rattacher, onRattacher }: { notes: EvaluationQcm[]; rattacher: boolean; onRattacher: (n: EvaluationQcm) => void }) {
+function NotesARetrouver({ notes, rattacher, onRattacher, onDetail }: { notes: EvaluationQcm[]; rattacher: boolean; onRattacher: (n: EvaluationQcm) => void; onDetail: (n: EvaluationQcm) => void }) {
   const p = usePagination(notes, 25);
   return (
     <Card><CardContent className="space-y-3">
       <p className="text-sm text-muted-foreground">Notes dont le matricule saisi sur la tablette ne correspond à aucun agent du vivier, ou passées sur un compte démo. Rattachez-les à l&apos;agent qui a passé l&apos;épreuve ; vous pouvez aussi corriger son matricule dans le vivier (page Équipes), la note le retrouvera à la prochaine lecture.</p>
       {notes.length === 0 ? <Vide>Aucune note à retrouver.</Vide> : <>
         <div className="overflow-x-auto"><Table>
-          <TableHeader><TableRow><TableHead>Nom saisi</TableHead><TableHead>Matricule saisi</TableHead><TableHead>Équipe</TableHead><TableHead>Compte utilisé</TableHead><TableHead>Note</TableHead>
+          <TableHeader><TableRow><TableHead>Nom saisi</TableHead><TableHead>Matricule saisi</TableHead><TableHead>Équipe</TableHead><TableHead>Compte utilisé</TableHead><TableHead>Note</TableHead><TableHead>Détail</TableHead>
             <TableHead>Statut</TableHead><TableHead>Passée le</TableHead><TableHead>Formateur</TableHead><TableHead /></TableRow></TableHeader>
           <TableBody>{p.lignes.map((n) => (
             <TableRow key={n.id}>
@@ -183,6 +201,7 @@ function NotesARetrouver({ notes, rattacher, onRattacher }: { notes: EvaluationQ
               <TableCell className="font-mono">{n.equipe}{n.demo && <Badge variant="outline" className="ms-2">démo</Badge>}</TableCell>
               <TableCell className="font-mono">{n.login ?? "—"}</TableCell>
               <TableCell><Note n={n} /></TableCell>
+              <TableCell><BoutonDetail n={n} onDetail={onDetail} /></TableCell>
               <TableCell>{STATUTS[n.statut] ?? "—"}</TableCell>
               <TableCell className="whitespace-nowrap">{n.debut ?? "—"}</TableCell>
               <TableCell className="font-mono">{n.formateur ?? "—"}</TableCell>
@@ -230,5 +249,102 @@ function DialogueRattacher({ note, onClose }: { note: EvaluationQcm | null; onCl
           <Button disabled={!etat.agent.length || m.isPending} onClick={() => m.mutate()}>{m.isPending ? "Rattachement…" : agent ? `Rattacher à ${agent.prenom ? agent.prenom + " " : ""}${agent.nom}` : "Rattacher"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** Questions réussies et ratées d'une note (visibles seulement ici, pas sur la tablette du chef : décision d'Oumar du 17/12/2026). */
+function DialogueDetail({ note, onClose }: { note: EvaluationQcm | null; onClose: () => void }) {
+  const q = useQuery({ queryKey: ["evaluation", note?.id], queryFn: () => api.detailEvaluation(note!.id), enabled: !!note });
+  const [filtre, setFiltre] = useState("toutes");
+  const lignes = (q.data?.reponses ?? []).filter((r) => filtre === "toutes" || (filtre === "fausses" ? !r.juste : r.juste));
+  return (
+    <Dialog open={!!note} onOpenChange={(o) => { if (!o) { setFiltre("toutes"); onClose(); } }}>
+      <DialogContent className="sm:max-w-3xl">
+        <DialogHeader><DialogTitle>{note?.agentNom ?? note?.nom ?? "Épreuve"} : {note?.note ?? "?"} / {note?.nbQuestions ?? "?"}{note?.pourcentage !== undefined && note?.pourcentage !== null ? ` (${note.pourcentage} %)` : ""}</DialogTitle>
+          <DialogDescription>{note ? `${note.nbJustes} question(s) réussie(s), ${note.nbFausses} ratée(s), ${note.nbSansReponse} sans réponse. Passée le ${note.debut ?? "?"} sur le compte ${note.login ?? "?"}.` : ""}</DialogDescription></DialogHeader>
+        {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : <>
+          {!q.data.banqueComplete && <p className="text-sm" style={{ color: TONS.alerte }}>Des questions de cette épreuve ne sont pas dans la banque de la plateforme : importez la banque utilisée sur les tablettes (onglet Banque de questions) pour voir leur texte.</p>}
+          <Choix value={filtre} onChange={setFiltre} aria-label="Questions affichées"><option value="toutes">Toutes les questions</option><option value="fausses">Ratées et sans réponse</option><option value="justes">Réussies</option></Choix>
+          <div className="max-h-[60vh] space-y-2 overflow-y-auto pe-1">{lignes.map((r) => (
+            <div key={r.rang} className="rounded-md border p-3 text-sm">
+              <div className="flex items-start gap-2">
+                {r.juste ? <Check className="mt-0.5 size-4 shrink-0" style={{ color: TONS.ok }} aria-label="Réussie" /> : <X className="mt-0.5 size-4 shrink-0" style={{ color: TONS.critique }} aria-label="Ratée" />}
+                <div className="space-y-1">
+                  <p className="font-medium">{r.rang}. {r.libelle ?? `Question n° ${r.numero} (absente de la banque)`}{r.theme && <span className="ms-2 text-xs font-normal text-muted-foreground">{r.theme} · n° {r.numero}</span>}</p>
+                  <p>Réponse donnée : {r.reponse ? <b style={{ color: r.juste ? TONS.ok : TONS.critique }}>{LETTRES[r.reponse] ?? r.reponse}{r.reponseTexte ? ` : ${r.reponseTexte}` : ""}</b> : <span className="text-muted-foreground">aucune</span>}</p>
+                  {!r.juste && r.attendu && <p>Bonne réponse : <b style={{ color: TONS.ok }}>{LETTRES[r.attendu] ?? r.attendu}{r.attenduTexte ? ` : ${r.attenduTexte}` : ""}</b></p>}
+                </div>
+              </div>
+            </div>))}
+            {lignes.length === 0 && <Vide>Aucune question dans ce filtre.</Vide>}
+          </div></>}
+        <DialogFooter>
+          {q.data && <BoutonExport nomFichier={`qcm_${note?.agentMatricule ?? note?.matricule ?? note?.id}`} colonnes={["Rang", "N°", "Thème", "Question", "Réponse donnée", "Bonne réponse", "Résultat"]}
+            lignes={() => q.data.reponses.map((r) => [r.rang, r.numero, r.theme, r.libelle, r.reponse ? `${LETTRES[r.reponse] ?? r.reponse} ${r.reponseTexte ?? ""}` : "", r.attendu ? `${LETTRES[r.attendu] ?? r.attendu} ${r.attenduTexte ?? ""}` : "", r.juste ? "réussie" : r.reponse ? "ratée" : "sans réponse"])} />}
+          <Button variant="outline" onClick={onClose}>Fermer</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+/** Réussite de chaque question sur toutes les épreuves visibles : repère ce qu'il faut reprendre en formation. */
+function BilanQuestions() {
+  const q = useQuery({ queryKey: ["evaluations", "questions"], queryFn: api.bilanQuestionsQcm });
+  const p = usePagination(q.data ?? [], 25);
+  return (
+    <Card><CardContent className="space-y-3">
+      <p className="text-sm text-muted-foreground">Taux de réussite de chaque question sur les épreuves terminées, des moins réussies aux mieux réussies, avec la mauvaise réponse la plus souvent choisie.</p>
+      {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune épreuve terminée avec le détail des réponses.</Vide> : <>
+        <div className="overflow-x-auto"><Table>
+          <TableHeader><TableRow><TableHead>N°</TableHead><TableHead>Thème</TableHead><TableHead>Question</TableHead><TableHead className="text-right">Posée</TableHead>
+            <TableHead className="text-right">Réussie</TableHead><TableHead className="text-right">Sans réponse</TableHead><TableHead>Erreur la plus fréquente</TableHead></TableRow></TableHeader>
+          <TableBody>{p.lignes.map((b) => (
+            <TableRow key={b.numero}>
+              <TableCell className="tabular-nums">{b.numero}</TableCell><TableCell>{b.theme ?? "—"}</TableCell>
+              <TableCell className="max-w-md whitespace-normal">{b.libelle ?? <span className="text-muted-foreground">absente de la banque</span>}</TableCell>
+              <TableCell className="text-right tabular-nums">{b.posees}</TableCell>
+              <TableCell className="text-right tabular-nums font-medium" style={{ color: (b.pourcentage ?? 0) >= 50 ? TONS.ok : TONS.critique }}>{b.justes} ({b.pourcentage ?? 0} %)</TableCell>
+              <TableCell className="text-right tabular-nums">{b.sansReponse}</TableCell>
+              <TableCell className="max-w-xs whitespace-normal">{b.reponseFrequente ?? "—"}</TableCell>
+            </TableRow>))}
+          </TableBody></Table></div>
+        <Pagination {...p} nb={p.lignes.length} unite="questions" /></>}
+    </CardContent></Card>
+  );
+}
+
+/** Banque de questions : la même que sur les tablettes, pour afficher le texte des questions sous chaque note. */
+function Banque({ importer }: { importer: boolean }) {
+  const qc = useQueryClient();
+  const q = useQuery({ queryKey: ["banque-qcm"], queryFn: api.banqueQcm });
+  const [f, setF] = useState<File | null>(null);
+  const m = useMutation({
+    mutationFn: () => api.importerBanqueQcm(f!),
+    onSuccess: (r) => { toast.success(`${r.questions} question(s) importée(s) : ${r.nouvelles} nouvelle(s), ${r.misesAJour} mise(s) à jour, ${r.actives} active(s)`); setF(null);
+      qc.invalidateQueries({ queryKey: ["banque-qcm"] }); qc.invalidateQueries({ queryKey: ["evaluations"] }); qc.invalidateQueries({ queryKey: ["evaluation"] }); },
+    onError: (e) => toast.error(messageErreur(e)),
+  });
+  const p = usePagination(q.data ?? [], 25);
+  return (
+    <Card><CardContent className="space-y-3">
+      <p className="text-sm text-muted-foreground">Importez la banque utilisée sur les tablettes : le classeur <span className="font-mono">banque_qcm.xlsx</span> de CARTO2027 tel quel (feuille « questions »), ou un CSV au format du modèle. Le n° d&apos;une question ne doit jamais changer : c&apos;est lui que la tablette envoie avec chaque réponse.</p>
+      {importer && <div className="flex flex-wrap items-end gap-3">
+        <div className="space-y-1"><Label htmlFor="banque">Classeur .xlsx ou CSV</Label><Input id="banque" type="file" accept=".xlsx,.csv,.txt" className="w-80 max-w-full" onChange={(e) => setF(e.target.files?.[0] ?? null)} /></div>
+        <Button disabled={!f || m.isPending} onClick={() => m.mutate()}><Upload className="size-4" />{m.isPending ? "Import…" : "Importer la banque"}</Button>
+        <BoutonModele type="qcm" />
+      </div>}
+      {q.error ? <Erreur erreur={q.error} /> : !q.data ? <Chargement /> : q.data.length === 0 ? <Vide>Aucune question : importez la banque pour voir le texte des questions sous chaque note.</Vide> : <>
+        <div className="overflow-x-auto"><Table>
+          <TableHeader><TableRow><TableHead>N°</TableHead><TableHead>Thème</TableHead><TableHead>Question</TableHead><TableHead>Bonne réponse</TableHead><TableHead>Active</TableHead></TableRow></TableHeader>
+          <TableBody>{p.lignes.map((x) => (
+            <TableRow key={x.numero}>
+              <TableCell className="tabular-nums">{x.numero}</TableCell><TableCell>{x.theme ?? "—"}</TableCell>
+              <TableCell className="max-w-md whitespace-normal">{x.libelle}</TableCell>
+              <TableCell className="max-w-xs whitespace-normal">{LETTRES[x.bonne]} : {[x.reponseA, x.reponseB, x.reponseC, x.reponseD][x.bonne - 1]}</TableCell>
+              <TableCell>{x.active ? <Badge variant="secondary">Oui</Badge> : <Badge variant="outline">Non</Badge>}</TableCell>
+            </TableRow>))}
+          </TableBody></Table></div>
+        <Pagination {...p} nb={p.lignes.length} unite="questions" /></>}
+    </CardContent></Card>
   );
 }

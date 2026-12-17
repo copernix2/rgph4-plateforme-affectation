@@ -2,6 +2,7 @@ package mg.instat.rgph4.application.service;
 
 import mg.instat.rgph4.application.dto.Requetes;
 import mg.instat.rgph4.application.dto.UtilisateurSession;
+import mg.instat.rgph4.application.dto.Vues;
 import mg.instat.rgph4.application.port.PasserelleCsweb;
 import mg.instat.rgph4.application.port.UtilisateurCourant;
 import mg.instat.rgph4.domain.entity.*;
@@ -31,6 +32,7 @@ class ServiceEvaluationsQcmTest {
     private UtilisateurRepository utilisateurs;
     private EquipeRepository equipes;
     private UtilisateurCourant courant;
+    private QuestionQcmRepository banque;
     private ServiceEvaluationsQcm service;
     private final List<EvaluationQcm> base = new ArrayList<>();
     private final AgentTerrain rabe = AgentTerrain.builder().id(5L).nom("RABE").prenom("Marie").matricule("RG0002").regionCode("11").build();
@@ -38,7 +40,8 @@ class ServiceEvaluationsQcmTest {
 
     private static String epreuve(String equipe, String matricule, String login, int note) {
         return "{\"id\":{\"EV_EQUIPE\":\"" + equipe + "\",\"EV_MATRICULE\":\"" + matricule + "\"},\"EVAL_REC\":{\"EV_NOM\":\"Marie R\",\"EV_LOGIN\":\""
-                + login + "\",\"EV_NOTE\":" + note + ",\"EV_NB_Q\":30,\"EV_STATUT\":2,\"EV_DEBUT_TXT\":\"16/12/2026 09:10\",\"EV_DUREE\":845,\"EV_FORMATEUR\":\"000100\"}}";
+                + login + "\",\"EV_NOTE\":" + note + ",\"EV_NB_Q\":30,\"EV_STATUT\":2,\"EV_DEBUT_TXT\":\"16/12/2026 09:10\",\"EV_DUREE\":845,\"EV_FORMATEUR\":\"000100\"},"
+                + "\"EV_QUESTION\":[{\"EV_Q_ID\":12,\"EV_REPONSE\":2,\"EV_ATTENDU\":2,\"EV_NOTE_Q\":1},{\"EV_Q_ID\":40,\"EV_REPONSE\":2,\"EV_ATTENDU\":1,\"EV_NOTE_Q\":0},{\"EV_Q_ID\":77,\"EV_ATTENDU\":3,\"EV_NOTE_Q\":0}]}";
     }
 
     @BeforeEach
@@ -49,6 +52,10 @@ class ServiceEvaluationsQcmTest {
         utilisateurs = mock(UtilisateurRepository.class);
         equipes = mock(EquipeRepository.class);
         courant = mock(UtilisateurCourant.class);
+        banque = mock(QuestionQcmRepository.class);
+        when(banque.findAllById(any())).thenReturn(List.of(
+                QuestionQcm.builder().numero(12).theme("Carte").libelle("Que montre le contour bleu ?").reponseA("Une route").reponseB("Un îlot").bonne(2).build(),
+                QuestionQcm.builder().numero(40).theme("Synchro").libelle("Quand synchroniser ?").reponseA("Le soir").reponseB("Jamais").bonne(1).build()));
         Equipe e = Equipe.builder().id(7L).code("001").phase(0).actif(true).regionCode("11").build();
         when(csweb.actif()).thenReturn(true);
         when(equipes.findAllByOrderByCode()).thenReturn(List.of(e));
@@ -72,7 +79,7 @@ class ServiceEvaluationsQcmTest {
         when(csweb.casDistants(ServiceEvaluationsQcm.DICTIONNAIRE, "0001")).thenReturn(Map.of("0001RG0002", cas(epreuve("0001", "rg-0002", "000101", 24))));
         when(csweb.casDistants(ServiceEvaluationsQcm.DICTIONNAIRE, "0999")).thenReturn(Map.of("0999RG9999", cas(epreuve("0999", "RG9999", "099901", 12))));
         service = new ServiceEvaluationsQcm(csweb, evaluations, agents, utilisateurs, equipes, mock(ServicePerimetre.class), courant, mock(ServiceJournal.class),
-                new TransactionTemplate(mock(PlatformTransactionManager.class)), Clock.fixed(Instant.parse("2026-12-16T12:00:00Z"), ZoneOffset.UTC));
+                new TransactionTemplate(mock(PlatformTransactionManager.class)), Clock.fixed(Instant.parse("2026-12-16T12:00:00Z"), ZoneOffset.UTC), banque);
     }
 
     private static CasCspro.Distant cas(String texte) { return new CasCspro.Distant(UUID.randomUUID(), texte, List.of()); }
@@ -110,6 +117,25 @@ class ServiceEvaluationsQcmTest {
         service.lire();
         assertThat(demo.getAgentId()).isEqualTo(6L);
         assertThat(demo.getRattachement()).isEqualTo(EvaluationQcm.Rattachement.MANUEL);
+    }
+
+    @Test
+    void detail_des_questions_reussies_et_ratees() {
+        service.lire();
+        EvaluationQcm marie = base.stream().filter(x -> x.getEquipe().equals("0001")).findFirst().orElseThrow();
+        assertThat(marie.getReponses()).hasSize(3);
+        var d = service.detail(marie.getId());
+        assertThat(d.note().nbJustes()).isEqualTo(1);
+        assertThat(d.note().nbFausses()).isEqualTo(1);
+        assertThat(d.note().nbSansReponse()).isEqualTo(1);
+        assertThat(d.reponses().get(1).reponseTexte()).isEqualTo("Jamais");
+        assertThat(d.reponses().get(1).attenduTexte()).isEqualTo("Le soir");
+        assertThat(d.reponses().get(1).juste()).isFalse();
+        assertThat(d.banqueComplete()).isFalse(); // question 77 absente de la banque importée
+        when(evaluations.findAllById(any())).thenAnswer(i -> base);
+        var bilan = service.bilanQuestions();
+        assertThat(bilan.get(0).pourcentage()).isZero();
+        assertThat(bilan).filteredOn(b -> b.numero() == 40).first().extracting(Vues.BilanQuestionQcm::reponseFrequente).isEqualTo("B : Jamais");
     }
 
     @Test

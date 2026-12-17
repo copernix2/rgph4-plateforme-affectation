@@ -3,7 +3,11 @@ package mg.instat.rgph4.domain.entity;
 import jakarta.persistence.*;
 import lombok.*;
 
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -16,6 +20,11 @@ import java.util.UUID;
 public class EvaluationQcm {
     public static final String EQUIPE_DEMO = "0999";
     public enum Rattachement { MATRICULE, MANUEL }
+
+    /** Une question de l'épreuve : n° de la banque, réponse donnée (1-4, null = sans réponse), bonne réponse, point (1/0). */
+    public record Reponse(Integer q, Integer r, Integer a, Integer p) {
+        public boolean juste() { return p != null ? p == 1 : r != null && r.equals(a); }
+    }
 
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
     @Column(name = "cle_cas", nullable = false, unique = true) private String cleCas;
@@ -30,6 +39,8 @@ public class EvaluationQcm {
     private String debut;
     @Column(name = "duree_s") private Integer dureeS;
     private String formateur;
+    /** Questions de l'épreuve dans l'ordre du tirage (EV_QUESTION de EVAL_DICT). */
+    @JdbcTypeCode(SqlTypes.JSON) @Column(columnDefinition = "jsonb") private List<Reponse> reponses;
     @Column(name = "agent_id") private Long agentId;
     @Enumerated(EnumType.STRING) private Rattachement rattachement;
     @Column(name = "rattache_par") private String rattachePar;

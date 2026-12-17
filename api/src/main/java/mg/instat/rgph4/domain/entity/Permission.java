@@ -37,6 +37,7 @@ public enum Permission {
     AFFECTATION_COMMUNES("affectation.communes", Domaine.EQUIPES, "Affecter les communes et les pré-ZD aux équipes de son territoire", G.SUPERVISION),
     // Demande d'Oumar du 16/12/2026 : notes de l'évaluation QCM de la formation, relues dans CSWeb (EVAL_DICT)
     EVALUATIONS_LIRE("evaluations.lire", Domaine.EQUIPES, "Voir les notes de l'évaluation QCM des agents", G.SUPERVISION_CONTROLE),
+    EVALUATIONS_BANQUE("evaluations.banque", Domaine.EQUIPES, "Importer la banque de questions de l'évaluation QCM", G.NATIONAUX),
     EVALUATIONS_RATTACHER("evaluations.rattacher", Domaine.EQUIPES, "Rattacher à un agent une note QCM non retrouvée (matricule inconnu, compte démo)", G.SUPERVISION),
     PRE_ZD_LIRE("pre_zd.lire", Domaine.EQUIPES, "Voir les pré-ZD et leurs îlots", G.SUPERVISION_CONTROLE_GEO),
     // Contrôle qualité

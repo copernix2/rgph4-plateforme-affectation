@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface EvaluationQcmRepository extends JpaRepository<EvaluationQcm, Long> {
     List<EvaluationQcm> findBySupprimeeFalseOrderByEquipeAscNomAsc();
+    List<EvaluationQcm> findByAgentIdInAndSupprimeeFalse(java.util.Collection<Long> agentIds);
 }

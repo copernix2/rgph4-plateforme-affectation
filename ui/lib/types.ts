@@ -95,6 +95,8 @@ export interface FichierDepose { id: number; nomOrigine: string; type: TypePaque
 export interface AgentTerrain {
   id: number; nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string;
   disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string; matricule?: string;
+  /** Dernière épreuve QCM terminée (rattachée par matricule ou à la main). */
+  noteQcm?: number; nbQuestionsQcm?: number; pourcentageQcm?: number; nbEpreuvesQcm?: number;
 }
 
 /** Note de l'évaluation QCM (EVAL_DICT relu dans CSWeb) ; agentId absent = note à retrouver (matricule inconnu, compte démo). */
@@ -103,7 +105,13 @@ export interface EvaluationQcm {
   reussie: boolean; statut: number; debut?: string; dureeS?: number; formateur?: string; demo: boolean;
   agentId?: number; agentNom?: string; agentMatricule?: string; agentLogin?: string; agentEquipeId?: number; agentEquipeCode?: string;
   rattachement?: "MATRICULE" | "MANUEL"; rattachePar?: string; rattacheLe?: string; compteDifferent: boolean; recueLe: string;
+  nbJustes: number; nbFausses: number; nbSansReponse: number;
 }
+export interface QuestionQcm { numero: number; theme?: string; libelle: string; reponseA?: string; reponseB?: string; reponseC?: string; reponseD?: string; bonne: number; active: boolean }
+export interface ReponseQcm { rang: number; numero: number; theme?: string; libelle?: string; reponse?: number; reponseTexte?: string; attendu?: number; attenduTexte?: string; juste: boolean; connue: boolean }
+export interface DetailEvaluationQcm { note: EvaluationQcm; reponses: ReponseQcm[]; banqueComplete: boolean }
+export interface BilanQuestionQcm { numero: number; theme?: string; libelle?: string; posees: number; justes: number; sansReponse: number; pourcentage?: number; reponseFrequente?: string }
+export interface ResultatImportQcm { questions: number; nouvelles: number; misesAJour: number; actives: number }
 export interface EvaluationsQcm { seuilReussite: number; derniereLecture?: string; notes: EvaluationQcm[] }
 export interface LectureEvaluations { le: string; cswebActif: boolean; casLus: number; nouvelles: number; misesAJour: number; rattachees: number; erreurs: string[] }
 export interface AgentImporte { ligne: number; statut: "CREE" | "EXISTANT" | "ERREUR"; nom?: string; prenom?: string; telephone?: string; zone?: string; message?: string }

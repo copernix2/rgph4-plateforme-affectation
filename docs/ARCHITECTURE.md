@@ -502,3 +502,10 @@ personne est « à retrouver » : un coordonnateur la rattache à la main (`PUT 
 matricule saisi à l'agent), comme find_mark / assign_mark de l'appli superviseur du Niger ; ce choix n'est jamais remplacé par la
 relecture. Page **Évaluation QCM** (permission `evaluations.lire`, rattachement `evaluations.rattacher`) : notes par agent, par
 équipe et à retrouver ; seuil de réussite 50 %. Le dictionnaire `EVAL_DICT` est déclaré dans CSWeb à partir du `.dcf` du mobile.
+
+Détail par question (17/12/2026) : les résultats ne se voient que sur la plateforme (pas sur la tablette du chef) ; l'épreuve est
+envoyée directement à CSWeb par internet. Chaque occurrence de `EV_QUESTION` (`EV_Q_ID` n° de la banque, `EV_REPONSE` 1-4,
+`EV_ATTENDU`, `EV_NOTE_Q`) est gardée dans `evaluations_qcm.reponses` (jsonb, V33). Le texte vient de la banque importée
+(`qcm_questions`, `POST /api/evaluations/banque`, permission `evaluations.banque`) : le classeur `banque_qcm.xlsx` du mobile tel quel
+ou un CSV (modèle `GET /api/referentiel/modeles/qcm`). Détail d'une note : `GET /api/evaluations/{id}` ; réussite par question :
+`GET /api/evaluations/questions`.

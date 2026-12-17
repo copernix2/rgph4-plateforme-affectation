@@ -39,6 +39,7 @@ public class ServiceAgentsTerrain {
     private final ServiceEquipe serviceEquipe;
     private final IlotRepository ilots;
     private final ServiceEvaluationsQcm evaluations;
+    private final EvaluationQcmRepository epreuves;
 
     /**
      * Personnes du vivier visibles : tout le pays pour l'admin et le national ; pour un coordonnateur, celles de son territoire
@@ -275,12 +276,24 @@ public class ServiceAgentsTerrain {
         Set<Long> ids = liste.stream().map(AgentTerrain::getUtilisateurId).filter(Objects::nonNull).collect(Collectors.toSet());
         Map<Long, Utilisateur> comptes = utilisateurs.findAllById(ids).stream().collect(Collectors.toMap(Utilisateur::getId, Function.identity()));
         Map<Long, String> codes = equipes.findAll().stream().collect(Collectors.toMap(Equipe::getId, Equipe::getCode));
+        // note QCM (17/12/2026, demande d'Oumar : classer les agents par note à la composition des équipes) = dernière épreuve terminée
+        Map<Long, List<mg.instat.rgph4.domain.entity.EvaluationQcm>> parAgent = liste.isEmpty() ? Map.of()
+                : epreuves.findByAgentIdInAndSupprimeeFalse(liste.stream().map(AgentTerrain::getId).toList()).stream()
+                        .filter(mg.instat.rgph4.domain.entity.EvaluationQcm::terminee).collect(Collectors.groupingBy(mg.instat.rgph4.domain.entity.EvaluationQcm::getAgentId));
         return liste.stream().map(a -> {
             Utilisateur u = a.getUtilisateurId() == null ? null : comptes.get(a.getUtilisateurId());
             return new Vues.AgentTerrainVue(a.getId(), a.getNom(), a.getPrenom(), a.getTelephone(), a.getEmail(), a.getRegionCode(), a.getDistrictCode(),
                     a.estDisponible(), a.getUtilisateurId(), u == null ? null : u.getLogin(), u == null ? null : u.getRole(),
-                    u == null ? null : u.getEquipeId(), u == null || u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), a.getMatricule());
+                    u == null ? null : u.getEquipeId(), u == null || u.getEquipeId() == null ? null : codes.get(u.getEquipeId()), a.getMatricule(),
+                    note(parAgent.get(a.getId()), mg.instat.rgph4.domain.entity.EvaluationQcm::getNote), note(parAgent.get(a.getId()), mg.instat.rgph4.domain.entity.EvaluationQcm::getNbQuestions),
+                    note(parAgent.get(a.getId()), mg.instat.rgph4.domain.entity.EvaluationQcm::pourcentage), parAgent.getOrDefault(a.getId(), List.of()).size());
         }).toList();
+    }
+
+    /** Valeur prise sur la dernière épreuve terminée (la plus récente reçue). */
+    private static Integer note(List<mg.instat.rgph4.domain.entity.EvaluationQcm> l, Function<mg.instat.rgph4.domain.entity.EvaluationQcm, Integer> f) {
+        if (l == null || l.isEmpty()) return null;
+        return l.stream().max(Comparator.comparing(mg.instat.rgph4.domain.entity.EvaluationQcm::getRecueLe).thenComparing(mg.instat.rgph4.domain.entity.EvaluationQcm::getId)).map(f).orElse(null);
     }
 
     /** Zone saisie dans le formulaire : le district l'emporte et donne sa région. */
