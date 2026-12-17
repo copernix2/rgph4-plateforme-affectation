@@ -33,7 +33,7 @@ class ServiceEvaluationsQcmTest {
     private UtilisateurCourant courant;
     private ServiceEvaluationsQcm service;
     private final List<EvaluationQcm> base = new ArrayList<>();
-    private final AgentTerrain rabe = AgentTerrain.builder().id(5L).nom("RABE").prenom("Marie").matricule("RGPH0002").regionCode("11").build();
+    private final AgentTerrain rabe = AgentTerrain.builder().id(5L).nom("RABE").prenom("Marie").matricule("RG0002").regionCode("11").build();
     private final AgentTerrain rasoa = AgentTerrain.builder().id(6L).nom("RASOA").prenom("Lala").regionCode("11").build();
 
     private static String epreuve(String equipe, String matricule, String login, int note) {
@@ -69,8 +69,8 @@ class ServiceEvaluationsQcmTest {
         when(agents.findByMatriculeIgnoreCase(anyString())).thenReturn(Optional.empty());
         when(courant.utilisateur()).thenReturn(new UtilisateurSession(1L, "national.demo", Role.SUPERVISEUR_NATIONAL, null, null, null));
         when(courant.loginOuNull()).thenReturn("national.demo");
-        when(csweb.casDistants(ServiceEvaluationsQcm.DICTIONNAIRE, "0001")).thenReturn(Map.of("0001RGPH0002", cas(epreuve("0001", "rgph-0002", "000101", 24))));
-        when(csweb.casDistants(ServiceEvaluationsQcm.DICTIONNAIRE, "0999")).thenReturn(Map.of("0999RGPH9999", cas(epreuve("0999", "RGPH9999", "099901", 12))));
+        when(csweb.casDistants(ServiceEvaluationsQcm.DICTIONNAIRE, "0001")).thenReturn(Map.of("0001RG0002", cas(epreuve("0001", "rg-0002", "000101", 24))));
+        when(csweb.casDistants(ServiceEvaluationsQcm.DICTIONNAIRE, "0999")).thenReturn(Map.of("0999RG9999", cas(epreuve("0999", "RG9999", "099901", 12))));
         service = new ServiceEvaluationsQcm(csweb, evaluations, agents, utilisateurs, equipes, mock(ServicePerimetre.class), courant, mock(ServiceJournal.class),
                 new TransactionTemplate(mock(PlatformTransactionManager.class)), Clock.fixed(Instant.parse("2026-12-16T12:00:00Z"), ZoneOffset.UTC));
     }
@@ -106,7 +106,7 @@ class ServiceEvaluationsQcmTest {
         var v = service.rattacher(demo.getId(), new Requetes.RattacherEvaluation(6L, true));
         assertThat(v.agentId()).isEqualTo(6L);
         assertThat(v.rattachement()).isEqualTo("MANUEL");
-        assertThat(rasoa.getMatricule()).isEqualTo("RGPH9999");
+        assertThat(rasoa.getMatricule()).isEqualTo("RG9999");
         service.lire();
         assertThat(demo.getAgentId()).isEqualTo(6L);
         assertThat(demo.getRattachement()).isEqualTo(EvaluationQcm.Rattachement.MANUEL);
@@ -132,9 +132,9 @@ class ServiceEvaluationsQcmTest {
         // première version du dictionnaire : EV_CANDIDAT
         assertThat(LectureCasTablette.evaluation("{\"id\":{\"EV_EQUIPE\":\"1001\",\"EV_CANDIDAT\":\"00000012\"},\"EVAL_REC\":{\"EV_NOTE\":3}}").orElseThrow().matricule())
                 .isEqualTo("00000012");
-        assertThat(Matricule.normaliser(" rgph-0002 ")).isEqualTo("RGPH0002");
+        assertThat(Matricule.normaliser(" rg-0002 ")).isEqualTo("RG0002");
         assertThat(Matricule.normaliser("  ")).isNull();
-        assertThatThrownBy(() -> Matricule.normaliser("ABCDEFGHIJKLM")).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> Matricule.normaliser("ABCDEFG")).isInstanceOf(IllegalArgumentException.class);
         assertThatThrownBy(() -> Matricule.normaliser("AB#1")).isInstanceOf(IllegalArgumentException.class);
         assertThat(Permission.parDefaut(Role.SUPERVISEUR_REGIONAL)).contains(Permission.EVALUATIONS_LIRE, Permission.EVALUATIONS_RATTACHER);
         assertThat(Permission.parDefaut(Role.CONTROLEUR)).contains(Permission.EVALUATIONS_LIRE).doesNotContain(Permission.EVALUATIONS_RATTACHER);

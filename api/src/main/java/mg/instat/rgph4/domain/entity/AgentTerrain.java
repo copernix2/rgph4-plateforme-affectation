@@ -16,7 +16,7 @@ public class AgentTerrain {
     private String prenom;
     private String telephone;
     private String email;
-    /** Matricule de recrutement (alpha, 12 au plus, unique) : retrouve la note de l'évaluation QCM saisie sur la tablette. */
+    /** Matricule de recrutement (alpha, 6 au plus, unique) : retrouve la note de l'évaluation QCM saisie sur la tablette. */
     private String matricule;
     @Column(name = "region_code") private String regionCode;
     @Column(name = "district_code") private String districtCode;

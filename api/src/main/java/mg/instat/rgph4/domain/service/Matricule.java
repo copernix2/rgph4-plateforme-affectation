@@ -3,11 +3,11 @@ package mg.instat.rgph4.domain.service;
 import java.util.Locale;
 
 /**
- * Matricule d'un agent recruté (alpha, 12 caractères au plus : item EV_MATRICULE de l'évaluation QCM de CARTO2027). Il sert de clé
+ * Matricule d'un agent recruté (alpha, 6 caractères au plus, décision d'Oumar du 17/12/2026 : item EV_MATRICULE a6 de l'évaluation QCM de CARTO2027). Il sert de clé
  * pour retrouver la note d'un agent : comparé sans espaces ni tirets, en majuscules.
  */
 public final class Matricule {
-    public static final int LONGUEUR_MAX = 12;
+    public static final int LONGUEUR_MAX = 6;
 
     private Matricule() {}
 

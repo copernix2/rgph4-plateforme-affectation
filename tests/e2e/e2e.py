@@ -607,10 +607,10 @@ if len(lib)>=2:
     c,j=req("POST","/api/equipes",dep,{"chefId":lib[0]["id"],"agentIds":[lib[1]["id"]]}); check("le départemental crée une équipe de son district depuis le vivier", c in(200,201) and j["equipe"]["districtCode"]=="9901" and len(j["comptes"])==2, (c,j))
 # --- 16/12 : matricule au vivier (import avec son modèle) et notes de l'évaluation QCM relues dans CSWeb ---
 csv=("nom;prenom;telephone;email;zone;equipe;fonction;matricule\n"
-     "RAKOTOBE;Mat1;;;9901;;;rgph-e2e1\nRAKOTOBE;Mat2;;;9901;;;RGPHE2E1\n").encode("utf-8")
+     "RAKOTOBE;Mat1;;;9901;;;e2e-01\nRAKOTOBE;Mat2;;;9901;;;E2E01\n").encode("utf-8")
 body,ct=multipart("matricules.csv",csv); c,imp=req("POST","/api/agents-terrain/import",sup,raw=body,ct=ct)
-check("import avec matricule normalisé (RGPHE2E1) : même matricule = même personne, pas de doublon", c==200 and imp["crees"]==1 and imp["existants"]==1 and imp["erreurs"]==0, imp)
-c,viv=req("GET","/api/agents-terrain",sup); check("matricule visible au vivier", c==200 and any(x.get("matricule")=="RGPHE2E1" for x in viv), c)
+check("import avec matricule normalisé (E2E01) : même matricule = même personne, pas de doublon", c==200 and imp["crees"]==1 and imp["existants"]==1 and imp["erreurs"]==0, imp)
+c,viv=req("GET","/api/agents-terrain",sup); check("matricule visible au vivier", c==200 and any(x.get("matricule")=="E2E01" for x in viv), c)
 c,j=req("GET","/api/referentiel/modeles/agents",sup); check("modèle d'import des agents avec la colonne matricule", c==200, c)
 c,j=req("POST","/api/evaluations/lire",sup); check("relecture des épreuves QCM dans CSWeb à la demande", c==200 and "casLus" in j, (c,j))
 c,j=req("GET","/api/evaluations",sup); check("notes QCM lisibles par le régional (seuil 50 %)", c==200 and j["seuilReussite"]==50 and isinstance(j["notes"],list), (c,j))

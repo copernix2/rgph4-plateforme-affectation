@@ -3,7 +3,7 @@
 -- dans CSWeb à la synchronisation ; la plateforme la relit et la rattache à la personne du vivier qui porte ce matricule.
 -- Une note qui ne trouve personne (matricule mal saisi, compte démo) est rattachée à la main (find_mark / assign_mark du Niger).
 
-ALTER TABLE agents_terrain ADD COLUMN matricule varchar(12);
+ALTER TABLE agents_terrain ADD COLUMN matricule varchar(6);
 CREATE UNIQUE INDEX agents_terrain_matricule_uk ON agents_terrain (upper(matricule)) WHERE matricule IS NOT NULL;
 
 CREATE TABLE evaluations_qcm (
@@ -11,7 +11,7 @@ CREATE TABLE evaluations_qcm (
     cle_cas        varchar(40)  NOT NULL UNIQUE,      -- clé du cas CSPro (EV_EQUIPE + EV_MATRICULE)
     guid_cas       uuid,
     equipe         varchar(4)   NOT NULL,             -- univers ZXXX de l'équipe (0999 = compte démo)
-    matricule      varchar(12),
+    matricule      varchar(12),                       -- tel que saisi sur la tablette (EV_MATRICULE a6)
     login          varchar(12),                       -- compte utilisé pour l'épreuve
     nom            varchar(160),
     note           integer,

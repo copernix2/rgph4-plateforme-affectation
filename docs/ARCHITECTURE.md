@@ -494,7 +494,7 @@ de connexion (`tracerPour`) sont écrits immédiatement dans leur propre transac
 
 ## Évaluation QCM de la formation (16/12/2026)
 
-L'agent passe l'épreuve sur la tablette (appli CSPro `CARTO_EVAL`, dictionnaire `EVAL_DICT`, clé `EV_EQUIPE` a4 + `EV_MATRICULE` a12,
+L'agent passe l'épreuve sur la tablette (appli CSPro `CARTO_EVAL`, dictionnaire `EVAL_DICT`, clé `EV_EQUIPE` a4 + `EV_MATRICULE` a6,
 `EV_LOGIN` = compte utilisé, `0999YY` = compte démo). À la synchronisation, le cas remonte dans CSWeb ; la plateforme le relit toutes
 les 10 minutes, univers par univers (toutes les équipes et `0999`), ou à la demande (`POST /api/evaluations/lire`), puis rattache
 la note à la personne du vivier qui porte ce matricule (`agents_terrain.matricule`, saisi ou importé, unique). Une note qui ne trouve
