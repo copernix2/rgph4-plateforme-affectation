@@ -4,7 +4,7 @@ import type * as T from "@/lib/types";
 const g = async <R,>(url: string, params?: object) => (await apiClient.get<R>(url, { params })).data;
 const p = async <R,>(url: string, body?: unknown) => (await apiClient.post<R>(url, body)).data;
 
-export type AgentTerrainSaisi = { nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string };
+export type AgentTerrainSaisi = { nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string; matricule?: string };
 
 export const api = {
   login: (login: string, motDePasse: string) => p<T.Jetons>("/api/auth/login", { login, motDePasse }),
@@ -48,6 +48,11 @@ export const api = {
   creerAgentTerrain: (b: AgentTerrainSaisi) => p<T.AgentTerrain>("/api/agents-terrain", b),
   modifierAgentTerrain: (id: number, b: AgentTerrainSaisi) => apiClient.put<T.AgentTerrain>(`/api/agents-terrain/${id}`, b).then((r) => r.data),
   supprimerAgentTerrain: (id: number) => apiClient.delete(`/api/agents-terrain/${id}`),
+  evaluations: () => g<T.EvaluationsQcm>("/api/evaluations"),
+  lireEvaluations: () => p<T.LectureEvaluations>("/api/evaluations/lire", {}),
+  rattacherEvaluation: (id: number, agentId: number, reporterMatricule: boolean) =>
+    apiClient.put<T.EvaluationQcm>(`/api/evaluations/${id}/agent`, { agentId, reporterMatricule }).then((r) => r.data),
+  detacherEvaluation: (id: number) => apiClient.delete(`/api/evaluations/${id}/agent`),
   importerAgents: (fichier: File) => {
     const f = new FormData();
     f.append("fichier", fichier);

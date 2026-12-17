@@ -52,6 +52,36 @@ public final class LectureCasTablette {
                 entier(rec, "RP_CLOT_ILOTS"), entier(rec, "RP_CLOT_UD"), entier(rec, "RP_CLOT_MEN")));
     }
 
+    /**
+     * Épreuve de l'évaluation QCM (EVAL_DICT, 16/12/2026) : clé EV_EQUIPE (univers ZXXX, 0999 = compte démo) + EV_MATRICULE saisi par
+     * l'agent (EV_CANDIDAT dans la première version) ; EV_LOGIN = compte de la tablette ; note = nombre de bonnes réponses sur nbQuestions ;
+     * statut 1 en cours, 2 terminée, 3 temps écoulé.
+     */
+    public record EvaluationLue(String equipe, String matricule, String login, String nom, Integer note, Integer nbQuestions, int statut,
+                                String debut, Integer duree, String formateur) {}
+
+    public static Optional<EvaluationLue> evaluation(String texte) {
+        JsonNode r = lire(texte);
+        if (r == null) return Optional.empty();
+        JsonNode id = r.path("id");
+        String equipe = texte(id, "EV_EQUIPE");
+        String matricule = texte(id, "EV_MATRICULE");
+        if (matricule == null) matricule = texte(id, "EV_CANDIDAT");
+        if (equipe == null) return Optional.empty();
+        // les items de l'épreuve sont dans le premier enregistrement qui porte EV_NOTE ou EV_NOM (nom variable selon le .dcf)
+        JsonNode rec = null;
+        for (Iterator<Map.Entry<String, JsonNode>> it = r.fields(); it.hasNext(); ) {
+            Map.Entry<String, JsonNode> f = it.next();
+            if (f.getKey().equals("id")) continue;
+            JsonNode p = premier(f.getValue());
+            if (p != null && p.isObject() && (p.has("EV_NOTE") || p.has("EV_NOM") || p.has("EV_STATUT") || p.has("EV_LOGIN"))) { rec = p; break; }
+        }
+        if (rec == null) rec = id;
+        Integer statut = entier(rec, "EV_STATUT");
+        return Optional.of(new EvaluationLue(equipe, matricule, texte(rec, "EV_LOGIN"), texte(rec, "EV_NOM"), entier(rec, "EV_NOTE"), entier(rec, "EV_NB_Q"),
+                statut == null ? 0 : statut, texte(rec, "EV_DEBUT_TXT"), entier(rec, "EV_DUREE"), texte(rec, "EV_FORMATEUR")));
+    }
+
     private static JsonNode lire(String texte) {
         if (!DispositionCspro.estJson(texte)) return null;
         try { JsonNode n = JSON.readTree(texte); return n != null && n.isObject() ? n : null; } catch (Exception e) { return null; }

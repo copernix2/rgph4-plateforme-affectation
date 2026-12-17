@@ -225,7 +225,7 @@ seulement s'il est fourni). Les chefs et agents restent créés par le vivier et
 
 Composition des équipes (révisée le 03/12/2026, demande d'Oumar) :
 1. **Vivier des agents de terrain** (table `agents_terrain`, partie Équipes) : les personnes recrutées sont importées
-   (CSV `nom;prenom;telephone;email;zone`, modèle `GET /api/referentiel/modeles/agents`) ou saisies une à une. La zone
+   (CSV `nom;prenom;telephone;email;zone;equipe;fonction;matricule`, modèle `GET /api/referentiel/modeles/agents`) ou saisies une à une. La zone
    (code de région ou de district) est facultative ; elle filtre les personnes à la composition et donne la zone de
    l'équipe par défaut. L'import est rejouable (même nom, prénom et téléphone = mise à jour).
 2. **Création d'une équipe** (`POST /api/equipes`) : on choisit la phase (`0` formation, `1` terrain), le chef puis les
@@ -491,3 +491,14 @@ de connexion (`tracerPour`) sont écrits immédiatement dans leur propre transac
 - **Interface** (Vitest, jsdom) : intercepteur 401 (un seul rafraîchissement, session gardée sur panne serveur), AuthProvider,
   emprise GeoJSON, composants communs.
 - **Bout en bout** (`tests/e2e/e2e.py`) : plus de 170 contrôles sur la pile Docker complète, CSWeb simulé.
+
+## Évaluation QCM de la formation (16/12/2026)
+
+L'agent passe l'épreuve sur la tablette (appli CSPro `CARTO_EVAL`, dictionnaire `EVAL_DICT`, clé `EV_EQUIPE` a4 + `EV_MATRICULE` a6,
+`EV_LOGIN` = compte utilisé, `0999YY` = compte démo). À la synchronisation, le cas remonte dans CSWeb ; la plateforme le relit toutes
+les 10 minutes, univers par univers (toutes les équipes et `0999`), ou à la demande (`POST /api/evaluations/lire`), puis rattache
+la note à la personne du vivier qui porte ce matricule (`agents_terrain.matricule`, saisi ou importé, unique). Une note qui ne trouve
+personne est « à retrouver » : un coordonnateur la rattache à la main (`PUT /api/evaluations/{id}/agent`, en donnant au besoin le
+matricule saisi à l'agent), comme find_mark / assign_mark de l'appli superviseur du Niger ; ce choix n'est jamais remplacé par la
+relecture. Page **Évaluation QCM** (permission `evaluations.lire`, rattachement `evaluations.rattacher`) : notes par agent, par
+équipe et à retrouver ; seuil de réussite 50 %. Le dictionnaire `EVAL_DICT` est déclaré dans CSWeb à partir du `.dcf` du mobile.

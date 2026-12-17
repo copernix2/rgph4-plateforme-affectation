@@ -35,6 +35,9 @@ public enum Permission {
     MEMBRES_GERER("membres.gerer", Domaine.EQUIPES, "Ajouter et retirer des membres d'une équipe", G.SUPERVISION),
     // 14/12/2026 : ouverte aux coordonnateurs régionaux et de district, dans leur territoire (ServiceAffectation)
     AFFECTATION_COMMUNES("affectation.communes", Domaine.EQUIPES, "Affecter les communes et les pré-ZD aux équipes de son territoire", G.SUPERVISION),
+    // Demande d'Oumar du 16/12/2026 : notes de l'évaluation QCM de la formation, relues dans CSWeb (EVAL_DICT)
+    EVALUATIONS_LIRE("evaluations.lire", Domaine.EQUIPES, "Voir les notes de l'évaluation QCM des agents", G.SUPERVISION_CONTROLE),
+    EVALUATIONS_RATTACHER("evaluations.rattacher", Domaine.EQUIPES, "Rattacher à un agent une note QCM non retrouvée (matricule inconnu, compte démo)", G.SUPERVISION),
     PRE_ZD_LIRE("pre_zd.lire", Domaine.EQUIPES, "Voir les pré-ZD et leurs îlots", G.SUPERVISION_CONTROLE_GEO),
     // Contrôle qualité
     DECOUPAGES_LIRE("decoupages.lire", Domaine.CONTROLE, "Voir les découpages en ZD", EnumSet.of(ADMIN, SUPERVISEUR_NATIONAL, SUPERVISEUR_REGIONAL, SUPERVISEUR_DEPARTEMENTAL, CONTROLEUR, CHEF_EQUIPE)),

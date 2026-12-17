@@ -9,5 +9,7 @@ import java.util.Optional;
 public interface AgentTerrainRepository extends JpaRepository<AgentTerrain, Long> {
     List<AgentTerrain> findAllByOrderByNomAscPrenomAsc();
     Optional<AgentTerrain> findByUtilisateurId(Long utilisateurId);
+    Optional<AgentTerrain> findByMatriculeIgnoreCase(String matricule);
+    List<AgentTerrain> findByMatriculeIsNotNull();
     List<AgentTerrain> findByUtilisateurIdIn(Collection<Long> utilisateurIds);
 }

@@ -83,7 +83,7 @@ public final class Vues {
 
     /** Personne du vivier des agents de terrain ; equipe* renseignés quand elle est membre d'une équipe. */
     public record AgentTerrainVue(Long id, String nom, String prenom, String telephone, String email, String regionCode, String districtCode,
-                                  boolean disponible, Long utilisateurId, String login, Role role, Long equipeId, String equipeCode) {}
+                                  boolean disponible, Long utilisateurId, String login, Role role, Long equipeId, String equipeCode, String matricule) {}
 
     /** Une ligne du compte rendu d'import du vivier : CREE, EXISTANT (coordonnées mises à jour) ou ERREUR. */
     public record AgentImporte(int ligne, String statut, String nom, String prenom, String telephone, String zone, String message) {}
@@ -270,4 +270,16 @@ public final class Vues {
 
     /** Réglages de la plateforme modifiables sur le web. */
     public record Parametres(int phaseParDefaut, String phaseParDefautLibelle, Instant modifieLe, String modifiePar) {}
+
+    /** Note QCM d'un agent (EVAL_DICT relu dans CSWeb) et la personne du vivier à qui elle est rattachée (null = à retrouver). */
+    public record EvaluationQcmVue(Long id, String equipe, String matricule, String login, String nom, Integer note, Integer nbQuestions, Integer pourcentage,
+                                   boolean reussie, int statut, String debut, Integer dureeS, String formateur, boolean demo,
+                                   Long agentId, String agentNom, String agentMatricule, String agentLogin, Long agentEquipeId, String agentEquipeCode,
+                                   String rattachement, String rattachePar, Instant rattacheLe, boolean compteDifferent, Instant recueLe) {}
+
+    /** Notes QCM visibles et dernière relecture de CSWeb ; seuil de réussite en %. */
+    public record EvaluationsQcm(int seuilReussite, Instant derniereLecture, List<EvaluationQcmVue> notes) {}
+
+    /** Bilan d'une relecture des épreuves QCM dans CSWeb. */
+    public record LectureEvaluations(Instant le, boolean cswebActif, int casLus, int nouvelles, int misesAJour, int rattachees, List<String> erreurs) {}
 }

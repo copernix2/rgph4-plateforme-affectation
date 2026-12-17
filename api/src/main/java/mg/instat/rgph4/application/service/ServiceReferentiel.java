@@ -247,9 +247,10 @@ public class ServiceReferentiel {
                     + "randria.p;RANDRIA;Paul;0340000003;;CONTROLEUR;116;\n"
                     + "rasoa.l;RASOA;Lala;;;GEOMATICIEN;;MotDePasseInitial2026\n";
             // colonnes equipe et fonction facultatives (14/12/2026) : les lignes d'un même repère d'équipe forment une équipe, son chef = CHEF
-            case "equipes-agents", "agents" -> "nom;prenom;telephone;email;zone;equipe;fonction\n"
-                    + "RAKOTO;Jean;0340000001;;116;A;CHEF\nRABE;Marie;0340000002;;116;A;AGENT\nRANDRIA;Paul;0340000003;;116;A;AGENT\n"
-                    + "RASOA;Lala;0340000004;;116;B;CHEF\nRAZAFY;Hery;0340000005;;116;B;AGENT\nRAHARISON;Tiana;0340000006;;116;;\n";
+            // colonne matricule facultative (16/12/2026) : retrouve la note de l'évaluation QCM saisie sur la tablette
+            case "equipes-agents", "agents" -> "nom;prenom;telephone;email;zone;equipe;fonction;matricule\n"
+                    + "RAKOTO;Jean;0340000001;;116;A;CHEF;A00001\nRABE;Marie;0340000002;;116;A;AGENT;A00002\nRANDRIA;Paul;0340000003;;116;A;AGENT;A00003\n"
+                    + "RASOA;Lala;0340000004;;116;B;CHEF;A00004\nRAZAFY;Hery;0340000005;;116;B;AGENT;A00005\nRAHARISON;Tiana;0340000006;;116;;;A00006\n";
             case "geometries-communes" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.55,-18.90],[47.55,-18.95],[47.50,-18.95],[47.50,-18.90]]]}}]}\n";
             case "geometries-prezd", "limite-prezd" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"code\":\"110101_001\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.52,-18.90],[47.52,-18.92],[47.50,-18.92],[47.50,-18.90]]]}}]}\n";
             case "limite-ilot" -> "{\"type\":\"FeatureCollection\",\"features\":[{\"type\":\"Feature\",\"properties\":{\"pre_zd\":\"110101_001\",\"ilot\":\"01\"},\"geometry\":{\"type\":\"Polygon\",\"coordinates\":[[[47.50,-18.90],[47.51,-18.90],[47.51,-18.91],[47.50,-18.91],[47.50,-18.90]]]}}]}\n";
