@@ -67,6 +67,8 @@ export function messageErreur(e: unknown): string {
     const m = (e.response?.data as { message?: string } | undefined)?.message;
     if (m) return m;
     if (!e.response) return "Serveur injoignable. Vérifiez la connexion puis réessayez.";
+    // 502/503/504 sans message : l'API redémarre (déploiement, ~1 min) ou ne répond pas derrière Nginx
+    if ([502, 503, 504].includes(e.response.status)) return "La plateforme redémarre (mise à jour en cours) ou ne répond pas. Rien n'a été enregistré : réessayez dans une minute.";
     return `Erreur ${e.response.status}. Réessayez ; si le problème persiste, signalez-le à l'administrateur.`;
   }
   return "Erreur inattendue. Réessayez.";
