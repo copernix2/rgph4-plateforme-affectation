@@ -58,7 +58,10 @@ public final class LectureCasTablette {
      * statut 1 en cours, 2 terminée, 3 temps écoulé.
      */
     public record EvaluationLue(String equipe, String matricule, String login, String nom, Integer note, Integer nbQuestions, int statut,
-                                String debut, Integer duree, String formateur) {}
+                                String debut, Integer duree, String formateur, List<QuestionLue> questions) {}
+
+    /** Question de l'épreuve : n° de la banque, réponse donnée 1-4 (null = sans réponse), bonne réponse, point. */
+    public record QuestionLue(int numero, Integer reponse, Integer attendu, Integer point) {}
 
     public static Optional<EvaluationLue> evaluation(String texte) {
         JsonNode r = lire(texte);
@@ -78,9 +81,19 @@ public final class LectureCasTablette {
         }
         if (rec == null) rec = id;
         Integer statut = entier(rec, "EV_STATUT");
+        List<QuestionLue> questions = new ArrayList<>();
+        for (Iterator<Map.Entry<String, JsonNode>> it = r.fields(); it.hasNext(); ) {
+            JsonNode v = it.next().getValue();
+            for (JsonNode o : v.isArray() ? v : List.of(v)) {
+                Integer q = o.isObject() ? entier(o, "EV_Q_ID") : null;
+                if (q != null && q > 0) questions.add(new QuestionLue(q, positif(entier(o, "EV_REPONSE")), positif(entier(o, "EV_ATTENDU")), entier(o, "EV_NOTE_Q")));
+            }
+        }
         return Optional.of(new EvaluationLue(equipe, matricule, texte(rec, "EV_LOGIN"), texte(rec, "EV_NOM"), entier(rec, "EV_NOTE"), entier(rec, "EV_NB_Q"),
-                statut == null ? 0 : statut, texte(rec, "EV_DEBUT_TXT"), entier(rec, "EV_DUREE"), texte(rec, "EV_FORMATEUR")));
+                statut == null ? 0 : statut, texte(rec, "EV_DEBUT_TXT"), entier(rec, "EV_DUREE"), texte(rec, "EV_FORMATEUR"), questions));
     }
+
+    private static Integer positif(Integer v) { return v == null || v <= 0 ? null : v; }
 
     private static JsonNode lire(String texte) {
         if (!DispositionCspro.estJson(texte)) return null;

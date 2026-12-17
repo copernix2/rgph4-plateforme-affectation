@@ -8,10 +8,12 @@ import mg.instat.rgph4.application.port.UtilisateurCourant;
 import mg.instat.rgph4.domain.entity.AgentTerrain;
 import mg.instat.rgph4.domain.entity.Equipe;
 import mg.instat.rgph4.domain.entity.EvaluationQcm;
+import mg.instat.rgph4.domain.entity.QuestionQcm;
 import mg.instat.rgph4.domain.entity.Utilisateur;
 import mg.instat.rgph4.domain.repository.AgentTerrainRepository;
 import mg.instat.rgph4.domain.repository.EquipeRepository;
 import mg.instat.rgph4.domain.repository.EvaluationQcmRepository;
+import mg.instat.rgph4.domain.repository.QuestionQcmRepository;
 import mg.instat.rgph4.domain.repository.UtilisateurRepository;
 import mg.instat.rgph4.domain.service.Matricule;
 import mg.instat.rgph4.domain.service.cspro.CasCspro;
@@ -55,13 +57,14 @@ public class ServiceEvaluationsQcm {
     private final ServiceJournal journal;
     private final TransactionTemplate tx;
     private final Clock horloge;
+    private final QuestionQcmRepository banque;
     private volatile Vues.LectureEvaluations derniere;
 
     public ServiceEvaluationsQcm(PasserelleCsweb csweb, EvaluationQcmRepository evaluations, AgentTerrainRepository agents, UtilisateurRepository utilisateurs,
                                  EquipeRepository equipes, ServicePerimetre perimetre, UtilisateurCourant courant, ServiceJournal journal,
-                                 TransactionTemplate tx, Clock horloge) {
+                                 TransactionTemplate tx, Clock horloge, QuestionQcmRepository banque) {
         this.csweb = csweb; this.evaluations = evaluations; this.agents = agents; this.utilisateurs = utilisateurs; this.equipes = equipes;
-        this.perimetre = perimetre; this.courant = courant; this.journal = journal; this.tx = tx; this.horloge = horloge;
+        this.perimetre = perimetre; this.courant = courant; this.journal = journal; this.tx = tx; this.horloge = horloge; this.banque = banque;
     }
 
     @Scheduled(fixedDelayString = "${app.remontee-tablettes.intervalle-ms:600000}", initialDelayString = "${app.evaluations-qcm.initiale-ms:150000}")
@@ -113,7 +116,7 @@ public class ServiceEvaluationsQcm {
             } else maj++;
             ev.setGuidCas(d.id()); ev.setEquipe(l.equipe()); ev.setMatricule(l.matricule()); ev.setLogin(l.login()); ev.setNom(l.nom());
             ev.setNote(l.note()); ev.setNbQuestions(l.nbQuestions()); ev.setStatut(l.statut()); ev.setDebut(l.debut()); ev.setDureeS(l.duree());
-            ev.setFormateur(l.formateur()); ev.setSupprimee(false); ev.setModifieeLe(maintenant);
+            ev.setFormateur(l.formateur()); ev.setReponses(reponses(l)); ev.setSupprimee(false); ev.setModifieeLe(maintenant);
             // une épreuve dont le matricule a changé repasse par la recherche automatique (sauf rattachement manuel)
             if (ev.getRattachement() == EvaluationQcm.Rattachement.MATRICULE && !Objects.equals(Matricule.lire(l.matricule()), matriculeAgent(ev.getAgentId()))) {
                 ev.setAgentId(null); ev.setRattachement(null);
@@ -127,7 +130,13 @@ public class ServiceEvaluationsQcm {
         return !ev.isSupprimee() && Objects.equals(ev.getGuidCas(), d.id()) && Objects.equals(ev.getEquipe(), l.equipe()) && Objects.equals(ev.getMatricule(), l.matricule())
                 && Objects.equals(ev.getLogin(), l.login()) && Objects.equals(ev.getNom(), l.nom()) && Objects.equals(ev.getNote(), l.note())
                 && Objects.equals(ev.getNbQuestions(), l.nbQuestions()) && ev.getStatut() == l.statut() && Objects.equals(ev.getDebut(), l.debut())
-                && Objects.equals(ev.getDureeS(), l.duree()) && Objects.equals(ev.getFormateur(), l.formateur());
+                && Objects.equals(ev.getDureeS(), l.duree()) && Objects.equals(ev.getFormateur(), l.formateur())
+                && Objects.equals(ev.getReponses() == null ? List.of() : ev.getReponses(), reponses(l));
+    }
+
+    private static List<EvaluationQcm.Reponse> reponses(LectureCasTablette.EvaluationLue l) {
+        return l.questions() == null ? List.of() : l.questions().stream()
+                .map(q -> new EvaluationQcm.Reponse(q.numero(), q.reponse(), q.attendu(), q.point())).toList();
     }
 
     private String matriculeAgent(Long agentId) {
@@ -237,7 +246,63 @@ public class ServiceEvaluationsQcm {
                 pc != null && ev.terminee() && pc >= SEUIL_REUSSITE, ev.getStatut(), ev.getDebut(), ev.getDureeS(), ev.getFormateur(), ev.demo(),
                 a == null ? null : a.getId(), a == null ? null : a.nomComplet(), a == null ? null : a.getMatricule(), u == null ? null : u.getLogin(),
                 eq == null ? null : eq.getId(), eq == null ? null : eq.getCode(),
-                ev.getRattachement() == null ? null : ev.getRattachement().name(), ev.getRattachePar(), ev.getRattacheLe(), compteDifferent, ev.getRecueLe());
+                ev.getRattachement() == null ? null : ev.getRattachement().name(), ev.getRattachePar(), ev.getRattacheLe(), compteDifferent, ev.getRecueLe(),
+                (int) rep(ev).stream().filter(EvaluationQcm.Reponse::juste).count(),
+                (int) rep(ev).stream().filter(x -> !x.juste() && x.r() != null).count(),
+                (int) rep(ev).stream().filter(x -> !x.juste() && x.r() == null).count());
+    }
+
+    private static List<EvaluationQcm.Reponse> rep(EvaluationQcm ev) { return ev.getReponses() == null ? List.of() : ev.getReponses(); }
+
+    /** Détail d'une note (décision d'Oumar du 17/12/2026 : visible seulement sur la plateforme) : questions réussies et ratées. */
+    @Transactional(readOnly = true)
+    public Vues.DetailEvaluationQcm detail(Long id) {
+        EvaluationQcm ev = evaluationVisible(id);
+        AgentTerrain a = ev.getAgentId() == null ? null : agents.findById(ev.getAgentId()).orElse(null);
+        Utilisateur u = a == null || a.getUtilisateurId() == null ? null : utilisateurs.findById(a.getUtilisateurId()).orElse(null);
+        Equipe eq = u == null || u.getEquipeId() == null ? null : equipes.findById(u.getEquipeId()).orElse(null);
+        Map<Integer, QuestionQcm> qs = new HashMap<>();
+        banque.findAllById(rep(ev).stream().map(EvaluationQcm.Reponse::q).filter(Objects::nonNull).collect(Collectors.toSet())).forEach(q -> qs.put(q.getNumero(), q));
+        List<Vues.ReponseQcmVue> lignes = new ArrayList<>();
+        int rang = 0;
+        boolean complete = true;
+        for (EvaluationQcm.Reponse r : rep(ev)) {
+            rang++;
+            QuestionQcm q = qs.get(r.q());
+            if (q == null) complete = false;
+            Integer attendu = r.a() != null ? r.a() : q == null ? null : q.getBonne();
+            lignes.add(new Vues.ReponseQcmVue(rang, r.q(), q == null ? null : q.getTheme(), q == null ? null : q.getLibelle(), r.r(), q == null ? null : q.reponse(r.r()),
+                    attendu, q == null ? null : q.reponse(attendu), r.juste(), q != null));
+        }
+        return new Vues.DetailEvaluationQcm(vue(ev, a, u, eq), lignes, complete);
+    }
+
+    /** Taux de réussite de chaque question sur les épreuves terminées visibles, des moins réussies aux mieux réussies. */
+    @Transactional(readOnly = true)
+    public List<Vues.BilanQuestionQcm> bilanQuestions() {
+        Set<Long> visibles = lister().notes().stream().filter(n -> n.statut() >= 2).map(Vues.EvaluationQcmVue::id).collect(Collectors.toSet());
+        Map<Integer, int[]> parQuestion = new TreeMap<>();           // posées, justes, sans réponse
+        Map<Integer, Map<Integer, Integer>> choix = new HashMap<>(); // réponses fausses données
+        for (EvaluationQcm ev : evaluations.findAllById(visibles)) for (EvaluationQcm.Reponse r : rep(ev)) {
+            if (r.q() == null) continue;
+            int[] c = parQuestion.computeIfAbsent(r.q(), k -> new int[3]);
+            c[0]++;
+            if (r.juste()) c[1]++;
+            else if (r.r() == null) c[2]++;
+            else choix.computeIfAbsent(r.q(), k -> new HashMap<>()).merge(r.r(), 1, Integer::sum);
+        }
+        Map<Integer, QuestionQcm> qs = new HashMap<>();
+        banque.findAllById(parQuestion.keySet()).forEach(q -> qs.put(q.getNumero(), q));
+        List<Vues.BilanQuestionQcm> res = new ArrayList<>();
+        parQuestion.forEach((num, c) -> {
+            QuestionQcm q = qs.get(num);
+            Integer frequente = choix.getOrDefault(num, Map.of()).entrySet().stream().max(Map.Entry.comparingByValue()).map(Map.Entry::getKey).orElse(null);
+            String txt = frequente == null ? null : (frequente <= 4 ? String.valueOf("ABCD".charAt(frequente - 1)) : String.valueOf(frequente)) + (q == null || q.reponse(frequente) == null ? "" : " : " + q.reponse(frequente));
+            res.add(new Vues.BilanQuestionQcm(num, q == null ? null : q.getTheme(), q == null ? null : q.getLibelle(), c[0], c[1], c[2],
+                    c[0] == 0 ? null : (int) Math.round(100.0 * c[1] / c[0]), txt));
+        });
+        res.sort(Comparator.comparing((Vues.BilanQuestionQcm b) -> b.pourcentage() == null ? 101 : b.pourcentage()).thenComparing(Vues.BilanQuestionQcm::numero));
+        return res;
     }
 
     // ---------- territoire ----------

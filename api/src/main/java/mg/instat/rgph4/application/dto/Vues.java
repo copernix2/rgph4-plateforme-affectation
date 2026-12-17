@@ -275,7 +275,23 @@ public final class Vues {
     public record EvaluationQcmVue(Long id, String equipe, String matricule, String login, String nom, Integer note, Integer nbQuestions, Integer pourcentage,
                                    boolean reussie, int statut, String debut, Integer dureeS, String formateur, boolean demo,
                                    Long agentId, String agentNom, String agentMatricule, String agentLogin, Long agentEquipeId, String agentEquipeCode,
-                                   String rattachement, String rattachePar, Instant rattacheLe, boolean compteDifferent, Instant recueLe) {}
+                                   String rattachement, String rattachePar, Instant rattacheLe, boolean compteDifferent, Instant recueLe,
+                                   int nbJustes, int nbFausses, int nbSansReponse) {}
+
+    /** Question de la banque QCM ; bonne = 1 (A) à 4 (D). */
+    public record QuestionQcmVue(int numero, String theme, String libelle, String reponseA, String reponseB, String reponseC, String reponseD, int bonne, boolean active) {}
+
+    public record ResultatImportQcm(int questions, int nouvelles, int misesAJour, int actives) {}
+
+    /** Une question de l'épreuve d'un agent : ce qu'il a répondu (code et texte) et la bonne réponse. */
+    public record ReponseQcmVue(int rang, int numero, String theme, String libelle, Integer reponse, String reponseTexte, Integer attendu, String attenduTexte,
+                                boolean juste, boolean connue) {}
+
+    /** Détail d'une note : questions réussies et ratées. */
+    public record DetailEvaluationQcm(EvaluationQcmVue note, List<ReponseQcmVue> reponses, boolean banqueComplete) {}
+
+    /** Réussite d'une question sur les épreuves visibles (repère les questions mal comprises à la formation). */
+    public record BilanQuestionQcm(int numero, String theme, String libelle, int posees, int justes, int sansReponse, Integer pourcentage, String reponseFrequente) {}
 
     /** Notes QCM visibles et dernière relecture de CSWeb ; seuil de réussite en %. */
     public record EvaluationsQcm(int seuilReussite, Instant derniereLecture, List<EvaluationQcmVue> notes) {}
