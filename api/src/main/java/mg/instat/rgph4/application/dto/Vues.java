@@ -83,7 +83,8 @@ public final class Vues {
 
     /** Personne du vivier des agents de terrain ; equipe* renseignés quand elle est membre d'une équipe. */
     public record AgentTerrainVue(Long id, String nom, String prenom, String telephone, String email, String regionCode, String districtCode,
-                                  boolean disponible, Long utilisateurId, String login, Role role, Long equipeId, String equipeCode, String matricule) {}
+                                  boolean disponible, Long utilisateurId, String login, Role role, Long equipeId, String equipeCode, String matricule,
+                                  Integer noteQcm, Integer nbQuestionsQcm, Integer pourcentageQcm, Integer nbEpreuvesQcm) {}
 
     /** Une ligne du compte rendu d'import du vivier : CREE, EXISTANT (coordonnées mises à jour) ou ERREUR. */
     public record AgentImporte(int ligne, String statut, String nom, String prenom, String telephone, String zone, String message) {}

@@ -95,6 +95,8 @@ export interface FichierDepose { id: number; nomOrigine: string; type: TypePaque
 export interface AgentTerrain {
   id: number; nom: string; prenom?: string; telephone?: string; email?: string; regionCode?: string; districtCode?: string;
   disponible: boolean; utilisateurId?: number; login?: string; role?: Role; equipeId?: number; equipeCode?: string; matricule?: string;
+  /** Dernière épreuve QCM terminée (rattachée par matricule ou à la main). */
+  noteQcm?: number; nbQuestionsQcm?: number; pourcentageQcm?: number; nbEpreuvesQcm?: number;
 }
 
 /** Note de l'évaluation QCM (EVAL_DICT relu dans CSWeb) ; agentId absent = note à retrouver (matricule inconnu, compte démo). */

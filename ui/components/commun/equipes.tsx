@@ -24,6 +24,22 @@ export function libelleZone(regionCode: string | undefined, districtCode: string
   return "—";
 }
 
+/**
+ * Ordre du vivier à la composition des équipes (demande d'Oumar du 17/12/2026) : meilleure note QCM d'abord (dernière épreuve
+ * terminée, en %), à note égale par nom ; les personnes sans note à la fin.
+ */
+export function parNoteQcm(a: AgentTerrain, b: AgentTerrain): number {
+  const na = a.pourcentageQcm ?? -1, nb = b.pourcentageQcm ?? -1;
+  return nb - na || nomComplet(a).localeCompare(nomComplet(b), "fr");
+}
+
+/** Note QCM d'une personne (« 24/30 · 80 % »), verte au-dessus du seuil de 50 %, rouge en dessous ; « sans note » sinon. */
+export function NoteQcm({ a }: { a: AgentTerrain }) {
+  if (a.pourcentageQcm === undefined || a.pourcentageQcm === null) return <span className="whitespace-nowrap text-xs text-muted-foreground">sans note</span>;
+  return <span className="whitespace-nowrap text-xs font-medium tabular-nums" style={{ color: a.pourcentageQcm >= 50 ? "#1E5E42" : "#C81E1E" }}
+    title="Note de la dernière évaluation QCM terminée">QCM {a.noteQcm}/{a.nbQuestionsQcm} · {a.pourcentageQcm} %</span>;
+}
+
 /** Ajout ou modification d'une personne du vivier. */
 export function DialogueAgent({ ouvert, onOpenChange, agent }: { ouvert: boolean; onOpenChange: (o: boolean) => void; agent?: AgentTerrain | null }) {
   const qc = useQueryClient();
@@ -95,7 +111,8 @@ export function SelecteurAgents({ agents, multiple, choisis, onChange, exclus = 
   const liste = useMemo(() => {
     const t = texte.trim().toLowerCase();
     return agents.filter((a) => !exclus.includes(a.id) && !choisis.includes(a.id))
-      .filter((a) => !t || `${a.nom} ${a.prenom ?? ""} ${a.prenom ?? ""} ${a.nom} ${a.telephone ?? ""} ${libelleZone(a.regionCode, a.districtCode, regions, districts)}`.toLowerCase().includes(t));
+      .filter((a) => !t || `${a.nom} ${a.prenom ?? ""} ${a.prenom ?? ""} ${a.nom} ${a.telephone ?? ""} ${a.matricule ?? ""} ${libelleZone(a.regionCode, a.districtCode, regions, districts)}`.toLowerCase().includes(t))
+      .sort(parNoteQcm);
   }, [agents, exclus, choisis, texte, regions, districts]);
   const complet = !multiple && selection.length > 0;
   const choisir = (a: AgentTerrain) => {
@@ -119,6 +136,7 @@ export function SelecteurAgents({ agents, multiple, choisis, onChange, exclus = 
           <span key={a.id} className="inline-flex max-w-full items-center gap-1 rounded bg-primary/10 py-0.5 ps-2 pe-1 text-sm">
             <span className="truncate font-medium">{nomComplet(a)}</span>
             {a.telephone && <span className="text-xs text-muted-foreground">{a.telephone}</span>}
+            <NoteQcm a={a} />
             <button type="button" className="rounded p-0.5 text-muted-foreground hover:bg-primary/15 hover:text-foreground" aria-label={`Enlever ${nomComplet(a)}`}
               onClick={(e) => { e.stopPropagation(); enlever(a.id); }}><X className="size-3.5" /></button>
           </span>))}
@@ -135,6 +153,7 @@ export function SelecteurAgents({ agents, multiple, choisis, onChange, exclus = 
                 className={`flex cursor-pointer items-center gap-3 px-3 py-1.5 ${i === actif ? "bg-muted" : ""}`}
                 onMouseEnter={() => setActif(i)} onMouseDown={(e) => e.preventDefault()} onClick={() => choisir(a)}>
                 <span className="min-w-0 flex-1 truncate">{nomComplet(a)}</span>
+                <NoteQcm a={a} />
                 <span className="text-xs text-muted-foreground">{a.telephone ?? ""}</span>
                 <span className="hidden w-40 truncate text-end text-xs text-muted-foreground sm:inline">{libelleZone(a.regionCode, a.districtCode, regions, districts)}</span>
               </li>))}

@@ -611,6 +611,7 @@ csv=("nom;prenom;telephone;email;zone;equipe;fonction;matricule\n"
 body,ct=multipart("matricules.csv",csv); c,imp=req("POST","/api/agents-terrain/import",sup,raw=body,ct=ct)
 check("import avec matricule normalisé (E2E01) : même matricule = même personne, pas de doublon", c==200 and imp["crees"]==1 and imp["existants"]==1 and imp["erreurs"]==0, imp)
 c,viv=req("GET","/api/agents-terrain",sup); check("matricule visible au vivier", c==200 and any(x.get("matricule")=="E2E01" for x in viv), c)
+check("note QCM exposée au vivier (sans épreuve : vide)", c==200 and all("pourcentageQcm" in x for x in viv) and next(x for x in viv if x.get("matricule")=="E2E01")["pourcentageQcm"] is None, c)
 c,j=req("GET","/api/referentiel/modeles/agents",sup); check("modèle d'import des agents avec la colonne matricule", c==200, c)
 c,j=req("POST","/api/evaluations/lire",sup); check("relecture des épreuves QCM dans CSWeb à la demande", c==200 and "casLus" in j, (c,j))
 c,j=req("GET","/api/evaluations",sup); check("notes QCM lisibles par le régional (seuil 50 %)", c==200 and j["seuilReussite"]==50 and isinstance(j["notes"],list), (c,j))
