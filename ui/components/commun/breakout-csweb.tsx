@@ -40,7 +40,10 @@ export function BreakoutCsweb() {
     onError: (e) => toast.error(messageErreur(e)),
   });
   const v = q.data?.breakoutCsweb;
-  if (!v) return null;
+  if (!v) return q.isPending ? null : (
+    <Card><CardHeader><CardTitle className="text-base">Breakout CSWeb</CardTitle>
+      <CardDescription>{q.error ? <span className="text-red-700">État du système injoignable : {messageErreur(q.error)}</span> : "CSWeb n'est pas branché à la plateforme : aucun breakout à suivre."}</CardDescription></CardHeader></Card>
+  );
   const lignes = v.dictionnaires.filter((l) => l.requis || l.etat?.configure || l.derniereRelance);
   return (
     <Card>
